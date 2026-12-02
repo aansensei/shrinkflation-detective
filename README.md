@@ -1,5 +1,17 @@
 # Shrinkflation Detective
 
+## The observation
+
+A bowl of crispy stir-fried noodles in Ho Chi Minh City used to cost 55,000 VND
+and came loaded with shrimp and squid. Today, the same bowl costs 70,000 VND,
+and the seafood has noticeably thinned out. The nominal price increased
+27 percent, while the real price per unit increased even more because the
+portion shrank at the same time.
+
+That everyday observation inspired this project. A price tag tells only part of
+the story when the amount of food or the size of a package changes too. The
+question is how much more someone pays for the same quantity.
+
 A retail price integrity engine that compares package sizes and prices per unit.
 The project combines store-aware collection, traceable raw observations, package
 history and a local streaming stack. Forecasting and the flagship ML models are
