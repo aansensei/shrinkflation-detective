@@ -1,0 +1,3774 @@
+[
+  {
+    "productId": "0003077219935",
+    "upc": "0003077219935",
+    "productPageURI": "/p/febreze-air-mist-luxe-air-freshener-odor-fighting-room-spray-mountain-scent/0003077219935?cid=dis.api.tpi_products-api_20240521_b:all_c:p_t:shrinkflationdetecti",
+    "aisleLocations": [],
+    "brand": "Febreze",
+    "categories": [
+      "Natural & Organic"
+    ],
+    "countryOrigin": "UNITED STATES",
+    "description": "Febreze Air Mist Luxe Air Freshener Odor Fighting Room Spray Mountain Scent",
+    "receiptDescription": "FEBREZE AIR FRSHNR",
+    "restrictions": {},
+    "images": [
+      {
+        "perspective": "back",
+        "sizes": [
+          {
+            "size": "xlarge",
+            "url": "https://www.kroger.com/product/images/xlarge/back/0003077219935"
+          },
+          {
+            "size": "large",
+            "url": "https://www.kroger.com/product/images/large/back/0003077219935"
+          },
+          {
+            "size": "medium",
+            "url": "https://www.kroger.com/product/images/medium/back/0003077219935"
+          },
+          {
+            "size": "small",
+            "url": "https://www.kroger.com/product/images/small/back/0003077219935"
+          },
+          {
+            "size": "thumbnail",
+            "url": "https://www.kroger.com/product/images/thumbnail/back/0003077219935"
+          }
+        ]
+      },
+      {
+        "perspective": "right",
+        "sizes": [
+          {
+            "size": "xlarge",
+            "url": "https://www.kroger.com/product/images/xlarge/right/0003077219935"
+          },
+          {
+            "size": "large",
+            "url": "https://www.kroger.com/product/images/large/right/0003077219935"
+          },
+          {
+            "size": "medium",
+            "url": "https://www.kroger.com/product/images/medium/right/0003077219935"
+          },
+          {
+            "size": "small",
+            "url": "https://www.kroger.com/product/images/small/right/0003077219935"
+          },
+          {
+            "size": "thumbnail",
+            "url": "https://www.kroger.com/product/images/thumbnail/right/0003077219935"
+          }
+        ]
+      },
+      {
+        "perspective": "front",
+        "featured": true,
+        "sizes": [
+          {
+            "size": "xlarge",
+            "url": "https://www.kroger.com/product/images/xlarge/front/0003077219935"
+          },
+          {
+            "size": "large",
+            "url": "https://www.kroger.com/product/images/large/front/0003077219935"
+          },
+          {
+            "size": "medium",
+            "url": "https://www.kroger.com/product/images/medium/front/0003077219935"
+          },
+          {
+            "size": "small",
+            "url": "https://www.kroger.com/product/images/small/front/0003077219935"
+          },
+          {
+            "size": "thumbnail",
+            "url": "https://www.kroger.com/product/images/thumbnail/front/0003077219935"
+          }
+        ]
+      },
+      {
+        "perspective": "bottom",
+        "sizes": [
+          {
+            "size": "xlarge",
+            "url": "https://www.kroger.com/product/images/xlarge/bottom/0003077219935"
+          },
+          {
+            "size": "large",
+            "url": "https://www.kroger.com/product/images/large/bottom/0003077219935"
+          },
+          {
+            "size": "medium",
+            "url": "https://www.kroger.com/product/images/medium/bottom/0003077219935"
+          },
+          {
+            "size": "small",
+            "url": "https://www.kroger.com/product/images/small/bottom/0003077219935"
+          },
+          {
+            "size": "thumbnail",
+            "url": "https://www.kroger.com/product/images/thumbnail/bottom/0003077219935"
+          }
+        ]
+      },
+      {
+        "perspective": "top",
+        "sizes": [
+          {
+            "size": "xlarge",
+            "url": "https://www.kroger.com/product/images/xlarge/top/0003077219935"
+          },
+          {
+            "size": "large",
+            "url": "https://www.kroger.com/product/images/large/top/0003077219935"
+          },
+          {
+            "size": "medium",
+            "url": "https://www.kroger.com/product/images/medium/top/0003077219935"
+          },
+          {
+            "size": "small",
+            "url": "https://www.kroger.com/product/images/small/top/0003077219935"
+          },
+          {
+            "size": "thumbnail",
+            "url": "https://www.kroger.com/product/images/thumbnail/top/0003077219935"
+          }
+        ]
+      },
+      {
+        "perspective": "left",
+        "sizes": [
+          {
+            "size": "xlarge",
+            "url": "https://www.kroger.com/product/images/xlarge/left/0003077219935"
+          },
+          {
+            "size": "large",
+            "url": "https://www.kroger.com/product/images/large/left/0003077219935"
+          },
+          {
+            "size": "medium",
+            "url": "https://www.kroger.com/product/images/medium/left/0003077219935"
+          },
+          {
+            "size": "small",
+            "url": "https://www.kroger.com/product/images/small/left/0003077219935"
+          },
+          {
+            "size": "thumbnail",
+            "url": "https://www.kroger.com/product/images/thumbnail/left/0003077219935"
+          }
+        ]
+      }
+    ],
+    "items": [
+      {
+        "itemId": "0003077219935",
+        "favorite": false,
+        "fulfillment": {
+          "curbside": false,
+          "delivery": false,
+          "inStore": false,
+          "shipToHome": false
+        },
+        "size": "8.1 oz"
+      }
+    ],
+    "itemInformation": {
+      "depth": "2.32",
+      "height": "9.6",
+      "width": "2.48",
+      "grossWeight": "0.68 [lb_av]",
+      "netWeight": "0.68 [lb_av]"
+    },
+    "temperature": {
+      "indicator": "Ambient",
+      "heatSensitive": false
+    },
+    "ratingsAndReviews": {
+      "averageOverallRating": 4.81,
+      "totalReviewCount": 108
+    },
+    "nutritionInformation": null
+  },
+  {
+    "productId": "0003077219932",
+    "upc": "0003077219932",
+    "productPageURI": "/p/febreze-air-mist-luxe-air-freshener-odor-fighting-room-spray-rainforest-scent/0003077219932?cid=dis.api.tpi_products-api_20240521_b:all_c:p_t:shrinkflationdetecti",
+    "aisleLocations": [],
+    "brand": "Febreze",
+    "categories": [
+      "Natural & Organic"
+    ],
+    "countryOrigin": "UNITED STATES",
+    "description": "Febreze Air Mist Luxe Air Freshener Odor Fighting Room Spray Rainforest Scent",
+    "allergens": [
+      {
+        "levelOfContainmentName": "Free from",
+        "name": "Does Not Contain Declaration Obligatory Allergens"
+      }
+    ],
+    "allergensDescription": "Free from Does Not Contain Declaration Obligatory Allergens.",
+    "receiptDescription": "FEBREZE AIR MST RF",
+    "restrictions": {},
+    "images": [
+      {
+        "perspective": "right",
+        "sizes": [
+          {
+            "size": "xlarge",
+            "url": "https://www.kroger.com/product/images/xlarge/right/0003077219932"
+          },
+          {
+            "size": "large",
+            "url": "https://www.kroger.com/product/images/large/right/0003077219932"
+          },
+          {
+            "size": "medium",
+            "url": "https://www.kroger.com/product/images/medium/right/0003077219932"
+          },
+          {
+            "size": "small",
+            "url": "https://www.kroger.com/product/images/small/right/0003077219932"
+          },
+          {
+            "size": "thumbnail",
+            "url": "https://www.kroger.com/product/images/thumbnail/right/0003077219932"
+          }
+        ]
+      },
+      {
+        "perspective": "back",
+        "sizes": [
+          {
+            "size": "xlarge",
+            "url": "https://www.kroger.com/product/images/xlarge/back/0003077219932"
+          },
+          {
+            "size": "large",
+            "url": "https://www.kroger.com/product/images/large/back/0003077219932"
+          },
+          {
+            "size": "medium",
+            "url": "https://www.kroger.com/product/images/medium/back/0003077219932"
+          },
+          {
+            "size": "small",
+            "url": "https://www.kroger.com/product/images/small/back/0003077219932"
+          },
+          {
+            "size": "thumbnail",
+            "url": "https://www.kroger.com/product/images/thumbnail/back/0003077219932"
+          }
+        ]
+      },
+      {
+        "perspective": "front",
+        "featured": true,
+        "sizes": [
+          {
+            "size": "xlarge",
+            "url": "https://www.kroger.com/product/images/xlarge/front/0003077219932"
+          },
+          {
+            "size": "large",
+            "url": "https://www.kroger.com/product/images/large/front/0003077219932"
+          },
+          {
+            "size": "medium",
+            "url": "https://www.kroger.com/product/images/medium/front/0003077219932"
+          },
+          {
+            "size": "small",
+            "url": "https://www.kroger.com/product/images/small/front/0003077219932"
+          },
+          {
+            "size": "thumbnail",
+            "url": "https://www.kroger.com/product/images/thumbnail/front/0003077219932"
+          }
+        ]
+      },
+      {
+        "perspective": "bottom",
+        "sizes": [
+          {
+            "size": "xlarge",
+            "url": "https://www.kroger.com/product/images/xlarge/bottom/0003077219932"
+          },
+          {
+            "size": "large",
+            "url": "https://www.kroger.com/product/images/large/bottom/0003077219932"
+          },
+          {
+            "size": "medium",
+            "url": "https://www.kroger.com/product/images/medium/bottom/0003077219932"
+          },
+          {
+            "size": "small",
+            "url": "https://www.kroger.com/product/images/small/bottom/0003077219932"
+          },
+          {
+            "size": "thumbnail",
+            "url": "https://www.kroger.com/product/images/thumbnail/bottom/0003077219932"
+          }
+        ]
+      },
+      {
+        "perspective": "left",
+        "sizes": [
+          {
+            "size": "xlarge",
+            "url": "https://www.kroger.com/product/images/xlarge/left/0003077219932"
+          },
+          {
+            "size": "large",
+            "url": "https://www.kroger.com/product/images/large/left/0003077219932"
+          },
+          {
+            "size": "medium",
+            "url": "https://www.kroger.com/product/images/medium/left/0003077219932"
+          },
+          {
+            "size": "small",
+            "url": "https://www.kroger.com/product/images/small/left/0003077219932"
+          },
+          {
+            "size": "thumbnail",
+            "url": "https://www.kroger.com/product/images/thumbnail/left/0003077219932"
+          }
+        ]
+      },
+      {
+        "perspective": "top",
+        "sizes": [
+          {
+            "size": "xlarge",
+            "url": "https://www.kroger.com/product/images/xlarge/top/0003077219932"
+          },
+          {
+            "size": "large",
+            "url": "https://www.kroger.com/product/images/large/top/0003077219932"
+          },
+          {
+            "size": "medium",
+            "url": "https://www.kroger.com/product/images/medium/top/0003077219932"
+          },
+          {
+            "size": "small",
+            "url": "https://www.kroger.com/product/images/small/top/0003077219932"
+          },
+          {
+            "size": "thumbnail",
+            "url": "https://www.kroger.com/product/images/thumbnail/top/0003077219932"
+          }
+        ]
+      }
+    ],
+    "items": [
+      {
+        "itemId": "0003077219932",
+        "favorite": false,
+        "fulfillment": {
+          "curbside": false,
+          "delivery": false,
+          "inStore": false,
+          "shipToHome": false
+        },
+        "size": "8.1 oz"
+      }
+    ],
+    "itemInformation": {
+      "depth": "2.32",
+      "height": "9.6",
+      "width": "2.48",
+      "grossWeight": "0.68 [lb_av]",
+      "netWeight": "0.68 [lb_av]"
+    },
+    "temperature": {
+      "indicator": "Ambient",
+      "heatSensitive": false
+    },
+    "ratingsAndReviews": {
+      "averageOverallRating": 4.76,
+      "totalReviewCount": 113
+    },
+    "nutritionInformation": null
+  },
+  {
+    "productId": "0003077219930",
+    "upc": "0003077219930",
+    "productPageURI": "/p/febreze-air-mist-air-freshener-spray-odor-fighting-room-spray-downy-april-fresh-scent/0003077219930?cid=dis.api.tpi_products-api_20240521_b:all_c:p_t:shrinkflationdetecti",
+    "aisleLocations": [],
+    "brand": "Febreze",
+    "categories": [
+      "Natural & Organic"
+    ],
+    "countryOrigin": "UNITED STATES",
+    "description": "Febreze Air Mist Air Freshener Spray Odor Fighting Room Spray Downy April Fresh Scent",
+    "receiptDescription": "FEBREZE AIR EFFCTS",
+    "restrictions": {},
+    "warnings": "Caution: Contents under pressure. Read back panel carefully. Caution: Use only as directed. Keep out of reach of children and pets. Do not expose to heat or open flame or store at temperatures above 120 degrees F. Dispose of properly. Do not puncture or incinerate container. Do not spray towards face. If eye contact occurs, rinse well with water. If irritation persists, get medical attention. Do not store in vehicle, contents under pressure. As with other air care products, not for use around birds.",
+    "images": [
+      {
+        "perspective": "back",
+        "sizes": [
+          {
+            "size": "xlarge",
+            "url": "https://www.kroger.com/product/images/xlarge/back/0003077219930"
+          },
+          {
+            "size": "large",
+            "url": "https://www.kroger.com/product/images/large/back/0003077219930"
+          },
+          {
+            "size": "medium",
+            "url": "https://www.kroger.com/product/images/medium/back/0003077219930"
+          },
+          {
+            "size": "small",
+            "url": "https://www.kroger.com/product/images/small/back/0003077219930"
+          },
+          {
+            "size": "thumbnail",
+            "url": "https://www.kroger.com/product/images/thumbnail/back/0003077219930"
+          }
+        ]
+      },
+      {
+        "perspective": "right",
+        "sizes": [
+          {
+            "size": "xlarge",
+            "url": "https://www.kroger.com/product/images/xlarge/right/0003077219930"
+          },
+          {
+            "size": "large",
+            "url": "https://www.kroger.com/product/images/large/right/0003077219930"
+          },
+          {
+            "size": "medium",
+            "url": "https://www.kroger.com/product/images/medium/right/0003077219930"
+          },
+          {
+            "size": "small",
+            "url": "https://www.kroger.com/product/images/small/right/0003077219930"
+          },
+          {
+            "size": "thumbnail",
+            "url": "https://www.kroger.com/product/images/thumbnail/right/0003077219930"
+          }
+        ]
+      },
+      {
+        "perspective": "front",
+        "featured": true,
+        "sizes": [
+          {
+            "size": "xlarge",
+            "url": "https://www.kroger.com/product/images/xlarge/front/0003077219930"
+          },
+          {
+            "size": "large",
+            "url": "https://www.kroger.com/product/images/large/front/0003077219930"
+          },
+          {
+            "size": "medium",
+            "url": "https://www.kroger.com/product/images/medium/front/0003077219930"
+          },
+          {
+            "size": "small",
+            "url": "https://www.kroger.com/product/images/small/front/0003077219930"
+          },
+          {
+            "size": "thumbnail",
+            "url": "https://www.kroger.com/product/images/thumbnail/front/0003077219930"
+          }
+        ]
+      },
+      {
+        "perspective": "bottom",
+        "sizes": [
+          {
+            "size": "xlarge",
+            "url": "https://www.kroger.com/product/images/xlarge/bottom/0003077219930"
+          },
+          {
+            "size": "large",
+            "url": "https://www.kroger.com/product/images/large/bottom/0003077219930"
+          },
+          {
+            "size": "medium",
+            "url": "https://www.kroger.com/product/images/medium/bottom/0003077219930"
+          },
+          {
+            "size": "small",
+            "url": "https://www.kroger.com/product/images/small/bottom/0003077219930"
+          },
+          {
+            "size": "thumbnail",
+            "url": "https://www.kroger.com/product/images/thumbnail/bottom/0003077219930"
+          }
+        ]
+      },
+      {
+        "perspective": "left",
+        "sizes": [
+          {
+            "size": "xlarge",
+            "url": "https://www.kroger.com/product/images/xlarge/left/0003077219930"
+          },
+          {
+            "size": "large",
+            "url": "https://www.kroger.com/product/images/large/left/0003077219930"
+          },
+          {
+            "size": "medium",
+            "url": "https://www.kroger.com/product/images/medium/left/0003077219930"
+          },
+          {
+            "size": "small",
+            "url": "https://www.kroger.com/product/images/small/left/0003077219930"
+          },
+          {
+            "size": "thumbnail",
+            "url": "https://www.kroger.com/product/images/thumbnail/left/0003077219930"
+          }
+        ]
+      },
+      {
+        "perspective": "top",
+        "sizes": [
+          {
+            "size": "xlarge",
+            "url": "https://www.kroger.com/product/images/xlarge/top/0003077219930"
+          },
+          {
+            "size": "large",
+            "url": "https://www.kroger.com/product/images/large/top/0003077219930"
+          },
+          {
+            "size": "medium",
+            "url": "https://www.kroger.com/product/images/medium/top/0003077219930"
+          },
+          {
+            "size": "small",
+            "url": "https://www.kroger.com/product/images/small/top/0003077219930"
+          },
+          {
+            "size": "thumbnail",
+            "url": "https://www.kroger.com/product/images/thumbnail/top/0003077219930"
+          }
+        ]
+      }
+    ],
+    "items": [
+      {
+        "itemId": "0003077219930",
+        "favorite": false,
+        "fulfillment": {
+          "curbside": false,
+          "delivery": false,
+          "inStore": false,
+          "shipToHome": false
+        },
+        "size": "8.1 oz"
+      }
+    ],
+    "itemInformation": {
+      "depth": "2.32",
+      "height": "9.6",
+      "width": "2.48",
+      "grossWeight": "0.68 [lb_av]",
+      "netWeight": "0.68 [lb_av]"
+    },
+    "temperature": {
+      "indicator": "Ambient",
+      "heatSensitive": false
+    },
+    "ratingsAndReviews": {
+      "averageOverallRating": 4.84,
+      "totalReviewCount": 93
+    },
+    "nutritionInformation": null
+  },
+  {
+    "productId": "0001111002321",
+    "upc": "0001111002321",
+    "productPageURI": "/p/simple-truth-odor-eliminator-crystal-gel-jars-twin-pack/0001111002321?cid=dis.api.tpi_products-api_20240521_b:all_c:p_t:shrinkflationdetecti",
+    "aisleLocations": [],
+    "brand": "Simple Truth",
+    "categories": [
+      "Natural & Organic",
+      "Cleaning Products"
+    ],
+    "countryOrigin": "UNITED STATES",
+    "description": "Simple Truth\u00ae Odor Eliminator Crystal Gel Jars Twin Pack",
+    "allergens": [
+      {
+        "levelOfContainmentName": "Not intentionally nor inherently included",
+        "name": "Tree Nuts and Their Derivatives"
+      }
+    ],
+    "allergensDescription": "Not intentionally nor inherently included Tree Nuts and Their Derivatives.",
+    "receiptDescription": "ST ODR ELMNTR TWN",
+    "restrictions": {},
+    "warnings": "Caution: Keep out of reach of children and pets. See back panel for additional precautions. Caution: Use only as intended. Keep out of reach of children and pets.",
+    "images": [
+      {
+        "perspective": "front",
+        "featured": true,
+        "sizes": [
+          {
+            "size": "xlarge",
+            "url": "https://www.kroger.com/product/images/xlarge/front/0001111002321"
+          },
+          {
+            "size": "large",
+            "url": "https://www.kroger.com/product/images/large/front/0001111002321"
+          },
+          {
+            "size": "medium",
+            "url": "https://www.kroger.com/product/images/medium/front/0001111002321"
+          },
+          {
+            "size": "small",
+            "url": "https://www.kroger.com/product/images/small/front/0001111002321"
+          },
+          {
+            "size": "thumbnail",
+            "url": "https://www.kroger.com/product/images/thumbnail/front/0001111002321"
+          }
+        ]
+      },
+      {
+        "perspective": "back",
+        "sizes": [
+          {
+            "size": "xlarge",
+            "url": "https://www.kroger.com/product/images/xlarge/back/0001111002321"
+          },
+          {
+            "size": "large",
+            "url": "https://www.kroger.com/product/images/large/back/0001111002321"
+          },
+          {
+            "size": "medium",
+            "url": "https://www.kroger.com/product/images/medium/back/0001111002321"
+          },
+          {
+            "size": "small",
+            "url": "https://www.kroger.com/product/images/small/back/0001111002321"
+          },
+          {
+            "size": "thumbnail",
+            "url": "https://www.kroger.com/product/images/thumbnail/back/0001111002321"
+          }
+        ]
+      }
+    ],
+    "items": [
+      {
+        "itemId": "0001111002321",
+        "favorite": false,
+        "fulfillment": {
+          "curbside": false,
+          "delivery": false,
+          "inStore": false,
+          "shipToHome": false
+        },
+        "size": "2 ct / 10 oz"
+      }
+    ],
+    "itemInformation": {
+      "depth": "3.35",
+      "height": "3.65",
+      "width": "6.9",
+      "grossWeight": "1.5 [lb_av]",
+      "netWeight": "1.25 [lb_av]"
+    },
+    "temperature": {
+      "indicator": "Ambient",
+      "heatSensitive": true
+    },
+    "ratingsAndReviews": {
+      "averageOverallRating": 3.8,
+      "totalReviewCount": 5
+    },
+    "nutritionInformation": null
+  },
+  {
+    "productId": "0081052101000",
+    "upc": "0081052101000",
+    "productPageURI": "/p/st-jude-candle-company-wax-jar-candle-unscented-white/0081052101000?cid=dis.api.tpi_products-api_20240521_b:all_c:p_t:shrinkflationdetecti",
+    "aisleLocations": [],
+    "brand": "St. Jude Candle Company",
+    "categories": [
+      "Home Decor",
+      "International"
+    ],
+    "countryOrigin": "UNITED STATES",
+    "description": "St. Jude Candle Company Wax Jar Candle Unscented - White",
+    "allergens": [
+      {
+        "levelOfContainmentName": "May contain",
+        "name": "Does Not Contain Declaration Obligatory Allergens"
+      }
+    ],
+    "allergensDescription": "May contain Does Not Contain Declaration Obligatory Allergens.",
+    "receiptDescription": "ST JUDE CANDLE",
+    "restrictions": {},
+    "images": [
+      {
+        "perspective": "front",
+        "featured": true,
+        "sizes": [
+          {
+            "size": "xlarge",
+            "url": "https://www.kroger.com/product/images/xlarge/front/0081052101000"
+          },
+          {
+            "size": "large",
+            "url": "https://www.kroger.com/product/images/large/front/0081052101000"
+          },
+          {
+            "size": "medium",
+            "url": "https://www.kroger.com/product/images/medium/front/0081052101000"
+          },
+          {
+            "size": "small",
+            "url": "https://www.kroger.com/product/images/small/front/0081052101000"
+          },
+          {
+            "size": "thumbnail",
+            "url": "https://www.kroger.com/product/images/thumbnail/front/0081052101000"
+          }
+        ]
+      }
+    ],
+    "items": [
+      {
+        "itemId": "0081052101000",
+        "favorite": false,
+        "fulfillment": {
+          "curbside": false,
+          "delivery": false,
+          "inStore": false,
+          "shipToHome": false
+        },
+        "size": "16 oz"
+      }
+    ],
+    "itemInformation": {
+      "depth": "2.75",
+      "height": "8.2",
+      "width": "2.75",
+      "grossWeight": "1.1 [lb_av]",
+      "netWeight": "1.0 [lb_av]"
+    },
+    "temperature": {
+      "indicator": "Ambient",
+      "heatSensitive": false
+    },
+    "ratingsAndReviews": {
+      "averageOverallRating": 0,
+      "totalReviewCount": 0
+    },
+    "nutritionInformation": null
+  },
+  {
+    "productId": "0081052101401",
+    "upc": "0081052101401",
+    "productPageURI": "/p/st-jude-candle-company-virgin-de-guadalupe-scented-candle/0081052101401?cid=dis.api.tpi_products-api_20240521_b:all_c:p_t:shrinkflationdetecti",
+    "aisleLocations": [],
+    "brand": "St. Jude Candle Company",
+    "categories": [
+      "Home Decor",
+      "International"
+    ],
+    "countryOrigin": "UNITED STATES",
+    "description": "St. Jude Candle Company Virgin de Guadalupe Scented Candle",
+    "allergens": [
+      {
+        "levelOfContainmentName": "Free from",
+        "name": "Does Not Contain Declaration Obligatory Allergens"
+      }
+    ],
+    "allergensDescription": "Free from Does Not Contain Declaration Obligatory Allergens.",
+    "nonGmoClaimName": "NO NON-GMO CLAIM",
+    "organicClaimName": "NO",
+    "receiptDescription": "STJUDE CNDL",
+    "restrictions": {},
+    "images": [
+      {
+        "perspective": "front",
+        "featured": true,
+        "sizes": [
+          {
+            "size": "xlarge",
+            "url": "https://www.kroger.com/product/images/xlarge/front/0081052101401"
+          },
+          {
+            "size": "large",
+            "url": "https://www.kroger.com/product/images/large/front/0081052101401"
+          },
+          {
+            "size": "medium",
+            "url": "https://www.kroger.com/product/images/medium/front/0081052101401"
+          },
+          {
+            "size": "small",
+            "url": "https://www.kroger.com/product/images/small/front/0081052101401"
+          },
+          {
+            "size": "thumbnail",
+            "url": "https://www.kroger.com/product/images/thumbnail/front/0081052101401"
+          }
+        ]
+      }
+    ],
+    "items": [
+      {
+        "itemId": "0081052101401",
+        "favorite": false,
+        "fulfillment": {
+          "curbside": false,
+          "delivery": false,
+          "inStore": false,
+          "shipToHome": false
+        },
+        "size": "1 ct"
+      }
+    ],
+    "itemInformation": {
+      "depth": "2.25",
+      "height": "7.94",
+      "width": "2.25",
+      "grossWeight": "1.3 [lb_av]",
+      "netWeight": "1.0 [lb_av]"
+    },
+    "temperature": {
+      "indicator": "Ambient",
+      "heatSensitive": false
+    },
+    "ratingsAndReviews": {
+      "averageOverallRating": 5,
+      "totalReviewCount": 1
+    },
+    "nutritionInformation": null
+  },
+  {
+    "productId": "0081052101202",
+    "upc": "0081052101202",
+    "productPageURI": "/p/st-jude-candle-company-glass-jar-green/0081052101202?cid=dis.api.tpi_products-api_20240521_b:all_c:p_t:shrinkflationdetecti",
+    "aisleLocations": [],
+    "brand": "St. Jude Candle Company",
+    "categories": [
+      "Home Decor",
+      "International"
+    ],
+    "countryOrigin": "UNITED STATES",
+    "description": "St. Jude Candle Company Glass Jar - Green",
+    "allergens": [
+      {
+        "levelOfContainmentName": "May contain",
+        "name": "Does Not Contain Declaration Obligatory Allergens"
+      }
+    ],
+    "allergensDescription": "May contain Does Not Contain Declaration Obligatory Allergens.",
+    "organicClaimName": "NO",
+    "receiptDescription": "STJUDE CNDL",
+    "restrictions": {},
+    "images": [
+      {
+        "perspective": "front",
+        "featured": true,
+        "sizes": [
+          {
+            "size": "xlarge",
+            "url": "https://www.kroger.com/product/images/xlarge/front/0081052101202"
+          },
+          {
+            "size": "large",
+            "url": "https://www.kroger.com/product/images/large/front/0081052101202"
+          },
+          {
+            "size": "medium",
+            "url": "https://www.kroger.com/product/images/medium/front/0081052101202"
+          },
+          {
+            "size": "small",
+            "url": "https://www.kroger.com/product/images/small/front/0081052101202"
+          },
+          {
+            "size": "thumbnail",
+            "url": "https://www.kroger.com/product/images/thumbnail/front/0081052101202"
+          }
+        ]
+      }
+    ],
+    "items": [
+      {
+        "itemId": "0081052101202",
+        "favorite": false,
+        "fulfillment": {
+          "curbside": false,
+          "delivery": false,
+          "inStore": false,
+          "shipToHome": false
+        },
+        "size": "8 in"
+      }
+    ],
+    "itemInformation": {
+      "depth": "2.25",
+      "height": "7.94",
+      "width": "2.25",
+      "grossWeight": "1.3 [lb_av]",
+      "netWeight": "1.0 [lb_av]"
+    },
+    "temperature": {
+      "indicator": "Ambient",
+      "heatSensitive": false
+    },
+    "ratingsAndReviews": {
+      "averageOverallRating": 5,
+      "totalReviewCount": 1
+    },
+    "nutritionInformation": null
+  },
+  {
+    "productId": "0001111011687",
+    "upc": "0001111011687",
+    "productPageURI": "/p/kroger-celebration-plastic-forks/0001111011687?cid=dis.api.tpi_products-api_20240521_b:all_c:p_t:shrinkflationdetecti",
+    "aisleLocations": [],
+    "brand": "Kroger",
+    "categories": [
+      "Natural & Organic"
+    ],
+    "countryOrigin": "CHINA",
+    "description": "Kroger\u00ae Celebration Plastic Forks",
+    "allergens": [
+      {
+        "levelOfContainmentName": "Free from",
+        "name": "Does Not Contain Declaration Obligatory Allergens"
+      }
+    ],
+    "allergensDescription": "Free from Does Not Contain Declaration Obligatory Allergens.",
+    "receiptDescription": "KRO CLEAR FORKS",
+    "restrictions": {},
+    "images": [
+      {
+        "perspective": "right",
+        "sizes": [
+          {
+            "size": "xlarge",
+            "url": "https://www.kroger.com/product/images/xlarge/right/0001111011687"
+          },
+          {
+            "size": "large",
+            "url": "https://www.kroger.com/product/images/large/right/0001111011687"
+          },
+          {
+            "size": "medium",
+            "url": "https://www.kroger.com/product/images/medium/right/0001111011687"
+          },
+          {
+            "size": "small",
+            "url": "https://www.kroger.com/product/images/small/right/0001111011687"
+          },
+          {
+            "size": "thumbnail",
+            "url": "https://www.kroger.com/product/images/thumbnail/right/0001111011687"
+          }
+        ]
+      },
+      {
+        "perspective": "back",
+        "sizes": [
+          {
+            "size": "xlarge",
+            "url": "https://www.kroger.com/product/images/xlarge/back/0001111011687"
+          },
+          {
+            "size": "large",
+            "url": "https://www.kroger.com/product/images/large/back/0001111011687"
+          },
+          {
+            "size": "medium",
+            "url": "https://www.kroger.com/product/images/medium/back/0001111011687"
+          },
+          {
+            "size": "small",
+            "url": "https://www.kroger.com/product/images/small/back/0001111011687"
+          },
+          {
+            "size": "thumbnail",
+            "url": "https://www.kroger.com/product/images/thumbnail/back/0001111011687"
+          }
+        ]
+      },
+      {
+        "perspective": "front",
+        "featured": true,
+        "sizes": [
+          {
+            "size": "xlarge",
+            "url": "https://www.kroger.com/product/images/xlarge/front/0001111011687"
+          },
+          {
+            "size": "large",
+            "url": "https://www.kroger.com/product/images/large/front/0001111011687"
+          },
+          {
+            "size": "medium",
+            "url": "https://www.kroger.com/product/images/medium/front/0001111011687"
+          },
+          {
+            "size": "small",
+            "url": "https://www.kroger.com/product/images/small/front/0001111011687"
+          },
+          {
+            "size": "thumbnail",
+            "url": "https://www.kroger.com/product/images/thumbnail/front/0001111011687"
+          }
+        ]
+      },
+      {
+        "perspective": "left",
+        "sizes": [
+          {
+            "size": "xlarge",
+            "url": "https://www.kroger.com/product/images/xlarge/left/0001111011687"
+          },
+          {
+            "size": "large",
+            "url": "https://www.kroger.com/product/images/large/left/0001111011687"
+          },
+          {
+            "size": "medium",
+            "url": "https://www.kroger.com/product/images/medium/left/0001111011687"
+          },
+          {
+            "size": "small",
+            "url": "https://www.kroger.com/product/images/small/left/0001111011687"
+          },
+          {
+            "size": "thumbnail",
+            "url": "https://www.kroger.com/product/images/thumbnail/left/0001111011687"
+          }
+        ]
+      }
+    ],
+    "items": [
+      {
+        "itemId": "0001111011687",
+        "favorite": false,
+        "fulfillment": {
+          "curbside": false,
+          "delivery": false,
+          "inStore": false,
+          "shipToHome": false
+        },
+        "size": "48 ct"
+      }
+    ],
+    "itemInformation": {
+      "depth": "7.78",
+      "height": "1.7",
+      "width": "5.0",
+      "grossWeight": "0.45 [lb_av]",
+      "netWeight": "0.36 [lb_av]"
+    },
+    "temperature": {
+      "indicator": "Ambient",
+      "heatSensitive": false
+    },
+    "ratingsAndReviews": {
+      "averageOverallRating": 3.5,
+      "totalReviewCount": 2
+    },
+    "nutritionInformation": null
+  },
+  {
+    "productId": "0080812412507",
+    "upc": "0080812412507",
+    "productPageURI": "/p/mrs-meyer-s-clean-day-plug-in-scented-oil-diffuser/0080812412507?cid=dis.api.tpi_products-api_20240521_b:all_c:p_t:shrinkflationdetecti",
+    "aisleLocations": [],
+    "brand": "Mrs. Meyer's Clean Day",
+    "categories": [
+      "Cleaning Products",
+      "Natural & Organic"
+    ],
+    "countryOrigin": "UNITED STATES",
+    "description": "Mrs. Meyer's Clean Day\u00ae Plug-In Scented Oil Diffuser",
+    "receiptDescription": "MRS MEYERS P",
+    "restrictions": {},
+    "images": [
+      {
+        "perspective": "front",
+        "featured": true,
+        "sizes": [
+          {
+            "size": "xlarge",
+            "url": "https://www.kroger.com/product/images/xlarge/front/0080812412507"
+          },
+          {
+            "size": "large",
+            "url": "https://www.kroger.com/product/images/large/front/0080812412507"
+          },
+          {
+            "size": "medium",
+            "url": "https://www.kroger.com/product/images/medium/front/0080812412507"
+          },
+          {
+            "size": "small",
+            "url": "https://www.kroger.com/product/images/small/front/0080812412507"
+          },
+          {
+            "size": "thumbnail",
+            "url": "https://www.kroger.com/product/images/thumbnail/front/0080812412507"
+          }
+        ]
+      },
+      {
+        "perspective": "back",
+        "sizes": [
+          {
+            "size": "xlarge",
+            "url": "https://www.kroger.com/product/images/xlarge/back/0080812412507"
+          },
+          {
+            "size": "large",
+            "url": "https://www.kroger.com/product/images/large/back/0080812412507"
+          },
+          {
+            "size": "medium",
+            "url": "https://www.kroger.com/product/images/medium/back/0080812412507"
+          },
+          {
+            "size": "small",
+            "url": "https://www.kroger.com/product/images/small/back/0080812412507"
+          },
+          {
+            "size": "thumbnail",
+            "url": "https://www.kroger.com/product/images/thumbnail/back/0080812412507"
+          }
+        ]
+      }
+    ],
+    "items": [
+      {
+        "itemId": "0080812412507",
+        "favorite": false,
+        "fulfillment": {
+          "curbside": false,
+          "delivery": false,
+          "inStore": false,
+          "shipToHome": false
+        },
+        "size": "1 ct"
+      }
+    ],
+    "itemInformation": {
+      "depth": "2.12",
+      "height": "6.25",
+      "width": "4.75",
+      "grossWeight": "0.25 [lb_av]",
+      "netWeight": "0.25 [lb_av]"
+    },
+    "temperature": {
+      "indicator": "Ambient",
+      "heatSensitive": false
+    },
+    "ratingsAndReviews": {
+      "averageOverallRating": 4.63,
+      "totalReviewCount": 19
+    },
+    "nutritionInformation": null
+  },
+  {
+    "productId": "0080812412509",
+    "upc": "0080812412509",
+    "productPageURI": "/p/mrs-meyer-s-clean-day-premium-rain-water-scented-oil-diffuser-kit/0080812412509?cid=dis.api.tpi_products-api_20240521_b:all_c:p_t:shrinkflationdetecti",
+    "aisleLocations": [],
+    "brand": "Mrs. Meyer's Clean Day",
+    "categories": [
+      "Cleaning Products",
+      "Natural & Organic"
+    ],
+    "countryOrigin": "CHINA",
+    "description": "Mrs. Meyer's\u00ae Clean Day Premium Rain Water Scented Oil Diffuser Kit",
+    "receiptDescription": "MRS. MEYERS",
+    "restrictions": {},
+    "warnings": "Caution: Eye irritant. Read back panel carefully. Caution: Eye Irritant: Contains fragrance oils. Avoid contact with eyes. Safety and Use Instructions: See insert for instructions pertaining to the risk of fire. Electric shock or Injury, please read before using and save safety instructions. Warning: When using electrical appliances, basic precautions should always be followed including the following to reduce risk of injury. Close supervision is necessary when a product is used near children. Do not put fingers or hands into product. Do not use if glass is chipped or cracked, please see all additional Ul Information Inside, for safe use, plug only into properly functioning 120-Volt Wall outlets, if using a GFCI Outlet, test on a regular basis. Do not use with extension cords. Multi-Plugs or 3-Prong Adapters. Do not immerse in water.\nFirst Aid: Eyes: Immediately rinse with plenty of water for at least 15 minutes. If irritation persists, get medical attention. If Swallowed: Do not induce vomiting. Call a physician or Poison Control Center immediately. Keep out of reach of children and pets. Do not use in small confined pet areas without adequate ventilation.",
+    "images": [
+      {
+        "perspective": "front",
+        "featured": true,
+        "sizes": [
+          {
+            "size": "xlarge",
+            "url": "https://www.kroger.com/product/images/xlarge/front/0080812412509"
+          },
+          {
+            "size": "large",
+            "url": "https://www.kroger.com/product/images/large/front/0080812412509"
+          },
+          {
+            "size": "medium",
+            "url": "https://www.kroger.com/product/images/medium/front/0080812412509"
+          },
+          {
+            "size": "small",
+            "url": "https://www.kroger.com/product/images/small/front/0080812412509"
+          },
+          {
+            "size": "thumbnail",
+            "url": "https://www.kroger.com/product/images/thumbnail/front/0080812412509"
+          }
+        ]
+      }
+    ],
+    "items": [
+      {
+        "itemId": "0080812412509",
+        "favorite": false,
+        "fulfillment": {
+          "curbside": false,
+          "delivery": false,
+          "inStore": false,
+          "shipToHome": false
+        },
+        "size": "1 ct"
+      }
+    ],
+    "itemInformation": {
+      "depth": "2.12",
+      "height": "6.25",
+      "width": "5.93",
+      "grossWeight": "0.43 [lb_av]",
+      "netWeight": "0.43 [lb_av]"
+    },
+    "temperature": {
+      "indicator": "Ambient",
+      "heatSensitive": false
+    },
+    "ratingsAndReviews": {
+      "averageOverallRating": 4.74,
+      "totalReviewCount": 78
+    },
+    "nutritionInformation": null
+  },
+  {
+    "productId": "0080812412103",
+    "upc": "0080812412103",
+    "productPageURI": "/p/mrs-meyer-s-clean-day-lemon-verbena-dish-soap/0080812412103?cid=dis.api.tpi_products-api_20240521_b:all_c:p_t:shrinkflationdetecti",
+    "aisleLocations": [],
+    "brand": "Mrs. Meyer's Clean Day",
+    "categories": [
+      "Natural & Organic",
+      "Cleaning Products"
+    ],
+    "countryOrigin": "UNITED STATES",
+    "description": "Mrs. Meyer's Clean Day \u00ae Lemon Verbena Dish Soap",
+    "manufacturerDeclarations": [
+      "Cruelty Free"
+    ],
+    "allergens": [
+      {
+        "levelOfContainmentName": "Free from",
+        "name": "Does Not Contain Declaration Obligatory Allergens"
+      }
+    ],
+    "allergensDescription": "Free from Does Not Contain Declaration Obligatory Allergens.",
+    "organicClaimName": "NO",
+    "receiptDescription": "MMYR DISH SOAP",
+    "restrictions": {},
+    "warnings": "Keep out of reach of children and pets.",
+    "images": [
+      {
+        "perspective": "front",
+        "featured": true,
+        "sizes": [
+          {
+            "size": "xlarge",
+            "url": "https://www.kroger.com/product/images/xlarge/front/0080812412103"
+          },
+          {
+            "size": "large",
+            "url": "https://www.kroger.com/product/images/large/front/0080812412103"
+          },
+          {
+            "size": "medium",
+            "url": "https://www.kroger.com/product/images/medium/front/0080812412103"
+          },
+          {
+            "size": "small",
+            "url": "https://www.kroger.com/product/images/small/front/0080812412103"
+          },
+          {
+            "size": "thumbnail",
+            "url": "https://www.kroger.com/product/images/thumbnail/front/0080812412103"
+          }
+        ]
+      },
+      {
+        "perspective": "back",
+        "sizes": [
+          {
+            "size": "xlarge",
+            "url": "https://www.kroger.com/product/images/xlarge/back/0080812412103"
+          },
+          {
+            "size": "large",
+            "url": "https://www.kroger.com/product/images/large/back/0080812412103"
+          },
+          {
+            "size": "medium",
+            "url": "https://www.kroger.com/product/images/medium/back/0080812412103"
+          },
+          {
+            "size": "small",
+            "url": "https://www.kroger.com/product/images/small/back/0080812412103"
+          },
+          {
+            "size": "thumbnail",
+            "url": "https://www.kroger.com/product/images/thumbnail/back/0080812412103"
+          }
+        ]
+      }
+    ],
+    "items": [
+      {
+        "itemId": "0080812412103",
+        "favorite": false,
+        "fulfillment": {
+          "curbside": false,
+          "delivery": false,
+          "inStore": false,
+          "shipToHome": false
+        },
+        "size": "16 fl oz"
+      }
+    ],
+    "itemInformation": {
+      "depth": "2.41",
+      "height": "8.58",
+      "width": "2.41",
+      "grossWeight": "1.15 [lb_av]",
+      "netWeight": "1.15 [lb_av]"
+    },
+    "temperature": {
+      "indicator": "Ambient",
+      "heatSensitive": false
+    },
+    "ratingsAndReviews": {
+      "averageOverallRating": 4.36,
+      "totalReviewCount": 190
+    },
+    "nutritionInformation": null
+  },
+  {
+    "productId": "0003077219938",
+    "upc": "0003077219938",
+    "productPageURI": "/p/febreze-air-mist-air-freshener-spray-odor-fighting-room-spray-linen-sky-scent/0003077219938?cid=dis.api.tpi_products-api_20240521_b:all_c:p_t:shrinkflationdetecti",
+    "aisleLocations": [],
+    "brand": "Febreze",
+    "categories": [
+      "Natural & Organic"
+    ],
+    "countryOrigin": "UNITED STATES",
+    "description": "Febreze Air Mist Air Freshener Spray Odor Fighting Room Spray Linen & Sky Scent",
+    "allergens": [
+      {
+        "levelOfContainmentName": "Free from",
+        "name": "Does Not Contain Declaration Obligatory Allergens"
+      }
+    ],
+    "allergensDescription": "Free from Does Not Contain Declaration Obligatory Allergens.",
+    "receiptDescription": "FBRZ AIR EFFECT",
+    "restrictions": {},
+    "warnings": "Caution: Contents under pressure. Read back panel carefully. Do not store in vehicle, contents under pressure. Caution: Use only as directed. Keep out of reach of children and pets. Do not expose to heat or open flame or store at temperatures above 120 degrees F. Do not puncture or incinerate container. Do not spray towards face. If eye contact occurs, rinse well with water. If irritation persists, get medical attention. As with other air care products, not for use around birds.",
+    "images": [
+      {
+        "perspective": "back",
+        "sizes": [
+          {
+            "size": "xlarge",
+            "url": "https://www.kroger.com/product/images/xlarge/back/0003077219938"
+          },
+          {
+            "size": "large",
+            "url": "https://www.kroger.com/product/images/large/back/0003077219938"
+          },
+          {
+            "size": "medium",
+            "url": "https://www.kroger.com/product/images/medium/back/0003077219938"
+          },
+          {
+            "size": "small",
+            "url": "https://www.kroger.com/product/images/small/back/0003077219938"
+          },
+          {
+            "size": "thumbnail",
+            "url": "https://www.kroger.com/product/images/thumbnail/back/0003077219938"
+          }
+        ]
+      },
+      {
+        "perspective": "right",
+        "sizes": [
+          {
+            "size": "xlarge",
+            "url": "https://www.kroger.com/product/images/xlarge/right/0003077219938"
+          },
+          {
+            "size": "large",
+            "url": "https://www.kroger.com/product/images/large/right/0003077219938"
+          },
+          {
+            "size": "medium",
+            "url": "https://www.kroger.com/product/images/medium/right/0003077219938"
+          },
+          {
+            "size": "small",
+            "url": "https://www.kroger.com/product/images/small/right/0003077219938"
+          },
+          {
+            "size": "thumbnail",
+            "url": "https://www.kroger.com/product/images/thumbnail/right/0003077219938"
+          }
+        ]
+      },
+      {
+        "perspective": "front",
+        "featured": true,
+        "sizes": [
+          {
+            "size": "xlarge",
+            "url": "https://www.kroger.com/product/images/xlarge/front/0003077219938"
+          },
+          {
+            "size": "large",
+            "url": "https://www.kroger.com/product/images/large/front/0003077219938"
+          },
+          {
+            "size": "medium",
+            "url": "https://www.kroger.com/product/images/medium/front/0003077219938"
+          },
+          {
+            "size": "small",
+            "url": "https://www.kroger.com/product/images/small/front/0003077219938"
+          },
+          {
+            "size": "thumbnail",
+            "url": "https://www.kroger.com/product/images/thumbnail/front/0003077219938"
+          }
+        ]
+      },
+      {
+        "perspective": "bottom",
+        "sizes": [
+          {
+            "size": "xlarge",
+            "url": "https://www.kroger.com/product/images/xlarge/bottom/0003077219938"
+          },
+          {
+            "size": "large",
+            "url": "https://www.kroger.com/product/images/large/bottom/0003077219938"
+          },
+          {
+            "size": "medium",
+            "url": "https://www.kroger.com/product/images/medium/bottom/0003077219938"
+          },
+          {
+            "size": "small",
+            "url": "https://www.kroger.com/product/images/small/bottom/0003077219938"
+          },
+          {
+            "size": "thumbnail",
+            "url": "https://www.kroger.com/product/images/thumbnail/bottom/0003077219938"
+          }
+        ]
+      },
+      {
+        "perspective": "left",
+        "sizes": [
+          {
+            "size": "xlarge",
+            "url": "https://www.kroger.com/product/images/xlarge/left/0003077219938"
+          },
+          {
+            "size": "large",
+            "url": "https://www.kroger.com/product/images/large/left/0003077219938"
+          },
+          {
+            "size": "medium",
+            "url": "https://www.kroger.com/product/images/medium/left/0003077219938"
+          },
+          {
+            "size": "small",
+            "url": "https://www.kroger.com/product/images/small/left/0003077219938"
+          },
+          {
+            "size": "thumbnail",
+            "url": "https://www.kroger.com/product/images/thumbnail/left/0003077219938"
+          }
+        ]
+      },
+      {
+        "perspective": "top",
+        "sizes": [
+          {
+            "size": "xlarge",
+            "url": "https://www.kroger.com/product/images/xlarge/top/0003077219938"
+          },
+          {
+            "size": "large",
+            "url": "https://www.kroger.com/product/images/large/top/0003077219938"
+          },
+          {
+            "size": "medium",
+            "url": "https://www.kroger.com/product/images/medium/top/0003077219938"
+          },
+          {
+            "size": "small",
+            "url": "https://www.kroger.com/product/images/small/top/0003077219938"
+          },
+          {
+            "size": "thumbnail",
+            "url": "https://www.kroger.com/product/images/thumbnail/top/0003077219938"
+          }
+        ]
+      }
+    ],
+    "items": [
+      {
+        "itemId": "0003077219938",
+        "favorite": false,
+        "fulfillment": {
+          "curbside": false,
+          "delivery": false,
+          "inStore": false,
+          "shipToHome": false
+        },
+        "size": "8.1 oz"
+      }
+    ],
+    "itemInformation": {
+      "depth": "2.32",
+      "height": "9.6",
+      "width": "2.48",
+      "grossWeight": "0.68 [lb_av]",
+      "netWeight": "0.68 [lb_av]"
+    },
+    "temperature": {
+      "indicator": "Ambient",
+      "heatSensitive": false
+    },
+    "ratingsAndReviews": {
+      "averageOverallRating": 4.79,
+      "totalReviewCount": 294
+    },
+    "nutritionInformation": null
+  },
+  {
+    "productId": "0080812412065",
+    "upc": "0080812412065",
+    "productPageURI": "/p/mrs-meyer-s-clean-day-multi-surface-cleaner-clementine/0080812412065?cid=dis.api.tpi_products-api_20240521_b:all_c:p_t:shrinkflationdetecti",
+    "aisleLocations": [],
+    "brand": "Mrs. Meyer's Clean Day",
+    "categories": [
+      "Cleaning Products",
+      "Natural & Organic"
+    ],
+    "countryOrigin": "UNITED STATES",
+    "description": "Mrs. Meyer's Clean Day Multi Surface Cleaner, Clementine",
+    "receiptDescription": "MMYR MLT SRF CLNR",
+    "restrictions": {},
+    "images": [
+      {
+        "perspective": "front",
+        "featured": true,
+        "sizes": [
+          {
+            "size": "xlarge",
+            "url": "https://www.kroger.com/product/images/xlarge/front/0080812412065"
+          },
+          {
+            "size": "large",
+            "url": "https://www.kroger.com/product/images/large/front/0080812412065"
+          },
+          {
+            "size": "medium",
+            "url": "https://www.kroger.com/product/images/medium/front/0080812412065"
+          },
+          {
+            "size": "small",
+            "url": "https://www.kroger.com/product/images/small/front/0080812412065"
+          },
+          {
+            "size": "thumbnail",
+            "url": "https://www.kroger.com/product/images/thumbnail/front/0080812412065"
+          }
+        ]
+      }
+    ],
+    "items": [
+      {
+        "itemId": "0080812412065",
+        "favorite": false,
+        "fulfillment": {
+          "curbside": false,
+          "delivery": false,
+          "inStore": false,
+          "shipToHome": false
+        },
+        "size": "16 fl oz"
+      }
+    ],
+    "itemInformation": {
+      "depth": "2.75",
+      "height": "9.7",
+      "width": "3.35",
+      "grossWeight": "1.18 [lb_av]",
+      "netWeight": "1.18 [lb_av]"
+    },
+    "temperature": {
+      "indicator": "Ambient",
+      "heatSensitive": false
+    },
+    "ratingsAndReviews": {
+      "averageOverallRating": 4.96,
+      "totalReviewCount": 24
+    },
+    "nutritionInformation": null
+  },
+  {
+    "productId": "0003077219925",
+    "upc": "0003077219925",
+    "productPageURI": "/p/febreze-air-mist-air-freshener-odor-fighting-room-spray-unstopables-fresh-scent/0003077219925?cid=dis.api.tpi_products-api_20240521_b:all_c:p_t:shrinkflationdetecti",
+    "aisleLocations": [],
+    "brand": "Febreze",
+    "categories": [
+      "Natural & Organic"
+    ],
+    "countryOrigin": "UNITED STATES",
+    "description": "Febreze Air Mist Air Freshener Odor Fighting Room Spray Unstopables Fresh Scent",
+    "allergens": [
+      {
+        "levelOfContainmentName": "Free from",
+        "name": "Does Not Contain Declaration Obligatory Allergens"
+      }
+    ],
+    "allergensDescription": "Free from Does Not Contain Declaration Obligatory Allergens.",
+    "receiptDescription": "UNSTPBL AEROSOL",
+    "restrictions": {},
+    "images": [
+      {
+        "perspective": "back",
+        "sizes": [
+          {
+            "size": "xlarge",
+            "url": "https://www.kroger.com/product/images/xlarge/back/0003077219925"
+          },
+          {
+            "size": "large",
+            "url": "https://www.kroger.com/product/images/large/back/0003077219925"
+          },
+          {
+            "size": "medium",
+            "url": "https://www.kroger.com/product/images/medium/back/0003077219925"
+          },
+          {
+            "size": "small",
+            "url": "https://www.kroger.com/product/images/small/back/0003077219925"
+          },
+          {
+            "size": "thumbnail",
+            "url": "https://www.kroger.com/product/images/thumbnail/back/0003077219925"
+          }
+        ]
+      },
+      {
+        "perspective": "front",
+        "featured": true,
+        "sizes": [
+          {
+            "size": "xlarge",
+            "url": "https://www.kroger.com/product/images/xlarge/front/0003077219925"
+          },
+          {
+            "size": "large",
+            "url": "https://www.kroger.com/product/images/large/front/0003077219925"
+          },
+          {
+            "size": "medium",
+            "url": "https://www.kroger.com/product/images/medium/front/0003077219925"
+          },
+          {
+            "size": "small",
+            "url": "https://www.kroger.com/product/images/small/front/0003077219925"
+          },
+          {
+            "size": "thumbnail",
+            "url": "https://www.kroger.com/product/images/thumbnail/front/0003077219925"
+          }
+        ]
+      },
+      {
+        "perspective": "right",
+        "sizes": [
+          {
+            "size": "xlarge",
+            "url": "https://www.kroger.com/product/images/xlarge/right/0003077219925"
+          },
+          {
+            "size": "large",
+            "url": "https://www.kroger.com/product/images/large/right/0003077219925"
+          },
+          {
+            "size": "medium",
+            "url": "https://www.kroger.com/product/images/medium/right/0003077219925"
+          },
+          {
+            "size": "small",
+            "url": "https://www.kroger.com/product/images/small/right/0003077219925"
+          },
+          {
+            "size": "thumbnail",
+            "url": "https://www.kroger.com/product/images/thumbnail/right/0003077219925"
+          }
+        ]
+      },
+      {
+        "perspective": "bottom",
+        "sizes": [
+          {
+            "size": "xlarge",
+            "url": "https://www.kroger.com/product/images/xlarge/bottom/0003077219925"
+          },
+          {
+            "size": "large",
+            "url": "https://www.kroger.com/product/images/large/bottom/0003077219925"
+          },
+          {
+            "size": "medium",
+            "url": "https://www.kroger.com/product/images/medium/bottom/0003077219925"
+          },
+          {
+            "size": "small",
+            "url": "https://www.kroger.com/product/images/small/bottom/0003077219925"
+          },
+          {
+            "size": "thumbnail",
+            "url": "https://www.kroger.com/product/images/thumbnail/bottom/0003077219925"
+          }
+        ]
+      },
+      {
+        "perspective": "top",
+        "sizes": [
+          {
+            "size": "xlarge",
+            "url": "https://www.kroger.com/product/images/xlarge/top/0003077219925"
+          },
+          {
+            "size": "large",
+            "url": "https://www.kroger.com/product/images/large/top/0003077219925"
+          },
+          {
+            "size": "medium",
+            "url": "https://www.kroger.com/product/images/medium/top/0003077219925"
+          },
+          {
+            "size": "small",
+            "url": "https://www.kroger.com/product/images/small/top/0003077219925"
+          },
+          {
+            "size": "thumbnail",
+            "url": "https://www.kroger.com/product/images/thumbnail/top/0003077219925"
+          }
+        ]
+      },
+      {
+        "perspective": "left",
+        "sizes": [
+          {
+            "size": "xlarge",
+            "url": "https://www.kroger.com/product/images/xlarge/left/0003077219925"
+          },
+          {
+            "size": "large",
+            "url": "https://www.kroger.com/product/images/large/left/0003077219925"
+          },
+          {
+            "size": "medium",
+            "url": "https://www.kroger.com/product/images/medium/left/0003077219925"
+          },
+          {
+            "size": "small",
+            "url": "https://www.kroger.com/product/images/small/left/0003077219925"
+          },
+          {
+            "size": "thumbnail",
+            "url": "https://www.kroger.com/product/images/thumbnail/left/0003077219925"
+          }
+        ]
+      }
+    ],
+    "items": [
+      {
+        "itemId": "0003077219925",
+        "favorite": false,
+        "fulfillment": {
+          "curbside": false,
+          "delivery": false,
+          "inStore": false,
+          "shipToHome": false
+        },
+        "size": "8.1 oz"
+      }
+    ],
+    "itemInformation": {
+      "depth": "2.32",
+      "height": "9.6",
+      "width": "2.48",
+      "grossWeight": "0.68 [lb_av]",
+      "netWeight": "0.68 [lb_av]"
+    },
+    "temperature": {
+      "indicator": "Ambient",
+      "heatSensitive": false
+    },
+    "ratingsAndReviews": {
+      "averageOverallRating": 4.71,
+      "totalReviewCount": 108
+    },
+    "nutritionInformation": null
+  },
+  {
+    "productId": "0074917409891",
+    "upc": "0074917409891",
+    "productPageURI": "/p/ecos-lavender-plant-powered-liquid-laundry-detergent/0074917409891?cid=dis.api.tpi_products-api_20240521_b:all_c:p_t:shrinkflationdetecti",
+    "aisleLocations": [],
+    "brand": "ECOS",
+    "categories": [
+      "Cleaning Products",
+      "Natural & Organic"
+    ],
+    "countryOrigin": "UNITED STATES",
+    "description": "Ecos\u00ae Lavender Plant Powered Liquid Laundry Detergent",
+    "manufacturerDeclarations": [
+      "Vegan",
+      "Cruelty Free"
+    ],
+    "allergens": [
+      {
+        "levelOfContainmentName": "Free from",
+        "name": "Does Not Contain Declaration Obligatory Allergens"
+      }
+    ],
+    "allergensDescription": "Free from Does Not Contain Declaration Obligatory Allergens.",
+    "organicClaimName": "NO",
+    "receiptDescription": "ECOS LNDRY DTRG",
+    "restrictions": {},
+    "warnings": "Safely store out of children's reach.",
+    "images": [
+      {
+        "perspective": "back",
+        "sizes": [
+          {
+            "size": "xlarge",
+            "url": "https://www.kroger.com/product/images/xlarge/back/0074917409891"
+          },
+          {
+            "size": "large",
+            "url": "https://www.kroger.com/product/images/large/back/0074917409891"
+          },
+          {
+            "size": "medium",
+            "url": "https://www.kroger.com/product/images/medium/back/0074917409891"
+          },
+          {
+            "size": "small",
+            "url": "https://www.kroger.com/product/images/small/back/0074917409891"
+          },
+          {
+            "size": "thumbnail",
+            "url": "https://www.kroger.com/product/images/thumbnail/back/0074917409891"
+          }
+        ]
+      },
+      {
+        "perspective": "front",
+        "featured": true,
+        "sizes": [
+          {
+            "size": "xlarge",
+            "url": "https://www.kroger.com/product/images/xlarge/front/0074917409891"
+          },
+          {
+            "size": "large",
+            "url": "https://www.kroger.com/product/images/large/front/0074917409891"
+          },
+          {
+            "size": "medium",
+            "url": "https://www.kroger.com/product/images/medium/front/0074917409891"
+          },
+          {
+            "size": "small",
+            "url": "https://www.kroger.com/product/images/small/front/0074917409891"
+          },
+          {
+            "size": "thumbnail",
+            "url": "https://www.kroger.com/product/images/thumbnail/front/0074917409891"
+          }
+        ]
+      }
+    ],
+    "items": [
+      {
+        "itemId": "0074917409891",
+        "favorite": false,
+        "fulfillment": {
+          "curbside": false,
+          "delivery": false,
+          "inStore": false,
+          "shipToHome": false
+        },
+        "size": "100 fl oz / 100 loads"
+      }
+    ],
+    "itemInformation": {
+      "depth": "5.5",
+      "height": "10.5",
+      "width": "7.13",
+      "grossWeight": "6.99 [lb_av]",
+      "netWeight": "6.25 [lb_av]"
+    },
+    "temperature": {
+      "indicator": "Ambient",
+      "heatSensitive": false
+    },
+    "ratingsAndReviews": {
+      "averageOverallRating": 4.67,
+      "totalReviewCount": 680
+    },
+    "nutritionInformation": null
+  },
+  {
+    "productId": "0073291344986",
+    "upc": "0073291344986",
+    "productPageURI": "/p/seventh-generation-free-clear-dish-liquid-soap/0073291344986?cid=dis.api.tpi_products-api_20240521_b:all_c:p_t:shrinkflationdetecti",
+    "aisleLocations": [],
+    "brand": "Seventh Generation",
+    "categories": [
+      "Natural & Organic",
+      "Cleaning Products"
+    ],
+    "countryOrigin": "UNITED STATES",
+    "description": "Seventh Generation Free & Clear Dish Liquid Soap",
+    "manufacturerDeclarations": [
+      "Live Naturally",
+      "Kosher"
+    ],
+    "allergens": [
+      {
+        "levelOfContainmentName": "Free from",
+        "name": "Cereals and Their Derivatives"
+      }
+    ],
+    "allergensDescription": "Free from Cereals and Their Derivatives.",
+    "organicClaimName": "NO",
+    "receiptDescription": "SEVENTH GENERATION",
+    "restrictions": {},
+    "warnings": "Keep out of reach of children. If product gets into eyes, flush thoroughly with water. If swallowed drink plenty of water.",
+    "images": [
+      {
+        "perspective": "back",
+        "sizes": [
+          {
+            "size": "xlarge",
+            "url": "https://www.kroger.com/product/images/xlarge/back/0073291344986"
+          },
+          {
+            "size": "large",
+            "url": "https://www.kroger.com/product/images/large/back/0073291344986"
+          },
+          {
+            "size": "medium",
+            "url": "https://www.kroger.com/product/images/medium/back/0073291344986"
+          },
+          {
+            "size": "small",
+            "url": "https://www.kroger.com/product/images/small/back/0073291344986"
+          },
+          {
+            "size": "thumbnail",
+            "url": "https://www.kroger.com/product/images/thumbnail/back/0073291344986"
+          }
+        ]
+      },
+      {
+        "perspective": "front",
+        "featured": true,
+        "sizes": [
+          {
+            "size": "xlarge",
+            "url": "https://www.kroger.com/product/images/xlarge/front/0073291344986"
+          },
+          {
+            "size": "large",
+            "url": "https://www.kroger.com/product/images/large/front/0073291344986"
+          },
+          {
+            "size": "medium",
+            "url": "https://www.kroger.com/product/images/medium/front/0073291344986"
+          },
+          {
+            "size": "small",
+            "url": "https://www.kroger.com/product/images/small/front/0073291344986"
+          },
+          {
+            "size": "thumbnail",
+            "url": "https://www.kroger.com/product/images/thumbnail/front/0073291344986"
+          }
+        ]
+      },
+      {
+        "perspective": "right",
+        "sizes": [
+          {
+            "size": "xlarge",
+            "url": "https://www.kroger.com/product/images/xlarge/right/0073291344986"
+          },
+          {
+            "size": "large",
+            "url": "https://www.kroger.com/product/images/large/right/0073291344986"
+          },
+          {
+            "size": "medium",
+            "url": "https://www.kroger.com/product/images/medium/right/0073291344986"
+          },
+          {
+            "size": "small",
+            "url": "https://www.kroger.com/product/images/small/right/0073291344986"
+          },
+          {
+            "size": "thumbnail",
+            "url": "https://www.kroger.com/product/images/thumbnail/right/0073291344986"
+          }
+        ]
+      },
+      {
+        "perspective": "bottom",
+        "sizes": [
+          {
+            "size": "xlarge",
+            "url": "https://www.kroger.com/product/images/xlarge/bottom/0073291344986"
+          },
+          {
+            "size": "large",
+            "url": "https://www.kroger.com/product/images/large/bottom/0073291344986"
+          },
+          {
+            "size": "medium",
+            "url": "https://www.kroger.com/product/images/medium/bottom/0073291344986"
+          },
+          {
+            "size": "small",
+            "url": "https://www.kroger.com/product/images/small/bottom/0073291344986"
+          },
+          {
+            "size": "thumbnail",
+            "url": "https://www.kroger.com/product/images/thumbnail/bottom/0073291344986"
+          }
+        ]
+      },
+      {
+        "perspective": "top",
+        "sizes": [
+          {
+            "size": "xlarge",
+            "url": "https://www.kroger.com/product/images/xlarge/top/0073291344986"
+          },
+          {
+            "size": "large",
+            "url": "https://www.kroger.com/product/images/large/top/0073291344986"
+          },
+          {
+            "size": "medium",
+            "url": "https://www.kroger.com/product/images/medium/top/0073291344986"
+          },
+          {
+            "size": "small",
+            "url": "https://www.kroger.com/product/images/small/top/0073291344986"
+          },
+          {
+            "size": "thumbnail",
+            "url": "https://www.kroger.com/product/images/thumbnail/top/0073291344986"
+          }
+        ]
+      },
+      {
+        "perspective": "left",
+        "sizes": [
+          {
+            "size": "xlarge",
+            "url": "https://www.kroger.com/product/images/xlarge/left/0073291344986"
+          },
+          {
+            "size": "large",
+            "url": "https://www.kroger.com/product/images/large/left/0073291344986"
+          },
+          {
+            "size": "medium",
+            "url": "https://www.kroger.com/product/images/medium/left/0073291344986"
+          },
+          {
+            "size": "small",
+            "url": "https://www.kroger.com/product/images/small/left/0073291344986"
+          },
+          {
+            "size": "thumbnail",
+            "url": "https://www.kroger.com/product/images/thumbnail/left/0073291344986"
+          }
+        ]
+      }
+    ],
+    "items": [
+      {
+        "itemId": "0073291344986",
+        "favorite": false,
+        "fulfillment": {
+          "curbside": false,
+          "delivery": false,
+          "inStore": false,
+          "shipToHome": false
+        },
+        "size": "19 fl oz"
+      }
+    ],
+    "itemInformation": {
+      "depth": "2.06",
+      "height": "9.78",
+      "width": "3.83",
+      "grossWeight": "1.37 [lb_av]",
+      "netWeight": "1.26 [lb_av]"
+    },
+    "temperature": {
+      "indicator": "Ambient",
+      "heatSensitive": false
+    },
+    "ratingsAndReviews": {
+      "averageOverallRating": 4.65,
+      "totalReviewCount": 1292
+    },
+    "nutritionInformation": null
+  },
+  {
+    "productId": "0003077219924",
+    "upc": "0003077219924",
+    "productPageURI": "/p/febreze-air-mist-air-freshener-odor-fighting-room-spray-heavy-duty-crisp-clean-scent/0003077219924?cid=dis.api.tpi_products-api_20240521_b:all_c:p_t:shrinkflationdetecti",
+    "aisleLocations": [],
+    "brand": "Febreze",
+    "categories": [
+      "Natural & Organic"
+    ],
+    "countryOrigin": "UNITED STATES",
+    "description": "Febreze Air Mist Air Freshener Odor Fighting Room Spray Heavy Duty Crisp Clean Scent",
+    "allergens": [
+      {
+        "levelOfContainmentName": "Free from",
+        "name": "Does Not Contain Declaration Obligatory Allergens"
+      }
+    ],
+    "allergensDescription": "Free from Does Not Contain Declaration Obligatory Allergens.",
+    "receiptDescription": "FEBREZE AIR",
+    "restrictions": {},
+    "warnings": "Caution: Contents under pressure. Read back panel carefully. Do not store in vehicle, contents under pressure. Caution: Use only as directed. Keep out of reach of children and pets. Do not expose to heat or open flame or store at temperatures above 120 degrees F. Dispose of properly. Do not puncture or incinerate container. Do not spray towards face. If eye contact occurs, rinse well with water. If irritation persists, get medical attention. As with other air care products, not for use around birds.",
+    "images": [
+      {
+        "perspective": "back",
+        "sizes": [
+          {
+            "size": "xlarge",
+            "url": "https://www.kroger.com/product/images/xlarge/back/0003077219924"
+          },
+          {
+            "size": "large",
+            "url": "https://www.kroger.com/product/images/large/back/0003077219924"
+          },
+          {
+            "size": "medium",
+            "url": "https://www.kroger.com/product/images/medium/back/0003077219924"
+          },
+          {
+            "size": "small",
+            "url": "https://www.kroger.com/product/images/small/back/0003077219924"
+          },
+          {
+            "size": "thumbnail",
+            "url": "https://www.kroger.com/product/images/thumbnail/back/0003077219924"
+          }
+        ]
+      },
+      {
+        "perspective": "right",
+        "sizes": [
+          {
+            "size": "xlarge",
+            "url": "https://www.kroger.com/product/images/xlarge/right/0003077219924"
+          },
+          {
+            "size": "large",
+            "url": "https://www.kroger.com/product/images/large/right/0003077219924"
+          },
+          {
+            "size": "medium",
+            "url": "https://www.kroger.com/product/images/medium/right/0003077219924"
+          },
+          {
+            "size": "small",
+            "url": "https://www.kroger.com/product/images/small/right/0003077219924"
+          },
+          {
+            "size": "thumbnail",
+            "url": "https://www.kroger.com/product/images/thumbnail/right/0003077219924"
+          }
+        ]
+      },
+      {
+        "perspective": "front",
+        "featured": true,
+        "sizes": [
+          {
+            "size": "xlarge",
+            "url": "https://www.kroger.com/product/images/xlarge/front/0003077219924"
+          },
+          {
+            "size": "large",
+            "url": "https://www.kroger.com/product/images/large/front/0003077219924"
+          },
+          {
+            "size": "medium",
+            "url": "https://www.kroger.com/product/images/medium/front/0003077219924"
+          },
+          {
+            "size": "small",
+            "url": "https://www.kroger.com/product/images/small/front/0003077219924"
+          },
+          {
+            "size": "thumbnail",
+            "url": "https://www.kroger.com/product/images/thumbnail/front/0003077219924"
+          }
+        ]
+      },
+      {
+        "perspective": "bottom",
+        "sizes": [
+          {
+            "size": "xlarge",
+            "url": "https://www.kroger.com/product/images/xlarge/bottom/0003077219924"
+          },
+          {
+            "size": "large",
+            "url": "https://www.kroger.com/product/images/large/bottom/0003077219924"
+          },
+          {
+            "size": "medium",
+            "url": "https://www.kroger.com/product/images/medium/bottom/0003077219924"
+          },
+          {
+            "size": "small",
+            "url": "https://www.kroger.com/product/images/small/bottom/0003077219924"
+          },
+          {
+            "size": "thumbnail",
+            "url": "https://www.kroger.com/product/images/thumbnail/bottom/0003077219924"
+          }
+        ]
+      },
+      {
+        "perspective": "left",
+        "sizes": [
+          {
+            "size": "xlarge",
+            "url": "https://www.kroger.com/product/images/xlarge/left/0003077219924"
+          },
+          {
+            "size": "large",
+            "url": "https://www.kroger.com/product/images/large/left/0003077219924"
+          },
+          {
+            "size": "medium",
+            "url": "https://www.kroger.com/product/images/medium/left/0003077219924"
+          },
+          {
+            "size": "small",
+            "url": "https://www.kroger.com/product/images/small/left/0003077219924"
+          },
+          {
+            "size": "thumbnail",
+            "url": "https://www.kroger.com/product/images/thumbnail/left/0003077219924"
+          }
+        ]
+      },
+      {
+        "perspective": "top",
+        "sizes": [
+          {
+            "size": "xlarge",
+            "url": "https://www.kroger.com/product/images/xlarge/top/0003077219924"
+          },
+          {
+            "size": "large",
+            "url": "https://www.kroger.com/product/images/large/top/0003077219924"
+          },
+          {
+            "size": "medium",
+            "url": "https://www.kroger.com/product/images/medium/top/0003077219924"
+          },
+          {
+            "size": "small",
+            "url": "https://www.kroger.com/product/images/small/top/0003077219924"
+          },
+          {
+            "size": "thumbnail",
+            "url": "https://www.kroger.com/product/images/thumbnail/top/0003077219924"
+          }
+        ]
+      }
+    ],
+    "items": [
+      {
+        "itemId": "0003077219924",
+        "favorite": false,
+        "fulfillment": {
+          "curbside": false,
+          "delivery": false,
+          "inStore": false,
+          "shipToHome": false
+        },
+        "size": "8.1 oz"
+      }
+    ],
+    "itemInformation": {
+      "depth": "2.32",
+      "height": "9.6",
+      "width": "2.48",
+      "grossWeight": "0.68 [lb_av]",
+      "netWeight": "0.68 [lb_av]"
+    },
+    "temperature": {
+      "indicator": "Ambient",
+      "heatSensitive": false
+    },
+    "ratingsAndReviews": {
+      "averageOverallRating": 4.57,
+      "totalReviewCount": 304
+    },
+    "nutritionInformation": null
+  },
+  {
+    "productId": "0073291344985",
+    "upc": "0073291344985",
+    "productPageURI": "/p/seventh-generation-clementine-zest-lemongrass-dish-liquid-soap/0073291344985?cid=dis.api.tpi_products-api_20240521_b:all_c:p_t:shrinkflationdetecti",
+    "aisleLocations": [],
+    "brand": "Seventh Generation",
+    "categories": [
+      "Cleaning Products",
+      "Natural & Organic"
+    ],
+    "countryOrigin": "UNITED STATES",
+    "description": "Seventh Generation Clementine Zest Lemongrass Dish Liquid Soap",
+    "manufacturerDeclarations": [
+      "Live Naturally",
+      "Kosher"
+    ],
+    "allergens": [
+      {
+        "levelOfContainmentName": "Free from",
+        "name": "Cereals and Their Derivatives"
+      }
+    ],
+    "allergensDescription": "Free from Cereals and Their Derivatives.",
+    "organicClaimName": "NO",
+    "receiptDescription": "SEVENTH GENERATION",
+    "restrictions": {},
+    "warnings": "Keep out of reach of children. If product gets into eyes, flush thoroughly with water. If swallowed, drink plenty of water.",
+    "images": [
+      {
+        "perspective": "front",
+        "featured": true,
+        "sizes": [
+          {
+            "size": "xlarge",
+            "url": "https://www.kroger.com/product/images/xlarge/front/0073291344985"
+          },
+          {
+            "size": "large",
+            "url": "https://www.kroger.com/product/images/large/front/0073291344985"
+          },
+          {
+            "size": "medium",
+            "url": "https://www.kroger.com/product/images/medium/front/0073291344985"
+          },
+          {
+            "size": "small",
+            "url": "https://www.kroger.com/product/images/small/front/0073291344985"
+          },
+          {
+            "size": "thumbnail",
+            "url": "https://www.kroger.com/product/images/thumbnail/front/0073291344985"
+          }
+        ]
+      },
+      {
+        "perspective": "back",
+        "sizes": [
+          {
+            "size": "xlarge",
+            "url": "https://www.kroger.com/product/images/xlarge/back/0073291344985"
+          },
+          {
+            "size": "large",
+            "url": "https://www.kroger.com/product/images/large/back/0073291344985"
+          },
+          {
+            "size": "medium",
+            "url": "https://www.kroger.com/product/images/medium/back/0073291344985"
+          },
+          {
+            "size": "small",
+            "url": "https://www.kroger.com/product/images/small/back/0073291344985"
+          },
+          {
+            "size": "thumbnail",
+            "url": "https://www.kroger.com/product/images/thumbnail/back/0073291344985"
+          }
+        ]
+      },
+      {
+        "perspective": "bottom",
+        "sizes": [
+          {
+            "size": "xlarge",
+            "url": "https://www.kroger.com/product/images/xlarge/bottom/0073291344985"
+          },
+          {
+            "size": "large",
+            "url": "https://www.kroger.com/product/images/large/bottom/0073291344985"
+          },
+          {
+            "size": "medium",
+            "url": "https://www.kroger.com/product/images/medium/bottom/0073291344985"
+          },
+          {
+            "size": "small",
+            "url": "https://www.kroger.com/product/images/small/bottom/0073291344985"
+          },
+          {
+            "size": "thumbnail",
+            "url": "https://www.kroger.com/product/images/thumbnail/bottom/0073291344985"
+          }
+        ]
+      },
+      {
+        "perspective": "left",
+        "sizes": [
+          {
+            "size": "xlarge",
+            "url": "https://www.kroger.com/product/images/xlarge/left/0073291344985"
+          },
+          {
+            "size": "large",
+            "url": "https://www.kroger.com/product/images/large/left/0073291344985"
+          },
+          {
+            "size": "medium",
+            "url": "https://www.kroger.com/product/images/medium/left/0073291344985"
+          },
+          {
+            "size": "small",
+            "url": "https://www.kroger.com/product/images/small/left/0073291344985"
+          },
+          {
+            "size": "thumbnail",
+            "url": "https://www.kroger.com/product/images/thumbnail/left/0073291344985"
+          }
+        ]
+      },
+      {
+        "perspective": "top",
+        "sizes": [
+          {
+            "size": "xlarge",
+            "url": "https://www.kroger.com/product/images/xlarge/top/0073291344985"
+          },
+          {
+            "size": "large",
+            "url": "https://www.kroger.com/product/images/large/top/0073291344985"
+          },
+          {
+            "size": "medium",
+            "url": "https://www.kroger.com/product/images/medium/top/0073291344985"
+          },
+          {
+            "size": "small",
+            "url": "https://www.kroger.com/product/images/small/top/0073291344985"
+          },
+          {
+            "size": "thumbnail",
+            "url": "https://www.kroger.com/product/images/thumbnail/top/0073291344985"
+          }
+        ]
+      }
+    ],
+    "items": [
+      {
+        "itemId": "0073291344985",
+        "favorite": false,
+        "fulfillment": {
+          "curbside": false,
+          "delivery": false,
+          "inStore": false,
+          "shipToHome": false
+        },
+        "size": "19 fl oz"
+      }
+    ],
+    "itemInformation": {
+      "depth": "3.57",
+      "height": "9.05",
+      "width": "2.11",
+      "grossWeight": "1.37 [lb_av]",
+      "netWeight": "1.26 [lb_av]"
+    },
+    "temperature": {
+      "indicator": "Ambient",
+      "heatSensitive": false
+    },
+    "ratingsAndReviews": {
+      "averageOverallRating": 4.66,
+      "totalReviewCount": 1274
+    },
+    "nutritionInformation": null
+  },
+  {
+    "productId": "0080812411211",
+    "upc": "0080812411211",
+    "productPageURI": "/p/mrs-meyers-clean-day-room-freshener-peony/0080812411211?cid=dis.api.tpi_products-api_20240521_b:all_c:p_t:shrinkflationdetecti",
+    "aisleLocations": [],
+    "brand": "Mrs. Meyer's Clean Day",
+    "categories": [
+      "Cleaning Products",
+      "Natural & Organic"
+    ],
+    "countryOrigin": "UNITED STATES",
+    "description": "MRS MEYERS CLEAN DAY Room Freshener Peony",
+    "manufacturerDeclarations": [
+      "Cruelty Free"
+    ],
+    "allergens": [
+      {
+        "levelOfContainmentName": "Free from",
+        "name": "Does Not Contain Declaration Obligatory Allergens"
+      }
+    ],
+    "allergensDescription": "Free from Does Not Contain Declaration Obligatory Allergens.",
+    "organicClaimName": "NO",
+    "receiptDescription": "MMCD PEONY TRIGGER",
+    "restrictions": {},
+    "warnings": "Keep out of reach of children and pets.\nCaution: Flammable. Contains alcohol. Keep away from open flames.",
+    "images": [
+      {
+        "perspective": "back",
+        "sizes": [
+          {
+            "size": "xlarge",
+            "url": "https://www.kroger.com/product/images/xlarge/back/0080812411211"
+          },
+          {
+            "size": "large",
+            "url": "https://www.kroger.com/product/images/large/back/0080812411211"
+          },
+          {
+            "size": "medium",
+            "url": "https://www.kroger.com/product/images/medium/back/0080812411211"
+          },
+          {
+            "size": "small",
+            "url": "https://www.kroger.com/product/images/small/back/0080812411211"
+          },
+          {
+            "size": "thumbnail",
+            "url": "https://www.kroger.com/product/images/thumbnail/back/0080812411211"
+          }
+        ]
+      },
+      {
+        "perspective": "front",
+        "featured": true,
+        "sizes": [
+          {
+            "size": "xlarge",
+            "url": "https://www.kroger.com/product/images/xlarge/front/0080812411211"
+          },
+          {
+            "size": "large",
+            "url": "https://www.kroger.com/product/images/large/front/0080812411211"
+          },
+          {
+            "size": "medium",
+            "url": "https://www.kroger.com/product/images/medium/front/0080812411211"
+          },
+          {
+            "size": "small",
+            "url": "https://www.kroger.com/product/images/small/front/0080812411211"
+          },
+          {
+            "size": "thumbnail",
+            "url": "https://www.kroger.com/product/images/thumbnail/front/0080812411211"
+          }
+        ]
+      },
+      {
+        "perspective": "right",
+        "sizes": [
+          {
+            "size": "xlarge",
+            "url": "https://www.kroger.com/product/images/xlarge/right/0080812411211"
+          },
+          {
+            "size": "large",
+            "url": "https://www.kroger.com/product/images/large/right/0080812411211"
+          },
+          {
+            "size": "medium",
+            "url": "https://www.kroger.com/product/images/medium/right/0080812411211"
+          },
+          {
+            "size": "small",
+            "url": "https://www.kroger.com/product/images/small/right/0080812411211"
+          },
+          {
+            "size": "thumbnail",
+            "url": "https://www.kroger.com/product/images/thumbnail/right/0080812411211"
+          }
+        ]
+      },
+      {
+        "perspective": "bottom",
+        "sizes": [
+          {
+            "size": "xlarge",
+            "url": "https://www.kroger.com/product/images/xlarge/bottom/0080812411211"
+          },
+          {
+            "size": "large",
+            "url": "https://www.kroger.com/product/images/large/bottom/0080812411211"
+          },
+          {
+            "size": "medium",
+            "url": "https://www.kroger.com/product/images/medium/bottom/0080812411211"
+          },
+          {
+            "size": "small",
+            "url": "https://www.kroger.com/product/images/small/bottom/0080812411211"
+          },
+          {
+            "size": "thumbnail",
+            "url": "https://www.kroger.com/product/images/thumbnail/bottom/0080812411211"
+          }
+        ]
+      },
+      {
+        "perspective": "top",
+        "sizes": [
+          {
+            "size": "xlarge",
+            "url": "https://www.kroger.com/product/images/xlarge/top/0080812411211"
+          },
+          {
+            "size": "large",
+            "url": "https://www.kroger.com/product/images/large/top/0080812411211"
+          },
+          {
+            "size": "medium",
+            "url": "https://www.kroger.com/product/images/medium/top/0080812411211"
+          },
+          {
+            "size": "small",
+            "url": "https://www.kroger.com/product/images/small/top/0080812411211"
+          },
+          {
+            "size": "thumbnail",
+            "url": "https://www.kroger.com/product/images/thumbnail/top/0080812411211"
+          }
+        ]
+      },
+      {
+        "perspective": "left",
+        "sizes": [
+          {
+            "size": "xlarge",
+            "url": "https://www.kroger.com/product/images/xlarge/left/0080812411211"
+          },
+          {
+            "size": "large",
+            "url": "https://www.kroger.com/product/images/large/left/0080812411211"
+          },
+          {
+            "size": "medium",
+            "url": "https://www.kroger.com/product/images/medium/left/0080812411211"
+          },
+          {
+            "size": "small",
+            "url": "https://www.kroger.com/product/images/small/left/0080812411211"
+          },
+          {
+            "size": "thumbnail",
+            "url": "https://www.kroger.com/product/images/thumbnail/left/0080812411211"
+          }
+        ]
+      }
+    ],
+    "items": [
+      {
+        "itemId": "0080812411211",
+        "favorite": false,
+        "fulfillment": {
+          "curbside": false,
+          "delivery": false,
+          "inStore": false,
+          "shipToHome": false
+        },
+        "size": "8.0 oz"
+      }
+    ],
+    "itemInformation": {
+      "depth": "2.2",
+      "height": "7.45",
+      "width": "2.85",
+      "grossWeight": "0.6 [lb_av]",
+      "netWeight": "0.6 [lb_av]"
+    },
+    "temperature": {
+      "indicator": "Ambient",
+      "heatSensitive": false
+    },
+    "ratingsAndReviews": {
+      "averageOverallRating": 4.43,
+      "totalReviewCount": 58
+    },
+    "nutritionInformation": null
+  },
+  {
+    "productId": "0073291344705",
+    "upc": "0073291344705",
+    "productPageURI": "/p/seventh-generation-free-and-clear-laundry-detergent/0073291344705?cid=dis.api.tpi_products-api_20240521_b:all_c:p_t:shrinkflationdetecti",
+    "aisleLocations": [],
+    "brand": "Seventh Generation",
+    "categories": [
+      "Natural & Organic",
+      "Cleaning Products",
+      "Cleaning Products"
+    ],
+    "countryOrigin": "UNITED STATES",
+    "description": "Seventh Generation Free and Clear Laundry Detergent",
+    "allergens": [
+      {
+        "levelOfContainmentName": "Free from",
+        "name": "Cereals and Their Derivatives"
+      }
+    ],
+    "allergensDescription": "Free from Cereals and Their Derivatives.",
+    "nonGmoClaimName": "NO NON-GMO CLAIM",
+    "organicClaimName": "NO",
+    "receiptDescription": "SVNG LQD DTRGNT",
+    "restrictions": {},
+    "warnings": "Caution: Eye irritant. Harmful if swallowed. See back panel. Keep out of reach of children. Caution: Eye irritant: Harmful if swallowed. Avoid contact with eyes.\nFirst Aid Treatment: For product contents see ingredient list. Contact with Eyes: Flush with water for at least 15 minutes and consult a physician. If Swallowed: Drink plenty of water and call a Poison Control Center or physician immediately.",
+    "images": [
+      {
+        "perspective": "right",
+        "sizes": [
+          {
+            "size": "xlarge",
+            "url": "https://www.kroger.com/product/images/xlarge/right/0073291344705"
+          },
+          {
+            "size": "large",
+            "url": "https://www.kroger.com/product/images/large/right/0073291344705"
+          },
+          {
+            "size": "medium",
+            "url": "https://www.kroger.com/product/images/medium/right/0073291344705"
+          },
+          {
+            "size": "small",
+            "url": "https://www.kroger.com/product/images/small/right/0073291344705"
+          },
+          {
+            "size": "thumbnail",
+            "url": "https://www.kroger.com/product/images/thumbnail/right/0073291344705"
+          }
+        ]
+      },
+      {
+        "perspective": "back",
+        "sizes": [
+          {
+            "size": "xlarge",
+            "url": "https://www.kroger.com/product/images/xlarge/back/0073291344705"
+          },
+          {
+            "size": "large",
+            "url": "https://www.kroger.com/product/images/large/back/0073291344705"
+          },
+          {
+            "size": "medium",
+            "url": "https://www.kroger.com/product/images/medium/back/0073291344705"
+          },
+          {
+            "size": "small",
+            "url": "https://www.kroger.com/product/images/small/back/0073291344705"
+          },
+          {
+            "size": "thumbnail",
+            "url": "https://www.kroger.com/product/images/thumbnail/back/0073291344705"
+          }
+        ]
+      },
+      {
+        "perspective": "front",
+        "featured": true,
+        "sizes": [
+          {
+            "size": "xlarge",
+            "url": "https://www.kroger.com/product/images/xlarge/front/0073291344705"
+          },
+          {
+            "size": "large",
+            "url": "https://www.kroger.com/product/images/large/front/0073291344705"
+          },
+          {
+            "size": "medium",
+            "url": "https://www.kroger.com/product/images/medium/front/0073291344705"
+          },
+          {
+            "size": "small",
+            "url": "https://www.kroger.com/product/images/small/front/0073291344705"
+          },
+          {
+            "size": "thumbnail",
+            "url": "https://www.kroger.com/product/images/thumbnail/front/0073291344705"
+          }
+        ]
+      },
+      {
+        "perspective": "bottom",
+        "sizes": [
+          {
+            "size": "xlarge",
+            "url": "https://www.kroger.com/product/images/xlarge/bottom/0073291344705"
+          },
+          {
+            "size": "large",
+            "url": "https://www.kroger.com/product/images/large/bottom/0073291344705"
+          },
+          {
+            "size": "medium",
+            "url": "https://www.kroger.com/product/images/medium/bottom/0073291344705"
+          },
+          {
+            "size": "small",
+            "url": "https://www.kroger.com/product/images/small/bottom/0073291344705"
+          },
+          {
+            "size": "thumbnail",
+            "url": "https://www.kroger.com/product/images/thumbnail/bottom/0073291344705"
+          }
+        ]
+      },
+      {
+        "perspective": "left",
+        "sizes": [
+          {
+            "size": "xlarge",
+            "url": "https://www.kroger.com/product/images/xlarge/left/0073291344705"
+          },
+          {
+            "size": "large",
+            "url": "https://www.kroger.com/product/images/large/left/0073291344705"
+          },
+          {
+            "size": "medium",
+            "url": "https://www.kroger.com/product/images/medium/left/0073291344705"
+          },
+          {
+            "size": "small",
+            "url": "https://www.kroger.com/product/images/small/left/0073291344705"
+          },
+          {
+            "size": "thumbnail",
+            "url": "https://www.kroger.com/product/images/thumbnail/left/0073291344705"
+          }
+        ]
+      },
+      {
+        "perspective": "top",
+        "sizes": [
+          {
+            "size": "xlarge",
+            "url": "https://www.kroger.com/product/images/xlarge/top/0073291344705"
+          },
+          {
+            "size": "large",
+            "url": "https://www.kroger.com/product/images/large/top/0073291344705"
+          },
+          {
+            "size": "medium",
+            "url": "https://www.kroger.com/product/images/medium/top/0073291344705"
+          },
+          {
+            "size": "small",
+            "url": "https://www.kroger.com/product/images/small/top/0073291344705"
+          },
+          {
+            "size": "thumbnail",
+            "url": "https://www.kroger.com/product/images/thumbnail/top/0073291344705"
+          }
+        ]
+      }
+    ],
+    "items": [
+      {
+        "itemId": "0073291344705",
+        "favorite": false,
+        "fulfillment": {
+          "curbside": false,
+          "delivery": false,
+          "inStore": false,
+          "shipToHome": false
+        },
+        "size": "23 fl oz"
+      }
+    ],
+    "itemInformation": {
+      "depth": "2.35",
+      "height": "8.09",
+      "width": "3.75",
+      "grossWeight": "1.71 [lb_av]",
+      "netWeight": "1.53 [lb_av]"
+    },
+    "temperature": {
+      "indicator": "Ambient",
+      "heatSensitive": false
+    },
+    "ratingsAndReviews": {
+      "averageOverallRating": 4.56,
+      "totalReviewCount": 1393
+    },
+    "nutritionInformation": null
+  },
+  {
+    "productId": "0081452101225",
+    "upc": "0081452101225",
+    "productPageURI": "/p/tide-washing-machine-cleaner-4-month-value-pack/0081452101225?cid=dis.api.tpi_products-api_20240521_b:all_c:p_t:shrinkflationdetecti",
+    "aisleLocations": [],
+    "brand": "Tide",
+    "categories": [
+      "Natural & Organic"
+    ],
+    "countryOrigin": "UNITED STATES",
+    "description": "Tide Washing Machine Cleaner 4 Month Value Pack",
+    "allergens": [
+      {
+        "levelOfContainmentName": "Free from",
+        "name": "Does Not Contain Declaration Obligatory Allergens"
+      }
+    ],
+    "allergensDescription": "Free from Does Not Contain Declaration Obligatory Allergens.",
+    "hypoallergenic": true,
+    "organicClaimName": "NO",
+    "receiptDescription": "TIDE MACHINE CLNR",
+    "restrictions": {},
+    "warnings": "Caution: Eye irritant. May be harmful if swallowed. See caution on side panel. This is not a laundry detergent. Not for use with clothes. Caution: May irritate eyes. Do not get in eyes. Keep out of reach of children and pets.\nFirst Aid Treatment: Contains sodium carbonate, sodium percarbonate and TAED. If swallowed call a Poison Control Center or doctor immediately. Do not induce vomiting. If in eyes rinse with water for 15 minutes.",
+    "images": [
+      {
+        "perspective": "back",
+        "sizes": [
+          {
+            "size": "xlarge",
+            "url": "https://www.kroger.com/product/images/xlarge/back/0081452101225"
+          },
+          {
+            "size": "large",
+            "url": "https://www.kroger.com/product/images/large/back/0081452101225"
+          },
+          {
+            "size": "medium",
+            "url": "https://www.kroger.com/product/images/medium/back/0081452101225"
+          },
+          {
+            "size": "small",
+            "url": "https://www.kroger.com/product/images/small/back/0081452101225"
+          },
+          {
+            "size": "thumbnail",
+            "url": "https://www.kroger.com/product/images/thumbnail/back/0081452101225"
+          }
+        ]
+      },
+      {
+        "perspective": "right",
+        "sizes": [
+          {
+            "size": "xlarge",
+            "url": "https://www.kroger.com/product/images/xlarge/right/0081452101225"
+          },
+          {
+            "size": "large",
+            "url": "https://www.kroger.com/product/images/large/right/0081452101225"
+          },
+          {
+            "size": "medium",
+            "url": "https://www.kroger.com/product/images/medium/right/0081452101225"
+          },
+          {
+            "size": "small",
+            "url": "https://www.kroger.com/product/images/small/right/0081452101225"
+          },
+          {
+            "size": "thumbnail",
+            "url": "https://www.kroger.com/product/images/thumbnail/right/0081452101225"
+          }
+        ]
+      },
+      {
+        "perspective": "front",
+        "featured": true,
+        "sizes": [
+          {
+            "size": "xlarge",
+            "url": "https://www.kroger.com/product/images/xlarge/front/0081452101225"
+          },
+          {
+            "size": "large",
+            "url": "https://www.kroger.com/product/images/large/front/0081452101225"
+          },
+          {
+            "size": "medium",
+            "url": "https://www.kroger.com/product/images/medium/front/0081452101225"
+          },
+          {
+            "size": "small",
+            "url": "https://www.kroger.com/product/images/small/front/0081452101225"
+          },
+          {
+            "size": "thumbnail",
+            "url": "https://www.kroger.com/product/images/thumbnail/front/0081452101225"
+          }
+        ]
+      },
+      {
+        "perspective": "bottom",
+        "sizes": [
+          {
+            "size": "xlarge",
+            "url": "https://www.kroger.com/product/images/xlarge/bottom/0081452101225"
+          },
+          {
+            "size": "large",
+            "url": "https://www.kroger.com/product/images/large/bottom/0081452101225"
+          },
+          {
+            "size": "medium",
+            "url": "https://www.kroger.com/product/images/medium/bottom/0081452101225"
+          },
+          {
+            "size": "small",
+            "url": "https://www.kroger.com/product/images/small/bottom/0081452101225"
+          },
+          {
+            "size": "thumbnail",
+            "url": "https://www.kroger.com/product/images/thumbnail/bottom/0081452101225"
+          }
+        ]
+      },
+      {
+        "perspective": "top",
+        "sizes": [
+          {
+            "size": "xlarge",
+            "url": "https://www.kroger.com/product/images/xlarge/top/0081452101225"
+          },
+          {
+            "size": "large",
+            "url": "https://www.kroger.com/product/images/large/top/0081452101225"
+          },
+          {
+            "size": "medium",
+            "url": "https://www.kroger.com/product/images/medium/top/0081452101225"
+          },
+          {
+            "size": "small",
+            "url": "https://www.kroger.com/product/images/small/top/0081452101225"
+          },
+          {
+            "size": "thumbnail",
+            "url": "https://www.kroger.com/product/images/thumbnail/top/0081452101225"
+          }
+        ]
+      },
+      {
+        "perspective": "left",
+        "sizes": [
+          {
+            "size": "xlarge",
+            "url": "https://www.kroger.com/product/images/xlarge/left/0081452101225"
+          },
+          {
+            "size": "large",
+            "url": "https://www.kroger.com/product/images/large/left/0081452101225"
+          },
+          {
+            "size": "medium",
+            "url": "https://www.kroger.com/product/images/medium/left/0081452101225"
+          },
+          {
+            "size": "small",
+            "url": "https://www.kroger.com/product/images/small/left/0081452101225"
+          },
+          {
+            "size": "thumbnail",
+            "url": "https://www.kroger.com/product/images/thumbnail/left/0081452101225"
+          }
+        ]
+      }
+    ],
+    "items": [
+      {
+        "itemId": "0081452101225",
+        "favorite": false,
+        "fulfillment": {
+          "curbside": false,
+          "delivery": false,
+          "inStore": false,
+          "shipToHome": false
+        },
+        "size": "4 ct"
+      }
+    ],
+    "itemInformation": {
+      "depth": "7.19",
+      "height": "3.13",
+      "width": "3.13",
+      "grossWeight": "0.8 [lb_av]",
+      "netWeight": "0.65 [lb_av]"
+    },
+    "temperature": {
+      "indicator": "Ambient",
+      "heatSensitive": false
+    },
+    "ratingsAndReviews": {
+      "averageOverallRating": 4.53,
+      "totalReviewCount": 162
+    },
+    "nutritionInformation": null
+  },
+  {
+    "productId": "0001111015216",
+    "upc": "0001111015216",
+    "productPageURI": "/p/simple-truth-organic-sweet-lavender-liquid-laundry-detergent/0001111015216?cid=dis.api.tpi_products-api_20240521_b:all_c:p_t:shrinkflationdetecti",
+    "aisleLocations": [],
+    "brand": "Simple Truth Organic",
+    "categories": [
+      "Natural & Organic"
+    ],
+    "countryOrigin": "UNITED STATES",
+    "description": "Simple Truth Organic\u00ae Sweet Lavender Liquid Laundry Detergent",
+    "manufacturerDeclarations": [
+      "Gluten Free",
+      "GMO Free"
+    ],
+    "allergens": [
+      {
+        "levelOfContainmentName": "Free from",
+        "name": "Does Not Contain Declaration Obligatory Allergens"
+      }
+    ],
+    "allergensDescription": "Free from Does Not Contain Declaration Obligatory Allergens.",
+    "nonGmo": true,
+    "nonGmoClaimName": "PRODUCT LABELED WITH NON-GMO CLAIM",
+    "organicClaimName": "ORGANIC CLAIM AND PRINTED ON PACKAGE",
+    "receiptDescription": "STO SWT LAV LNDRY",
+    "restrictions": {},
+    "warnings": "Caution: Eve irritant, keep out of reach of children. See back panel for additional precautions. Caution: please keep out of reach of children. Eye irritant. In case of eye contact, flush well with water. In case of ingestion, drink a glass of water, and if necessary, contact a physician.",
+    "images": [
+      {
+        "perspective": "left",
+        "sizes": [
+          {
+            "size": "xlarge",
+            "url": "https://www.kroger.com/product/images/xlarge/left/0001111015216"
+          },
+          {
+            "size": "large",
+            "url": "https://www.kroger.com/product/images/large/left/0001111015216"
+          },
+          {
+            "size": "medium",
+            "url": "https://www.kroger.com/product/images/medium/left/0001111015216"
+          },
+          {
+            "size": "small",
+            "url": "https://www.kroger.com/product/images/small/left/0001111015216"
+          },
+          {
+            "size": "thumbnail",
+            "url": "https://www.kroger.com/product/images/thumbnail/left/0001111015216"
+          }
+        ]
+      },
+      {
+        "perspective": "front",
+        "featured": true,
+        "sizes": [
+          {
+            "size": "xlarge",
+            "url": "https://www.kroger.com/product/images/xlarge/front/0001111015216"
+          },
+          {
+            "size": "large",
+            "url": "https://www.kroger.com/product/images/large/front/0001111015216"
+          },
+          {
+            "size": "medium",
+            "url": "https://www.kroger.com/product/images/medium/front/0001111015216"
+          },
+          {
+            "size": "small",
+            "url": "https://www.kroger.com/product/images/small/front/0001111015216"
+          },
+          {
+            "size": "thumbnail",
+            "url": "https://www.kroger.com/product/images/thumbnail/front/0001111015216"
+          }
+        ]
+      },
+      {
+        "perspective": "back",
+        "sizes": [
+          {
+            "size": "xlarge",
+            "url": "https://www.kroger.com/product/images/xlarge/back/0001111015216"
+          },
+          {
+            "size": "large",
+            "url": "https://www.kroger.com/product/images/large/back/0001111015216"
+          },
+          {
+            "size": "medium",
+            "url": "https://www.kroger.com/product/images/medium/back/0001111015216"
+          },
+          {
+            "size": "small",
+            "url": "https://www.kroger.com/product/images/small/back/0001111015216"
+          },
+          {
+            "size": "thumbnail",
+            "url": "https://www.kroger.com/product/images/thumbnail/back/0001111015216"
+          }
+        ]
+      }
+    ],
+    "items": [
+      {
+        "itemId": "0001111015216",
+        "favorite": false,
+        "fulfillment": {
+          "curbside": false,
+          "delivery": false,
+          "inStore": false,
+          "shipToHome": false
+        },
+        "size": "100 fl oz"
+      }
+    ],
+    "itemInformation": {
+      "depth": "4.96",
+      "height": "11.36",
+      "width": "7.5",
+      "grossWeight": "6.85 [lb_av]",
+      "netWeight": "6.51 [lb_av]"
+    },
+    "temperature": {
+      "indicator": "Ambient",
+      "heatSensitive": false
+    },
+    "ratingsAndReviews": {
+      "averageOverallRating": 4,
+      "totalReviewCount": 4
+    },
+    "nutritionInformation": null
+  },
+  {
+    "productId": "0001111015217",
+    "upc": "0001111015217",
+    "productPageURI": "/p/simple-truth-organic-orange-bergamot-laundry-detergent/0001111015217?cid=dis.api.tpi_products-api_20240521_b:all_c:p_t:shrinkflationdetecti",
+    "aisleLocations": [],
+    "brand": "Simple Truth",
+    "categories": [
+      "Natural & Organic",
+      "Cleaning Products"
+    ],
+    "countryOrigin": "UNITED STATES",
+    "description": "Simple Truth Organic\u00ae Orange Bergamot Laundry Detergent",
+    "manufacturerDeclarations": [
+      "Gluten Free",
+      "GMO Free"
+    ],
+    "allergens": [
+      {
+        "levelOfContainmentName": "Free from",
+        "name": "Does Not Contain Declaration Obligatory Allergens"
+      }
+    ],
+    "allergensDescription": "Free from Does Not Contain Declaration Obligatory Allergens.",
+    "nonGmo": true,
+    "nonGmoClaimName": "PRODUCT LABELED WITH NON-GMO CLAIM",
+    "organicClaimName": "ORGANIC CLAIM AND PRINTED ON PACKAGE",
+    "receiptDescription": "STO BRGMT LNDRY DT",
+    "restrictions": {},
+    "warnings": "Caution: Eye irritant. Keep out of reach of children. See back panel for additional precautions. Caution: Please keep out of reach of children. Eye irritant. In case of eye contact, flush well with water. In case of ingestion, drink a glass of water and if necessary, contact a physician.",
+    "images": [
+      {
+        "perspective": "front",
+        "featured": true,
+        "sizes": [
+          {
+            "size": "xlarge",
+            "url": "https://www.kroger.com/product/images/xlarge/front/0001111015217"
+          },
+          {
+            "size": "large",
+            "url": "https://www.kroger.com/product/images/large/front/0001111015217"
+          },
+          {
+            "size": "medium",
+            "url": "https://www.kroger.com/product/images/medium/front/0001111015217"
+          },
+          {
+            "size": "small",
+            "url": "https://www.kroger.com/product/images/small/front/0001111015217"
+          },
+          {
+            "size": "thumbnail",
+            "url": "https://www.kroger.com/product/images/thumbnail/front/0001111015217"
+          }
+        ]
+      },
+      {
+        "perspective": "back",
+        "sizes": [
+          {
+            "size": "xlarge",
+            "url": "https://www.kroger.com/product/images/xlarge/back/0001111015217"
+          },
+          {
+            "size": "large",
+            "url": "https://www.kroger.com/product/images/large/back/0001111015217"
+          },
+          {
+            "size": "medium",
+            "url": "https://www.kroger.com/product/images/medium/back/0001111015217"
+          },
+          {
+            "size": "small",
+            "url": "https://www.kroger.com/product/images/small/back/0001111015217"
+          },
+          {
+            "size": "thumbnail",
+            "url": "https://www.kroger.com/product/images/thumbnail/back/0001111015217"
+          }
+        ]
+      }
+    ],
+    "items": [
+      {
+        "itemId": "0001111015217",
+        "favorite": false,
+        "fulfillment": {
+          "curbside": false,
+          "delivery": false,
+          "inStore": false,
+          "shipToHome": false
+        },
+        "size": "100 fl oz"
+      }
+    ],
+    "itemInformation": {
+      "depth": "4.96",
+      "height": "11.36",
+      "width": "7.5",
+      "grossWeight": "6.85 [lb_av]",
+      "netWeight": "6.51 [lb_av]"
+    },
+    "temperature": {
+      "indicator": "Ambient",
+      "heatSensitive": false
+    },
+    "ratingsAndReviews": {
+      "averageOverallRating": 4,
+      "totalReviewCount": 3
+    },
+    "nutritionInformation": null
+  },
+  {
+    "productId": "0003077219929",
+    "upc": "0003077219929",
+    "productPageURI": "/p/febreze-air-mist-air-freshener-spray-odor-fighting-room-spray-gain-original-scent/0003077219929?cid=dis.api.tpi_products-api_20240521_b:all_c:p_t:shrinkflationdetecti",
+    "aisleLocations": [],
+    "brand": "Febreze",
+    "categories": [
+      "Natural & Organic"
+    ],
+    "countryOrigin": "UNITED STATES",
+    "description": "Febreze Air Mist Air Freshener Spray Odor Fighting Room Spray Gain Original Scent",
+    "allergens": [
+      {
+        "levelOfContainmentName": "Free from",
+        "name": "Does Not Contain Declaration Obligatory Allergens"
+      }
+    ],
+    "allergensDescription": "Free from Does Not Contain Declaration Obligatory Allergens.",
+    "receiptDescription": "FBRZ AIR EFFCT",
+    "restrictions": {},
+    "warnings": "Caution: Contents under pressure. Read back panel carefully. Do not store in vehicle contents under pressure. Caution: Use only as directed. Keep out of reach of children and pets. Do not expose to heat or open flame or store at temperatures above 120 degrees F. Dispose of properly. Do not puncture or incinerate container. Do not spray towards face. If eye contact occurs, rinse well with water. If irritation persists, get medical attention. As with other air care products, not for use around birds.",
+    "images": [
+      {
+        "perspective": "right",
+        "sizes": [
+          {
+            "size": "xlarge",
+            "url": "https://www.kroger.com/product/images/xlarge/right/0003077219929"
+          },
+          {
+            "size": "large",
+            "url": "https://www.kroger.com/product/images/large/right/0003077219929"
+          },
+          {
+            "size": "medium",
+            "url": "https://www.kroger.com/product/images/medium/right/0003077219929"
+          },
+          {
+            "size": "small",
+            "url": "https://www.kroger.com/product/images/small/right/0003077219929"
+          },
+          {
+            "size": "thumbnail",
+            "url": "https://www.kroger.com/product/images/thumbnail/right/0003077219929"
+          }
+        ]
+      },
+      {
+        "perspective": "back",
+        "sizes": [
+          {
+            "size": "xlarge",
+            "url": "https://www.kroger.com/product/images/xlarge/back/0003077219929"
+          },
+          {
+            "size": "large",
+            "url": "https://www.kroger.com/product/images/large/back/0003077219929"
+          },
+          {
+            "size": "medium",
+            "url": "https://www.kroger.com/product/images/medium/back/0003077219929"
+          },
+          {
+            "size": "small",
+            "url": "https://www.kroger.com/product/images/small/back/0003077219929"
+          },
+          {
+            "size": "thumbnail",
+            "url": "https://www.kroger.com/product/images/thumbnail/back/0003077219929"
+          }
+        ]
+      },
+      {
+        "perspective": "front",
+        "featured": true,
+        "sizes": [
+          {
+            "size": "xlarge",
+            "url": "https://www.kroger.com/product/images/xlarge/front/0003077219929"
+          },
+          {
+            "size": "large",
+            "url": "https://www.kroger.com/product/images/large/front/0003077219929"
+          },
+          {
+            "size": "medium",
+            "url": "https://www.kroger.com/product/images/medium/front/0003077219929"
+          },
+          {
+            "size": "small",
+            "url": "https://www.kroger.com/product/images/small/front/0003077219929"
+          },
+          {
+            "size": "thumbnail",
+            "url": "https://www.kroger.com/product/images/thumbnail/front/0003077219929"
+          }
+        ]
+      },
+      {
+        "perspective": "bottom",
+        "sizes": [
+          {
+            "size": "xlarge",
+            "url": "https://www.kroger.com/product/images/xlarge/bottom/0003077219929"
+          },
+          {
+            "size": "large",
+            "url": "https://www.kroger.com/product/images/large/bottom/0003077219929"
+          },
+          {
+            "size": "medium",
+            "url": "https://www.kroger.com/product/images/medium/bottom/0003077219929"
+          },
+          {
+            "size": "small",
+            "url": "https://www.kroger.com/product/images/small/bottom/0003077219929"
+          },
+          {
+            "size": "thumbnail",
+            "url": "https://www.kroger.com/product/images/thumbnail/bottom/0003077219929"
+          }
+        ]
+      },
+      {
+        "perspective": "top",
+        "sizes": [
+          {
+            "size": "xlarge",
+            "url": "https://www.kroger.com/product/images/xlarge/top/0003077219929"
+          },
+          {
+            "size": "large",
+            "url": "https://www.kroger.com/product/images/large/top/0003077219929"
+          },
+          {
+            "size": "medium",
+            "url": "https://www.kroger.com/product/images/medium/top/0003077219929"
+          },
+          {
+            "size": "small",
+            "url": "https://www.kroger.com/product/images/small/top/0003077219929"
+          },
+          {
+            "size": "thumbnail",
+            "url": "https://www.kroger.com/product/images/thumbnail/top/0003077219929"
+          }
+        ]
+      },
+      {
+        "perspective": "left",
+        "sizes": [
+          {
+            "size": "xlarge",
+            "url": "https://www.kroger.com/product/images/xlarge/left/0003077219929"
+          },
+          {
+            "size": "large",
+            "url": "https://www.kroger.com/product/images/large/left/0003077219929"
+          },
+          {
+            "size": "medium",
+            "url": "https://www.kroger.com/product/images/medium/left/0003077219929"
+          },
+          {
+            "size": "small",
+            "url": "https://www.kroger.com/product/images/small/left/0003077219929"
+          },
+          {
+            "size": "thumbnail",
+            "url": "https://www.kroger.com/product/images/thumbnail/left/0003077219929"
+          }
+        ]
+      }
+    ],
+    "items": [
+      {
+        "itemId": "0003077219929",
+        "favorite": false,
+        "fulfillment": {
+          "curbside": false,
+          "delivery": false,
+          "inStore": false,
+          "shipToHome": false
+        },
+        "size": "8.1 oz"
+      }
+    ],
+    "itemInformation": {
+      "depth": "2.32",
+      "height": "9.6",
+      "width": "2.48",
+      "grossWeight": "0.68 [lb_av]",
+      "netWeight": "0.68 [lb_av]"
+    },
+    "temperature": {
+      "indicator": "Ambient",
+      "heatSensitive": false
+    },
+    "ratingsAndReviews": {
+      "averageOverallRating": 4.77,
+      "totalReviewCount": 877
+    },
+    "nutritionInformation": null
+  },
+  {
+    "productId": "0001111015218",
+    "upc": "0001111015218",
+    "productPageURI": "/p/simple-truth-organic-free-clear-liquid-laundry-detergent/0001111015218?cid=dis.api.tpi_products-api_20240521_b:all_c:p_t:shrinkflationdetecti",
+    "aisleLocations": [],
+    "brand": "Simple Truth Organic",
+    "categories": [
+      "Natural & Organic"
+    ],
+    "countryOrigin": "UNITED STATES",
+    "description": "Simple Truth Organic\u00ae Free & Clear Liquid Laundry Detergent",
+    "manufacturerDeclarations": [
+      "Gluten Free",
+      "GMO Free"
+    ],
+    "allergens": [
+      {
+        "levelOfContainmentName": "Free from",
+        "name": "Does Not Contain Declaration Obligatory Allergens"
+      }
+    ],
+    "allergensDescription": "Free from Does Not Contain Declaration Obligatory Allergens.",
+    "nonGmo": true,
+    "nonGmoClaimName": "PRODUCT LABELED WITH NON-GMO CLAIM",
+    "organicClaimName": "ORGANIC CLAIM AND PRINTED ON PACKAGE",
+    "receiptDescription": "STO F&C LNDRY DTRG",
+    "restrictions": {},
+    "warnings": "Caution: Eye irritant. Keep out of reach of children. See back panel for additional precautions. Caution: Please keep out of reach of children. Eye irritant. In case of eye contact, flush well with water. In case of ingestion, drink a glass of water and if necessary, contact a physician.",
+    "images": [
+      {
+        "perspective": "left",
+        "sizes": [
+          {
+            "size": "xlarge",
+            "url": "https://www.kroger.com/product/images/xlarge/left/0001111015218"
+          },
+          {
+            "size": "large",
+            "url": "https://www.kroger.com/product/images/large/left/0001111015218"
+          },
+          {
+            "size": "medium",
+            "url": "https://www.kroger.com/product/images/medium/left/0001111015218"
+          },
+          {
+            "size": "small",
+            "url": "https://www.kroger.com/product/images/small/left/0001111015218"
+          },
+          {
+            "size": "thumbnail",
+            "url": "https://www.kroger.com/product/images/thumbnail/left/0001111015218"
+          }
+        ]
+      },
+      {
+        "perspective": "back",
+        "sizes": [
+          {
+            "size": "xlarge",
+            "url": "https://www.kroger.com/product/images/xlarge/back/0001111015218"
+          },
+          {
+            "size": "large",
+            "url": "https://www.kroger.com/product/images/large/back/0001111015218"
+          },
+          {
+            "size": "medium",
+            "url": "https://www.kroger.com/product/images/medium/back/0001111015218"
+          },
+          {
+            "size": "small",
+            "url": "https://www.kroger.com/product/images/small/back/0001111015218"
+          },
+          {
+            "size": "thumbnail",
+            "url": "https://www.kroger.com/product/images/thumbnail/back/0001111015218"
+          }
+        ]
+      },
+      {
+        "perspective": "front",
+        "featured": true,
+        "sizes": [
+          {
+            "size": "xlarge",
+            "url": "https://www.kroger.com/product/images/xlarge/front/0001111015218"
+          },
+          {
+            "size": "large",
+            "url": "https://www.kroger.com/product/images/large/front/0001111015218"
+          },
+          {
+            "size": "medium",
+            "url": "https://www.kroger.com/product/images/medium/front/0001111015218"
+          },
+          {
+            "size": "small",
+            "url": "https://www.kroger.com/product/images/small/front/0001111015218"
+          },
+          {
+            "size": "thumbnail",
+            "url": "https://www.kroger.com/product/images/thumbnail/front/0001111015218"
+          }
+        ]
+      }
+    ],
+    "items": [
+      {
+        "itemId": "0001111015218",
+        "favorite": false,
+        "fulfillment": {
+          "curbside": false,
+          "delivery": false,
+          "inStore": false,
+          "shipToHome": false
+        },
+        "size": "100 fl oz"
+      }
+    ],
+    "itemInformation": {
+      "depth": "4.96",
+      "height": "11.36",
+      "width": "7.5",
+      "grossWeight": "6.85 [lb_av]",
+      "netWeight": "6.51 [lb_av]"
+    },
+    "temperature": {
+      "indicator": "Ambient",
+      "heatSensitive": false
+    },
+    "ratingsAndReviews": {
+      "averageOverallRating": 4.6,
+      "totalReviewCount": 5
+    },
+    "nutritionInformation": null
+  }
+]

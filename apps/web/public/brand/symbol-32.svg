@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="32" height="32" role="img" aria-label="Shrinkflation Detective mark">
+  <rect width="64" height="64" rx="4" fill="#070B0C"/>
+  <circle cx="27" cy="27" r="20" fill="none" stroke="#7FFFD4" stroke-width="4.5"/>
+  <line x1="41.5" y1="41.5" x2="57" y2="57" stroke="#7FFFD4" stroke-width="6" stroke-linecap="square"/>
+  <path d="M17 39 L27 13 L37 39" fill="none" stroke="#F0FDF9" stroke-width="4.8" stroke-linecap="square" stroke-linejoin="miter"/>
+  <line x1="20.5" y1="30.5" x2="33.5" y2="30.5" stroke="#7FFFD4" stroke-width="4.2" stroke-linecap="square"/>
+</svg>

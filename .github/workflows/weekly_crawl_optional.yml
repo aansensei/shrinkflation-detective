@@ -1,0 +1,24 @@
+name: Optional Weekly Kroger Crawl
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "0 6 * * 1"
+
+jobs:
+  crawl:
+    if: vars.ENABLE_WEEKLY_CRAWL == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install ingestion dependencies
+        run: pip install -e ".[ingestion]"
+      - name: Run Kroger raw landing and Kafka producer
+        env:
+          KROGER_CLIENT_ID: ${{ secrets.KROGER_CLIENT_ID }}
+          KROGER_CLIENT_SECRET: ${{ secrets.KROGER_CLIENT_SECRET }}
+          KAFKA_BOOTSTRAP_SERVERS: ${{ secrets.KAFKA_BOOTSTRAP_SERVERS }}
+        run: python -m services.ingestion.run_crawl

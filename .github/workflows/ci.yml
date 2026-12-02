@@ -1,0 +1,60 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  python:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install Python dependencies
+        run: pip install -e ".[api,dev]"
+      - name: Compile check
+        run: python -m compileall -q services tests
+      - name: Lint with ruff
+        run: ruff check services tests
+      - name: Type check with mypy
+        run: mypy services
+      - name: Run pytest
+        run: pytest -q
+
+  compose:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate docker compose profiles
+        env:
+          POSTGRES_PASSWORD: ci_dummy_password
+        run: |
+          docker compose --profile core config -q
+          docker compose --profile streaming config -q
+          docker compose --profile full config -q
+
+  web:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps/web
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Check no emoji policy
+        working-directory: .
+        run: node scripts/check_no_emoji.mjs
+      - name: Install web dependencies
+        run: npm install
+      - name: Typecheck
+        run: npm run typecheck
+      - name: Production build
+        env:
+          NEXT_PUBLIC_USE_MOCK_DATA: "true"
+        run: npm run build

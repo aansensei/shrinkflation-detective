@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Concept 3 Collar A">
+  <rect width="64" height="64" rx="4" fill="#070B0C"/>
+  <path d="M8 22 L18 54 L26 42" fill="none" stroke="#7FFFD4" stroke-width="3.4" stroke-linecap="square" stroke-linejoin="miter"/>
+  <path d="M56 22 L46 54 L38 42" fill="none" stroke="#7FFFD4" stroke-width="3.4" stroke-linecap="square" stroke-linejoin="miter"/>
+  <path d="M21 48 L32 14 L43 48" fill="none" stroke="#F0FDF9" stroke-width="4.2" stroke-linecap="square" stroke-linejoin="miter"/>
+  <line x1="25" y1="36" x2="39" y2="36" stroke="#7FFFD4" stroke-width="3.6" stroke-linecap="square"/>
+</svg>

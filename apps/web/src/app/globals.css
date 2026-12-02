@@ -1,0 +1,96 @@
+@import "tailwindcss";
+
+:root {
+  --bg: #070B0C;
+  --surface: #0E1517;
+  --border: rgba(127, 255, 212, 0.12);
+  --border-strong: rgba(127, 255, 212, 0.28);
+  --accent: #7FFFD4;
+  --accent-2: #38B2AC;
+  --alert: #FF5A5F;
+  --text: #F0FDF9;
+  --text-muted: #8CA39E;
+  --radius-sm: 2px;
+  --radius-md: 4px;
+}
+
+* {
+  box-sizing: border-box;
+  border-color: var(--border);
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  min-width: 320px;
+  background-color: var(--bg);
+  color: var(--text);
+  font-family: var(--font-sans), system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+.num {
+  font-family: var(--font-mono), ui-monospace, SFMono-Regular, monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+.panel {
+  background-color: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+}
+
+.btn-flat {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+  font-size: 12px;
+  font-weight: 500;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background-color: var(--surface);
+  color: var(--text);
+  cursor: pointer;
+}
+
+.btn-flat:hover,
+.btn-flat:focus-visible {
+  border-color: var(--accent-2);
+  outline: none;
+}
+
+.btn-accent {
+  background-color: var(--accent);
+  color: var(--bg);
+  border-color: var(--accent);
+  font-weight: 600;
+}
+
+/* Header logo responsive switch at 480px */
+.brand-lockup-desktop {
+  display: none;
+}
+.brand-symbol-mobile {
+  display: block;
+}
+@media (min-width: 480px) {
+  .brand-lockup-desktop {
+    display: block;
+  }
+  .brand-symbol-mobile {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

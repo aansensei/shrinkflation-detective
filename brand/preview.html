@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Shrinkflation Detective Brand Preview</title>
+  <style>
+    body { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; margin: 0; padding: 24px; background: #070B0C; color: #F0FDF9; }
+    h1, h2 { font-size: 16px; font-weight: 600; margin: 0 0 12px 0; }
+    .panel { border: 1px solid rgba(127, 255, 212, 0.2); padding: 20px; margin-bottom: 24px; }
+    .light { background: #F0FDF9; color: #070B0C; border-color: #CBD5D2; }
+    .row { display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-end; }
+    .item { display: flex; flex-direction: column; gap: 8px; align-items: flex-start; font-size: 12px; }
+    .pixelated { image-rendering: pixelated; border: 1px dashed rgba(127, 255, 212, 0.35); }
+    .light .pixelated { border-color: rgba(7, 11, 12, 0.35); }
+  </style>
+</head>
+<body>
+  <h1>Shrinkflation Detective Brand and Favicon Inspection</h1>
+
+  <div class="panel">
+    <h2>Dark Surface (#070B0C) 1x and 4x Optical Check</h2>
+    <div class="row">
+      <div class="item">
+        <img src="../apps/web/public/brand/favicon-16x16.png" width="16" height="16" alt="16px 1x" />
+        <span>16px (1x)</span>
+      </div>
+      <div class="item">
+        <img class="pixelated" src="../apps/web/public/brand/favicon-16x16.png" width="64" height="64" alt="16px 4x" />
+        <span>16px (4x zoom)</span>
+      </div>
+      <div class="item">
+        <img src="../apps/web/public/brand/favicon-32x32.png" width="32" height="32" alt="32px 1x" />
+        <span>32px (1x)</span>
+      </div>
+      <div class="item">
+        <img class="pixelated" src="../apps/web/public/brand/favicon-32x32.png" width="128" height="128" alt="32px 4x" />
+        <span>32px (4x zoom)</span>
+      </div>
+      <div class="item">
+        <img src="../apps/web/public/brand/favicon-48x48.png" width="48" height="48" alt="48px" />
+        <span>48px</span>
+      </div>
+      <div class="item">
+        <img src="../apps/web/public/brand/lockup-horizontal-dark.svg" width="160" height="32" alt="Header lockup 160x32" />
+        <span>Header Lockup (160x32)</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="panel light">
+    <h2>Light Surface (#F0FDF9) 1x and 4x Optical Check</h2>
+    <div class="row">
+      <div class="item">
+        <img src="../apps/web/public/brand/favicon-16x16.png" width="16" height="16" alt="16px light 1x" />
+        <span>16px (1x)</span>
+      </div>
+      <div class="item">
+        <img class="pixelated" src="../apps/web/public/brand/favicon-16x16.png" width="64" height="64" alt="16px light 4x" />
+        <span>16px (4x zoom)</span>
+      </div>
+      <div class="item">
+        <img src="./symbol-light.svg" width="48" height="48" alt="Symbol light" />
+        <span>Symbol Light (48px)</span>
+      </div>
+      <div class="item">
+        <img src="./lockup-horizontal-light.svg" width="160" height="32" alt="Lockup light" />
+        <span>Header Lockup Light (160x32)</span>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

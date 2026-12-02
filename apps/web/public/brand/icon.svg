@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <style>
+    .bg { fill: #070B0C; }
+    .ring { stroke: #7FFFD4; }
+    .letter { stroke: #F0FDF9; }
+    @media (prefers-color-scheme: light) {
+      .bg { fill: #F0FDF9; }
+      .ring { stroke: #070B0C; }
+      .letter { stroke: #070B0C; }
+    }
+  </style>
+  <rect class="bg" width="64" height="64" rx="4"/>
+  <circle class="ring" cx="27" cy="27" r="20" fill="none" stroke-width="4.5"/>
+  <line class="ring" x1="41.5" y1="41.5" x2="57" y2="57" stroke-width="6" stroke-linecap="square"/>
+  <path class="letter" d="M17 39 L27 13 L37 39" fill="none" stroke-width="4.8" stroke-linecap="square" stroke-linejoin="miter"/>
+  <line class="ring" x1="20.5" y1="30.5" x2="33.5" y2="30.5" stroke-width="4.2" stroke-linecap="square"/>
+</svg>

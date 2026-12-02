@@ -1,7 +1,41 @@
-.env
-venv/.ipynb_checkpoints/
+# Python
 __pycache__/
-*.pyc
-*.pyo
-logs/*.log
+*.py[cod]
+*$py.class
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.hypothesis/
+dist/
+build/
+*.egg-info/
+
+# Environment and secrets
+.env
+.env.local
+.env.*.local
+
+# Node and Next.js
+node_modules/
+apps/web/.next/
+apps/web/out/
+npm-debug.log*
+
+# Local data and logs
+raw_data/
+data/
+logs/
+mlruns/
+*.log
+
+# OS and editors
 .DS_Store
+Thumbs.db
+.idea/
+.vscode/
+
+# Local only
+legacy/
+JOURNEY.md
