@@ -7,6 +7,7 @@ import os
 from fastapi import FastAPI, HTTPException, Query
 from fastapi.middleware.cors import CORSMiddleware
 
+from services.api.postgres_store import PostgresHistoryReader, PriceHistoryStatus
 from services.api.redis_store import RedisFeatureReader
 from services.api.sample_data import (
     get_sample_inspector,
@@ -34,6 +35,12 @@ app.add_middleware(
 )
 
 _redis_reader = RedisFeatureReader()
+_history_reader = PostgresHistoryReader()
+
+
+@app.get("/api/v1/history/status", response_model=PriceHistoryStatus)
+def price_history_status() -> PriceHistoryStatus:
+    return _history_reader.read_status()
 
 
 @app.get("/health", response_model=HealthResponse)

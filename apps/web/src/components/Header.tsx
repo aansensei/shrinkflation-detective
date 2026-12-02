@@ -10,6 +10,7 @@ const NAV_LINKS = [
   { href: "/", label: "Wall of Shame" },
   { href: "/products/sku-nv-001", label: "Buy/Wait Inspector" },
   { href: "/macro-health", label: "Macro & MLOps" },
+  { href: "/history", label: "Price History" },
 ];
 
 export function Header() {

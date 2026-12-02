@@ -1,3 +1,6 @@
+"use client";
+
+import { usePathname } from "next/navigation";
 import { Icon } from "@/components/Icon";
 
 interface SampleBannerProps {
@@ -5,7 +8,8 @@ interface SampleBannerProps {
 }
 
 export function SampleBanner({ visible }: SampleBannerProps) {
-  if (!visible) return null;
+  const pathname = usePathname();
+  if (!visible || pathname === "/history") return null;
 
   return (
     <div

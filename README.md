@@ -26,10 +26,10 @@ planned work, not deployed capabilities.
 | Phase 2: streaming | Kafka to Spark, locked Postgres SCD2, Cassandra observations, Redis features, Count-Min Sketch and MinHash/LSH candidates | Available unit tests pass; real datasketch tests and the live stack remain pending |
 | Baseline and normalization | Package-size normalization, consecutive-snapshot shrink detection and monthly SFI logic | Covered by unit tests |
 | Macro bridge | Point-in-time interfaces and existing adapters | Existing leakage checks are retained |
-| API and web | FastAPI and Next.js scaffold with fictional sample data | Production deployment and live-data integration are not claimed |
+| API and web | FastAPI and Next.js sample pages, plus a read-only Postgres price-history status page | Build and unit tests pass; the live database connection remains unverified |
 | Flagship ML | Quantile LightGBM, CQR, TreeSHAP, monitoring and Buy/Wait models | Typed stubs for later phases |
 
-Latest local verification: **97 passed, 3 skipped**, with Ruff, Mypy and Python
+Latest local verification: **103 passed, 3 skipped**, with Ruff, Mypy and Python
 compilation passing. Two skipped tests require datasketch; one requires an
 explicit DATABASE_URL. These checks used Python 3.14.3. Python 3.11 is used by
 GitHub Actions and the streaming image. Docker, Spark, real Cassandra/Redis writes
@@ -150,12 +150,48 @@ approximate candidates and does not automatically merge products.
 
 ## Web development
 
-The Next.js scaffold uses fictional sample data. From apps/web:
+From the repository root, install the Python API dependencies shown above and
+the Node dependencies, then build and start both app processes:
 
 ```bash
-npm install
-npm run dev
+npm ci
+npm --prefix apps/web ci
+npm run build
+npm start
 ```
+
+The web app listens on http://127.0.0.1:3000 and FastAPI on port 8000.
+Override PORT and API_PORT when those ports are occupied. Use `npm run dev` for
+development. To start only the web app, use the scripts in apps/web as before.
+
+The `/history` page calls the server-side `/api/history/status` proxy, which
+reads `/api/v1/history/status` from FastAPI. It reports counts from existing
+public.products, public.snapshots and public.bronze_raw_payloads tables using
+read-only transactions. Missing tables are shown as uninitialized. Connection
+failures are shown explicitly, without substituting sample counts.
+
+The Python API uses the existing psycopg driver. Set DATABASE_URL, or retain the
+legacy NEON_DB_URL setting. Process variables take precedence over local files;
+the API also reads .env and .env.local in the project root. Keep credentials on
+the server. The other web pages still use their existing fictional sample data.
+
+Neon configuration is in neon.ts. `npm run neon:login` stores CLI configuration
+under the ignored raw_data/neon-cli directory. `npm run neon:deploy` requires a
+successful login and a verified project/branch selection. An offline `neon init`
+does not prove a connection. Verify that the selected project is the existing
+database before pulling env vars. Do not apply the local streaming catalog
+migration over a legacy production products table.
+
+Verification on December 2, 2026: `npm run build` passed; Ruff and Mypy passed;
+103 Python tests passed and three were skipped. The default Windows temporary
+path exceeded the filename limit in an initial test attempt; rerunning with
+`--basetemp .pytest_cache/neon_checks_tmp` passed. The app processes started, but
+the HTTP probe timed out and direct Neon access failed in this execution session.
+CLI authentication has been verified. The project has the neon and neon-postgres
+agent skills and an OAuth-only Codex MCP entry pinned to shrinkflation_db.
+Deployment and live history counts remain unverified until database connectivity
+works. MCP OAuth is separate from the CLI login and starts when the client first
+uses the server.
 
 For the API's core Docker profile, configure POSTGRES_PASSWORD and the intended
 service URLs before running `docker compose --profile core up -d`. The local

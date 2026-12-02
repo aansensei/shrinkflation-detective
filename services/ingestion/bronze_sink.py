@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import gzip
 import hashlib
-import os
 from contextlib import AbstractContextManager
 from dataclasses import dataclass
 from datetime import UTC, datetime
@@ -12,6 +11,7 @@ from pathlib import Path
 from typing import Any, Protocol, cast
 from uuid import UUID, uuid4
 
+from services.database import database_url
 from services.ingestion.raw_landing import RawLandingRecord
 
 
@@ -31,7 +31,7 @@ def connect_database() -> Connection:
     """Use explicit transactions so successful categories are durable immediately."""
     import psycopg
 
-    url = os.getenv("DATABASE_URL", "").strip()
+    url = database_url()
     if not url:
         raise RuntimeError("DATABASE_URL must be set")
     return cast(Connection, psycopg.connect(url, autocommit=True, connect_timeout=20))

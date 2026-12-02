@@ -1,0 +1,16 @@
+{
+  "dependencies": {
+    "@neon/config": "^1.14.14",
+    "@neon/env": "^2.1.17"
+  },
+  "name": "shrinkflation-detective",
+  "private": true,
+  "scripts": {
+    "build": "npm --prefix apps/web run build",
+    "dev": "node scripts/run_app.mjs dev",
+    "start": "node scripts/run_app.mjs",
+    "typecheck": "npm --prefix apps/web run typecheck",
+    "neon:deploy": "npx --yes neon@latest --config-dir raw_data/neon-cli deploy",
+    "neon:login": "npx --yes neon@latest --config-dir raw_data/neon-cli login"
+  }
+}
