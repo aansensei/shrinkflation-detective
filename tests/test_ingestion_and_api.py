@@ -11,7 +11,6 @@ from services.ingestion.kafka_producer import build_product_events, resolve_topi
 from services.ingestion.raw_landing import redact_params, save_raw_payload
 from services.ml.cqr import calibrate_cqr
 from services.ml.train import train_quantile_lightgbm
-from services.streaming.spark_jobs import run_kafka_to_polyglot_stream
 
 
 def test_raw_landing_is_content_addressed_and_redacts_secrets() -> None:
@@ -63,7 +62,6 @@ def test_kafka_topic_routing_and_event_builder() -> None:
 
 def test_unimplemented_phase_stubs_raise_not_implemented() -> None:
     for fn, args in [
-        (run_kafka_to_polyglot_stream, ("localhost:9092", ["groceries"], "/tmp/ckpt")),
         (train_quantile_lightgbm, ("data/features.parquet",)),
         (calibrate_cqr, ([1.0], [0.9], [1.1])),
     ]:

@@ -1,85 +1,174 @@
-# Shrinkflation Detective (Enterprise Edition)
+# Shrinkflation Detective
 
-Real-Time Retail Price Integrity and Unit-Economics Engine.
+A retail price integrity engine that compares package sizes and prices per unit.
+The project combines store-aware collection, traceable raw observations, package
+history and a local streaming stack. Forecasting and the flagship ML models are
+planned work, not deployed capabilities.
 
-**[Read in English](#english-version) | [Doc bang Tieng Viet](#vietnamese-version)**
+## Current status
 
-<a id="english-version"></a>
-
-## English Version
-
-### The Observation
-
-A bowl of crispy stir-fried noodles in Ho Chi Minh City used to cost 55,000 VND and came loaded with shrimp and squid. Today, the same bowl costs 70,000 VND, and the seafood has noticeably thinned out. The nominal price increased 27 percent, while the real price per unit increased even more because the portion shrank at the same time.
-
-This pattern appears across everyday retail staples. Manufacturers frequently hold the shelf tag steady while trimming package weight, volume, or sheet count. The official Consumer Price Index (CPI) tracks listed prices and misses silent quantity reductions. Shrinkflation Detective tracks unit economics (`$/oz`, `$/ml`, `$/count`), separates macro cost push from package shrinkage, and provides calibrated Buy or Wait guidance.
-
-### Research Questions
-
-- **H1 (PPI as a Leading Indicator):** Input cost increases measured by the Producer Price Index (`PPIACO`, `WPSFD49207`) lead retail shrinkflation events by 2 to 3 quarters because manufacturers prefer silent quantity cuts over visible price hikes when raw costs rise.
-- **H2 (Price Salience as a Predictor):** Categories with strong consumer price anchors (snacks, beverages, household staples) exhibit higher shrinkflation rates than low-salience categories.
-
-### Current Implementation Status (Preparation Phase)
-
-This repository delivers the production foundation so you can clone, boot the local stack, inspect the initial UI on fictional sample data, and implement ML and streaming phases incrementally.
-
-| Component | Status | Location |
+| Area | Implementation | Verification |
 | --- | --- | --- |
-| Unit normalizer (fixed `lb` regex, multi-pack, `pack of N`) | Working with tests | `services/streaming/unit_normalizer.py` |
-| Kroger OAuth2 client, gzipped SHA-256 raw landing, Kafka producer | Working | `services/ingestion/` |
-| Baseline LAG shrinkflation detector and monthly SFI | Working with tests | `services/ml/baseline_detector.py` |
-| Point-in-time Macro Bridge (`PointInTimeMacro`, Fixture, Parquet, ALFRED) | Working with leakage test | `services/ml/macro_bridge/` |
-| Polyglot database schemas (Postgres SCD2, Cassandra CQL, Redis spec) | Working | `db/` |
-| FastAPI service (health, products, sample endpoints, Redis reader) | Working | `services/api/` |
-| Next.js App Router UI (3 screens, Cmd+K, Aquamarine dark theme, brand kit) | Working on sample data | `apps/web/`, `brand/` |
-| Spark Structured Streaming, MinHash+LSH, Count-Min Sketch | Typed stub (Phase 2) | `services/streaming/` |
-| Flagship Conformalized Quantile LightGBM, CQR, TreeSHAP, Drift, MLflow | Typed stub (Phase 3 to 4) | `services/ml/` |
+| Phase 0: daily collection | Store-aware Kroger crawler, local raw landing, Neon bronze tables, optional Kafka publishing and bronze replay | Unit tests pass; live Kroger and Neon collection are not verified |
+| Phase 1: synthetic data | Seeded fictional observations, event ground truth, source payloads and baseline diagnostics | Repeatability, event visibility and size parsing tests pass |
+| Phase 2: streaming | Kafka to Spark, locked Postgres SCD2, Cassandra observations, Redis features, Count-Min Sketch and MinHash/LSH candidates | Available unit tests pass; real datasketch tests and the live stack remain pending |
+| Baseline and normalization | Package-size normalization, consecutive-snapshot shrink detection and monthly SFI logic | Covered by unit tests |
+| Macro bridge | Point-in-time interfaces and existing adapters | Existing leakage checks are retained |
+| API and web | FastAPI and Next.js scaffold with fictional sample data | Production deployment and live-data integration are not claimed |
+| Flagship ML | Quantile LightGBM, CQR, TreeSHAP, monitoring and Buy/Wait models | Typed stubs for later phases |
 
-### Quick Start
+Latest local verification: **97 passed, 3 skipped**, with Ruff, Mypy and Python
+compilation passing. Two skipped tests require datasketch; one requires an
+explicit DATABASE_URL. These checks used Python 3.14.3. Python 3.11 is used by
+GitHub Actions and the streaming image. Docker, Spark, real Cassandra/Redis writes
+and the end-to-end smoke check have not been run in this environment.
 
-1. Copy `.env.example` to `.env` and fill in any API credentials you plan to use (`KROGER_CLIENT_ID`, `KROGER_CLIENT_SECRET`, `FRED_API_KEY`).
-2. Start the core services (PostgreSQL, Redis, FastAPI):
+## Python setup and checks
+
+Use Python 3.11 for the full local stack. From the repository root:
 
 ```bash
-docker compose --profile core up -d
+python -m venv .venv
 ```
 
-3. Run the web frontend (runs on deterministic fictional sample data by default via `NEXT_PUBLIC_USE_MOCK_DATA=true`):
+Activate the environment with `.venv/Scripts/Activate.ps1` in PowerShell, or
+`source .venv/bin/activate` in Bash. Then install the unit-test dependencies:
 
 ```bash
-cd apps/web
+python -m pip install -e ".[api,ingestion,dev]"
+python -m pip install -r services/streaming/requirements-test.txt
+python -m ruff check services tests scripts/generate_synthetic.py scripts/smoke_phase2.py
+python -m mypy services
+python -m pytest -q -rs --basetemp .pytest_cache/checks_tmp
+```
+
+Unit tests do not require Docker. Install requirements-test.txt to execute the
+real MinHash tests. The optional integration test runs only when DATABASE_URL is
+set and uses a rolled-back private schema. Python CLIs read environment variables;
+they do not automatically load a local .env file.
+
+## Enable daily collection on GitHub
+
+The workflow is [.github/workflows/daily_crawl.yml](.github/workflows/daily_crawl.yml).
+It schedules a run every day at **12:17 UTC**, supports manual workflow_dispatch,
+serializes runs and has a 25-minute timeout. Scheduled runs require the workflow
+on the repository's default branch. GitHub can delay scheduled jobs.
+
+1. Create or select the Neon Postgres database for real observation history.
+2. Apply [002_bronze_landing.sql](db/postgres/002_bronze_landing.sql) in its SQL
+   editor. The migration is idempotent. The database role needs access to the two
+   bronze tables.
+3. Open [repository Actions secrets](https://github.com/aansensei/shrinkflation-detective/settings/secrets/actions)
+   under Settings, Secrets and variables, Actions. Add these repository secrets:
+
+| Secret | Value |
+| --- | --- |
+| KROGER_CLIENT_ID | Registered Kroger application's client ID |
+| KROGER_CLIENT_SECRET | Registered Kroger application's client secret |
+| DATABASE_URL | Neon Postgres connection string with its supplied TLS settings |
+| KROGER_LOCATION_IDS | Comma-separated store IDs; preserve leading zeros |
+
+4. Push the workflow to main and ensure Actions is enabled for the repository.
+5. Open [Actions](https://github.com/aansensei/shrinkflation-detective/actions),
+   select **Daily Bronze Crawl** and use **Run workflow** for the initial check.
+6. Inspect the workflow result and the latest database run:
+
+```sql
+SELECT started_at, finished_at, status, products_fetched,
+       batches_succeeded, batches_failed, payloads_inserted
+FROM bronze_crawl_runs
+ORDER BY started_at DESC
+LIMIT 10;
+```
+
+The daily job uses read-only repository permissions and stores observations in
+Neon. It needs no Kafka server and performs no data commits to Git. The separate
+optional weekly workflow remains gated by ENABLE_WEEKLY_CRAWL; keep that variable
+disabled for the daily setup. A local .env file does not configure GitHub secrets.
+
+Store discovery is available through `python -m services.ingestion.locations ZIP`.
+It writes IDs to raw_data/location_ids.json and logs a count. Missing store IDs
+produce one warning and may leave prices absent, so configure them for collection.
+See [collection operations](docs/OPERATIONS.md) for replay, key rotation,
+partial-run monitoring and the API documentation that remains unverified.
+
+Official GitHub references: [scheduled events](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule)
+and [Actions secrets](https://docs.github.com/en/actions/how-tos/write-workflows/choose-what-workflows-do/use-secrets).
+
+## Synthetic data
+
+```bash
+python scripts/generate_synthetic.py --seed 42 --num-skus 100 --days 90
+python scripts/generate_synthetic.py --seed 42 --num-skus 100 --days 90 --plain-shrinks
+```
+
+Outputs are written under data/synthetic and ignored by Git. Each run writes
+observations, ground truth, source payloads and a manifest with the effective
+configuration and diagnostics. Brands, prices and retailer identifiers are
+fictional. Generated rows carry is_synthetic true and region synthetic.
+
+The 150-SKU plain-shrink acceptance simulation detected 150 of 150 injected
+shrinks. A separate promotion stress simulation detected 86 of 100; the 14 misses
+have effective price reductions outside the baseline's one-percent tolerance.
+These are simulation diagnostics, not real retailer or deployed-model metrics.
+Never mix synthetic rows into real SFI, leaderboards, forecasts or performance
+claims. The [synthetic data policy](docs/OPERATIONS.md#synthetic-data-policy)
+defines the event rates, magnitude fields and output evidence.
+
+## Local streaming stack
+
+Use the existing docker-compose.yml together with
+[docker-compose.streaming.override.yml](docker-compose.streaming.override.yml).
+The override provides local Kafka listeners and a streaming image with Python
+3.11, Spark 3.5.3 and its Scala 2.12 Kafka connector. Its build is not yet verified.
+
+The stack requires a separate local STREAM_DATABASE_URL, Postgres migrations
+001 through 003, Kafka topic initialization and Cassandra schema initialization.
+Synthetic ingestion is disabled unless explicitly enabled for a disposable stack.
+
+Follow the [ordered Phase 2 setup](docs/PHASE2_OPERATIONS.md#ordered-machine-setup)
+for PowerShell and Bash commands, memory limits and smoke checks. The
+run_stream wrappers contain the spark-submit command. Use one streaming writer
+and retain its checkpoint when retrying a failed batch.
+
+Delivery is at least once. The observation ledger makes exact replays idempotent;
+downstream writes are retried after partial failures. Conflicting observations go
+to a dead-letter topic. Redis receives only known features. MinHash returns
+approximate candidates and does not automatically merge products.
+
+## Web development
+
+The Next.js scaffold uses fictional sample data. From apps/web:
+
+```bash
 npm install
 npm run dev
 ```
 
-4. Run tests and checks:
+For the API's core Docker profile, configure POSTGRES_PASSWORD and the intended
+service URLs before running `docker compose --profile core up -d`. The local
+streaming setup has separate prerequisites described above.
 
-```bash
-pytest
-ruff check services tests
-node scripts/check_no_emoji.mjs
-```
+## Research direction
 
-See `docs/ARCHITECTURE.md`, `docs/DATA_CONTRACT.md`, `docs/MACRO_BRIDGE.md`, `docs/LEGACY_AUDIT.md`, and `docs/ASSUMPTIONS.md` for full system details.
+* H1: Test whether input-cost series such as PPIACO and WPSFD49207 lead observed
+  package reductions. The direction and lead length are hypotheses to evaluate.
+* H2: Test whether category-level price salience is associated with package
+  reduction frequency in collected observations.
 
-<a id="vietnamese-version"></a>
+These are research questions, not established findings from the current dataset.
 
-## Phien ban Tieng Viet
+## Documentation
 
-### Quan sat ban dau
-
-Mot to mi xao gion o Thanh pho Ho Chi Minh ngay truoc co gia 55.000 dong, day tom muc. Bay gio cung to do gia len 70.000 dong, nhung tom muc voi di ro ret. Gia danh nghia tang 27 phan tram, nhung don gia thuc te tang manh hon vi khau phan bi cat giam cung luc.
-
-Hien tuong nay xay ra pho bien tren ke sieu thi khi nha san xuat giu nguyen gia niem yet nhung am tham cat giam khoi luong, dung tich hoac so to. Chi so Gia Tieu dung (CPI) theo doi gia niem yet nen thuong bo sot kenh lam phat an nay. Shrinkflation Detective theo doi don gia thuc te (`$/oz`, `$/ml`, `$/count`), boc tach tac dong chi phi vi mo khoi hanh vi cat giam bao bi, va dua ra khuyen nghi Mua ngay hay Doi co hieu chinh do tin cay.
-
-### Cau hoi Nghien cuu
-
-- **H1 (PPI la chi bao som):** Chi phi dau vao tang (do bang `PPIACO`, `WPSFD49207`) dan truoc cac su kien shrinkflation tu 2 den 3 quy, do doanh nghiep uu tien giam khoi luong am tham hon la tang gia truc tiep.
-- **H2 (Do nho gia la yeu to du bao):** Cac nganh hang nguoi mua nho ro gia tham chieu (do an vat, do uong, hang gia dung thiet yeu) co ty le shrinkflation cao hon cac nhom hang it nhay cam gia.
-
-### Trang thai hien tai (Giai doan Chuan bi)
-
-Kho ma nguon nay cung cap nen tang hoan chinh de ban clone, khoi chay bang Docker Compose, xem giao dien ban dau tren du lieu mau gia lap, va lap trinh dan cac module Spark va ML theo tung giai doan:
-
-- **Da chay duoc va co kiem thu:** bo chuan hoa don vi (`unit_normalizer.py`), Kroger crawler kem luu raw gzip SHA-256 va Kafka producer, bo phat hien baseline dung `LAG`, cau noi du lieu vi mo point-in-time (`macro_bridge`), schema Postgres SCD Type 2, Cassandra CQL, dac ta Redis, FastAPI, va giao dien Next.js 3 man hinh.
-- **Dang la typed stub (chua tra du lieu gia):** Spark Structured Streaming, MinHash+LSH, Count-Min Sketch, huan luyen LightGBM phan vi, hieu chinh CQR, TreeSHAP, va theo doi drift Evidently.
+| Document | Scope |
+| --- | --- |
+| [Operations](docs/OPERATIONS.md) | Collection, bronze replay and synthetic data policy |
+| [Phase 2 operations](docs/PHASE2_OPERATIONS.md) | Local stack setup, failure semantics and verification limits |
+| [Architecture](docs/ARCHITECTURE.md) | Repository and storage overview |
+| [Data contract](docs/DATA_CONTRACT.md) | Shared event and storage schemas |
+| [Macro bridge](docs/MACRO_BRIDGE.md) | Point-in-time macro interfaces |
+| [Assumptions](docs/ASSUMPTIONS.md) | Existing project decisions |
+| [Phase 0 snippets](docs/phase0_merge_snippets.md) | Collection assumptions and contract additions |
+| [Phase 1 snippets](docs/phase1_merge_snippets.md) | Synthetic-generation assumptions |
+| [Phase 2 snippets](docs/phase2_merge_snippets.md) | Dependency, contract and assumption merge instructions |
+| [Streaming ADR](docs/decisions/ADR-004-streaming-driver-sinks.md) | Driver-side sinks and replay tradeoffs |

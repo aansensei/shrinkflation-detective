@@ -1,0 +1,74 @@
+services:
+  kafka:
+    environment:
+      KAFKA_LISTENERS: PLAINTEXT://:9092,CONTROLLER://:9093,HOST://:19092
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka:9092,HOST://localhost:19092
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: CONTROLLER:PLAINTEXT,PLAINTEXT:PLAINTEXT,HOST:PLAINTEXT
+      KAFKA_INTER_BROKER_LISTENER_NAME: PLAINTEXT
+      RETAIL_TOPIC_PREFIX: ${KAFKA_TOPIC_PREFIX:-}
+    ports:
+      - "19092:19092"
+    mem_limit: 768M
+    deploy:
+      resources:
+        limits:
+          memory: 768M
+  cassandra:
+    profiles: [streaming, full]
+    mem_limit: 1536M
+    deploy:
+      resources:
+        limits:
+          memory: 1536M
+  postgres:
+    mem_limit: 512M
+  redis:
+    mem_limit: 320M
+  spark:
+    build:
+      context: .
+      dockerfile: services/streaming/Dockerfile
+    image: shrinkflation-streaming:phase2
+    command:
+      - /opt/spark/bin/spark-submit
+      - --master
+      - local[2]
+      - --driver-memory
+      - 768m
+      - --packages
+      - org.apache.spark:spark-sql-kafka-0-10_2.12:3.5.3
+      - --conf
+      - spark.jars.ivy=/tmp/ivy
+      - --conf
+      - spark.sql.shuffle.partitions=2
+      - /opt/app/services/streaming/run_stream.py
+    environment:
+      DATABASE_URL: ${STREAM_DATABASE_URL:?set a local demo STREAM_DATABASE_URL}
+      REDIS_URL: redis://redis:6379/0
+      KAFKA_BOOTSTRAP_SERVERS: kafka:9092
+      CASSANDRA_HOSTS: cassandra
+      KAFKA_TOPIC_PREFIX: ${KAFKA_TOPIC_PREFIX:-}
+      ALLOW_SYNTHETIC: ${STREAM_ALLOW_SYNTHETIC:-false}
+      STREAM_CHECKPOINT_DIR: /opt/checkpoints/polyglot
+    volumes:
+      - stream_checkpoints:/opt/checkpoints
+      - stream_ivy:/tmp/ivy
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      kafka:
+        condition: service_healthy
+      cassandra:
+        condition: service_healthy
+    healthcheck:
+      disable: true
+    mem_limit: 2048M
+    deploy:
+      resources:
+        limits:
+          memory: 2048M
+volumes:
+  stream_checkpoints:
+  stream_ivy:

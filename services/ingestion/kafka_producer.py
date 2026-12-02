@@ -33,6 +33,9 @@ def build_product_events(
     products: list[dict[str, Any]],
     source_sha256: str,
     observed_at: datetime | None = None,
+    *,
+    region: str = "unknown",
+    is_synthetic: bool = False,
 ) -> list[dict[str, Any]]:
     """Flatten raw Kroger product records into normalized Kafka event payloads."""
     ts = (observed_at or datetime.now(UTC)).isoformat()
@@ -59,6 +62,8 @@ def build_product_events(
                     "weight_raw": item.get("size"),
                     "observed_at": ts,
                     "source_sha256": source_sha256,
+                    "region": region,
+                    "is_synthetic": is_synthetic,
                 }
             )
     return events
@@ -81,13 +86,29 @@ class RetailEventPublisher:
         category: str,
         products: list[dict[str, Any]],
         source_sha256: str,
+        *,
+        observed_at: datetime | None = None,
+        region: str = "unknown",
+        is_synthetic: bool = False,
     ) -> int:
         """Emit one Kafka message per SKU size variant and flush the producer."""
         topic = resolve_topic(category)
-        events = build_product_events(category, products, source_sha256)
+        events = build_product_events(
+            category,
+            products,
+            source_sha256,
+            observed_at,
+            region=region,
+            is_synthetic=is_synthetic,
+        )
+        receipts = []
         for event in events:
             key = event["external_sku"].encode("utf-8")
             value = json.dumps(event, separators=(",", ":")).encode("utf-8")
-            self._transport.send(topic, key=key, value=value)
+            receipts.append(self._transport.send(topic, key=key, value=value))
         self._transport.flush()
+        # Flush completes failed sends too, so inspect each acknowledgement.
+        for receipt in receipts:
+            if receipt is not None:
+                receipt.get(timeout=30)
         return len(events)

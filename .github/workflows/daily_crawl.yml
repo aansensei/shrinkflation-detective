@@ -1,0 +1,33 @@
+name: Daily Bronze Crawl
+
+on:
+  schedule:
+    - cron: "17 12 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: daily-bronze-crawl
+  cancel-in-progress: false
+
+jobs:
+  crawl:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install ingestion dependencies
+        run: pip install -e ".[ingestion,api]"
+      - name: Collect and land observations
+        env:
+          KROGER_CLIENT_ID: ${{ secrets.KROGER_CLIENT_ID }}
+          KROGER_CLIENT_SECRET: ${{ secrets.KROGER_CLIENT_SECRET }}
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          KROGER_LOCATION_IDS: ${{ secrets.KROGER_LOCATION_IDS }}
+          PUBLISH_TO_KAFKA: "false"
+        run: python -m services.ingestion.run_daily_crawl

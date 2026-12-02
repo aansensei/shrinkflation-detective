@@ -16,6 +16,8 @@ jobs:
           python-version: "3.11"
       - name: Install Python dependencies
         run: pip install -e ".[api,dev]"
+      - name: Install entity resolution test dependency
+        run: pip install -r services/streaming/requirements-test.txt
       - name: Compile check
         run: python -m compileall -q services tests
       - name: Lint with ruff

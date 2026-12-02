@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import os
+from datetime import datetime
 from pathlib import Path
 
 from services.ingestion.kafka_producer import RetailEventPublisher
@@ -17,7 +18,13 @@ def main() -> None:
     batches = client.crawl_and_land(raw_dir=raw_dir)
     total_events = 0
     for category, products, landing in batches:
-        published = publisher.publish_batch(category, products, landing.sha256)
+        published = publisher.publish_batch(
+            category,
+            products,
+            landing.sha256,
+            region=str(landing.meta.get("region", "unknown")),
+            observed_at=datetime.fromisoformat(landing.fetched_at_utc),
+        )
         total_events += published
         print(f"[{category}] landed {landing.relative_path} and published {published} events")
 
