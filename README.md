@@ -21,7 +21,7 @@ planned work, not deployed capabilities.
 
 | Area | Implementation | Verification |
 | --- | --- | --- |
-| Phase 0: daily collection | Global Open Prices exports, analytical changes, retryable Neon bronze delivery and daily Actions workflow draft | 352,622 prices, 153,185 products and 8,092 locations; all 516 bronze batches verified in Neon; scheduled runs pending |
+| Phase 0: daily collection | Global Open Prices exports, analytical changes, retryable Neon bronze delivery and a daily Actions workflow | 352,622 prices, 153,185 products and 8,092 locations; all 516 bronze batches of a manual GitHub run verified in Neon; first scheduled run pending |
 | Phase 1: synthetic data | Seeded fictional observations, event ground truth, source payloads and baseline diagnostics | Repeatability, event visibility and size parsing tests pass |
 | Phase 2: streaming | Kafka to Spark, locked Postgres SCD2, Cassandra observations, Redis features, Count-Min Sketch and MinHash/LSH candidates | Available unit tests pass; real datasketch tests and the live stack remain pending |
 | Baseline and normalization | Package-size normalization, consecutive-snapshot shrink detection and monthly SFI logic | Covered by unit tests |
@@ -66,15 +66,15 @@ It schedules a run every day at **12:17 UTC**, supports manual workflow_dispatch
 serializes runs and has a 25-minute timeout. Scheduled runs require the workflow
 on the repository's default branch. GitHub can delay scheduled jobs.
 
-The draft ETL collects the publisher's complete Open Prices exports, projects
+The ETL collects the publisher's complete Open Prices exports, projects
 analytical fields, tracks changed records and archives compressed batches in
 Neon. Records retain source, license, timestamps and content hashes. No data
 commits are needed. Collection and retry state survive failed database writes.
 
-Verified local delivery on December 2, 2026: all 516 batches containing 513,899
-analytical records were committed and matched by database read-back. No batch
-was missing, mismatched or pending. This verifies the local delivery command;
-the GitHub-hosted workflow has not yet been published or verified.
+Verified manual GitHub run on December 3, 2026 (UTC): all 516 batches containing
+513,899 analytical records were committed and matched by database read-back. No
+batch was missing, mismatched or pending. A scheduled run has not yet been
+observed.
 
 1. Configure DATABASE_URL in the existing local .env file. The legacy NEON_DB_URL
    name is also accepted locally. Do not put credentials into Git.

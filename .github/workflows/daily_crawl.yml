@@ -26,17 +26,19 @@ jobs:
           python-version: "3.11"
       - name: Install ingestion dependencies
         run: pip install -e ".[ingestion,api]"
-      - name: Restore catalog and pending delivery from the last completed run
+      - name: Restore catalog and pending delivery from the newest saved state
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           mkdir -p data/open_prices
-          previous_run=$(gh run list --repo "$GITHUB_REPOSITORY" --workflow daily_crawl.yml --branch "$GITHUB_REF_NAME" --status completed --limit 5 --json databaseId,conclusion --jq 'map(select(.conclusion != "cancelled"))[0].databaseId')
-          if [ -n "$previous_run" ] && [ "$previous_run" != "null" ]; then
-            if ! gh run download "$previous_run" --repo "$GITHUB_REPOSITORY" --name open-prices-state --dir data/open_prices; then
-              echo "::warning::Previous state unavailable. Rebuilding from public exports."
+          # Runs on every branch archive into one database, so the newest saved state serves them all.
+          runs=$(gh run list --repo "$GITHUB_REPOSITORY" --workflow daily_crawl.yml --status completed --limit 20 --json databaseId,conclusion,event --jq 'map(select(.conclusion != "cancelled" and (.event == "schedule" or .event == "workflow_dispatch"))) | .[].databaseId')
+          for run in $runs; do
+            if gh run download "$run" --repo "$GITHUB_REPOSITORY" --name open-prices-state --dir data/open_prices; then
+              exit 0
             fi
-          fi
+          done
+          echo "::warning::No saved state found. Rebuilding from public exports."
       - name: Prepare optional database archive
         if: env.DATABASE_URL != ''
         continue-on-error: true

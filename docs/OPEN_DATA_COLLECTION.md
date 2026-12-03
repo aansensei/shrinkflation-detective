@@ -60,12 +60,13 @@ and is not part of the Open Prices archive.
 
 ## Daily workflow and recovery
 
-The existing daily_crawl.yml draft runs the open-data collector at 12:17 UTC and
+The daily_crawl.yml workflow runs the open-data collector at 12:17 UTC and
 supports manual dispatch. Scheduled runs use the repository's default branch.
 GitHub may delay a scheduled job; the schedule is not a precise-time guarantee.
 
-Each run restores the last completed run's state artifact from the same branch.
-If state is missing or expired, the full current public catalog is rebuilt.
+Each run restores the newest saved state artifact of this workflow, from any
+branch, because every run archives into the same database. If state is missing or
+expired, the full current public catalog is rebuilt and archived again.
 The state artifact lasts seven days. Analytical changes, changed-price CSV and
 quality report have a 90-day artifact retention setting. The compressed state
 and artifact sizes should be monitored against the account's storage allowance.
