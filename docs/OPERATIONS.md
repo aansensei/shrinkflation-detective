@@ -108,10 +108,31 @@ fails that batch without landing its partial results.
 
 The scheduled workflow daily_crawl.yml runs the
 [Open Prices collector](OPEN_DATA_COLLECTION.md), not this Kroger crawler. It
-schedules 12:17 UTC, supports workflow_dispatch, serializes runs, has a 25-minute
+schedules 12:23 UTC, supports workflow_dispatch, serializes runs, has a 25-minute
 timeout and uses the DATABASE_URL secret. GitHub documents UTC cron scheduling and
 possible scheduling delays in its
 [workflow event reference](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule).
+
+If no run appears after the scheduled time, inspect the workflow state and the
+run event before investigating collector code:
+
+```powershell
+gh api repos/aansensei/shrinkflation-detective/actions/workflows/daily_crawl.yml --jq .state
+gh run list --workflow daily_crawl.yml --event schedule --limit 5
+```
+
+An active workflow and a successful workflow_dispatch run do not prove the
+schedule works. GitHub can delay or drop scheduled events. Its
+[troubleshooting guide](https://docs.github.com/en/actions/how-tos/troubleshoot-workflows#scheduled-workflow-stopped-running)
+also documents changing the cron in a commit by a user with write access to
+restart a schedule whose actor is unavailable. A cron refresh is a recovery
+attempt, not proof of an actor problem. Publish an approved cron change to the
+default branch, then require a new run with event schedule and successful state
+restore, collection and database verification before declaring recovery.
+
+Use the existing saved state for any approved manual recovery. An unchanged
+export should queue zero new batches. Missing or expired state can rebuild and
+archive the full catalog, so inspect artifact availability before dispatching.
 
 The optional weekly Kroger workflow runs only when ENABLE_WEEKLY_CRAWL is true and
 needs Kroger credentials and a reachable Kafka broker. Keep it disabled otherwise.

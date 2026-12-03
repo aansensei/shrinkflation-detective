@@ -218,3 +218,14 @@ SKU order and minimum-SKU union roots. LSH can miss candidates and does not prov
 identity. Count-Min tests are empirical; digest collisions are assumed negligible.
 Container and pure-test requirements are separate. CI already installs the test
 requirements. Local DNS failure leaves two real-datasketch checks unverified.
+
+## 20. Scheduled collection recovery
+
+The daily collector uses one 12:23 UTC cron trigger. A six-minute cron refresh
+preserves daily frequency while providing a publishable schedule recovery attempt.
+There is no evidence that the missing trigger was caused by collector code or an
+unavailable actor. GitHub's scheduler cause remains unverified. No automatic retry
+schedule, extra database collection, dependency or external scheduler is added.
+Manual success is insufficient: recovery requires a successful run whose event
+is schedule on the default branch. The existing state restoration and retention
+settings remain the recovery boundary; a missing state can rebuild the catalog.

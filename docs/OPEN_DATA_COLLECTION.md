@@ -74,7 +74,7 @@ Package shelf prices have no inferred historical quantity or normalized unit pri
 
 ## Daily workflow and recovery
 
-The daily_crawl.yml workflow runs the open-data collector at 12:17 UTC and
+The daily_crawl.yml workflow runs the open-data collector at 12:23 UTC and
 supports manual dispatch. Scheduled runs use the repository's default branch.
 GitHub may delay a scheduled job; the schedule is not a precise-time guarantee.
 

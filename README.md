@@ -67,7 +67,7 @@ they do not automatically load a local .env file.
 ## Enable daily collection on GitHub
 
 The workflow is [.github/workflows/daily_crawl.yml](.github/workflows/daily_crawl.yml).
-It schedules a run every day at **12:17 UTC**, supports manual workflow_dispatch,
+It schedules a run every day at **12:23 UTC**, supports manual workflow_dispatch,
 serializes runs and has a 25-minute timeout. Scheduled runs require the workflow
 on the repository's default branch. GitHub can delay scheduled jobs.
 
