@@ -1,5 +1,5 @@
-:HL["/shrinkflation-detective/_next/static/css/c4820432d0050a01.css","style"]
+:HL["/shrinkflation-detective/_next/static/css/6a653497ee5a6977.css","style"]
 3:[["children",{"s":"__PAGE__","h":160}]]
 2:[["children",{"s":"history","h":96,"c":"$Q3"}]]
 1:[["children",{"s":"(en)","h":116,"c":"$Q2"}]]
-0:{"b":"YYviLDd7PYgQeQj6y51Rg","t":{"t":{"s":"","h":88,"c":"$Q1"}}}
+0:{"b":"KMQdkUEMjLgNz4fnHwH7Y","t":{"t":{"s":"","h":88,"c":"$Q1"}}}
