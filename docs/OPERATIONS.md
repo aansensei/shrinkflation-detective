@@ -1,10 +1,58 @@
 # Collection operations
 
+## Forecast and model-health artifacts
+
+The typed GET endpoints `/api/v1/forecasts/{product_id}` and `/api/v1/model/health`
+read validated v2 artifacts through the existing Redis reader by default. Set
+SYNTHETIC_ARTIFACT_DIR to opt into the read-only local file source. Local files
+require explicit synthetic flags and expiry. A real model is unavailable.
+Missing, malformed, mismatched or expired forecasts
+return status not_ready with no numeric forecast. Missing model monitoring returns
+not_ready rather than healthy. The legacy inspector and macro endpoints remain
+sample interfaces. Sample banners remain visible even when mock mode is disabled,
+because connecting an API alone does not establish real model output. Saved price
+history remains separate and is not labeled fictional.
+
+Forecast artifacts require matching product identity, model version, currency, base
+unit, explicit sample status, finite ordered interval and a 14-day target. Monitoring
+retains unknown drift. No endpoint writes to Redis, Postgres or the forecast ledger.
+The inspector displays a validated interval when available. The model health page
+shows observed coverage, Wilson bounds and drift status when a report is available.
+Both distinguish synthetic artifacts. Legacy sample charts retain their banner.
+See [the web contract](WEB_CONTRACT.md) for reason codes and response schemas.
+
+## Local synthetic model evaluation
+
+Use a compatible environment with the declared ml extra. Use a fresh seed when
+generating a longer corpus to avoid replacing an existing named corpus.
+
+```powershell
+python -m pip install -e ".[ml]"
+python -m scripts.generate_synthetic --seed 240 --num-skus 30 --days 240
+python -m services.ml.synthetic_bridge data/synthetic/seed-240-mixed --unit g
+python -m scripts.run_synthetic_ml data/synthetic/training/seed-240-mixed-g.parquet
+```
+
+The bridge uses shelf price in simulated USD and one normalized basis at a time.
+It reads exact daily feature history and 14-day outcomes from fictional events.
+Availability defaults to the simulated observation clock when the event omits it.
+Optional macro and sketch features remain missing. The naive baseline uses the
+latest known shelf price and a calibration-only interval radius. Backtest metrics
+compare identical test rows and use seven distinct origins per rolling window.
+
+The command writes native diagnostics, read-only preview artifacts and backtest
+JSON under data/synthetic/model-preview. Models go to local mlruns. Synthetic
+forecast files expire on their original target date, and health expires seven days
+after the last holdout label becomes available. Old simulations can be exercised
+with an injected clock in tests. The API uses the actual clock in normal runs.
+The command checks native TreeSHAP additivity and Evidently drift when installed.
+This environment could not install the ml extra, so native execution is unverified.
+
 ## Preparation
 
 Use Python 3.11 or newer and install `pip install -e ".[ingestion,api,dev]"`.
-The api extra supplies psycopg until the dependency snippet in
-[phase0_merge_snippets.md](phase0_merge_snippets.md) is merged into ingestion.
+The api extra supplies psycopg. Ingestion alone does not include it. Dependency
+consolidation is proposed in [ADR 006](decisions/ADR-006-dependency-and-action-review.md).
 No new exact package pins are introduced. The existing psycopg lower bound is
 available on [PyPI](https://pypi.org/project/psycopg/3.2.0/).
 
@@ -213,13 +261,14 @@ claims about real model performance. Use a separate disposable stack for a later
 synthetic streaming smoke check. Production metric consumers must filter out
 is_synthetic true; the Phase 1 generator does not implement those consumers.
 
-The default baseline diagnostic and the plain-shrink benchmark are reported in
-handoff/phase1_batch_b.md. No new dependency or package pin is needed. The
-assumptions to append are in phase1_merge_snippets.md.
+No new dependency or package pin is needed. The maintained assumptions and data
+contract describe rates, simulation labels and exclusions. Private handoff files
+are not required to operate the generator.
 
 ## Streaming operations
 
 Phase 2 setup, ordered machine steps, replay semantics, dependency evidence and
 verification limits are documented in [PHASE2_OPERATIONS.md](PHASE2_OPERATIONS.md).
-The additions to existing contracts and dependency extras are supplied as
-explicit snippets in [phase2_merge_snippets.md](phase2_merge_snippets.md).
+The maintained [data contract](DATA_CONTRACT.md) and [assumptions](ASSUMPTIONS.md)
+describe replay, identity and cache semantics. ADR 006 contains unapplied dependency
+and workflow proposals requiring approval.

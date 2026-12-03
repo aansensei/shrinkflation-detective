@@ -7,6 +7,7 @@ import os
 from fastapi import FastAPI, HTTPException, Query
 from fastapi.middleware.cors import CORSMiddleware
 
+from services.api.forecast_routes import router as forecast_router
 from services.api.postgres_store import PostgresHistoryReader, PriceHistoryStatus
 from services.api.redis_store import RedisFeatureReader
 from services.api.sample_data import (
@@ -36,6 +37,7 @@ app.add_middleware(
 
 _redis_reader = RedisFeatureReader()
 _history_reader = PostgresHistoryReader()
+app.include_router(forecast_router)
 
 
 @app.get("/api/v1/history/status", response_model=PriceHistoryStatus)

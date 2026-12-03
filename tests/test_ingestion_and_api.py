@@ -1,4 +1,4 @@
-"""Tests for raw landing, Kroger 401 refresh, Kafka event building, and stub contracts."""
+"""Tests for raw landing and Kafka event building."""
 
 from __future__ import annotations
 
@@ -9,8 +9,6 @@ from typing import Any
 
 from services.ingestion.kafka_producer import build_product_events, resolve_topic
 from services.ingestion.raw_landing import redact_params, save_raw_payload
-from services.ml.cqr import calibrate_cqr
-from services.ml.train import train_quantile_lightgbm
 
 
 def test_raw_landing_is_content_addressed_and_redacts_secrets() -> None:
@@ -58,16 +56,3 @@ def test_kafka_topic_routing_and_event_builder() -> None:
     assert events[0]["external_sku"] == "000123"
     assert events[0]["shelf_price"] == 4.49
     assert events[0]["weight_raw"] == "18 oz"
-
-
-def test_unimplemented_phase_stubs_raise_not_implemented() -> None:
-    for fn, args in [
-        (train_quantile_lightgbm, ("data/features.parquet",)),
-        (calibrate_cqr, ([1.0], [0.9], [1.1])),
-    ]:
-        try:
-            fn(*args)
-        except NotImplementedError as exc:
-            assert "phase" in str(exc).lower()
-        else:
-            raise AssertionError(f"Expected NotImplementedError from {fn.__name__}")

@@ -58,10 +58,13 @@ All products, brands, and retailers displayed in the initial UI (`apps/web/src/m
 
 ## 7. Sandbox Verification Limits
 
-This build environment runs Python 3.11.2, Node.js 18.20.4, and Pillow 11.1.0 without outbound internet access or pre-installed `pytest`, `ruff`, `mypy`, `docker`, or `node_modules`. Therefore:
-
-- Python syntax (`python3 -m compileall`), YAML structure validation of `docker-compose.yml`, emoji scanning (`node scripts/check_no_emoji.mjs`), icon rasterization (`python3 brand/build_icons.py`), and direct execution of all unit tests via Python are run locally.
-- `ruff check`, `pytest`, `docker compose config`, `npm run typecheck`, and `npm run build` are reported honestly as **not run** in this offline sandbox and are wired into `.github/workflows/ci.yml` for execution after cloning.
+The current virtual environment uses Python 3.14.3; code remains Python 3.11 compatible.
+Ruff, Mypy, focused tests, TypeScript and emoji checks execute locally. Full pytest
+is blocked in an existing API TestClient during Windows socketpair initialization.
+Next.js Webpack production build passes using local font stacks. Turbopack failed
+in CSS child-process communication. The local preview server was unreachable from
+the browser, so the 375 px layout is unverified. Package DNS failure leaves actual
+datasketch and ML integration remain unverified. No live result is inferred from fakes.
 
 ## 8. Open collection scope
 
@@ -72,3 +75,146 @@ metadata describes the collection snapshot and is never used as a historical
 size label for an earlier price. The independently downloaded UK dataset remains
 a price-history reference, separate from the ODbL archive. See
 [open data collection](OPEN_DATA_COLLECTION.md) for provenance and recovery rules.
+
+## 9. Outbox retention scope
+
+Content identity describes analytical payload equality, not event identity. Repeated
+transitions require an ordered occurrence manifest. Existing bronze checksums remain
+unchanged. Recovery helpers are isolated from the collector until durable recovery,
+manifest reconciliation and a schema migration are approved. A local recovery folder
+is insufficient for hosted retention. See ADR 005 for the write budget and failure cases.
+
+## 10. Open Prices silver observations
+
+Silver exports read the active catalog in a read-only SQLite transaction. Provider
+price dates describe retrospective observations. The corresponding export download
+clock supplies a conservative availability bound for the snapshot; it cannot certify
+past revision availability. Bad rows remain visible with flags and are excluded from
+eligible history. Currency validation checks code shape, not ISO membership. Package
+shelf-price histories remain usable as shelf prices, with historical quantity explicitly
+unverified. Only an explicit price_per basis supports normalization. No current product
+quantity is joined. JSONL with decimal strings avoids requiring another dependency.
+
+## 11. Forecast feasibility screen
+
+Retrospective barcode-store-currency-basis series exclude same-day price conflicts
+instead of choosing or averaging a price. Dense feature-target support requires 45
+consecutive observed dates, with 30 days of lookback and a 14-day target. A 130-day
+run is only a screen for 30 initial labeled origins, a 14-day purge and three blocks
+of 14 validation origins. It does not provide separate calibration and final test
+sets. Snapshot availability cannot reconstruct historical revision vintages. Sparse
+exact-target pairs may support descriptive benchmarks, not production normalized-price
+or package-shrinkage claims. No training is triggered by the audit.
+
+## 12. Split conformal scope
+
+CQR uses the exact ceil((n + 1) * (1 - alpha)) score rank with signed corrections.
+An unavailable rank returns infinity, rather than silently clipping to a finite
+interval. Decimal rank arithmetic avoids binary rounding at integer boundaries.
+Coverage depends on exchangeability and independent calibration labels. Neither
+arbitrary shift nor temporal dependence receives an unsupported coverage claim.
+The synthetic rank test measures only arithmetic coverage, not model accuracy.
+
+## 13. Injectable feature stores
+
+Feature identities must include store, currency and price basis. Daily lags use exact
+UTC dates and the latest observed clock, then latest available vintage. Both clocks
+are filtered independently. Thirty complete historical dates are required; sparse
+histories are not filled. Population standard deviation uses those 30 price levels.
+Quantity changes require independently measured same-unit observations. Macro YoY
+uses the latest known monthly value and its known year-earlier month. Missing quantity,
+sketch, holiday or macro evidence remains None. Holidays are injected rather than
+invented or hardcoded. Unversioned live caches cannot satisfy this historical contract.
+
+## 14. Temporal quantile evaluation
+
+Equal origin timestamps remain in the same validation block. Training labels must
+have target and availability clocks strictly before the validation start. Fold loss
+is weighted by validation row count. The injected estimator must fit a fresh model
+for each fold and quantile. Training tables must use one currency and unit basis,
+with separate temporal calibration and final test sets reserved before tuning.
+The trainer accepts only explicitly synthetic Parquet rows for one currency and
+base unit. It reserves 14 resolved calibration origins and 14 later test origins.
+The fit and calibration windows exclude labels unavailable at the next cutoff.
+The two outer predictions are ordered before interval scoring. Pinball loss measures
+raw quantile predictions. MLflow writes locally, and registration is opt-in.
+The fakes exercise evaluation and logging contracts without measuring model performance.
+
+## 15. Attribution boundary
+
+Grouping accepts signed exact-explainer outputs, requires every numeric feature and
+rejects additivity failures instead of hiding them in a residual group. Driver names
+describe associations, not causal identification. Fixture additivity tests validate
+grouping and the adapter contract. The adapter uses LightGBM native feature
+contributions in booster feature order, including the expected-value column.
+The native model calculation remains unverified.
+
+## 16. Decisions and monitoring honesty
+
+A conformal interval does not identify a predictive CDF. Drop probability remains
+None. Buy/Wait compares the current price to the median; expected_savings_pct retains
+its interface name but reports positive median-implied savings, not an expectation.
+P90 breaches are flags, not proof of deception. Quantity-drop labels require independent
+measured evidence, never a current metadata edit. Decisions require finite ordered bounds.
+The local JSONL ledger has one writer. A trusted external tip is required to detect
+truncation or a fully recomputed chain; hashes alone do not make a file immutable.
+
+Monitoring JSONL rows carry forecast, target and availability clocks, model version,
+currency, base unit and explicit synthetic status. Unresolved outcomes or mixed cohorts
+are rejected. Wilson intervals are binomial-reference diagnostics; dependent forecasts
+do not acquire an independent-sample confidence guarantee. Missing drift evaluation
+is None. The opt-in Evidently adapter compares columns observed in both windows,
+including resolved targets. Its native environment has not been verified.
+
+## 17. Collection operational assumptions
+
+Kroger collection is optional. Store IDs supply filter.locationId. ZIP discovery is
+bounded, not a store census. Scopes, numeric quotas, pagination details and permission
+to retain history remain unverified in this session. The weekly job stays gated;
+daily collection uses Open Prices. Kroger envelopes include unchanged records,
+store, category and fetch time. SHA-256 covers uncompressed bytes. Local landing
+precedes the category transaction and committed counters. Interrupted runs can remain
+running. Kafka replay is at least once. Psycopg is currently in the api extra, not
+ingestion alone. Dependency consolidation is proposed in ADR 006 without applying it.
+
+## 18. Synthetic generation operational assumptions
+
+Rates are per-SKU probabilities over the horizon, not daily hazards. Each SKU gets
+at most one event of each kind. Events require an earlier observation. Fake sales
+require three markup days and an earlier reference; short horizons can have none.
+Fake and honest sale windows do not overlap. Shrinks and macro activation may overlap
+sales. Counts remain integral and physical quantities use hundredths. Seeded macro
+arrays and pass-through values belong to saved configuration, without a live bridge.
+
+Macro labels mark the first nonzero rounded shelf-price response against a same-day
+counterfactual. Background noise and January 1, July 4 and December 25 discounts are
+simulation choices. Labels retain fractional magnitude and before/after evidence.
+Digests identify generated canonical payloads, not real bronze history. Diagnostics
+use promo price when present. The LAG baseline can miss a shrink during a discount.
+The plain benchmark disables promotions, fake sales and macro activation. Null
+precision or recall means a zero denominator. All outputs stay excluded from real
+retailer metrics and model-performance claims. No additional dependency is needed.
+
+## 19. Streaming operational assumptions
+
+The local image targets Spark 3.5.3, Scala 2.12 and managed Python 3.11. Runtime checks
+enforce Spark and Scala. Downloads and actual container compatibility remain locally
+unverified. Host Python 3.14 does not establish pinned Cassandra-driver compatibility.
+SCD2 is global to retailer/SKU. Observation identity is product, region and UTC
+millisecond. Conflicting payloads go to DLQ. Late prices do not rewind current SCD2.
+
+The durable observation ledger deduplicates exact replays. Cassandra and Redis writes
+repeat to repair partial failures. No distributed transaction exists. One writer and
+one checkpoint are supported. External failures fail the batch; retry its checkpoint.
+The synchronous driver-side design is demo-scale. Repricing uses 30 UTC day buckets
+and one prior store anchor, compares stores separately, then aggregates into the
+existing product Redis key. That cache is not an ML vintage store.
+
+Redis owns only known weight_delta_pct, cms_reprice_30d and as_of_utc, with an
+86400-second TTL. Unknown owned fields are deleted, not zeroed. Atomic writes reject
+older times. Synthetic ingestion needs opt-in and a disposable stack with separate
+STREAM_DATABASE_URL. MinHash uses seed 42, size-stripped word unigrams/bigrams, stable
+SKU order and minimum-SKU union roots. LSH can miss candidates and does not prove
+identity. Count-Min tests are empirical; digest collisions are assumed negligible.
+Container and pure-test requirements are separate. CI already installs the test
+requirements. Local DNS failure leaves two real-datasketch checks unverified.

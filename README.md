@@ -14,8 +14,11 @@ question is how much more someone pays for the same quantity.
 
 A retail price integrity engine that compares package sizes and prices per unit.
 The project combines store-aware collection, traceable raw observations, package
-history and a local streaming stack. Forecasting and the flagship ML models are
-planned work, not deployed capabilities.
+history and a local streaming stack. Forecasting code is tested with fixtures
+only: no model is fitted on real data or deployed.
+
+The [web preview](https://aansensei.dev/shrinkflation-detective/) shows fictional
+catalog data apart from the labeled opening story.
 
 ## Current status
 
@@ -26,14 +29,16 @@ planned work, not deployed capabilities.
 | Phase 2: streaming | Kafka to Spark, locked Postgres SCD2, Cassandra observations, Redis features, Count-Min Sketch and MinHash/LSH candidates | Available unit tests pass; real datasketch tests and the live stack remain pending |
 | Baseline and normalization | Package-size normalization, consecutive-snapshot shrink detection and monthly SFI logic | Covered by unit tests |
 | Macro bridge | Point-in-time interfaces and existing adapters | Existing leakage checks are retained |
-| API and web | FastAPI and Next.js sample pages, plus a read-only Postgres price-history status page | Build and unit tests pass; the live database connection remains unverified |
-| Flagship ML | Quantile LightGBM, CQR, TreeSHAP, monitoring and Buy/Wait models | Typed stubs for later phases |
+| API and web | Typed forecast and model health endpoints with readiness reasons, FastAPI sample pages, a read-only price-history status page and the redesigned Next.js front end | Unit tests and web builds pass; missing artifacts return no numbers; the live database connection remains unverified |
+| Silver data and readiness | Read-only quality-flagged observations from the local Open Prices state, with an explicit go or no go for real training | NO GO: 261,540 series and no complete 45-day window |
+| Forecasting core | Point-in-time features, expanding window validation, split conformal calibration, attribution grouping, price guidance, a hash chained ledger and Wilson monitoring | Fixture tests pass; no fitted model exists |
+| Native synthetic evaluation | Optional LightGBM, Optuna, TreeSHAP, Evidently and MLflow path on fictional data | Unverified until the declared ML extra installs |
 
-Latest local verification: **119 passed, 3 skipped**, with Ruff and Mypy
-passing. Two skipped tests require datasketch; one requires an
-explicit DATABASE_URL. These checks used Python 3.14.3. Python 3.11 is used by
-GitHub Actions and the streaming image. Docker, Spark, real Cassandra/Redis writes
-and the end-to-end smoke check have not been run in this environment.
+Latest local verification (December 3, 2026): **214 passed, 1 skipped** in a fresh
+environment using the CI install commands on Python 3.14.3, with Ruff and the
+emoji check passing. The skipped test needs an explicit DATABASE_URL. GitHub
+Actions runs the suite on Python 3.11. Docker, Spark, real Cassandra and Redis
+writes and the end-to-end smoke check have not been run.
 
 ## Python setup and checks
 
@@ -135,6 +140,20 @@ Never mix synthetic rows into real SFI, leaderboards, forecasts or performance
 claims. The [synthetic data policy](docs/OPERATIONS.md#synthetic-data-policy)
 defines the event rates, magnitude fields and output evidence.
 
+## Forecast readiness and synthetic evaluation
+
+```bash
+python -m services.ml.forecast_feasibility
+python -m scripts.generate_synthetic --seed 240 --num-skus 30 --days 240
+```
+
+The first command reads the local Open Prices state without collecting anything
+and writes the readiness decision. See
+[forecast feasibility](docs/FORECAST_FEASIBILITY.md). The
+[synthetic model evaluation commands](docs/OPERATIONS.md#local-synthetic-model-evaluation)
+turn the fictional corpus into a training table and run the optional native path.
+No fixture result measures model accuracy or real retailer pricing.
+
 ## Local streaming stack
 
 Use the existing docker-compose.yml together with
@@ -221,8 +240,13 @@ These are research questions, not established findings from the current dataset.
 | [Architecture](docs/ARCHITECTURE.md) | Repository and storage overview |
 | [Data contract](docs/DATA_CONTRACT.md) | Shared event and storage schemas |
 | [Macro bridge](docs/MACRO_BRIDGE.md) | Point-in-time macro interfaces |
+| [Web contract](docs/WEB_CONTRACT.md) | Forecast and model health responses and reason codes |
+| [Model card](docs/MODEL_CARD.md) | What is implemented, measured and unverified |
+| [Forecast feasibility](docs/FORECAST_FEASIBILITY.md) | What the real history can support |
 | [Assumptions](docs/ASSUMPTIONS.md) | Existing project decisions |
 | [Phase 0 snippets](docs/phase0_merge_snippets.md) | Collection assumptions and contract additions |
 | [Phase 1 snippets](docs/phase1_merge_snippets.md) | Synthetic-generation assumptions |
 | [Phase 2 snippets](docs/phase2_merge_snippets.md) | Dependency, contract and assumption merge instructions |
 | [Streaming ADR](docs/decisions/ADR-004-streaming-driver-sinks.md) | Driver-side sinks and replay tradeoffs |
+| [Outbox retention ADR](docs/decisions/ADR-005-outbox-retention.md) | Proposed state pruning and recovery, awaiting approval |
+| [Dependency and Actions ADR](docs/decisions/ADR-006-dependency-and-action-review.md) | Proposed cleanup, awaiting approval |

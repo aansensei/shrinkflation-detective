@@ -99,9 +99,9 @@ Phase 1 generator in the repository when persistent synthetic inputs are needed.
    localhost:19092, DATABASE_URL to the bronze history connection and the same
    KAFKA_TOPIC_PREFIX used by the demo. Run replay_bronze with an explicit date
    range. Do not enable synthetic ingestion into the real history database.
-9. Independently enable the Phase 0 daily workflow only after applying migration
-   002 in Neon and configuring the four GitHub secrets documented in OPERATIONS.md.
-   These secrets are not needed by the local synthetic smoke check.
+9. Daily collection uses Open Prices and its configured database secret. Optional
+   Kroger collection remains gated and needs separate credentials and a reachable
+   broker. The local synthetic smoke check does not need production secrets.
 
 Shell equivalents are init_postgres.sh, init_cassandra.sh, init_kafka.sh and
 run_stream.sh. Invoke them with bash from the repository root. The base
@@ -156,10 +156,11 @@ python -m pytest -q --basetemp .pytest_cache/phase2_tmp
 The integration test is marked integration and skips unless DATABASE_URL is set.
 It uses a private schema inside a rolled-back transaction and needs CREATE SCHEMA
 permission. It never loads .env implicitly. The two real-datasketch checks skip
-when that optional dependency is absent. The merge snippet adds it to CI.
+when that optional dependency is absent. Current CI already installs this requirement.
 
-The local environment could not install datasketch from PyPI. Those two checks,
+The local environment cannot install datasketch because DNS resolution fails. Those two checks,
 the live Postgres integration, Docker build, Compose runtime, Spark execution,
 actual Lua execution in Redis, Cassandra driver execution and smoke_phase2.py
 are not run. Unit tests use storage fakes; they do not verify server syntax or
-cross-service connectivity. handoff/phase2_batch_c.md records final check counts.
+cross-service connectivity. Full pytest is also blocked in an existing API TestClient
+during Windows socketpair initialization. Focused fixture tests execute locally.

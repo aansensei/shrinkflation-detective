@@ -58,6 +58,20 @@ The UK reference data has retailer-product-name series rather than stable UPCs.
 It can support price-history research. It is not verified package-size history
 and is not part of the Open Prices archive.
 
+## Read-only silver export
+
+```powershell
+.venv/Scripts/python.exe -m services.ingestion.open_prices_silver
+```
+
+This command opens the existing SQLite file with mode=ro and writes observations.jsonl.gz
+and quality_report.json under data/open_prices/silver. It never loads environment files,
+contacts an API or sends database writes. Price amounts use decimal strings. Rows retain
+currency, ODbL attribution, snapshot hash, price date, snapshot availability and quality
+flags. Invalid rows are exported for inspection, not silently counted as training inputs.
+Explicit KILOGRAM, LITER and UNIT observations support normalized prices per g, ml and ct.
+Package shelf prices have no inferred historical quantity or normalized unit price.
+
 ## Daily workflow and recovery
 
 The daily_crawl.yml workflow runs the open-data collector at 12:17 UTC and
@@ -71,6 +85,11 @@ The state artifact lasts seven days. Analytical changes, changed-price CSV and
 quality report have a 90-day artifact retention setting. The compressed state
 and artifact sizes should be monitored against the account's storage allowance.
 Artifacts are temporary backups, not permanent storage.
+
+The current outbox retains delivered bodies. Isolated content-identity and recovery
+helpers in `services/ingestion/batch_storage.py` have no collector integration and
+do not prune any existing state. See [ADR 005](decisions/ADR-005-outbox-retention.md)
+for the proposed durable recovery contract, event manifest and migration budget.
 
 With a configured DATABASE_URL secret, the collector also sends its outbox to
 the existing bronze tables. Each batch is marked delivered only after the remote

@@ -11,5 +11,16 @@ Shrinkflation Detective is a polyglot retail price-integrity system designed aro
    - **Apache Cassandra:** High-write time-series observations partitioned by `(product_id, region)` and clustered by `observed_at DESC`.
    - **Redis:** Low-latency online feature store (`sd:feat:v1:{product_id}`) and 24-hour leaderboard cache (`sd:wall:24h`).
 4. **Macro Bridge (`services/ml/macro_bridge/`):** Enforces the two-clock point-in-time contract (`observation_date`, `available_at`) across `LocalParquetMacro`, `AlfredMacro`, and `FixtureMacro`.
-5. **Flagship ML Engine (`services/ml/`):** Conformalized Quantile LightGBM (`P10`, `P50`, `P90`) with split CQR calibration, TreeSHAP decomposition, Buy/Wait hash-chained ledger, P90 breach anomaly detection, MLflow registry, and Evidently drift monitoring.
+5. **Flagship ML Engine (`services/ml/`):** Tested cores provide split CQR calibration,
+   injected vintage features, purged temporal evaluation, additive explanation
+   grouping, median guidance, a tamper-evident ledger and Wilson monitoring.
+   A synthetic-only training entry uses optional LightGBM, Optuna and local MLflow.
+   LightGBM attribution and Evidently drift have optional adapters with fixture tests.
+   Native integrations, live feature adapters and numeric forecasts remain unverified.
+   Real data does not support dense daily unit-price training.
 6. **Serving and Web (`services/api/`, `apps/web/`):** FastAPI serves Pydantic v2 responses backed by Redis (falling back to fictional sample payloads in preparation mode) to the Next.js App Router dark-mode terminal UI.
+
+Daily Open Prices exports feed the SQLite catalog and retryable bronze outbox.
+Read-only silver and feasibility audits preserve currency, rights and provenance
+without inferring package history. This is separate from optional Kroger streaming.
+V2 forecast and health routes expose readiness without sample-number fallback.
