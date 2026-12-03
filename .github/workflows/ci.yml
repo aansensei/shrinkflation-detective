@@ -15,7 +15,7 @@ jobs:
         with:
           python-version: "3.11"
       - name: Install Python dependencies
-        run: pip install -e ".[api,dev]"
+        run: pip install -e ".[api,dev,reference-data]"
       - name: Install entity resolution test dependency
         run: pip install -r services/streaming/requirements-test.txt
       - name: Compile check

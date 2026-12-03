@@ -47,23 +47,26 @@ uncompressed envelope including unchanged product records, store and observation
 time. Identical observations on different days remain separate records. Exact
 repeated envelope writes are skipped with ON CONFLICT DO NOTHING.
 
-Runs use running, success, partial and failed statuses. No products, no committed
-category batches or a fatal crawl error returns exit code 1. A mixture of
+Each run writes run_summary.json beside the raw files. When ALLOW_RAW_FALLBACK is
+true, an unreachable database leaves raw observations on disk for recovery and
+the run still returns exit code 1.
+
+Runs use running, success, partial and failed statuses. No products, no positive
+price, no committed category batches or a fatal crawl error returns exit code 1. A mixture of
 successful and failed categories is partial and returns 0. Monitor partial runs
 through SQL. HTTP errors, including 429, fail the affected category without
 unbounded retries. One category retry follows an expired token; a second 401
 fails that batch without landing its partial results.
 
-The workflow daily_crawl.yml schedules 12:17 UTC and supports workflow_dispatch.
-GitHub documents UTC cron scheduling and possible scheduling delays in its
+The scheduled workflow daily_crawl.yml runs the
+[Open Prices collector](OPEN_DATA_COLLECTION.md), not this Kroger crawler. It
+schedules 12:17 UTC, supports workflow_dispatch, serializes runs, has a 25-minute
+timeout and uses the DATABASE_URL secret. GitHub documents UTC cron scheduling and
+possible scheduling delays in its
 [workflow event reference](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule).
-It serializes runs with concurrency, has a 25-minute timeout and maps four
-secrets: KROGER_CLIENT_ID, KROGER_CLIENT_SECRET, DATABASE_URL and KROGER_LOCATION_IDS.
-Set those secrets and apply the migration before enabling the schedule. Keep the
-optional weekly workflow disabled to avoid duplicate collection and its separate
-Kafka requirement.
 
-No live crawler, migration or workflow has been executed as part of this batch.
+The optional weekly Kroger workflow runs only when ENABLE_WEEKLY_CRAWL is true and
+needs Kroger credentials and a reachable Kafka broker. Keep it disabled otherwise.
 The implementation does not confirm permission to retain or publish retailer data.
 
 ## Monitoring
