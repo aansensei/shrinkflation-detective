@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { buildLocaleAlternates } from "@/i18n/routes";
 import Link from "next/link";
 import { AuthorDossier } from "@/components/AuthorDossier";
+import { BuiltWith } from "@/components/BuiltWith";
 import { GlossaryTerm } from "@/components/GlossaryTerm";
 import { Icon } from "@/components/Icon";
 
@@ -175,6 +176,7 @@ export default function AboutPage() {
         </ul>
       </section>
 
+      <BuiltWith locale="en" />
       <AuthorDossier />
 
       <section id="disclaimer" aria-labelledby="disclaimer-heading" className="space-y-3 scroll-mt-24">

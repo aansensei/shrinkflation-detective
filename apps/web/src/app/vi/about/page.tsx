@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { AuthorDossier } from "@/components/AuthorDossier";
+import { BuiltWith } from "@/components/BuiltWith";
 import { GlossaryTerm } from "@/components/GlossaryTerm";
 import { buildLocaleAlternates } from "@/i18n/routes";
 import { t, tRich } from "@/i18n";
@@ -51,6 +52,7 @@ export default function VietnameseAbout() {
         <li>{tr("about.roadmap.item2")}</li><li>{tr("about.roadmap.item3")}</li>
       </ul>
     </section>
+    <BuiltWith locale="vi" />
     <AuthorDossier />
     <section id="disclaimer" className="space-y-3">
       <h2 className="font-serif text-2xl font-medium">{tr("about.disclaimer.heading")}</h2>
