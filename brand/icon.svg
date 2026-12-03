@@ -1,17 +1,9 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
-  <style>
-    .bg { fill: #070B0C; }
-    .ring { stroke: #7FFFD4; }
-    .letter { stroke: #F0FDF9; }
-    @media (prefers-color-scheme: light) {
-      .bg { fill: #F0FDF9; }
-      .ring { stroke: #070B0C; }
-      .letter { stroke: #070B0C; }
-    }
-  </style>
-  <rect class="bg" width="64" height="64" rx="4"/>
-  <circle class="ring" cx="27" cy="27" r="20" fill="none" stroke-width="4.5"/>
-  <line class="ring" x1="41.5" y1="41.5" x2="57" y2="57" stroke-width="6" stroke-linecap="square"/>
-  <path class="letter" d="M17 39 L27 13 L37 39" fill="none" stroke-width="4.8" stroke-linecap="square" stroke-linejoin="miter"/>
-  <line class="ring" x1="20.5" y1="30.5" x2="33.5" y2="30.5" stroke-width="4.2" stroke-linecap="square"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64" role="img" aria-label="Shrinkflation Detective">
+<style>.light{display:none}@media(prefers-color-scheme:light){.dark{display:none}.light{display:inline}}</style><g class="dark"><path fill="#E0FBF1" fill-rule="evenodd" d="M6 54 21 22c2-4 5-6 10-6h5c4 0 7 2 9 6l14 32c2 4 0 7-4 7h-9c-3 0-4-2-5-4l-3-8H25l-3 8c-1 3-3 4-6 4h-6c-4 0-5-4-4-7Zm23-13h6l-3-9Z"/>
+      <path fill="#54E4BB" d="M4 29c-1-4 4-7 11-10l4-10c1-3 4-5 8-5l12 2c4 0 7 2 8 5l2 4c7-2 11-4 13-1 2 4-4 8-10 11-9 5-19 7-29 9C13 36 5 34 4 29Z"/>
+      <ellipse cx="38" cy="35" rx="13" ry="9" fill="#F7FCFA" stroke="#0B2824" stroke-width="1.8"/>
+      <ellipse cx="44" cy="35" rx="4.5" ry="5.9" fill="#0B2824"/></g><g class="light"><path fill="#0B2824" fill-rule="evenodd" d="M6 54 21 22c2-4 5-6 10-6h5c4 0 7 2 9 6l14 32c2 4 0 7-4 7h-9c-3 0-4-2-5-4l-3-8H25l-3 8c-1 3-3 4-6 4h-6c-4 0-5-4-4-7Zm23-13h6l-3-9Z"/>
+      <path fill="#129583" d="M4 29c-1-4 4-7 11-10l4-10c1-3 4-5 8-5l12 2c4 0 7 2 8 5l2 4c7-2 11-4 13-1 2 4-4 8-10 11-9 5-19 7-29 9C13 36 5 34 4 29Z"/>
+      <ellipse cx="38" cy="35" rx="13" ry="9" fill="#F7FCFA" stroke="#0B2824" stroke-width="1.8"/>
+      <ellipse cx="44" cy="35" rx="4.5" ry="5.9" fill="#0B2824"/></g>
 </svg>

@@ -1,8 +1,8 @@
 "use client";
 
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { useRouter } from "next/navigation";
 import {
   createColumnHelper,
   flexRender,
@@ -12,12 +12,12 @@ import {
   type SortingState,
   type Updater,
 } from "@tanstack/react-table";
-import { OPEN_PALETTE_EVENT } from "@/components/CommandPalette";
 import { DataStatePanel } from "@/components/DataStatePanel";
 import { FreshnessChip } from "@/components/FreshnessChip";
 import { GlossaryTerm } from "@/components/GlossaryTerm";
 import { Icon } from "@/components/Icon";
 import { LostPortionGlyph } from "@/components/LostPortionGlyph";
+import { formatUnitPrice } from "@/i18n/format";
 import type { WallOfShameItem, WallOfShameResponse } from "@/lib/types";
 
 interface WallOfShameTableProps {
@@ -47,8 +47,19 @@ const columnHelper = createColumnHelper<WallOfShameItem>();
 
 export function WallOfShameTable({ initialData }: WallOfShameTableProps) {
   const router = useRouter();
-  const pathname = usePathname();
-  const searchParams = useSearchParams();
+  const [search, setSearch] = useState("");
+  const [filtersOpen, setFiltersOpen] = useState(false);
+  const searchParams = useMemo(() => new URLSearchParams(search), [search]);
+
+  useEffect(() => {
+    function syncFromUrl() {
+      setSearch(window.location.search);
+    }
+
+    syncFromUrl();
+    window.addEventListener("popstate", syncFromUrl);
+    return () => window.removeEventListener("popstate", syncFromUrl);
+  }, []);
   const [uiState, setUiState] = useState<"ready" | "loading" | "error">("ready");
 
   const retailers = useMemo(
@@ -90,7 +101,8 @@ export function WallOfShameTable({ initialData }: WallOfShameTableProps) {
 
   const updateUrlParams = useCallback(
     (next: { retailer: string; category: string; sort: SortColumnId; dir: "asc" | "desc" }) => {
-      const params = new URLSearchParams(searchParams.toString());
+      const address = new URL(window.location.href);
+      const params = address.searchParams;
 
       if (next.retailer === "all") {
         params.delete("retailer");
@@ -112,11 +124,10 @@ export function WallOfShameTable({ initialData }: WallOfShameTableProps) {
         params.set("dir", next.dir);
       }
 
-      const query = params.toString();
-      const target = query ? `${pathname}?${query}` : pathname;
-      router.replace(target, { scroll: false });
+      window.history.replaceState(null, "", address);
+      setSearch(address.search);
     },
-    [pathname, router, searchParams],
+    [],
   );
 
   const handleSortingChange = useCallback(
@@ -213,7 +224,7 @@ export function WallOfShameTable({ initialData }: WallOfShameTableProps) {
             <div className="num whitespace-nowrap text-right">
               <div className="font-medium text-[var(--ink)]">${row.shelf_price.toFixed(2)}</div>
               <div className="text-xs text-[var(--muted)]">
-                ${row.unit_price_display.toFixed(4)} {row.unit_label}
+                {formatUnitPrice(row.unit_price_display, row.unit_label, "en")}
               </div>
             </div>
           );
@@ -274,13 +285,9 @@ export function WallOfShameTable({ initialData }: WallOfShameTableProps) {
     getSortedRowModel: getSortedRowModel(),
   });
 
-  function openCasePalette() {
-    window.dispatchEvent(new Event(OPEN_PALETTE_EVENT));
-  }
-
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-3">
+      <div className="hidden flex-wrap items-center justify-between gap-3 sm:flex">
         <p className="max-w-[68ch] text-sm leading-6 text-[var(--muted)]">
           Package size transitions tracked via <GlossaryTerm term="SCD2" /> and tested against
           calibrated <GlossaryTerm term="P90" /> upper bounds. Open any row to scrub its timeline
@@ -297,7 +304,17 @@ export function WallOfShameTable({ initialData }: WallOfShameTableProps) {
         />
       ) : null}
 
-      <div className="grid grid-cols-1 gap-3 lg:grid-cols-12">
+      <button
+        type="button"
+        className="btn-flat sm:hidden"
+        aria-expanded={filtersOpen}
+        aria-controls="ledger-filters ledger-sort"
+        onClick={() => setFiltersOpen((open) => !open)}
+      >
+        {filtersOpen ? "Hide filters and sort" : "Filters and sort"}
+      </button>
+
+      <div id="ledger-filters" className={`${filtersOpen ? "grid" : "hidden"} grid-cols-1 gap-3 sm:grid lg:grid-cols-12`}>
         <div className="panel flex flex-wrap items-center gap-3 p-3 lg:col-span-9">
           <label className="flex min-w-0 flex-1 basis-40 items-center gap-2 text-xs font-medium text-[var(--muted)] sm:flex-initial">
             <span className="shrink-0">Retailer</span>
@@ -312,7 +329,7 @@ export function WallOfShameTable({ initialData }: WallOfShameTableProps) {
                   dir: activeSort.desc ? "desc" : "asc",
                 })
               }
-              className="min-h-[44px] w-full min-w-0 rounded-[2px] border border-[var(--hairline-strong)] bg-[var(--surface)] px-2.5 py-2 text-xs text-[var(--ink)] transition-colors duration-[var(--dur-fast)] ease-[var(--ease-ui)] focus:border-[var(--aqua-deep)] focus:outline-none sm:w-auto"
+              className="min-h-[44px] w-full min-w-0 rounded-[2px] border border-[var(--hairline-strong)] bg-[var(--surface)] px-2.5 py-2 text-base text-[var(--ink)] transition-colors duration-[var(--dur-fast)] ease-[var(--ease-ui)] focus:border-[var(--aqua-deep)] focus:outline-none sm:w-auto"
             >
               <option value="all">All retailers</option>
               {retailers.map((retailer) => (
@@ -336,7 +353,7 @@ export function WallOfShameTable({ initialData }: WallOfShameTableProps) {
                   dir: activeSort.desc ? "desc" : "asc",
                 })
               }
-              className="min-h-[44px] w-full min-w-0 rounded-[2px] border border-[var(--hairline-strong)] bg-[var(--surface)] px-2.5 py-2 text-xs text-[var(--ink)] transition-colors duration-[var(--dur-fast)] ease-[var(--ease-ui)] focus:border-[var(--aqua-deep)] focus:outline-none sm:w-auto"
+              className="min-h-[44px] w-full min-w-0 rounded-[2px] border border-[var(--hairline-strong)] bg-[var(--surface)] px-2.5 py-2 text-base text-[var(--ink)] transition-colors duration-[var(--dur-fast)] ease-[var(--ease-ui)] focus:border-[var(--aqua-deep)] focus:outline-none sm:w-auto"
             >
               <option value="all">All categories</option>
               {categories.map((category) => (
@@ -365,18 +382,6 @@ export function WallOfShameTable({ initialData }: WallOfShameTableProps) {
             </button>
           ) : null}
 
-          <button
-            type="button"
-            onClick={openCasePalette}
-            className="btn-flat ml-auto text-xs"
-            aria-label="Open a case (Ctrl+K)"
-          >
-            <Icon name="search" size={14} className="text-[var(--aqua-deep)]" />
-            <span>Open a case</span>
-            <kbd className="num rounded-[2px] border border-[var(--hairline)] bg-[var(--surface-2)] px-1.5 py-0.5 text-[11px] text-[var(--aqua-deep)]">
-              Ctrl+K
-            </kbd>
-          </button>
         </div>
 
         <div className="panel flex items-center justify-between gap-4 px-4 py-3 text-xs lg:col-span-3">
@@ -408,7 +413,7 @@ export function WallOfShameTable({ initialData }: WallOfShameTableProps) {
         <DataStatePanel
           state="error"
           title="Could not load Wall of Shame"
-          description="The API returned an unexpected error. Retry or verify NEXT_PUBLIC_API_URL."
+          description="The data feed did not respond. Try again."
           onRetry={() => setUiState("ready")}
         />
       ) : filteredItems.length === 0 ? (
@@ -429,7 +434,7 @@ export function WallOfShameTable({ initialData }: WallOfShameTableProps) {
         <>
           {/* Compact mobile ledger below 640px prevents horizontal scrolling at 320px and 375px. */}
           <div className="space-y-3 sm:hidden">
-            <div className="panel flex items-center gap-2 p-2.5">
+            <div id="ledger-sort" className={`${filtersOpen ? "flex" : "hidden"} panel items-center gap-2 p-2.5`}>
               <label className="flex min-w-0 flex-1 items-center gap-2 text-xs font-medium text-[var(--muted)]">
                 <span className="shrink-0">Sort</span>
                 <select
@@ -446,7 +451,7 @@ export function WallOfShameTable({ initialData }: WallOfShameTableProps) {
                       dir: nextId === "name" ? "asc" : "desc",
                     });
                   }}
-                  className="min-h-[44px] w-full min-w-0 rounded-[2px] border border-[var(--hairline-strong)] bg-[var(--surface)] px-2 py-2 text-xs text-[var(--ink)] focus:border-[var(--aqua-deep)] focus:outline-none"
+                  className="min-h-[44px] w-full min-w-0 rounded-[2px] border border-[var(--hairline-strong)] bg-[var(--surface)] px-2 py-2 text-base text-[var(--ink)] focus:border-[var(--aqua-deep)] focus:outline-none"
                 >
                   {SORTABLE_OPTIONS.map((option) => (
                     <option key={option.id} value={option.id}>
@@ -514,7 +519,7 @@ export function WallOfShameTable({ initialData }: WallOfShameTableProps) {
                       <div className="min-w-0">
                         <div className="text-[var(--muted)]">Old to New Size</div>
                         <div className="num mt-0.5 font-medium text-[var(--ink)]">
-                          {item.old_size} to {item.new_size}
+                          <span className="whitespace-nowrap">{item.old_size}</span> to <span className="whitespace-nowrap">{item.new_size}</span>
                         </div>
                       </div>
                       <div className="min-w-0 text-right">
@@ -523,7 +528,7 @@ export function WallOfShameTable({ initialData }: WallOfShameTableProps) {
                           ${item.shelf_price.toFixed(2)}
                         </div>
                         <div className="num text-[var(--muted)]">
-                          ${item.unit_price_display.toFixed(4)} {item.unit_label}
+                          {formatUnitPrice(item.unit_price_display, item.unit_label, "en")}
                         </div>
                       </div>
                     </div>

@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import type { ReactNode } from "react";
 import type { EChartsOption } from "echarts";
 import { FreshnessChip } from "@/components/FreshnessChip";
 import { GlossaryTerm } from "@/components/GlossaryTerm";
@@ -10,6 +11,7 @@ import type { MacroHealthResponse } from "@/lib/types";
 
 interface MacroHealthViewProps {
   data: MacroHealthResponse;
+  measured: ReactNode;
 }
 
 function getDriftMeta(status: MacroHealthResponse["mlops"]["drift_status"]) {
@@ -38,7 +40,7 @@ function clampPct(value: number): number {
   return Math.max(0, Math.min(100, value));
 }
 
-export function MacroHealthView({ data }: MacroHealthViewProps) {
+export function MacroHealthView({ data, measured }: MacroHealthViewProps) {
   const { series, mlops } = data;
   const driftMeta = getDriftMeta(mlops.drift_status);
 
@@ -138,7 +140,7 @@ export function MacroHealthView({ data }: MacroHealthViewProps) {
 
   return (
     <div className="space-y-6">
-      <header className="border-b border-[var(--hairline)] pb-6">
+      <header id="macro-overview" className="border-b border-[var(--hairline)] pb-6">
         <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-1.5 text-xs text-[var(--muted)]">
           <Link
             href="/"
@@ -187,7 +189,7 @@ export function MacroHealthView({ data }: MacroHealthViewProps) {
       </header>
 
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
-        <div className="min-w-0 lg:col-span-8">
+        <div id="macro-chart" className="min-w-0 lg:col-span-8">
           <EChartBox
             title={chartTitle}
             source={chartSource}
@@ -208,7 +210,7 @@ export function MacroHealthView({ data }: MacroHealthViewProps) {
           />
         </div>
 
-        <aside className="panel min-w-0 p-4 sm:p-5 lg:col-span-4">
+        <aside id="macro-calibration" className="panel min-w-0 p-4 sm:p-5 lg:col-span-4">
           <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--hairline)] pb-3">
             <h2 className="text-base font-medium text-[var(--ink)]">Model calibration and drift</h2>
             <span
@@ -295,6 +297,8 @@ export function MacroHealthView({ data }: MacroHealthViewProps) {
           </div>
         </aside>
       </div>
+
+      {measured}
 
       <nav
         aria-label="Next step"

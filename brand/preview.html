@@ -1,73 +1,47 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Shrinkflation Detective Brand Preview</title>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sleuth Cap brand assets</title>
   <style>
-    body { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; margin: 0; padding: 24px; background: #070B0C; color: #F0FDF9; }
-    h1, h2 { font-size: 16px; font-weight: 600; margin: 0 0 12px 0; }
-    .panel { border: 1px solid rgba(127, 255, 212, 0.2); padding: 20px; margin-bottom: 24px; }
-    .light { background: #F0FDF9; color: #070B0C; border-color: #CBD5D2; }
-    .row { display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-end; }
-    .item { display: flex; flex-direction: column; gap: 8px; align-items: flex-start; font-size: 12px; }
-    .pixelated { image-rendering: pixelated; border: 1px dashed rgba(127, 255, 212, 0.35); }
-    .light .pixelated { border-color: rgba(7, 11, 12, 0.35); }
+    * { box-sizing: border-box; }
+    body { margin: 0; padding: clamp(1rem, 4vw, 3rem); background: #eaf7f3; color: #0b2824; font: 1rem/1.5 system-ui, sans-serif; }
+    main { max-width: 72rem; margin: auto; }
+    section { padding: 1.5rem; margin: 1rem 0; border-radius: .75rem; }
+    .light { background: #f7fcfa; }
+    .dark { background: #0b1515; color: #e0fbf1; }
+    .row { display: flex; flex-wrap: wrap; align-items: end; gap: 1.25rem; }
+    figure, h2 { margin: 0 0 1rem; }
+    figure { display: grid; gap: .5rem; justify-items: start; }
+    figcaption { font-size: .85rem; }
+    img { max-width: 100%; height: auto; }
+    .pixelated { image-rendering: pixelated; }
   </style>
 </head>
 <body>
-  <h1>Shrinkflation Detective Brand and Favicon Inspection</h1>
-
-  <div class="panel">
-    <h2>Dark Surface (#070B0C) 1x and 4x Optical Check</h2>
+<main>
+  <h1>Sleuth Cap brand assets</h1>
+  <section class="light">
+    <h2>Light surface</h2>
     <div class="row">
-      <div class="item">
-        <img src="../apps/web/public/brand/favicon-16x16.png" width="16" height="16" alt="16px 1x" />
-        <span>16px (1x)</span>
-      </div>
-      <div class="item">
-        <img class="pixelated" src="../apps/web/public/brand/favicon-16x16.png" width="64" height="64" alt="16px 4x" />
-        <span>16px (4x zoom)</span>
-      </div>
-      <div class="item">
-        <img src="../apps/web/public/brand/favicon-32x32.png" width="32" height="32" alt="32px 1x" />
-        <span>32px (1x)</span>
-      </div>
-      <div class="item">
-        <img class="pixelated" src="../apps/web/public/brand/favicon-32x32.png" width="128" height="128" alt="32px 4x" />
-        <span>32px (4x zoom)</span>
-      </div>
-      <div class="item">
-        <img src="../apps/web/public/brand/favicon-48x48.png" width="48" height="48" alt="48px" />
-        <span>48px</span>
-      </div>
-      <div class="item">
-        <img src="../apps/web/public/brand/lockup-horizontal-dark.svg" width="160" height="32" alt="Header lockup 160x32" />
-        <span>Header Lockup (160x32)</span>
-      </div>
+      <figure><img src="symbol-16.svg" width="16" height="16" alt="Compact Sleuth Cap"><figcaption>16 px</figcaption></figure>
+      <figure><img src="symbol-32.svg" width="32" height="32" alt="Compact Sleuth Cap"><figcaption>32 px</figcaption></figure>
+      <figure><img src="lockup-horizontal-light.svg" width="168" height="44" alt="Shrinkflation Detective"><figcaption>Phone header lockup</figcaption></figure>
+      <figure><img src="lockup-stacked-light.svg" width="240" height="158" alt="Shrinkflation Detective"><figcaption>Stacked lockup</figcaption></figure>
     </div>
-  </div>
-
-  <div class="panel light">
-    <h2>Light Surface (#F0FDF9) 1x and 4x Optical Check</h2>
+  </section>
+  <section class="dark">
+    <h2>Dark surface and generated rasters</h2>
     <div class="row">
-      <div class="item">
-        <img src="../apps/web/public/brand/favicon-16x16.png" width="16" height="16" alt="16px light 1x" />
-        <span>16px (1x)</span>
-      </div>
-      <div class="item">
-        <img class="pixelated" src="../apps/web/public/brand/favicon-16x16.png" width="64" height="64" alt="16px light 4x" />
-        <span>16px (4x zoom)</span>
-      </div>
-      <div class="item">
-        <img src="./symbol-light.svg" width="48" height="48" alt="Symbol light" />
-        <span>Symbol Light (48px)</span>
-      </div>
-      <div class="item">
-        <img src="./lockup-horizontal-light.svg" width="160" height="32" alt="Lockup light" />
-        <span>Header Lockup Light (160x32)</span>
-      </div>
+      <figure><img src="lockup-horizontal-dark.svg" width="168" height="44" alt="Shrinkflation Detective"><figcaption>Phone header lockup</figcaption></figure>
+      <figure><img src="../apps/web/public/brand/favicon-16x16.png" width="16" height="16" alt="Small favicon"><figcaption>16 px</figcaption></figure>
+      <figure><img src="../apps/web/public/brand/favicon-32x32.png" width="32" height="32" alt="Favicon"><figcaption>32 px</figcaption></figure>
+      <figure><img class="pixelated" src="../apps/web/public/brand/favicon-16x16.png" width="64" height="64" alt="Enlarged small favicon"><figcaption>16 px at 4x</figcaption></figure>
+      <figure><img src="../apps/web/public/brand/apple-touch-icon.png" width="180" height="180" alt="Apple touch icon"><figcaption>Apple touch icon, 180 px</figcaption></figure>
+      <figure><img src="../apps/web/public/brand/icon-maskable-512.png" width="240" height="240" alt="Maskable Android icon"><figcaption>Maskable Android icon, 512 px</figcaption></figure>
     </div>
-  </div>
+  </section>
+</main>
 </body>
 </html>

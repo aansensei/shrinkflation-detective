@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { formatUnitPrice } from "@/i18n/format";
 import { Icon } from "@/components/Icon";
 import { JewellersLoupe } from "@/components/lens/JewellersLoupe";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
@@ -89,7 +90,7 @@ export function PackageSpecimenSvg({
   return (
     <svg
       viewBox="0 0 160 128"
-      className={className ?? "mx-auto block h-[120px] w-full max-w-[160px]"}
+      className={className ?? "mx-auto block h-[96px] w-full max-w-[180px] sm:h-[134px]"}
       aria-hidden="true"
     >
       <defs>
@@ -321,7 +322,7 @@ export function PackageSpecimenSvg({
         y={geo.kind === "box" ? drawY + 25 : drawY + Math.round(drawH * 0.52)}
         textAnchor="middle"
         fill="var(--ink)"
-        fontSize="8.5"
+        fontSize={shortBrand.length >= 10 ? 7 : 8.5}
         fontWeight="600"
         fontFamily="var(--font-mono), monospace"
         letterSpacing="0.06em"
@@ -354,17 +355,6 @@ export function PackageSpecimenSvg({
               opacity="0.34"
             />
           )}
-          <text
-            x={geo.kind === "tub" ? drawX + drawW - 14 : drawX + drawW - 7}
-            y={geo.kind === "box" ? drawY + drawH - 11 : drawY + drawH - 8}
-            textAnchor="end"
-            fill="var(--muted)"
-            fontSize="6.4"
-            opacity="0.78"
-            fontFamily="var(--font-mono), monospace"
-          >
-            {sizeLabel}
-          </text>
         </g>
       ) : null}
 
@@ -530,7 +520,7 @@ export function LensShelf({ items }: LensShelfProps) {
   useEffect(() => {
     const updateSize = () => {
       const mobile = window.innerWidth < 640;
-      setLensDiameter(mobile ? 144 : 184);
+      setLensDiameter(mobile ? 108 : 184);
       if (snappedIndex !== null) {
         const center = getCardCenter(snappedIndex);
         if (center) setLensPos(center);
@@ -673,7 +663,7 @@ export function LensShelf({ items }: LensShelfProps) {
       </div>
 
       <div ref={shelfRef} className="relative mt-5 select-none">
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid grid-cols-2 gap-2 sm:gap-4 lg:grid-cols-3">
           {displayProducts.map((product, idx) => (
             <div
               key={product.id}
@@ -698,7 +688,7 @@ export function LensShelf({ items }: LensShelfProps) {
                 {product.name}
               </h3>
 
-              <div className="my-2 flex h-[128px] items-center justify-center">
+              <div className="my-2 flex h-[96px] sm:h-[135px] items-center justify-center">
                 <PackageSpecimenSvg
                   productId={product.id}
                   brand={product.brand}
@@ -717,7 +707,9 @@ export function LensShelf({ items }: LensShelfProps) {
                     ${product.shelf_price.toFixed(2)}
                   </span>
                 </div>
-                <span className="text-xs text-[var(--muted)]">Looks unchanged</span>
+                <span className="text-xs text-[var(--muted)]">
+                  {activeIndex === idx || inspectAll ? "Size changed" : "Inspect size"}
+                </span>
               </div>
             </div>
           ))}
@@ -729,7 +721,7 @@ export function LensShelf({ items }: LensShelfProps) {
             clipPath: clipStyle,
             WebkitClipPath: clipStyle,
           }}
-          className={`absolute inset-0 z-10 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 ${
+          className={`absolute inset-0 z-10 grid grid-cols-2 gap-2 sm:gap-4 lg:grid-cols-3 ${
             inspectAll ? "pointer-events-auto" : "pointer-events-none"
           }`}
         >
@@ -751,7 +743,7 @@ export function LensShelf({ items }: LensShelfProps) {
                 {product.name}
               </h3>
 
-              <div className="my-2 flex h-[128px] items-center justify-center">
+              <div className="my-2 flex h-[96px] sm:h-[135px] items-center justify-center">
                 <div className="w-full scale-[1.04]">
                   <PackageSpecimenSvg
                     productId={product.id}
@@ -770,9 +762,8 @@ export function LensShelf({ items }: LensShelfProps) {
                   </span>
                   <div className="flex items-baseline gap-2">
                     <span className="num text-base font-semibold text-[var(--ink)]">
-                      ${product.unit_price_display.toFixed(4)}
+                      {formatUnitPrice(product.unit_price_display, product.unit_label, "en")}
                     </span>
-                    <span className="text-xs text-[var(--muted)]">{product.unit_label}</span>
                   </div>
                 </div>
                 <div className="text-right">
@@ -843,7 +834,7 @@ export function LensShelf({ items }: LensShelfProps) {
               </span>
               , while unit price climbs to{" "}
               <span className="num font-medium text-[var(--ink)]">
-                ${activeProduct.unit_price_display.toFixed(4)} {activeProduct.unit_label}
+                {formatUnitPrice(activeProduct.unit_price_display, activeProduct.unit_label, "en")}
               </span>{" "}
               (
               <span className="num font-semibold text-[var(--alert)]">
@@ -862,7 +853,7 @@ export function LensShelf({ items }: LensShelfProps) {
 
       <div className="mt-8 flex flex-wrap items-center justify-between gap-4 border-t border-[var(--hairline)] pt-6">
         <p className="text-sm text-[var(--muted)]">
-          Ready to compare all eight fictional staples sorted by unit inflation?
+          Compare the full fictional catalog by unit price increase.
         </p>
         <Link href="/wall" className="btn-flat btn-accent">
           <span>Open the Wall of Shame</span>

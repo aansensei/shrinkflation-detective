@@ -7,8 +7,7 @@ export default function manifest(): MetadataRoute.Manifest {
   return {
     name: "Shrinkflation Detective",
     short_name: "Shrinkflation",
-    description:
-      "Calibrated unit price forensics for everyday groceries, comparing shelf prices against package weight changes.",
+    description: "Explore grocery price history, package sizes and changes in unit prices.",
     start_url: withBasePath("/"),
     display: "standalone",
     background_color: "#F7FCFA",

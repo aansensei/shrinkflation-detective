@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from "react";
 import { GlossaryTerm } from "@/components/GlossaryTerm";
+import { formatUnitPrice } from "@/i18n/format";
 import { Icon } from "@/components/Icon";
 import { useTween } from "@/hooks/useTween";
 import type { ShapBreakdown } from "@/lib/types";
@@ -95,9 +96,9 @@ export function AttributionScale({ productId, unitLabel, shap }: AttributionScal
   const selectedMeta = drivers.find((d) => d.key === selectedDriver) ?? null;
 
   return (
-    <section className="panel p-4 sm:p-6" aria-labelledby="attribution-scale-heading">
+    <section id="attribution" className="panel p-4 sm:p-6" aria-labelledby="attribution-scale-heading">
       <div className="flex flex-wrap items-start justify-between gap-3">
-        <div className="min-w-0 flex-1">
+        <div className="min-w-0 basis-full sm:flex-1">
           <div className="flex flex-wrap items-center gap-2 text-xs font-medium uppercase tracking-wider text-[var(--aqua-deep)]">
             <Icon name="scale" size={16} />
             <span>Exact Attribution Assay</span>
@@ -109,10 +110,10 @@ export function AttributionScale({ productId, unitLabel, shap }: AttributionScal
             Package shrinkage outweighs macro costs on the unit-price balance scale
           </h2>
           <p className="mt-1 text-xs leading-relaxed text-[var(--muted)]">
-            <GlossaryTerm term="TreeSHAP" /> splits the move from the{" "}
+            This example shows how <GlossaryTerm term="TreeSHAP" /> could explain the move from the{" "}
             <span className="num text-[var(--ink)]">${shap.base_value.toFixed(4)}</span> baseline to{" "}
-            <span className="num text-[var(--ink)]">${shap.predicted_unit_price.toFixed(4)}</span>{" "}
-            {unitLabel} into three signed weights that sum exactly to{" "}
+            <span className="num text-[var(--ink)]">{formatUnitPrice(shap.predicted_unit_price, unitLabel, "en")}</span>{" "}
+            using three signed weights that sum exactly to{" "}
             <span className="num text-[var(--ink)]">{formatSignedPrice(netDelta)}</span>.
           </p>
         </div>

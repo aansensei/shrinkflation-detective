@@ -158,6 +158,10 @@ export const FICTIONAL_PRODUCTS: WallOfShameItem[] = [
   },
 ];
 
+export const DEFAULT_CASE_ORDER = [...FICTIONAL_PRODUCTS].sort(
+  (left, right) => right.unit_price_inflation_pct - left.unit_price_inflation_pct,
+);
+
 export function getAllProductIds(): string[] {
   return FICTIONAL_PRODUCTS.map((product) => product.id);
 }

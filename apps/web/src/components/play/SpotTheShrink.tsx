@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import { formatUnitPrice } from "@/i18n/format";
 import { Icon } from "@/components/Icon";
 import { JewellersLoupe } from "@/components/lens/JewellersLoupe";
 import { PackageSpecimenSvg } from "@/components/lens/LensShelf";
@@ -201,7 +202,7 @@ export function SpotTheShrink() {
                   </span>
                 </div>
 
-                <p className="mt-2 truncate text-xs font-medium text-[var(--muted)] sm:text-sm">
+                <p className="mt-2 text-xs font-medium text-[var(--muted)] sm:text-sm">
                   {item.name}
                 </p>
 
@@ -301,7 +302,7 @@ export function SpotTheShrink() {
               At the same <span className="num">${item.shelf_price.toFixed(2)}</span> shelf tag,
               unit price jumped to{" "}
               <span className="num font-medium text-[var(--ink)]">
-                ${item.unit_price_display.toFixed(4)} {item.unit_label}
+                {formatUnitPrice(item.unit_price_display, item.unit_label, "en")}
               </span>{" "}
               (
               <span className="num font-semibold text-[var(--alert)]">

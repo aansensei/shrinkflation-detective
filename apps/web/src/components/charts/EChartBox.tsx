@@ -1,8 +1,8 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import * as echarts from "echarts";
 import type { EChartsOption } from "echarts";
+import type { EChartsType } from "echarts/core";
 import { Icon } from "@/components/Icon";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
 import { type ThemeMode, useTheme } from "@/lib/theme";
@@ -71,6 +71,25 @@ export function getChartThemeTokens(mode: ThemeMode): ChartThemeTokens {
   return mode === "dark" ? DARK_CHART_THEME : LIGHT_CHART_THEME;
 }
 
+let chartRuntime: Promise<typeof import("echarts/core")> | undefined;
+
+function loadChartRuntime() {
+  chartRuntime ??= Promise.all([
+    import("echarts/core"),
+    import("echarts/charts"),
+    import("echarts/components"),
+    import("echarts/renderers"),
+  ]).then(([core, { LineChart }, components, { CanvasRenderer }]) => {
+    const { GridComponent, LegendComponent, TooltipComponent } = components;
+    core.use([LineChart, GridComponent, LegendComponent, TooltipComponent, CanvasRenderer]);
+    return core;
+  }).catch((error: unknown) => {
+    chartRuntime = undefined;
+    throw error;
+  });
+  return chartRuntime;
+}
+
 interface EChartBoxProps {
   title: string;
   source: string;
@@ -123,7 +142,9 @@ export function EChartBox({
   const [theme] = useTheme();
   const reducedMotion = useReducedMotion();
   const containerRef = useRef<HTMLDivElement | null>(null);
-  const chartRef = useRef<echarts.ECharts | null>(null);
+  const chartRef = useRef<EChartsType | null>(null);
+  const optionRef = useRef<EChartsOption | null>(null);
+  const [failed, setFailed] = useState(false);
 
   const tokens = useMemo(() => getChartThemeTokens(theme), [theme]);
 
@@ -140,38 +161,55 @@ export function EChartBox({
   }, [option, tokens, reducedMotion]);
 
   useEffect(() => {
-    if (showTable || !containerRef.current) {
-      if (chartRef.current) {
-        chartRef.current.dispose();
-        chartRef.current = null;
+    optionRef.current = resolvedOption;
+    chartRef.current?.setOption(resolvedOption, true);
+  }, [resolvedOption]);
+
+  useEffect(() => {
+    const container = containerRef.current;
+    if (showTable || !container) return;
+
+    let active = true;
+    let loading = false;
+    let chart: EChartsType | undefined;
+    let resize: ResizeObserver | undefined;
+
+    const start = () => {
+      if (loading) return;
+      loading = true;
+      void loadChartRuntime().then((runtime) => {
+        if (!active || !optionRef.current) return;
+        chart = runtime.init(container, undefined, { renderer: "canvas" });
+        chartRef.current = chart;
+        chart.setOption(optionRef.current, true);
+        resize = new ResizeObserver(() => chart?.resize());
+        resize.observe(container);
+      }).catch(() => {
+        if (active) setFailed(true);
+      });
+    };
+
+    const observer = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting) {
+        start();
+        observer.disconnect();
       }
-      return;
-    }
-
-    const chart = echarts.init(containerRef.current, undefined, { renderer: "canvas" });
-    chartRef.current = chart;
-
-    const observer = new ResizeObserver(() => {
-      chart.resize();
-    });
-    observer.observe(containerRef.current);
+    }, { rootMargin: "240px" });
+    observer.observe(container);
 
     return () => {
+      active = false;
       observer.disconnect();
-      chart.dispose();
+      resize?.disconnect();
+      chart?.dispose();
       chartRef.current = null;
     };
   }, [showTable]);
 
-  useEffect(() => {
-    if (showTable || !chartRef.current) return;
-    chartRef.current.setOption(resolvedOption, true);
-  }, [resolvedOption, showTable]);
-
   return (
     <section className="panel p-4 sm:p-5">
       <div className="mb-3 flex flex-wrap items-start justify-between gap-3">
-        <div className="min-w-0 flex-1">
+        <div className="min-w-0 basis-full sm:flex-1">
           <h2 className="text-sm font-medium leading-snug text-[var(--ink)] sm:text-base">
             {title}
           </h2>
@@ -234,7 +272,9 @@ export function EChartBox({
           className="w-full"
           role="img"
           aria-label={title}
-        />
+        >
+          {failed ? <p role="status">The chart is unavailable. Switch to Table to see the values.</p> : null}
+        </div>
       )}
     </section>
   );

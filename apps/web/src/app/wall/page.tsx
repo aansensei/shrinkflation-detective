@@ -1,7 +1,5 @@
-import { Suspense } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { DataStatePanel } from "@/components/DataStatePanel";
 import { Icon } from "@/components/Icon";
 import { WallOfShameTable } from "@/components/WallOfShameTable";
 import { getWallOfShame } from "@/lib/apiClient";
@@ -23,8 +21,8 @@ export default async function WallPage() {
   const topId = topItem?.id ?? "sku-nv-001";
 
   return (
-    <div className="space-y-8">
-      <header className="space-y-3 border-b border-[var(--hairline)] pb-6">
+    <div id="wall" className="space-y-4 sm:space-y-8">
+      <header className="space-y-3 border-b border-[var(--hairline)] pb-3 sm:pb-6">
         <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-xs text-[var(--muted)]">
           <Link
             href="/"
@@ -43,19 +41,10 @@ export default async function WallPage() {
         </h1>
       </header>
 
-      <Suspense
-        fallback={
-          <DataStatePanel
-            state="loading"
-            title="Loading Wall of Shame"
-            description="Preparing sortable shrinkflation ledger and URL filters."
-          />
-        }
-      >
-        <WallOfShameTable initialData={data} />
-      </Suspense>
+      <WallOfShameTable initialData={data} />
 
       <section
+        id="top-case"
         aria-label="Next step"
         className="panel-tint flex flex-col gap-4 p-5 sm:flex-row sm:items-center sm:justify-between"
       >

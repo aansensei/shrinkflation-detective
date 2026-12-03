@@ -111,10 +111,8 @@ export function PriceHistoryStatus() {
         <div className="panel-tint p-4 text-xs leading-5 text-[var(--muted)] sm:p-5">
           <p className="font-medium text-[var(--ink)]">What appears here when connected</p>
           <p className="mt-1 max-w-[68ch]">
-            When <code className="num text-[var(--ink)]">NEXT_PUBLIC_API_BASE_URL</code> or{" "}
-            <code className="num text-[var(--ink)]">NEXT_PUBLIC_API_URL</code> points to a running
-            FastAPI service (or when running locally with mock data disabled), this screen reports
-            catalog product counts, saved price observations, scrape days, and raw batches.
+            When the collection feed is connected, this screen shows catalog items, saved prices,
+            collection dates and raw batches.
           </p>
           <div className="mt-3 flex flex-wrap items-center gap-3">
             <Link href="/wall" className="btn-flat">

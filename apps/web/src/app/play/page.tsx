@@ -13,7 +13,7 @@ export const metadata: Metadata = {
 export default function PlayPage() {
   return (
     <div className="space-y-8">
-      <header className="border-b border-[var(--hairline)] pb-6">
+      <header id="quiz" className="border-b border-[var(--hairline)] pb-6">
         <div className="inline-flex items-center gap-2 rounded-full border border-[var(--hairline)] bg-[var(--surface-2)] px-3 py-1 text-xs font-medium text-[var(--aqua-deep)]">
           <span>Interactive lab</span>
           <span className="text-[var(--muted)]">(Fictional sample data)</span>

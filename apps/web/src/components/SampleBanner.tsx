@@ -1,38 +1,30 @@
 "use client";
 
+import { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { BottomSheet } from "@/components/BottomSheet";
 import { Icon } from "@/components/Icon";
 
-interface SampleBannerProps {
-  visible: boolean;
-}
-
-export function SampleBanner({ visible }: SampleBannerProps) {
+export function SampleBanner({ visible }: { visible: boolean }) {
   const pathname = usePathname();
-  if (!visible || pathname === "/history") return null;
+  const [open, setOpen] = useState(false);
+  if (!visible || /^\/(?:vi\/)?history\/?$/.test(pathname)) return null;
 
-  return (
-    <div
-      role="status"
-      className="border-b border-[var(--hairline)] bg-[var(--surface-2)] px-4 py-2 text-xs text-[var(--ink)]"
-    >
-      <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-2">
-        <div className="flex items-start gap-2 sm:items-center">
-          <Icon name="info" size={16} className="mt-0.5 shrink-0 text-[var(--aqua-deep)] sm:mt-0" />
-          <span>
-            <strong className="font-semibold text-[var(--aqua-deep)]">Sample data:</strong>{" "}
-            Catalog products, brands, retailers, and figures are fictional sample data. Only the
-            opening Ho Chi Minh City bowl story is a real observation, illustrated.
-          </span>
-        </div>
-        <Link
-          href="/about#disclaimer"
-          className="inline-flex min-h-[44px] -my-2 items-center px-1 text-xs font-medium text-[var(--aqua-deep)] underline underline-offset-4 hover:text-[var(--ink)]"
-        >
-          Sources and disclaimer
-        </Link>
+  return <>
+    <button className="sample-badge btn-flat" type="button" aria-haspopup="dialog" aria-expanded={open}
+      onClick={() => setOpen(true)}>
+      <Icon name="info" size={16} />
+      <span>Sample data</span>
+    </button>
+    <BottomSheet open={open} onClose={() => setOpen(false)} label="Sample data">
+      <div className="sheet-heading">
+        <h2>Sample data</h2>
+        <button data-initial-focus type="button" className="btn-flat" onClick={() => setOpen(false)}
+          aria-label="Close sample notice"><Icon name="close" size={16} /></button>
       </div>
-    </div>
-  );
+      <p className="px-4 pb-2 text-sm">Catalog products, brands, retailers and figures are fictional. The opening story illustrates a real observation in Ho Chi Minh City.</p>
+      <Link href="/about#disclaimer" onClick={() => setOpen(false)} className="btn-flat mx-4 mb-4">Sources and disclaimer</Link>
+    </BottomSheet>
+  </>;
 }
