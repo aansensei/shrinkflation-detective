@@ -21,7 +21,7 @@ planned work, not deployed capabilities.
 
 | Area | Implementation | Verification |
 | --- | --- | --- |
-| Phase 0: daily collection | Store-aware Kroger crawler, local raw landing, Neon bronze tables, optional Kafka publishing and bronze replay | Unit tests pass; live Kroger and Neon collection are not verified |
+| Phase 0: daily collection | Global Open Prices exports, analytical changes, retryable Neon bronze delivery and daily Actions workflow draft | 352,622 prices, 153,185 products and 8,092 locations; all 516 bronze batches verified in Neon; scheduled runs pending |
 | Phase 1: synthetic data | Seeded fictional observations, event ground truth, source payloads and baseline diagnostics | Repeatability, event visibility and size parsing tests pass |
 | Phase 2: streaming | Kafka to Spark, locked Postgres SCD2, Cassandra observations, Redis features, Count-Min Sketch and MinHash/LSH candidates | Available unit tests pass; real datasketch tests and the live stack remain pending |
 | Baseline and normalization | Package-size normalization, consecutive-snapshot shrink detection and monthly SFI logic | Covered by unit tests |
@@ -29,8 +29,8 @@ planned work, not deployed capabilities.
 | API and web | FastAPI and Next.js sample pages, plus a read-only Postgres price-history status page | Build and unit tests pass; the live database connection remains unverified |
 | Flagship ML | Quantile LightGBM, CQR, TreeSHAP, monitoring and Buy/Wait models | Typed stubs for later phases |
 
-Latest local verification: **103 passed, 3 skipped**, with Ruff, Mypy and Python
-compilation passing. Two skipped tests require datasketch; one requires an
+Latest local verification: **119 passed, 3 skipped**, with Ruff and Mypy
+passing. Two skipped tests require datasketch; one requires an
 explicit DATABASE_URL. These checks used Python 3.14.3. Python 3.11 is used by
 GitHub Actions and the streaming image. Docker, Spark, real Cassandra/Redis writes
 and the end-to-end smoke check have not been run in this environment.
@@ -66,24 +66,31 @@ It schedules a run every day at **12:17 UTC**, supports manual workflow_dispatch
 serializes runs and has a 25-minute timeout. Scheduled runs require the workflow
 on the repository's default branch. GitHub can delay scheduled jobs.
 
-1. Create or select the Neon Postgres database for real observation history.
-2. Apply [002_bronze_landing.sql](db/postgres/002_bronze_landing.sql) in its SQL
-   editor. The migration is idempotent. The database role needs access to the two
-   bronze tables.
-3. Open [repository Actions secrets](https://github.com/aansensei/shrinkflation-detective/settings/secrets/actions)
-   under Settings, Secrets and variables, Actions. Add these repository secrets:
+The draft ETL collects the publisher's complete Open Prices exports, projects
+analytical fields, tracks changed records and archives compressed batches in
+Neon. Records retain source, license, timestamps and content hashes. No data
+commits are needed. Collection and retry state survive failed database writes.
 
-| Secret | Value |
-| --- | --- |
-| KROGER_CLIENT_ID | Registered Kroger application's client ID |
-| KROGER_CLIENT_SECRET | Registered Kroger application's client secret |
-| DATABASE_URL | Neon Postgres connection string with its supplied TLS settings |
-| KROGER_LOCATION_IDS | Comma-separated store IDs; preserve leading zeros |
+Verified local delivery on December 2, 2026: all 516 batches containing 513,899
+analytical records were committed and matched by database read-back. No batch
+was missing, mismatched or pending. This verifies the local delivery command;
+the GitHub-hosted workflow has not yet been published or verified.
 
-4. Push the workflow to main and ensure Actions is enabled for the repository.
-5. Open [Actions](https://github.com/aansensei/shrinkflation-detective/actions),
-   select **Daily Bronze Crawl** and use **Run workflow** for the initial check.
-6. Inspect the workflow result and the latest database run:
+1. Configure DATABASE_URL in the existing local .env file. The legacy NEON_DB_URL
+   name is also accepted locally. Do not put credentials into Git.
+2. Send an existing local collection with `./scripts/deliver_open_prices.ps1`.
+   This prepares only the additive bronze tables and verifies archived batches.
+3. Publish the reviewed collector branch, then configure the repository secret
+   and dispatch a manual test:
+
+```powershell
+.venv/Scripts/python.exe scripts/configure_daily_collection.py --ref BRANCH_NAME --with-database
+```
+
+4. Review the manual run in [Actions](https://github.com/aansensei/shrinkflation-detective/actions).
+   Merge the reviewed workflow into the default branch to enable scheduled runs.
+   Publishing, merging and secret setup are separate from local collection.
+5. Inspect the report and latest database run:
 
 ```sql
 SELECT started_at, finished_at, status, products_fetched,
@@ -93,16 +100,17 @@ ORDER BY started_at DESC
 LIMIT 10;
 ```
 
-The daily job uses read-only repository permissions and stores observations in
-Neon. It needs no Kafka server and performs no data commits to Git. The separate
-optional weekly workflow remains gated by ENABLE_WEEKLY_CRAWL; keep that variable
-disabled for the daily setup. A local .env file does not configure GitHub secrets.
+The daily job uses read-only repository permissions. A green run requires
+database delivery and read-back verification. Missing or unreachable Neon causes
+a failed run while retaining state for retries. State artifacts last seven days;
+analytical changes, CSV and reports have a 90-day retention setting. The separate
+weekly Kroger workflow remains gated by ENABLE_WEEKLY_CRAWL; keep it disabled.
+A local .env file does not configure GitHub secrets.
 
-Store discovery is available through `python -m services.ingestion.locations ZIP`.
-It writes IDs to raw_data/location_ids.json and logs a count. Missing store IDs
-produce one warning and may leave prices absent, so configure them for collection.
-See [collection operations](docs/OPERATIONS.md) for replay, key rotation,
-partial-run monitoring and the API documentation that remains unverified.
+See [open data collection](docs/OPEN_DATA_COLLECTION.md) for source attribution,
+recovery and quantity-history limits. These raw analytical records are stored in
+bronze_raw_payloads. They do not populate the legacy product/snapshot tables or
+prove historical package shrinkage.
 
 Official GitHub references: [scheduled events](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule)
 and [Actions secrets](https://docs.github.com/en/actions/how-tos/write-workflows/choose-what-workflows-do/use-secrets).
@@ -187,11 +195,8 @@ Verification on December 2, 2026: `npm run build` passed; Ruff and Mypy passed;
 path exceeded the filename limit in an initial test attempt; rerunning with
 `--basetemp .pytest_cache/neon_checks_tmp` passed. The app processes started, but
 the HTTP probe timed out and direct Neon access failed in this execution session.
-CLI authentication has been verified. The project has the neon and neon-postgres
-agent skills and an OAuth-only Codex MCP entry pinned to shrinkflation_db.
-Deployment and live history counts remain unverified until database connectivity
-works. MCP OAuth is separate from the CLI login and starts when the client first
-uses the server.
+CLI authentication has been verified. Deployment and live history counts remain
+unverified until database connectivity works.
 
 For the API's core Docker profile, configure POSTGRES_PASSWORD and the intended
 service URLs before running `docker compose --profile core up -d`. The local
@@ -210,6 +215,7 @@ These are research questions, not established findings from the current dataset.
 
 | Document | Scope |
 | --- | --- |
+| [Open data collection](docs/OPEN_DATA_COLLECTION.md) | Daily global ETL, database delivery and recovery |
 | [Operations](docs/OPERATIONS.md) | Collection, bronze replay and synthetic data policy |
 | [Phase 2 operations](docs/PHASE2_OPERATIONS.md) | Local stack setup, failure semantics and verification limits |
 | [Architecture](docs/ARCHITECTURE.md) | Repository and storage overview |

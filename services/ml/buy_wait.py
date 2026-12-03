@@ -1,6 +1,6 @@
 """Typed stub for Phase 4 Buy/Wait decision engine and hash-chained forecast ledger.
 
-Reference repos to read before implementation (via shrinkflation-references):
+Implementation references:
 - aansensei/macro-event-lab: pipeline/src/macro_event_lab/ledger.py, ledger_track.py
 """
 

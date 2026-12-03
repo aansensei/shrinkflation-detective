@@ -1,6 +1,6 @@
 """Typed stub for Phase 3 feature engineering pipeline.
 
-Reference repos to read before implementation (via shrinkflation-references):
+Implementation references:
 - aansensei/macro-event-lab: pipeline/src/macro_event_lab/pit.py
 - microsoft/LightGBM: python-package/lightgbm/sklearn.py
 """

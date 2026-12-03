@@ -1,6 +1,6 @@
 """Typed stub for Phase 3 TreeSHAP attribution decomposition.
 
-Reference repos to read before implementation (via shrinkflation-references):
+Implementation references:
 - shap/shap: shap/explainers/_tree.py
 """
 

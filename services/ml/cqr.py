@@ -1,6 +1,6 @@
 """Typed stub for Phase 3 Conformalized Quantile Regression (CQR) calibration.
 
-Reference repos to read before implementation (via shrinkflation-references):
+Implementation references:
 - scikit-learn-contrib/MAPIE: mapie/regression/quantile_regression.py
 - aansensei/macro-event-lab: pipeline/src/macro_event_lab/arena/conformal.py, calibration.py
 """

@@ -1,6 +1,6 @@
 """Typed stub for Phase 4 P90 conformal breach anomaly detector.
 
-Reference repos to read before implementation (via shrinkflation-references):
+Implementation references:
 - scikit-learn-contrib/MAPIE: mapie/regression/quantile_regression.py
 """
 

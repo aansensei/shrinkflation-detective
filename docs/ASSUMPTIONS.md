@@ -62,3 +62,13 @@ This build environment runs Python 3.11.2, Node.js 18.20.4, and Pillow 11.1.0 wi
 
 - Python syntax (`python3 -m compileall`), YAML structure validation of `docker-compose.yml`, emoji scanning (`node scripts/check_no_emoji.mjs`), icon rasterization (`python3 brand/build_icons.py`), and direct execution of all unit tests via Python are run locally.
 - `ruff check`, `pytest`, `docker compose config`, `npm run typecheck`, and `npm run build` are reported honestly as **not run** in this offline sandbox and are wired into `.github/workflows/ci.yml` for execution after cloning.
+
+## 8. Open collection scope
+
+The owner delegated source selection for a larger and richer dataset. The daily
+collector therefore uses the official Open Prices public exports across countries
+and currencies. Stable provider IDs preserve edits and retirements. Product size
+metadata describes the collection snapshot and is never used as a historical
+size label for an earlier price. The independently downloaded UK dataset remains
+a price-history reference, separate from the ODbL archive. See
+[open data collection](OPEN_DATA_COLLECTION.md) for provenance and recovery rules.

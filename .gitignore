@@ -41,9 +41,3 @@ legacy/
 JOURNEY.md
 handoff/
 .neon
-
-# AI tool configuration stays local
-.claude/
-.codex/
-.agents/
-skills-lock.json

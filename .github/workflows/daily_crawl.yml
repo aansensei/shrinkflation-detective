@@ -1,4 +1,4 @@
-name: Daily Bronze Crawl
+name: Daily Open Data Collection
 
 on:
   schedule:
@@ -7,15 +7,18 @@ on:
 
 permissions:
   contents: read
+  actions: read
 
 concurrency:
-  group: daily-bronze-crawl
+  group: daily-open-data
   cancel-in-progress: false
 
 jobs:
   crawl:
     runs-on: ubuntu-latest
     timeout-minutes: 25
+    env:
+      DATABASE_URL: ${{ secrets.DATABASE_URL }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -23,11 +26,38 @@ jobs:
           python-version: "3.11"
       - name: Install ingestion dependencies
         run: pip install -e ".[ingestion,api]"
-      - name: Collect and land observations
+      - name: Restore catalog and pending delivery from the last completed run
         env:
-          KROGER_CLIENT_ID: ${{ secrets.KROGER_CLIENT_ID }}
-          KROGER_CLIENT_SECRET: ${{ secrets.KROGER_CLIENT_SECRET }}
-          DATABASE_URL: ${{ secrets.DATABASE_URL }}
-          KROGER_LOCATION_IDS: ${{ secrets.KROGER_LOCATION_IDS }}
-          PUBLISH_TO_KAFKA: "false"
-        run: python -m services.ingestion.run_daily_crawl
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p data/open_prices
+          previous_run=$(gh run list --repo "$GITHUB_REPOSITORY" --workflow daily_crawl.yml --branch "$GITHUB_REF_NAME" --status completed --limit 5 --json databaseId,conclusion --jq 'map(select(.conclusion != "cancelled"))[0].databaseId')
+          if [ -n "$previous_run" ] && [ "$previous_run" != "null" ]; then
+            if ! gh run download "$previous_run" --repo "$GITHUB_REPOSITORY" --name open-prices-state --dir data/open_prices; then
+              echo "::warning::Previous state unavailable. Rebuilding from public exports."
+            fi
+          fi
+      - name: Prepare optional database archive
+        if: env.DATABASE_URL != ''
+        continue-on-error: true
+        run: python -m services.ingestion.prepare_bronze_database
+      - name: Collect full public exports and archive changed records
+        run: python -m services.ingestion.run_open_prices --require-database
+      - name: Preserve catalog and retryable database outbox
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: open-prices-state
+          retention-days: 7
+          if-no-files-found: warn
+          path: data/open_prices/state.sqlite3
+      - name: Keep analytical changes, CSV and quality report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: open-prices-changes-${{ github.run_id }}
+          retention-days: 90
+          if-no-files-found: warn
+          path: |
+            raw_data/open_data/open_prices/**/*.json.gz
+            data/exports/open_prices/

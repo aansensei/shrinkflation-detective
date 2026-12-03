@@ -1,0 +1,111 @@
+# Open data collection
+
+The collector uses the publisher's daily Open Prices exports, rather than a
+fixed list of two stores. It imports prices, product metadata and public store
+metadata globally. The UK reference dataset remains a separate source in GBP.
+
+## Sources and rights
+
+Open Prices publishes daily compressed JSONL files:
+
+* https://prices.openfoodfacts.org/data/prices.jsonl.gz
+* https://prices.openfoodfacts.org/data/products.jsonl.gz
+* https://prices.openfoodfacts.org/data/locations.jsonl.gz
+
+Its [data guide](https://openfoodfacts.github.io/open-prices/guides/data/)
+specifies the ODbL reuse license. Keep attribution, preserve the source and
+license in derived datasets, and review the license before publishing a combined
+database. Kroger data is not joined into this open dataset.
+
+The product export includes Open Food Facts and its companion projects. It
+contains metadata for products with recorded prices, not every product in the
+full Open Food Facts catalog. Contributor identifiers, comments and proof images
+are omitted from the analytical archive. Proof IDs remain references to evidence.
+
+## Local collection
+
+Use the existing Python API environment. No additional dependency is required:
+
+```powershell
+.venv/Scripts/python.exe -m services.ingestion.run_open_prices --archive-only
+```
+
+The collector permits GET requests only to the three export URLs. Redirects to
+other destinations are disabled. A compressed export larger than 128 MiB fails
+the run rather than silently increasing the download budget.
+
+Full downloaded source files are kept under raw_data/open_data/source_exports.
+Their SHA-256 digests, download clocks, source URLs, license and Last-Modified
+headers are recorded in the local ledger. The analytical projections are stored
+in data/open_prices/state.sqlite3. A failed or empty import rolls back its state
+and queued changes. No catalog or raw data belongs in Git.
+
+The collection report and compressed changed-price CSV are written under
+data/exports/open_prices. Counts are actual observations, not simulated data.
+Repeated observations are matched by barcode, store and currency. The report
+flags invalid, future or pre-2000 price dates and excludes them from the repeated
+series count. Their original records remain available for inspection.
+
+## Quantity and history limits
+
+An old price observation is not proof that today's package size was valid on
+that observation's date. Product quantity metadata is stamped with the collection
+snapshot. The collector does not attach current quantities to historical prices
+or claim package shrinkage from a metadata edit. Daily product changes are kept
+so future quantity changes can be investigated with independent evidence.
+
+The UK reference data has retailer-product-name series rather than stable UPCs.
+It can support price-history research. It is not verified package-size history
+and is not part of the Open Prices archive.
+
+## Daily workflow and recovery
+
+The existing daily_crawl.yml draft runs the open-data collector at 12:17 UTC and
+supports manual dispatch. Scheduled runs use the repository's default branch.
+GitHub may delay a scheduled job; the schedule is not a precise-time guarantee.
+
+Each run restores the last completed run's state artifact from the same branch.
+If state is missing or expired, the full current public catalog is rebuilt.
+The state artifact lasts seven days. Analytical changes, changed-price CSV and
+quality report have a 90-day artifact retention setting. The compressed state
+and artifact sizes should be monitored against the account's storage allowance.
+Artifacts are temporary backups, not permanent storage.
+
+With a configured DATABASE_URL secret, the collector also sends its outbox to
+the existing bronze tables. Each batch is marked delivered only after the remote
+transaction succeeds. Failed batches remain pending in the state artifact and
+are retried. A database role with only access to the bronze archive is preferable
+to an application-wide owner role. No database identifier is embedded in code.
+
+Without a reachable database, collection remains available in local state and
+artifacts. The daily workflow uses `--require-database`, so missing credentials
+or failed delivery fail the job while preserving retryable batches. A green job
+requires successful database delivery and a read-back comparison of batch hashes,
+categories and byte sizes against the local ledger.
+
+To send an existing local collection without downloading its exports again:
+
+```powershell
+& ./scripts/deliver_open_prices.ps1
+```
+
+The script reads DATABASE_URL or NEON_DB_URL from process variables or the existing
+.env files. It prepares only the additive bronze tables, sends pending batches,
+then verifies their presence in the database. It installs nothing and performs
+no Git operations. A failed batch remains retryable; matching payload hashes
+prevent duplicate archives. Successful delivery is reported only after read-back
+verification. Data is archived in bronze_raw_payloads as compressed analytical
+records, not in the legacy application's product or snapshot tables.
+
+After a reviewed branch is published, manual setup can inspect its workflow and
+dispatch a test:
+
+```powershell
+.venv/Scripts/python.exe scripts/configure_daily_collection.py --ref BRANCH_NAME
+```
+
+Add `--with-database` only when you intend to upload the local database setting
+as an Actions secret. The helper does not push code, merge branches or enable an
+older collector. A successful manual run must be inspected before claiming the
+scheduled collection works. Changes remain local until Git operations are
+separately approved.

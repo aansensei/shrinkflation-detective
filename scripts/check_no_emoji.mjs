@@ -5,7 +5,7 @@ import { readdirSync, readFileSync, statSync } from "node:fs";
 import { extname, join, resolve } from "node:path";
 
 const ROOT = resolve(process.cwd());
-const TARGETS = ["apps", "services", "docs", "brand", "README.md", "CLAUDE.md"];
+const TARGETS = ["apps", "services", "docs", "brand", "README.md"];
 const SKIP_DIRS = new Set(["node_modules", ".next", "__pycache__", ".git", "dist", "build"]);
 const TEXT_EXTS = new Set([
   ".ts", ".tsx", ".js", ".mjs", ".cjs", ".jsx",
@@ -25,7 +25,7 @@ function walk(entryPath, files) {
   }
   if (stats.isFile()) {
     const ext = extname(entryPath).toLowerCase();
-    if (TEXT_EXTS.has(ext) || entryPath.endsWith("README.md") || entryPath.endsWith("CLAUDE.md")) {
+    if (TEXT_EXTS.has(ext) || entryPath.endsWith("README.md")) {
       files.push(entryPath);
     }
     return;

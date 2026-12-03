@@ -1,6 +1,6 @@
 """Typed stub for Phase 4 Evidently drift detection and Wilson coverage monitoring.
 
-Reference repos to read before implementation (via shrinkflation-references):
+Implementation references:
 - evidentlyai/evidently: src/evidently/metric_preset/data_drift.py
 - aansensei/macro-event-lab: pipeline/src/macro_event_lab/monitoring.py, arena/metrics.py
 """

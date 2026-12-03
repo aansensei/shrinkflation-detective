@@ -1,6 +1,6 @@
 """Typed stub for Phase 3 multi-quantile LightGBM training and MLflow registration.
 
-Reference repos to read before implementation (via shrinkflation-references):
+Implementation references:
 - microsoft/LightGBM: examples/python-guide/simple_example.py
 - optuna/optuna: examples/lightgbm/lightgbm_simple.py
 - mlflow/mlflow: examples/lightgbm/
