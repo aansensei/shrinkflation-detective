@@ -1,6 +1,3 @@
-:HL["/shrinkflation-detective/_next/static/chunks/314edxsbrn0y0.css","style"]
-:HL["/shrinkflation-detective/brand/lockup-horizontal-light.svg","image"]
-:HL["/shrinkflation-detective/brand/lockup-horizontal-dark.svg","image"]
 2:[["children",{"s":"__PAGE__","h":160}]]
-1:[["children",{"s":"/_not-found","h":64,"c":"$Q2"}]]
-0:{"b":"69J87kOpJK2yu4Dd2JW9E","t":{"t":{"s":"","h":20,"c":"$Q1"}}}
+1:[["children",{"s":"_not-found","h":96,"c":"$Q2"}]]
+0:{"b":"YYviLDd7PYgQeQj6y51Rg","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
