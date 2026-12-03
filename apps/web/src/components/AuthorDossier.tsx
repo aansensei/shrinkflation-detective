@@ -17,7 +17,7 @@ export function AuthorDossier() {
     <section id="author" aria-labelledby="author-title" className="author-dossier panel p-4 sm:p-6">
       <h2 id="author-title" className="font-serif text-2xl font-medium">{t("about.author.heading")}</h2>
       <div className="flex items-center gap-4">
-        <img className="author-portrait" src={withBasePath("/author.jpg")} width={112}
+        <img className="author-portrait" src={withBasePath("/author-avatar.jpg")} width={112}
           height={112} loading="lazy" alt={t("about.author.photoAlt")} />
         <div className="min-w-0">
           <p className="font-serif text-xl font-semibold">Cao Thien An Nguyen</p>
