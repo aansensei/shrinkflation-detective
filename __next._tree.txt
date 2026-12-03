@@ -1,4 +1,4 @@
 :HL["/shrinkflation-detective/_next/static/css/dd6577fbc4b79e06.css","style"]
 2:[["children",{"s":"__PAGE__","h":160}]]
 1:[["children",{"s":"(en)","h":116,"c":"$Q2"}]]
-0:{"b":"14lkcWwPhl4kX5lt7tYnU","t":{"t":{"s":"","h":88,"c":"$Q1"}}}
+0:{"b":"SbUn78axf8lzgcYPD9fU_","t":{"t":{"s":"","h":88,"c":"$Q1"}}}
