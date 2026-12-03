@@ -1,4 +1,4 @@
-:HL["/shrinkflation-detective/_next/static/chunks/42w2qwy50owno.css","style"]
+:HL["/shrinkflation-detective/_next/static/chunks/314edxsbrn0y0.css","style"]
 :HL["/shrinkflation-detective/_next/static/media/07c7676b89ed2778-s.p.2bn3s6zvc0dyp.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
 :HL["/shrinkflation-detective/_next/static/media/9a321a2c78eff0b5-s.p.1bkzbscqrt8rl.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
 :HL["/shrinkflation-detective/_next/static/media/edb99fec956915f8-s.p.32sris142tqlb.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
@@ -7,4 +7,4 @@
 3:[["children",{"s":"__PAGE__","h":160}]]
 2:[["children",{"s":{"n":"id","t":"d","k":"sku-md-005","s":[]},"h":96,"c":"$Q3"}]]
 1:[["children",{"s":"products","h":64,"c":"$Q2"}]]
-0:{"b":"r3K8VwBaqOh4de-uYA7Np","t":{"t":{"s":"","h":20,"c":"$Q1"}}}
+0:{"b":"69J87kOpJK2yu4Dd2JW9E","t":{"t":{"s":"","h":20,"c":"$Q1"}}}
