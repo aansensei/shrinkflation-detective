@@ -1,24 +1,13 @@
 import { NextResponse } from "next/server";
 
-export const dynamic = "force-dynamic";
+// Static export (output: "export") requires force-static on App Route Handlers.
+// Client code calls the FastAPI /api/v1/history/status endpoint directly when configured.
+export const dynamic = "force-static";
 
 export async function GET() {
-  const base = (
-    process.env.API_INTERNAL_URL ||
-    process.env.NEXT_PUBLIC_API_URL ||
-    "http://127.0.0.1:8000"
-  ).replace(/\/$/, "");
-  try {
-    const response = await fetch(`${base}/api/v1/history/status`, {
-      cache: "no-store",
-      signal: AbortSignal.timeout(12_000),
-    });
-    if (!response.ok) throw new Error("History service unavailable");
-    return NextResponse.json(await response.json());
-  } catch {
-    return NextResponse.json(
-      { status: "unavailable", message: "The saved price history could not be reached." },
-      { status: 503 },
-    );
-  }
+  return NextResponse.json({
+    status: "not_configured",
+    message:
+      "Configure NEXT_PUBLIC_API_BASE_URL or NEXT_PUBLIC_API_URL to query live price history directly.",
+  });
 }

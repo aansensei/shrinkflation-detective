@@ -1,0 +1,49 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { Icon } from "@/components/Icon";
+import { SpotTheShrink } from "@/components/play/SpotTheShrink";
+import { ThermalReceipt } from "@/components/play/ThermalReceipt";
+
+export const metadata: Metadata = {
+  title: "Spot the Shrink and Annual Receipt",
+  description:
+    "Test your eye across two near-identical packages, then print your 52-week Receipt of What Never Arrived.",
+};
+
+export default function PlayPage() {
+  return (
+    <div className="space-y-8">
+      <header className="border-b border-[var(--hairline)] pb-6">
+        <div className="inline-flex items-center gap-2 rounded-full border border-[var(--hairline)] bg-[var(--surface-2)] px-3 py-1 text-xs font-medium text-[var(--aqua-deep)]">
+          <span>Interactive lab</span>
+          <span className="text-[var(--muted)]">(Fictional sample data)</span>
+        </div>
+        <h1 className="font-serif mt-3 max-w-[26ch] text-[24px] font-semibold leading-[30px] tracking-[-0.02em] text-[var(--ink)] sm:text-[30px] sm:leading-[36px]">
+          Can you spot the shrunken pack, and what does it cost you a year?
+        </h1>
+      </header>
+
+      <SpotTheShrink />
+
+      <ThermalReceipt />
+
+      <nav
+        aria-label="Next steps"
+        className="flex flex-wrap items-center justify-between gap-4 border-t border-[var(--hairline)] pt-6"
+      >
+        <p className="text-sm text-[var(--muted)]">
+          Continue to the sortable evidence ledger or read how unit-price forensics work.
+        </p>
+        <div className="flex flex-wrap items-center gap-3">
+          <Link href="/about" className="btn-flat">
+            <span>Read the method</span>
+          </Link>
+          <Link href="/wall" className="btn-flat btn-accent">
+            <span>Open the Wall of Shame</span>
+            <Icon name="arrowRight" size={16} />
+          </Link>
+        </div>
+      </nav>
+    </div>
+  );
+}

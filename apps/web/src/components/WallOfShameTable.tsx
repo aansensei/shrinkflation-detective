@@ -1,7 +1,8 @@
 "use client";
 
-import { useMemo, useState } from "react";
-import { useRouter } from "next/navigation";
+import { useCallback, useMemo, useState } from "react";
+import Link from "next/link";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import {
   createColumnHelper,
   flexRender,
@@ -9,35 +10,128 @@ import {
   getSortedRowModel,
   useReactTable,
   type SortingState,
+  type Updater,
 } from "@tanstack/react-table";
+import { OPEN_PALETTE_EVENT } from "@/components/CommandPalette";
 import { DataStatePanel } from "@/components/DataStatePanel";
 import { FreshnessChip } from "@/components/FreshnessChip";
 import { GlossaryTerm } from "@/components/GlossaryTerm";
 import { Icon } from "@/components/Icon";
+import { LostPortionGlyph } from "@/components/LostPortionGlyph";
 import type { WallOfShameItem, WallOfShameResponse } from "@/lib/types";
 
 interface WallOfShameTableProps {
   initialData: WallOfShameResponse;
 }
 
+const SORTABLE_OPTIONS = [
+  { id: "unit_price_inflation_pct", label: "True Unit Inflation" },
+  { id: "weight_delta_pct", label: "Lost Portion" },
+  { id: "old_size", label: "Old to New Size" },
+  { id: "shelf_price", label: "Shelf Price" },
+  { id: "name", label: "Product" },
+  { id: "p90_anomaly", label: "P90 Anomaly" },
+] as const;
+
+type SortColumnId = (typeof SORTABLE_OPTIONS)[number]["id"];
+
+const DEFAULT_SORT_ID: SortColumnId = "unit_price_inflation_pct";
+const DEFAULT_SORT_DESC = true;
+
+function isSortColumnId(value: string | null): value is SortColumnId {
+  if (!value) return false;
+  return SORTABLE_OPTIONS.some((option) => option.id === value);
+}
+
 const columnHelper = createColumnHelper<WallOfShameItem>();
 
 export function WallOfShameTable({ initialData }: WallOfShameTableProps) {
   const router = useRouter();
-  const [retailerFilter, setRetailerFilter] = useState<string>("all");
-  const [categoryFilter, setCategoryFilter] = useState<string>("all");
-  const [sorting, setSorting] = useState<SortingState>([
-    { id: "unit_price_inflation_pct", desc: true },
-  ]);
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
   const [uiState, setUiState] = useState<"ready" | "loading" | "error">("ready");
 
   const retailers = useMemo(
-    () => Array.from(new Set(initialData.items.map((i) => i.retailer))).sort(),
+    () => Array.from(new Set(initialData.items.map((item) => item.retailer))).sort(),
     [initialData.items],
   );
   const categories = useMemo(
-    () => Array.from(new Set(initialData.items.map((i) => i.category))).sort(),
+    () => Array.from(new Set(initialData.items.map((item) => item.category))).sort(),
     [initialData.items],
+  );
+
+  // Derive filter and sort state directly from URL search params so reload and Back stay in sync.
+  const retailerFilter = useMemo(() => {
+    const param = searchParams.get("retailer");
+    return param && retailers.includes(param) ? param : "all";
+  }, [searchParams, retailers]);
+
+  const categoryFilter = useMemo(() => {
+    const param = searchParams.get("category");
+    return param && categories.includes(param) ? param : "all";
+  }, [searchParams, categories]);
+
+  const sorting = useMemo<SortingState>(() => {
+    const rawSort = searchParams.get("sort");
+    const rawDir = searchParams.get("dir");
+    const id: SortColumnId = isSortColumnId(rawSort) ? rawSort : DEFAULT_SORT_ID;
+    const desc =
+      rawDir === "asc"
+        ? false
+        : rawDir === "desc"
+          ? true
+          : id === "name"
+            ? false
+            : DEFAULT_SORT_DESC;
+    return [{ id, desc }];
+  }, [searchParams]);
+
+  const activeSort = sorting[0] ?? { id: DEFAULT_SORT_ID, desc: DEFAULT_SORT_DESC };
+
+  const updateUrlParams = useCallback(
+    (next: { retailer: string; category: string; sort: SortColumnId; dir: "asc" | "desc" }) => {
+      const params = new URLSearchParams(searchParams.toString());
+
+      if (next.retailer === "all") {
+        params.delete("retailer");
+      } else {
+        params.set("retailer", next.retailer);
+      }
+
+      if (next.category === "all") {
+        params.delete("category");
+      } else {
+        params.set("category", next.category);
+      }
+
+      if (next.sort === DEFAULT_SORT_ID && next.dir === "desc") {
+        params.delete("sort");
+        params.delete("dir");
+      } else {
+        params.set("sort", next.sort);
+        params.set("dir", next.dir);
+      }
+
+      const query = params.toString();
+      const target = query ? `${pathname}?${query}` : pathname;
+      router.replace(target, { scroll: false });
+    },
+    [pathname, router, searchParams],
+  );
+
+  const handleSortingChange = useCallback(
+    (updater: Updater<SortingState>) => {
+      const next = typeof updater === "function" ? updater(sorting) : updater;
+      const primary = next[0] ?? { id: DEFAULT_SORT_ID, desc: DEFAULT_SORT_DESC };
+      const sortId: SortColumnId = isSortColumnId(primary.id) ? primary.id : DEFAULT_SORT_ID;
+      updateUrlParams({
+        retailer: retailerFilter,
+        category: categoryFilter,
+        sort: sortId,
+        dir: primary.desc ? "desc" : "asc",
+      });
+    },
+    [sorting, updateUrlParams, retailerFilter, categoryFilter],
   );
 
   const filteredItems = useMemo(() => {
@@ -48,6 +142,17 @@ export function WallOfShameTable({ initialData }: WallOfShameTableProps) {
     });
   }, [initialData.items, retailerFilter, categoryFilter]);
 
+  const anomalyCount = useMemo(
+    () => filteredItems.filter((item) => item.p90_anomaly).length,
+    [filteredItems],
+  );
+
+  const hasActiveFilters =
+    retailerFilter !== "all" ||
+    categoryFilter !== "all" ||
+    activeSort.id !== DEFAULT_SORT_ID ||
+    activeSort.desc !== DEFAULT_SORT_DESC;
+
   const columns = useMemo(
     () => [
       columnHelper.accessor("name", {
@@ -56,8 +161,13 @@ export function WallOfShameTable({ initialData }: WallOfShameTableProps) {
           const row = info.row.original;
           return (
             <div className="min-w-[180px]">
-              <div className="font-medium text-[var(--text)]">{row.name}</div>
-              <div className="text-[11px] text-[var(--text-muted)]">
+              <Link
+                href={`/products/${row.id}`}
+                className="inline-flex min-h-[44px] items-center font-medium text-[var(--ink)] underline-offset-4 transition-colors duration-[var(--dur-fast)] ease-[var(--ease-ui)] hover:text-[var(--aqua-deep)] hover:underline"
+              >
+                {row.name}
+              </Link>
+              <div className="-mt-1.5 pb-1 text-xs text-[var(--muted)]">
                 {row.brand} ({row.retailer}, {row.category})
               </div>
             </div>
@@ -65,29 +175,44 @@ export function WallOfShameTable({ initialData }: WallOfShameTableProps) {
         },
       }),
       columnHelper.accessor("weight_delta_pct", {
+        header: "Lost Portion",
+        cell: (info) => {
+          const row = info.row.original;
+          return (
+            <div className="flex items-center gap-2.5 whitespace-nowrap">
+              <LostPortionGlyph
+                weightDeltaPct={row.weight_delta_pct}
+                productName={row.name}
+              />
+              <span className="num text-xs font-medium text-[var(--alert)]">
+                {row.weight_delta_pct.toFixed(1)}%
+              </span>
+            </div>
+          );
+        },
+      }),
+      columnHelper.accessor((row) => row.weight_delta_pct, {
+        id: "old_size",
         header: "Old to New Size",
         cell: (info) => {
           const row = info.row.original;
           return (
-            <div className="num whitespace-nowrap">
-              <span>{row.old_size}</span>
-              <span className="mx-1.5 text-[var(--text-muted)]">to</span>
-              <span className="text-[var(--alert)]">{row.new_size}</span>
-              <div className="text-[11px] text-[var(--text-muted)]">
-                {row.weight_delta_pct.toFixed(2)}%
-              </div>
+            <div className="num whitespace-nowrap text-xs">
+              <span className="text-[var(--muted)]">{row.old_size}</span>
+              <span className="mx-1.5 text-[var(--muted)]">to</span>
+              <span className="font-medium text-[var(--ink)]">{row.new_size}</span>
             </div>
           );
         },
       }),
       columnHelper.accessor("shelf_price", {
-        header: "Shelf Price",
+        header: "Shelf & Unit",
         cell: (info) => {
           const row = info.row.original;
           return (
-            <div className="num text-right whitespace-nowrap">
-              <div>${row.shelf_price.toFixed(2)}</div>
-              <div className="text-[11px] text-[var(--text-muted)]">
+            <div className="num whitespace-nowrap text-right">
+              <div className="font-medium text-[var(--ink)]">${row.shelf_price.toFixed(2)}</div>
+              <div className="text-xs text-[var(--muted)]">
                 ${row.unit_price_display.toFixed(4)} {row.unit_label}
               </div>
             </div>
@@ -97,7 +222,7 @@ export function WallOfShameTable({ initialData }: WallOfShameTableProps) {
       columnHelper.accessor("unit_price_inflation_pct", {
         header: "True Unit Inflation",
         cell: (info) => (
-          <div className="num text-right font-semibold text-[var(--alert)]">
+          <div className="num whitespace-nowrap text-right font-semibold text-[var(--alert)]">
             +{info.getValue().toFixed(2)}%
           </div>
         ),
@@ -106,16 +231,35 @@ export function WallOfShameTable({ initialData }: WallOfShameTableProps) {
         header: "P90 Anomaly",
         cell: (info) =>
           info.getValue() ? (
-            <span className="inline-flex items-center gap-1 rounded-[2px] border border-[var(--alert)]/40 bg-[var(--bg)] px-2 py-0.5 text-[11px] font-medium text-[var(--alert)]">
-              <Icon name="shieldAlert" size={16} />
+            <span className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-[2px] border border-[var(--alert)]/40 bg-[var(--surface-2)] px-2 py-1 text-xs font-medium text-[var(--alert)]">
+              <Icon name="shieldAlert" size={14} />
               <span>P90 Breach</span>
             </span>
           ) : (
-            <span className="inline-flex items-center gap-1 rounded-[2px] border border-[var(--border)] bg-[var(--bg)] px-2 py-0.5 text-[11px] text-[var(--text-muted)]">
-              <Icon name="check" size={16} />
+            <span className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-[2px] border border-[var(--hairline-strong)] bg-[var(--surface)] px-2 py-1 text-xs text-[var(--muted)]">
+              <Icon name="check" size={14} />
               <span>Within Band</span>
             </span>
           ),
+      }),
+      columnHelper.display({
+        id: "case_link",
+        header: () => <span className="sr-only">Case file</span>,
+        cell: (info) => {
+          const row = info.row.original;
+          return (
+            <div className="text-right">
+              <Link
+                href={`/products/${row.id}`}
+                aria-label={`Inspect ${row.name} case file`}
+                className="btn-flat whitespace-nowrap px-3 text-xs"
+              >
+                <span>Case</span>
+                <Icon name="arrowRight" size={14} />
+              </Link>
+            </div>
+          );
+        },
       }),
     ],
     [],
@@ -125,24 +269,23 @@ export function WallOfShameTable({ initialData }: WallOfShameTableProps) {
     data: filteredItems,
     columns,
     state: { sorting },
-    onSortingChange: setSorting,
+    onSortingChange: handleSortingChange,
     getCoreRowModel: getCoreRowModel(),
     getSortedRowModel: getSortedRowModel(),
   });
 
+  function openCasePalette() {
+    window.dispatchEvent(new Event(OPEN_PALETTE_EVENT));
+  }
+
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div>
-          <h1 className="text-lg font-semibold tracking-tight text-[var(--text)]">
-            Shrinkflation Wall of Shame
-          </h1>
-          <p className="mt-1 text-xs text-[var(--text-muted)]">
-            Package size reductions tracked via <GlossaryTerm term="SCD2" /> and flagged against calibrated{" "}
-            <GlossaryTerm term="P90" /> upper bounds. Select any row to inspect its 14-day fan chart and{" "}
-            <GlossaryTerm term="TreeSHAP" /> drivers.
-          </p>
-        </div>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <p className="max-w-[68ch] text-sm leading-6 text-[var(--muted)]">
+          Package size transitions tracked via <GlossaryTerm term="SCD2" /> and tested against
+          calibrated <GlossaryTerm term="P90" /> upper bounds. Open any row to scrub its timeline
+          and inspect <GlossaryTerm term="TreeSHAP" /> cost drivers.
+        </p>
         <FreshnessChip freshness={initialData.freshness} />
       </div>
 
@@ -154,46 +297,104 @@ export function WallOfShameTable({ initialData }: WallOfShameTableProps) {
         />
       ) : null}
 
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-12">
-        <div className="panel flex flex-wrap items-center gap-3 p-3 sm:col-span-9">
-          <label className="flex items-center gap-2 text-xs text-[var(--text-muted)]">
-            <span>Retailer</span>
+      <div className="grid grid-cols-1 gap-3 lg:grid-cols-12">
+        <div className="panel flex flex-wrap items-center gap-3 p-3 lg:col-span-9">
+          <label className="flex min-w-0 flex-1 basis-40 items-center gap-2 text-xs font-medium text-[var(--muted)] sm:flex-initial">
+            <span className="shrink-0">Retailer</span>
             <select
+              aria-label="Filter by retailer"
               value={retailerFilter}
-              onChange={(e) => setRetailerFilter(e.target.value)}
-              className="rounded-[2px] border border-[var(--border)] bg-[var(--bg)] px-2 py-1 text-xs text-[var(--text)]"
+              onChange={(e) =>
+                updateUrlParams({
+                  retailer: e.target.value,
+                  category: categoryFilter,
+                  sort: isSortColumnId(activeSort.id) ? activeSort.id : DEFAULT_SORT_ID,
+                  dir: activeSort.desc ? "desc" : "asc",
+                })
+              }
+              className="min-h-[44px] w-full min-w-0 rounded-[2px] border border-[var(--hairline-strong)] bg-[var(--surface)] px-2.5 py-2 text-xs text-[var(--ink)] transition-colors duration-[var(--dur-fast)] ease-[var(--ease-ui)] focus:border-[var(--aqua-deep)] focus:outline-none sm:w-auto"
             >
               <option value="all">All retailers</option>
-              {retailers.map((r) => (
-                <option key={r} value={r}>
-                  {r}
+              {retailers.map((retailer) => (
+                <option key={retailer} value={retailer}>
+                  {retailer}
                 </option>
               ))}
             </select>
           </label>
 
-          <label className="flex items-center gap-2 text-xs text-[var(--text-muted)]">
-            <span>Category</span>
+          <label className="flex min-w-0 flex-1 basis-40 items-center gap-2 text-xs font-medium text-[var(--muted)] sm:flex-initial">
+            <span className="shrink-0">Category</span>
             <select
+              aria-label="Filter by category"
               value={categoryFilter}
-              onChange={(e) => setCategoryFilter(e.target.value)}
-              className="rounded-[2px] border border-[var(--border)] bg-[var(--bg)] px-2 py-1 text-xs text-[var(--text)]"
+              onChange={(e) =>
+                updateUrlParams({
+                  retailer: retailerFilter,
+                  category: e.target.value,
+                  sort: isSortColumnId(activeSort.id) ? activeSort.id : DEFAULT_SORT_ID,
+                  dir: activeSort.desc ? "desc" : "asc",
+                })
+              }
+              className="min-h-[44px] w-full min-w-0 rounded-[2px] border border-[var(--hairline-strong)] bg-[var(--surface)] px-2.5 py-2 text-xs text-[var(--ink)] transition-colors duration-[var(--dur-fast)] ease-[var(--ease-ui)] focus:border-[var(--aqua-deep)] focus:outline-none sm:w-auto"
             >
               <option value="all">All categories</option>
-              {categories.map((c) => (
-                <option key={c} value={c}>
-                  {c}
+              {categories.map((category) => (
+                <option key={category} value={category}>
+                  {category}
                 </option>
               ))}
             </select>
           </label>
+
+          {hasActiveFilters ? (
+            <button
+              type="button"
+              onClick={() =>
+                updateUrlParams({
+                  retailer: "all",
+                  category: "all",
+                  sort: DEFAULT_SORT_ID,
+                  dir: "desc",
+                })
+              }
+              className="btn-flat text-xs"
+            >
+              <Icon name="reset" size={14} />
+              <span>Reset</span>
+            </button>
+          ) : null}
+
+          <button
+            type="button"
+            onClick={openCasePalette}
+            className="btn-flat ml-auto text-xs"
+            aria-label="Open a case (Ctrl+K)"
+          >
+            <Icon name="search" size={14} className="text-[var(--aqua-deep)]" />
+            <span>Open a case</span>
+            <kbd className="num rounded-[2px] border border-[var(--hairline)] bg-[var(--surface-2)] px-1.5 py-0.5 text-[11px] text-[var(--aqua-deep)]">
+              Ctrl+K
+            </kbd>
+          </button>
         </div>
 
-        <div className="panel flex items-center justify-between px-3 py-2 text-xs sm:col-span-3">
-          <span className="text-[var(--text-muted)]">Flagged SKUs</span>
-          <span className="num text-base font-semibold text-[var(--accent)]">
-            {filteredItems.length}
-          </span>
+        <div className="panel flex items-center justify-between gap-4 px-4 py-3 text-xs lg:col-span-3">
+          <div>
+            <div className="text-[var(--muted)]">Tracked SKUs</div>
+            <div className="num mt-0.5 text-base font-semibold text-[var(--aqua-deep)]">
+              {filteredItems.length}
+              <span className="ml-1 text-xs font-normal text-[var(--muted)]">
+                of {initialData.items.length}
+              </span>
+            </div>
+          </div>
+          <div className="text-right">
+            <div className="text-[var(--muted)]">P90 Breaches</div>
+            <div className="num mt-0.5 text-base font-semibold text-[var(--alert)]">
+              {anomalyCount}
+            </div>
+          </div>
         </div>
       </div>
 
@@ -201,7 +402,7 @@ export function WallOfShameTable({ initialData }: WallOfShameTableProps) {
         <DataStatePanel
           state="loading"
           title="Loading retail snapshots"
-          description="Querying normalized unit-price series and P90 anomaly status."
+          description="Querying normalized unit price series and P90 anomaly status."
         />
       ) : uiState === "error" ? (
         <DataStatePanel
@@ -215,70 +416,227 @@ export function WallOfShameTable({ initialData }: WallOfShameTableProps) {
           state="empty"
           title="No SKUs match these filters"
           description="Reset retailer or category filters to view all tracked shrinkflation events."
-          onRetry={() => {
-            setRetailerFilter("all");
-            setCategoryFilter("all");
-          }}
+          onRetry={() =>
+            updateUrlParams({
+              retailer: "all",
+              category: "all",
+              sort: DEFAULT_SORT_ID,
+              dir: "desc",
+            })
+          }
         />
       ) : (
-        <div className="panel overflow-hidden">
-          <div className="max-h-[560px] overflow-auto">
-            <table className="w-full border-collapse text-left text-xs">
-              <thead className="sticky top-0 z-10 border-b border-[var(--border-strong)] bg-[var(--bg)] text-[var(--text-muted)]">
-                {table.getHeaderGroups().map((headerGroup) => (
-                  <tr key={headerGroup.id}>
-                    {headerGroup.headers.map((header) => {
-                      const sorted = header.column.getIsSorted();
-                      return (
-                        <th key={header.id} className="px-3 py-2.5 font-medium">
-                          <button
-                            type="button"
-                            onClick={header.column.getToggleSortingHandler()}
-                            className="inline-flex items-center gap-1 hover:text-[var(--text)]"
+        <>
+          {/* Compact mobile ledger below 640px prevents horizontal scrolling at 320px and 375px. */}
+          <div className="space-y-3 sm:hidden">
+            <div className="panel flex items-center gap-2 p-2.5">
+              <label className="flex min-w-0 flex-1 items-center gap-2 text-xs font-medium text-[var(--muted)]">
+                <span className="shrink-0">Sort</span>
+                <select
+                  aria-label="Sort products by"
+                  value={activeSort.id}
+                  onChange={(e) => {
+                    const nextId = isSortColumnId(e.target.value)
+                      ? e.target.value
+                      : DEFAULT_SORT_ID;
+                    updateUrlParams({
+                      retailer: retailerFilter,
+                      category: categoryFilter,
+                      sort: nextId,
+                      dir: nextId === "name" ? "asc" : "desc",
+                    });
+                  }}
+                  className="min-h-[44px] w-full min-w-0 rounded-[2px] border border-[var(--hairline-strong)] bg-[var(--surface)] px-2 py-2 text-xs text-[var(--ink)] focus:border-[var(--aqua-deep)] focus:outline-none"
+                >
+                  {SORTABLE_OPTIONS.map((option) => (
+                    <option key={option.id} value={option.id}>
+                      {option.label}
+                    </option>
+                  ))}
+                </select>
+              </label>
+
+              <button
+                type="button"
+                aria-label={`Sort direction: ${activeSort.desc ? "descending" : "ascending"}`}
+                onClick={() =>
+                  updateUrlParams({
+                    retailer: retailerFilter,
+                    category: categoryFilter,
+                    sort: isSortColumnId(activeSort.id) ? activeSort.id : DEFAULT_SORT_ID,
+                    dir: activeSort.desc ? "asc" : "desc",
+                  })
+                }
+                className="btn-flat shrink-0 px-3 text-xs"
+              >
+                <Icon name={activeSort.desc ? "arrowDown" : "arrowUp"} size={14} />
+                <span className="num">{activeSort.desc ? "Desc" : "Asc"}</span>
+              </button>
+            </div>
+
+            <ul className="space-y-2.5" aria-label="Wall of Shame product ledger">
+              {table.getRowModel().rows.map((row) => {
+                const item = row.original;
+                return (
+                  <li key={row.id} className="panel p-3.5">
+                    <div className="flex items-start justify-between gap-2.5">
+                      <div className="flex min-w-0 items-start gap-2.5">
+                        <div className="pt-1">
+                          <LostPortionGlyph
+                            weightDeltaPct={item.weight_delta_pct}
+                            productName={item.name}
+                          />
+                        </div>
+                        <div className="min-w-0">
+                          <Link
+                            href={`/products/${item.id}`}
+                            className="inline-flex min-h-[44px] -my-2 items-center py-2 text-sm font-semibold leading-5 text-[var(--ink)] underline-offset-4 hover:text-[var(--aqua-deep)] hover:underline"
                           >
-                            {flexRender(header.column.columnDef.header, header.getContext())}
-                            <Icon
-                              name={
-                                sorted === "asc"
-                                  ? "arrowUp"
-                                  : sorted === "desc"
-                                    ? "arrowDown"
-                                    : "arrowUpDown"
-                              }
-                              size={16}
-                            />
-                          </button>
-                        </th>
-                      );
-                    })}
-                  </tr>
-                ))}
-              </thead>
-              <tbody>
-                {table.getRowModel().rows.map((row) => (
-                  <tr
-                    key={row.id}
-                    tabIndex={0}
-                    onClick={() => router.push(`/products/${row.original.id}`)}
-                    onKeyDown={(e) => {
-                      if (e.key === "Enter" || e.key === " ") {
-                        e.preventDefault();
-                        router.push(`/products/${row.original.id}`);
-                      }
-                    }}
-                    className="cursor-pointer border-b border-[var(--border)] transition-colors hover:bg-[var(--bg)] focus-visible:bg-[var(--bg)] focus-visible:outline-none"
-                  >
-                    {row.getVisibleCells().map((cell) => (
-                      <td key={cell.id} className="px-3 py-2.5 align-middle">
-                        {flexRender(cell.column.columnDef.cell, cell.getContext())}
-                      </td>
-                    ))}
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+                            {item.name}
+                          </Link>
+                          <div className="mt-0.5 text-xs text-[var(--muted)]">
+                            {item.brand}, {item.retailer}
+                          </div>
+                        </div>
+                      </div>
+
+                      <div className="shrink-0 text-right">
+                        <div className="num text-sm font-semibold text-[var(--alert)]">
+                          +{item.unit_price_inflation_pct.toFixed(2)}%
+                        </div>
+                        <div className="num text-xs text-[var(--muted)]">
+                          {item.weight_delta_pct.toFixed(1)}% vol
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="mt-3 grid grid-cols-2 gap-2 border-t border-[var(--hairline)] pt-2.5 text-xs">
+                      <div className="min-w-0">
+                        <div className="text-[var(--muted)]">Old to New Size</div>
+                        <div className="num mt-0.5 font-medium text-[var(--ink)]">
+                          {item.old_size} to {item.new_size}
+                        </div>
+                      </div>
+                      <div className="min-w-0 text-right">
+                        <div className="text-[var(--muted)]">Shelf &amp; Unit</div>
+                        <div className="num mt-0.5 font-medium text-[var(--ink)]">
+                          ${item.shelf_price.toFixed(2)}
+                        </div>
+                        <div className="num text-[var(--muted)]">
+                          ${item.unit_price_display.toFixed(4)} {item.unit_label}
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-[var(--hairline)] pt-2.5">
+                      {item.p90_anomaly ? (
+                        <span className="inline-flex items-center gap-1 rounded-[2px] border border-[var(--alert)]/40 bg-[var(--surface-2)] px-2 py-1 text-xs font-medium text-[var(--alert)]">
+                          <Icon name="shieldAlert" size={14} />
+                          <span>P90 Breach</span>
+                        </span>
+                      ) : (
+                        <span className="inline-flex items-center gap-1 rounded-[2px] border border-[var(--hairline-strong)] bg-[var(--surface)] px-2 py-1 text-xs text-[var(--muted)]">
+                          <Icon name="check" size={14} />
+                          <span>Within Band</span>
+                        </span>
+                      )}
+
+                      <Link
+                        href={`/products/${item.id}`}
+                        className="btn-flat px-3 text-xs font-medium text-[var(--aqua-deep)]"
+                      >
+                        <span>Inspect case</span>
+                        <Icon name="arrowRight" size={14} />
+                      </Link>
+                    </div>
+                  </li>
+                );
+              })}
+            </ul>
           </div>
-        </div>
+
+          {/* Dense sortable ledger table for 640px and above. */}
+          <div className="panel hidden overflow-hidden sm:block">
+            <div className="overflow-x-auto">
+              <table className="w-full border-collapse text-left text-sm">
+                <thead className="border-b border-[var(--hairline-strong)] bg-[var(--surface-2)] text-xs text-[var(--muted)]">
+                  {table.getHeaderGroups().map((headerGroup) => (
+                    <tr key={headerGroup.id}>
+                      {headerGroup.headers.map((header) => {
+                        const sorted = header.column.getIsSorted();
+                        const canSort = header.column.getCanSort();
+                        const alignRight =
+                          header.column.id === "shelf_price" ||
+                          header.column.id === "unit_price_inflation_pct" ||
+                          header.column.id === "case_link";
+
+                        return (
+                          <th
+                            key={header.id}
+                            aria-sort={
+                              sorted === "asc"
+                                ? "ascending"
+                                : sorted === "desc"
+                                  ? "descending"
+                                  : canSort
+                                    ? "none"
+                                    : undefined
+                            }
+                            className={`px-3 py-1 font-medium ${alignRight ? "text-right" : "text-left"}`}
+                          >
+                            {header.isPlaceholder ? null : canSort ? (
+                              <button
+                                type="button"
+                                onClick={header.column.getToggleSortingHandler()}
+                                className={`inline-flex min-h-[44px] items-center gap-1.5 whitespace-nowrap transition-colors duration-[var(--dur-fast)] ease-[var(--ease-ui)] hover:text-[var(--ink)] ${
+                                  sorted ? "font-semibold text-[var(--aqua-deep)]" : ""
+                                }`}
+                              >
+                                {flexRender(header.column.columnDef.header, header.getContext())}
+                                <Icon
+                                  name={
+                                    sorted === "asc"
+                                      ? "arrowUp"
+                                      : sorted === "desc"
+                                        ? "arrowDown"
+                                        : "arrowUpDown"
+                                  }
+                                  size={14}
+                                />
+                              </button>
+                            ) : (
+                              flexRender(header.column.columnDef.header, header.getContext())
+                            )}
+                          </th>
+                        );
+                      })}
+                    </tr>
+                  ))}
+                </thead>
+                <tbody>
+                  {table.getRowModel().rows.map((row, rowIndex) => (
+                    <tr
+                      key={row.id}
+                      onClick={(e) => {
+                        if ((e.target as HTMLElement).closest("a, button")) return;
+                        router.push(`/products/${row.original.id}`);
+                      }}
+                      className={`cursor-pointer border-b border-[var(--hairline)] transition-colors duration-[var(--dur-fast)] ease-[var(--ease-ui)] hover:bg-[var(--surface-2)] ${
+                        rowIndex % 2 === 1 ? "bg-[var(--surface-2)]/40" : "bg-[var(--surface)]"
+                      }`}
+                    >
+                      {row.getVisibleCells().map((cell) => (
+                        <td key={cell.id} className="px-3 py-2 align-middle">
+                          {flexRender(cell.column.columnDef.cell, cell.getContext())}
+                        </td>
+                      ))}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </>
       )}
     </div>
   );

@@ -1,7 +1,21 @@
-import { WallOfShameTable } from "@/components/WallOfShameTable";
+import type { Metadata } from "next";
+import { LensShelf } from "@/components/lens/LensShelf";
+import { BowlStory } from "@/components/story/BowlStory";
 import { getWallOfShame } from "@/lib/apiClient";
+
+export const metadata: Metadata = {
+  title: "Story and Specimen Shelf",
+  description:
+    "Same craving, 27% more money, less in the bowl. Inspect unchanged-looking grocery packages with a draggable jeweller's loupe.",
+};
 
 export default async function HomePage() {
   const data = await getWallOfShame();
-  return <WallOfShameTable initialData={data} />;
+
+  return (
+    <div className="space-y-4">
+      <BowlStory />
+      <LensShelf items={data.items} />
+    </div>
+  );
 }

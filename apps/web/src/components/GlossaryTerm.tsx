@@ -1,15 +1,16 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 
 const GLOSSARY: Record<string, string> = {
   P10: "10th percentile forecast: expected lower bound (likely promotional floor) over the next 14 days.",
   P50: "50th percentile forecast: median expected unit price over the next 14 days.",
-  P90: "90th percentile forecast: calibrated upper bound; observed prices above P90 trigger a Price Integrity Anomaly.",
-  CQR: "Conformalized Quantile Regression: adjusts raw LightGBM quantiles on a holdout set to guarantee finite-sample coverage.",
-  TreeSHAP: "Exact game-theoretic attribution for tree ensembles, splitting unit-price movement into macro, shrinkage, and repricing drivers.",
+  P90: "90th percentile forecast: calibrated upper bound. Observed prices above P90 trigger a Price Integrity Anomaly.",
+  CQR: "Conformalized Quantile Regression: adjusts raw LightGBM quantiles on a holdout set to guarantee finite sample coverage.",
+  TreeSHAP: "Exact game theoretic attribution for tree ensembles, splitting unit price movement into macro, shrinkage, and repricing drivers.",
   SCD2: "Slowly Changing Dimension Type 2: stores versioned package sizes with valid_from and valid_to windows in PostgreSQL.",
-  SFI: "Shrinkflation Index: share of evaluated SKU pairs in a category and month with a weight drop above 1 percent and non-falling shelf price.",
+  SFI: "Shrinkflation Index: share of evaluated SKU pairs in a category and month with a weight drop above 1 percent and non falling shelf price.",
+  ODbL: "Open Database License: share alike license used by Open Food Facts and Open Prices. Live ODbL records are not shown in this sample preview.",
 };
 
 interface GlossaryTermProps {
@@ -17,30 +18,97 @@ interface GlossaryTermProps {
   label?: string;
 }
 
+/**
+ * Interactive technical term definition supporting hover, focus, and tap/click
+ * with Escape and outside-click dismissal for mobile accessibility.
+ */
 export function GlossaryTerm({ term, label }: GlossaryTermProps) {
-  const [open, setOpen] = useState(false);
+  const [pinned, setPinned] = useState(false);
+  const [hovered, setHovered] = useState(false);
+  const [focused, setFocused] = useState(false);
+  const rootRef = useRef<HTMLSpanElement | null>(null);
+  const pointerDownRef = useRef(false);
+  const tooltipId = useId();
+
+  const open = pinned || hovered || focused;
+
+  useEffect(() => {
+    if (!open) return;
+    function closeAll() {
+      setPinned(false);
+      setHovered(false);
+      setFocused(false);
+    }
+    function onKeyDown(event: KeyboardEvent) {
+      if (event.key === "Escape") {
+        closeAll();
+      }
+    }
+    function onPointerDown(event: PointerEvent) {
+      if (rootRef.current && !rootRef.current.contains(event.target as Node)) {
+        closeAll();
+      }
+    }
+    window.addEventListener("keydown", onKeyDown);
+    window.addEventListener("pointerdown", onPointerDown);
+    return () => {
+      window.removeEventListener("keydown", onKeyDown);
+      window.removeEventListener("pointerdown", onPointerDown);
+    };
+  }, [open]);
 
   return (
-    <span className="relative inline-block">
+    <span
+      ref={rootRef}
+      className="relative inline-block"
+      onPointerEnter={(event) => {
+        if (event.pointerType === "mouse") {
+          setHovered(true);
+        }
+      }}
+      onPointerLeave={(event) => {
+        if (event.pointerType === "mouse") {
+          setHovered(false);
+        }
+      }}
+    >
       <button
         type="button"
-        onMouseEnter={() => setOpen(true)}
-        onMouseLeave={() => setOpen(false)}
-        onFocus={() => setOpen(true)}
-        onBlur={() => setOpen(false)}
-        className="underline decoration-dotted underline-offset-4 cursor-help text-[var(--accent)] focus-visible:outline-1 focus-visible:outline-[var(--accent)]"
-        aria-describedby={`glossary-${term}`}
+        onPointerDown={() => {
+          pointerDownRef.current = true;
+        }}
+        onClick={() => {
+          pointerDownRef.current = false;
+          setHovered(false);
+          setFocused(false);
+          setPinned((prev) => !prev);
+        }}
+        onFocus={() => {
+          if (pointerDownRef.current) {
+            pointerDownRef.current = false;
+            return;
+          }
+          setFocused(true);
+        }}
+        onBlur={(event) => {
+          if (!rootRef.current?.contains(event.relatedTarget as Node | null)) {
+            setFocused(false);
+          }
+        }}
+        className="inline-flex min-h-[44px] -my-2.5 items-center py-2.5 px-0.5 font-medium underline decoration-dotted underline-offset-4 cursor-help text-[var(--aqua-deep)] focus-visible:outline-2 focus-visible:outline-[var(--aqua-deep)]"
+        aria-expanded={open}
+        aria-controls={tooltipId}
       >
         {label ?? term}
       </button>
       {open ? (
         <span
-          id={`glossary-${term}`}
+          id={tooltipId}
           role="tooltip"
-          className="absolute left-0 top-full z-40 mt-1 w-64 rounded-[2px] border border-[var(--border-strong)] bg-[var(--bg)] p-2.5 text-left text-xs font-normal leading-relaxed text-[var(--text)]"
+          className="absolute left-0 top-full z-40 mt-1 w-64 max-w-[min(17rem,calc(100vw-2rem))] rounded-[4px] border border-[var(--hairline-strong)] bg-[var(--surface)] p-3 text-left text-xs font-normal leading-relaxed text-[var(--ink)] shadow-sm"
         >
-          <strong className="block text-[var(--accent)]">{term}</strong>
-          <span className="text-[var(--text-muted)]">{GLOSSARY[term]}</span>
+          <strong className="block text-[var(--aqua-deep)]">{term}</strong>
+          <span className="mt-1 block text-[var(--muted)]">{GLOSSARY[term]}</span>
         </span>
       ) : null}
     </span>

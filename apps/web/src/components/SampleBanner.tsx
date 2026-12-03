@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Icon } from "@/components/Icon";
 
@@ -14,18 +15,23 @@ export function SampleBanner({ visible }: SampleBannerProps) {
   return (
     <div
       role="status"
-      className="border-b border-[var(--border-strong)] bg-[var(--surface)] px-4 py-2 text-xs text-[var(--text)]"
+      className="border-b border-[var(--hairline)] bg-[var(--surface-2)] px-4 py-2 text-xs text-[var(--ink)]"
     >
       <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-2">
-        <div className="flex items-center gap-2">
-          <Icon name="info" size={16} className="text-[var(--accent)] shrink-0" />
+        <div className="flex items-start gap-2 sm:items-center">
+          <Icon name="info" size={16} className="mt-0.5 shrink-0 text-[var(--aqua-deep)] sm:mt-0" />
           <span>
-            <strong className="text-[var(--accent)]">Sample data:</strong>{" "}
-            Displaying deterministic fictional brands and prices. Set{" "}
-            <code className="num text-[var(--text-muted)]">NEXT_PUBLIC_USE_MOCK_DATA=false</code>{" "}
-            to connect the live FastAPI service.
+            <strong className="font-semibold text-[var(--aqua-deep)]">Sample data:</strong>{" "}
+            Catalog products, brands, retailers, and figures are fictional sample data. Only the
+            opening Ho Chi Minh City bowl story is a real observation, illustrated.
           </span>
         </div>
+        <Link
+          href="/about#disclaimer"
+          className="inline-flex min-h-[44px] -my-2 items-center px-1 text-xs font-medium text-[var(--aqua-deep)] underline underline-offset-4 hover:text-[var(--ink)]"
+        >
+          Sources and disclaimer
+        </Link>
       </div>
     </div>
   );

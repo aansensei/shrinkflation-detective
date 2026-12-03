@@ -5,6 +5,7 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
+    "postbuild": "node -e \"const fs=require('fs'),p=require('path'),o=p.resolve('out');if(fs.existsSync(o)){const w=(d)=>{for(const e of fs.readdirSync(d,{withFileTypes:true})){if(!e.isDirectory())continue;const f=p.join(d,e.name);if(e.name.startsWith('__next.')){const c=(u,r)=>{for(const s of fs.readdirSync(u,{withFileTypes:true})){const x=p.join(u,s.name),n=r?r+'.'+s.name:s.name;if(s.isDirectory())c(x,n);else fs.copyFileSync(x,p.join(d,e.name+'.'+n))}};c(f,'');fs.rmSync(f,{recursive:true,force:true})}else w(f)}};w(o)}\"",
     "start": "next start",
     "typecheck": "tsc --noEmit",
     "lint": "next lint"

@@ -1,0 +1,202 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { GlossaryTerm } from "@/components/GlossaryTerm";
+import { Icon } from "@/components/Icon";
+
+export const metadata: Metadata = {
+  title: "About, Method and Disclaimer",
+  description:
+    "How Shrinkflation Detective measures unit price inflation, what is real versus fictional sample data, and licensing notes.",
+};
+
+export default function AboutPage() {
+  return (
+    <article className="mx-auto max-w-3xl space-y-10">
+      <header className="border-b border-[var(--hairline)] pb-6">
+        <p className="text-xs font-medium uppercase tracking-wider text-[var(--aqua-deep)]">
+          Method and transparency
+        </p>
+        <h1 className="font-serif mt-2 text-3xl font-semibold leading-tight text-[var(--ink)] sm:text-4xl">
+          How does Shrinkflation Detective work, and what is real vs. sample?
+        </h1>
+        <p className="mt-4 max-w-[68ch] text-base leading-7 text-[var(--muted)]">
+          Grocery inflation often hides inside unchanged packaging. Instead of raising the shelf
+          sticker alone, a product sheds ounces, milliliters, or sheet counts while the front
+          label stays calm. This project puts a calibrated unit price lens over that quiet edit.
+        </p>
+      </header>
+
+      <section aria-labelledby="real-vs-sample" className="space-y-3">
+        <h2 id="real-vs-sample" className="font-serif text-2xl font-medium text-[var(--ink)]">
+          What is real vs. fictional sample data
+        </h2>
+        <div className="panel space-y-3 p-5 text-sm leading-6 text-[var(--ink)]">
+          <p>
+            <strong className="text-[var(--aqua-deep)]">Real observation, illustrated:</strong>{" "}
+            The opening story on the home page documents the author&apos;s personal observation of
+            crispy stir fried noodles in Ho Chi Minh City rising from{" "}
+            <span className="num font-medium">55,000 VND</span> to{" "}
+            <span className="num font-medium">70,000 VND</span> (
+            <span className="num font-medium text-[var(--alert)]">+27%</span>), paired with
+            noticeably thinner shrimp and squid. No percentage is stated for the missing seafood
+            because nobody weighed it.
+          </p>
+          <p className="text-[var(--muted)]">
+            <strong className="text-[var(--ink)]">Fictional sample catalog:</strong> Every
+            packaged grocery product, brand name, retailer, weight history, forecast series, and
+            attribution figure in the Lens Shelf, Wall of Shame, Case Files, Spot the Shrink, and
+            Annual Receipt is deterministic fictional sample data generated for this preview.
+          </p>
+        </div>
+      </section>
+
+      <section aria-labelledby="method" className="space-y-4">
+        <h2 id="method" className="font-serif text-2xl font-medium text-[var(--ink)]">
+          Unit economics and forecasting method
+        </h2>
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <div className="panel p-5">
+            <h3 className="text-base font-medium text-[var(--ink)]">
+              Versioned package sizes (<GlossaryTerm term="SCD2" />)
+            </h3>
+            <p className="mt-2 text-sm leading-6 text-[var(--muted)]">
+              Net weight and sheet count snapshots are stored with{" "}
+              <code className="num text-xs text-[var(--ink)]">valid_from</code> and{" "}
+              <code className="num text-xs text-[var(--ink)]">valid_to</code> windows so price
+              observations divide cleanly by the package size actually sold on each date.
+            </p>
+          </div>
+          <div className="panel p-5">
+            <h3 className="text-base font-medium text-[var(--ink)]">
+              Conformal quantile bounds (<GlossaryTerm term="CQR" />)
+            </h3>
+            <p className="mt-2 text-sm leading-6 text-[var(--muted)]">
+              LightGBM quantile forecasts (<GlossaryTerm term="P10" />,{" "}
+              <GlossaryTerm term="P50" />, <GlossaryTerm term="P90" />) are calibrated on holdout
+              residuals. Observed unit prices above <GlossaryTerm term="P90" /> flag a Price
+              Integrity Anomaly.
+            </p>
+          </div>
+          <div className="panel p-5">
+            <h3 className="text-base font-medium text-[var(--ink)]">
+              Exact additive attribution (<GlossaryTerm term="TreeSHAP" />)
+            </h3>
+            <p className="mt-2 text-sm leading-6 text-[var(--muted)]">
+              Predicted unit price movement decomposes additively from the model baseline into
+              macro cost push, package shrinkage, and retailer repricing so the three drivers sum
+              exactly to the gap.
+            </p>
+          </div>
+          <div className="panel p-5">
+            <h3 className="text-base font-medium text-[var(--ink)]">
+              Category index (<GlossaryTerm term="SFI" />)
+            </h3>
+            <p className="mt-2 text-sm leading-6 text-[var(--muted)]">
+              The Shrinkflation Index tracks the share of evaluated product pairs with a weight drop
+              above 1 percent alongside a non falling shelf sticker, compared with macro food
+              benchmarks.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <section aria-labelledby="sources" className="space-y-4">
+        <h2 id="sources" className="font-serif text-2xl font-medium text-[var(--ink)]">
+          Data sources and ODbL licensing notes
+        </h2>
+        <div className="panel divide-y divide-[var(--hairline)]">
+          <div className="p-5">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h3 className="text-sm font-semibold text-[var(--ink)]">
+                Open Prices (<GlossaryTerm term="ODbL" />)
+              </h3>
+              <span className="num rounded-[2px] border border-[var(--hairline)] bg-[var(--surface-2)] px-2 py-0.5 text-xs text-[var(--aqua-deep)]">
+                Not shown in preview
+              </span>
+            </div>
+            <p className="mt-2 text-sm leading-6 text-[var(--muted)]">
+              Target open dataset for crowdsourced shelf tags and receipts under the Open Database
+              License (ODbL). No live Open Prices records are displayed in this static fictional
+              preview.
+            </p>
+          </div>
+          <div className="p-5">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h3 className="text-sm font-semibold text-[var(--ink)]">
+                Open Food Facts (<GlossaryTerm term="ODbL" />)
+              </h3>
+              <span className="num rounded-[2px] border border-[var(--hairline)] bg-[var(--surface-2)] px-2 py-0.5 text-xs text-[var(--aqua-deep)]">
+                Not shown in preview
+              </span>
+            </div>
+            <p className="mt-2 text-sm leading-6 text-[var(--muted)]">
+              Target reference source for product net weight metadata under ODbL. Live ODbL entries
+              are omitted while running in sample seed mode.
+            </p>
+          </div>
+          <div className="p-5">
+            <h3 className="text-sm font-semibold text-[var(--ink)]">
+              FRED macro benchmarks
+            </h3>
+            <p className="mt-2 text-sm leading-6 text-[var(--muted)]">
+              Food at Home CPI (<code className="num text-xs text-[var(--ink)]">CUSR0000SAF11</code>
+              ) and Finished Goods PPI (<code className="num text-xs text-[var(--ink)]">WPSFD49207</code>
+              ) anchor the Macro Health comparison. Sample values are shown until the live FastAPI
+              bridge is connected.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <section id="roadmap" aria-labelledby="roadmap-heading" className="space-y-3 scroll-mt-24">
+        <h2 id="roadmap-heading" className="font-serif text-2xl font-medium text-[var(--ink)]">
+          What is not built yet
+        </h2>
+        <ul className="panel list-disc space-y-2 p-5 pl-9 text-sm leading-6 text-[var(--muted)]">
+          <li>
+            Live retail database connection on{" "}
+            <Link href="/history" className="text-[var(--aqua-deep)] underline underline-offset-4">
+              Price History
+            </Link>{" "}
+            when deployed as a static preview without the FastAPI backend.
+          </li>
+          <li>
+            Automated Open Prices and Open Food Facts ODbL attribution export for live catalog
+            snapshots.
+          </li>
+          <li>
+            Scheduled multi retailer LightGBM quantile retraining and online Wilson coverage
+            monitoring on live feeds instead of deterministic seed outputs.
+          </li>
+        </ul>
+      </section>
+
+      <section id="disclaimer" aria-labelledby="disclaimer-heading" className="space-y-3 scroll-mt-24">
+        <h2 id="disclaimer-heading" className="font-serif text-2xl font-medium text-[var(--ink)]">
+          Disclaimer
+        </h2>
+        <div className="panel-tint border-[var(--hairline-strong)] p-5 text-sm leading-6 text-[var(--ink)]">
+          <p>
+            Shrinkflation Detective is an independent educational and research project. Products,
+            brands, retailers and figures on this preview are fictional sample data, apart from the
+            clearly labeled opening story. Nothing here is financial, legal or purchasing advice, or
+            an allegation about any real company. Forecasts are illustrative and may be wrong. Check
+            real prices and package labels yourself. Not affiliated with or endorsed by any
+            retailer, manufacturer or data provider.
+          </p>
+        </div>
+      </section>
+
+      <nav aria-label="Continue exploring" className="flex flex-wrap items-center gap-3 pt-2">
+        <Link href="/" className="btn-flat btn-accent">
+          <Icon name="arrowLeft" size={16} />
+          <span>Return to Story</span>
+        </Link>
+        <Link href="/wall" className="btn-flat">
+          <span>Open Wall of Shame</span>
+          <Icon name="arrowRight" size={16} />
+        </Link>
+      </nav>
+    </article>
+  );
+}

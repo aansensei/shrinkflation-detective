@@ -4,8 +4,8 @@ export default function Loading() {
   return (
     <DataStatePanel
       state="loading"
-      title="Loading Shrinkflation Detective"
-      description="Preparing unit-price snapshots, conformal intervals, and macro series."
+      title="Calibrating specimen view"
+      description="Loading unit price snapshots, conformal intervals, and macro series."
     />
   );
 }

@@ -2,11 +2,15 @@
 
 import Link from "next/link";
 import type { EChartsOption } from "echarts";
-import { EChartBox } from "@/components/charts/EChartBox";
+import { AttributionScale } from "@/components/case/AttributionScale";
+import { CounterfactualAssay } from "@/components/case/CounterfactualAssay";
+import { TapeMeasureScrubber } from "@/components/case/TapeMeasureScrubber";
+import { type ChartThemeTokens, EChartBox } from "@/components/charts/EChartBox";
 import { FreshnessChip } from "@/components/FreshnessChip";
 import { GlossaryTerm } from "@/components/GlossaryTerm";
 import { Icon } from "@/components/Icon";
 import type { ProductInspectorResponse } from "@/lib/types";
+import { FICTIONAL_PRODUCTS } from "@/mocks/sampleData";
 
 interface ProductInspectorViewProps {
   data: ProductInspectorResponse;
@@ -15,52 +19,86 @@ interface ProductInspectorViewProps {
 export function ProductInspectorView({ data }: ProductInspectorViewProps) {
   const { product, history, forecast_14d, shap } = data;
 
+  const skuIndex = FICTIONAL_PRODUCTS.findIndex((item) => item.id === product.id);
+  const totalSkus = FICTIONAL_PRODUCTS.length;
+  const prevProduct =
+    skuIndex >= 0
+      ? FICTIONAL_PRODUCTS[(skuIndex - 1 + totalSkus) % totalSkus]
+      : null;
+  const nextProduct =
+    skuIndex >= 0 ? FICTIONAL_PRODUCTS[(skuIndex + 1) % totalSkus] : null;
+
   const allDates = [...history.map((h) => h.date), ...forecast_14d.map((f) => f.date)];
   const historySeries: Array<number | null> = [
     ...history.map((h) => h.unit_price),
     ...forecast_14d.map(() => null),
   ];
   const lastHistVal = history[history.length - 1]?.unit_price ?? null;
+  const prefixNulls = history.slice(0, -1).map(() => null);
+
   const p50Series: Array<number | null> = [
-    ...history.slice(0, -1).map(() => null),
+    ...prefixNulls,
     lastHistVal,
     ...forecast_14d.map((f) => f.p50),
   ];
   const p10Series: Array<number | null> = [
-    ...history.map(() => null),
+    ...prefixNulls,
+    lastHistVal,
     ...forecast_14d.map((f) => f.p10),
   ];
   const bandSpread: Array<number | null> = [
-    ...history.map(() => null),
+    ...prefixNulls,
+    lastHistVal !== null ? 0 : null,
     ...forecast_14d.map((f) => Number((f.p90 - f.p10).toFixed(4))),
   ];
 
-  const fanOption: EChartsOption = {
+  const buildForecastOption = (tokens: ChartThemeTokens): EChartsOption => ({
     backgroundColor: "transparent",
-    animationDuration: 300,
     tooltip: {
       trigger: "axis",
-      backgroundColor: "#070B0C",
-      borderColor: "rgba(127, 255, 212, 0.25)",
-      textStyle: { color: "#F0FDF9", fontSize: 12 },
+      backgroundColor: tokens.surface,
+      borderColor: tokens.hairlineStrong,
+      borderWidth: 1,
+      textStyle: { color: tokens.ink, fontSize: 12 },
+      formatter: (params: unknown) => {
+        const list = Array.isArray(params) ? params : [];
+        const first = list[0] as { dataIndex?: number } | undefined;
+        const idx = typeof first?.dataIndex === "number" ? first.dataIndex : -1;
+        if (idx < 0 || idx >= allDates.length) return "";
+        const date = allDates[idx];
+        const lines = [`<strong>${date}</strong>`];
+        if (idx < history.length) {
+          const h = history[idx];
+          lines.push(`Observed: $${h.unit_price.toFixed(4)} ${product.unit_label}`);
+          lines.push(`Pack size: ${h.size_label}`);
+        } else {
+          const f = forecast_14d[idx - history.length];
+          if (f) {
+            lines.push(`P90 Upper: $${f.p90.toFixed(4)} ${product.unit_label}`);
+            lines.push(`P50 Median: $${f.p50.toFixed(4)} ${product.unit_label}`);
+            lines.push(`P10 Floor: $${f.p10.toFixed(4)} ${product.unit_label}`);
+          }
+        }
+        return lines.join("<br/>");
+      },
     },
     legend: {
       top: 0,
-      textStyle: { color: "#8CA39E", fontSize: 11 },
+      textStyle: { color: tokens.muted, fontSize: 12 },
       data: ["Observed", "P50 Forecast", "P10 to P90 Band"],
     },
-    grid: { left: 56, right: 20, top: 34, bottom: 28 },
+    grid: { left: 12, right: 16, top: 42, bottom: 16, containLabel: true },
     xAxis: {
       type: "category",
       data: allDates,
-      axisLine: { lineStyle: { color: "rgba(127, 255, 212, 0.16)" } },
-      axisLabel: { color: "#8CA39E", fontSize: 11 },
+      axisLine: { lineStyle: { color: tokens.hairlineStrong } },
+      axisLabel: { color: tokens.muted, fontSize: 11 },
     },
     yAxis: {
       type: "value",
       scale: true,
-      splitLine: { lineStyle: { color: "rgba(127, 255, 212, 0.08)" } },
-      axisLabel: { color: "#8CA39E", fontSize: 11, formatter: "${value}" },
+      splitLine: { lineStyle: { color: tokens.gridLine } },
+      axisLabel: { color: tokens.muted, fontSize: 11, formatter: "${value}" },
     },
     series: [
       {
@@ -68,7 +106,7 @@ export function ProductInspectorView({ data }: ProductInspectorViewProps) {
         type: "line",
         stack: "cqrBand",
         data: p10Series,
-        lineStyle: { opacity: 0 },
+        lineStyle: { color: tokens.sea, width: 1, type: "dotted" },
         symbol: "none",
         silent: true,
       },
@@ -77,188 +115,220 @@ export function ProductInspectorView({ data }: ProductInspectorViewProps) {
         type: "line",
         stack: "cqrBand",
         data: bandSpread,
-        lineStyle: { opacity: 0 },
-        areaStyle: { color: "rgba(56, 178, 172, 0.15)" },
+        lineStyle: { color: tokens.sea, width: 1, type: "dotted" },
+        areaStyle: { color: tokens.bandFill },
         symbol: "none",
       },
       {
         name: "Observed",
         type: "line",
         data: historySeries,
-        lineStyle: { color: "#F0FDF9", width: 2 },
-        itemStyle: { color: "#F0FDF9" },
-        symbolSize: 5,
+        lineStyle: { color: tokens.ink, width: 2.5 },
+        itemStyle: { color: tokens.ink },
+        symbolSize: 6,
       },
       {
         name: "P50 Forecast",
         type: "line",
         data: p50Series,
-        lineStyle: { color: "#7FFFD4", width: 2, type: "dashed" },
-        itemStyle: { color: "#7FFFD4" },
+        lineStyle: { color: tokens.aquaDeep, width: 2, type: "dashed" },
+        itemStyle: { color: tokens.aquaDeep },
         symbolSize: 5,
       },
     ],
-  };
-
-  const shapOption: EChartsOption = {
-    backgroundColor: "transparent",
-    animationDuration: 300,
-    tooltip: {
-      trigger: "axis",
-      axisPointer: { type: "shadow" },
-      backgroundColor: "#070B0C",
-      borderColor: "rgba(127, 255, 212, 0.25)",
-      textStyle: { color: "#F0FDF9", fontSize: 12 },
-    },
-    grid: { left: 168, right: 28, top: 12, bottom: 28 },
-    xAxis: {
-      type: "value",
-      splitLine: { lineStyle: { color: "rgba(127, 255, 212, 0.08)" } },
-      axisLabel: { color: "#8CA39E", fontSize: 11, formatter: "${value}" },
-    },
-    yAxis: {
-      type: "category",
-      data: ["Retailer Repricing", "Macro Cost Push", "Package Shrinkage"],
-      axisLine: { lineStyle: { color: "rgba(127, 255, 212, 0.16)" } },
-      axisLabel: { color: "#F0FDF9", fontSize: 11 },
-    },
-    series: [
-      {
-        type: "bar",
-        barWidth: 20,
-        data: [
-          { value: shap.retailer_repricing, itemStyle: { color: "#38B2AC" } },
-          { value: shap.macro_cost_push, itemStyle: { color: "#7FFFD4" } },
-          { value: shap.package_shrinkage, itemStyle: { color: "#FF5A5F" } },
-        ],
-      },
-    ],
-  };
+  });
 
   const isWait = data.verdict === "WAIT";
 
   return (
-    <div className="space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <Link
-            href="/"
-            className="inline-flex items-center gap-1 text-xs text-[var(--text-muted)] hover:text-[var(--accent)]"
-          >
-            <Icon name="arrowLeft" size={16} />
-            <span>Back to Wall of Shame</span>
-          </Link>
-          <h1 className="mt-1 text-lg font-semibold text-[var(--text)]">{product.name}</h1>
-          <p className="text-xs text-[var(--text-muted)]">
-            {product.brand} at {product.retailer} ({product.category}). Size shifted from{" "}
-            <span className="num text-[var(--text)]">{product.old_size}</span> to{" "}
-            <span className="num text-[var(--alert)]">{product.new_size}</span>.
-          </p>
-        </div>
-        <FreshnessChip freshness={data.freshness} />
-      </div>
-
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
-        <div className="panel p-4 lg:col-span-4">
-          <div className="flex items-center justify-between">
-            <span className="text-xs uppercase tracking-wider text-[var(--text-muted)]">
-              14-Day Guidance
+    <div className="space-y-8">
+      {/* Breadcrumbs + SKU Stepper */}
+      <header className="space-y-4 border-b border-[var(--hairline)] pb-6">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-1.5 text-xs">
+            <Link
+              href="/"
+              className="inline-flex min-h-[44px] items-center px-1 text-[var(--muted)] underline-offset-4 hover:text-[var(--aqua-deep)] hover:underline"
+            >
+              Story
+            </Link>
+            <span aria-hidden="true" className="text-[var(--muted)]">
+              /
             </span>
+            <Link
+              href="/wall"
+              className="inline-flex min-h-[44px] items-center px-1 text-[var(--muted)] underline-offset-4 hover:text-[var(--aqua-deep)] hover:underline"
+            >
+              Wall
+            </Link>
+            <span aria-hidden="true" className="text-[var(--muted)]">
+              /
+            </span>
+            <span aria-current="page" className="px-1 font-medium text-[var(--ink)]">
+              {product.name}
+            </span>
+          </nav>
+
+          <div className="flex flex-wrap items-center gap-2">
+            {prevProduct ? (
+              <Link
+                href={`/products/${prevProduct.id}`}
+                className="btn-flat"
+                aria-label={`Previous case file: ${prevProduct.name}`}
+              >
+                <Icon name="chevronLeft" size={16} />
+                <span>Previous SKU</span>
+              </Link>
+            ) : null}
+            {skuIndex >= 0 ? (
+              <span className="num px-1.5 text-xs text-[var(--muted)]">
+                Case {skuIndex + 1} of {totalSkus}
+              </span>
+            ) : null}
+            {nextProduct ? (
+              <Link
+                href={`/products/${nextProduct.id}`}
+                className="btn-flat"
+                aria-label={`Next case file: ${nextProduct.name}`}
+              >
+                <span>Next SKU</span>
+                <Icon name="chevronRight" size={16} />
+              </Link>
+            ) : null}
+          </div>
+        </div>
+
+        <div className="flex flex-wrap items-start justify-between gap-4">
+          <div className="max-w-3xl">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="num inline-flex items-center rounded-[2px] border border-[var(--hairline-strong)] bg-[var(--surface-2)] px-2 py-0.5 text-xs font-medium text-[var(--aqua-deep)]">
+                Fictional Sample Case: {product.id}
+              </span>
+              <span className="text-xs text-[var(--muted)]">
+                {product.brand} at {product.retailer} ({product.category})
+              </span>
+            </div>
+
+            <h1 className="font-serif mt-2.5 text-[24px] font-semibold leading-[30px] tracking-[-0.02em] text-[var(--ink)] sm:text-[30px] sm:leading-[36px]">
+              How much did {product.name} shrink, and should you wait to buy?
+            </h1>
+
+            <p className="mt-2 max-w-[68ch] text-sm leading-relaxed text-[var(--muted)]">
+              Net package size dropped from{" "}
+              <span className="num text-[var(--ink)]">{product.old_size}</span> to{" "}
+              <span className="num font-semibold text-[var(--alert)]">{product.new_size}</span> (
+              <span className="num text-[var(--alert)]">{product.weight_delta_pct.toFixed(1)}%</span>
+              ) while the shelf sticker stayed at{" "}
+              <span className="num text-[var(--ink)]">${product.shelf_price.toFixed(2)}</span>,
+              lifting true unit price by{" "}
+              <span className="num font-semibold text-[var(--alert)]">
+                +{product.unit_price_inflation_pct.toFixed(2)}%
+              </span>{" "}
+              to{" "}
+              <span className="num text-[var(--ink)]">
+                ${product.unit_price_display.toFixed(4)} {product.unit_label}
+              </span>
+              .
+            </p>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2">
+            <FreshnessChip freshness={data.freshness} />
             <span
-              className={`inline-flex items-center gap-1 rounded-[2px] border px-2 py-0.5 text-xs font-semibold ${
+              className={`inline-flex min-h-[30px] items-center gap-1.5 rounded-[2px] border px-2.5 py-1 text-xs font-semibold ${
                 isWait
-                  ? "border-[var(--alert)]/50 text-[var(--alert)]"
-                  : "border-[var(--accent)]/60 text-[var(--accent)]"
+                  ? "border-[var(--alert)] bg-[var(--surface)] text-[var(--alert)]"
+                  : "border-[var(--aqua-deep)] bg-[var(--surface)] text-[var(--aqua-deep)]"
               }`}
             >
-              <Icon name={isWait ? "clock" : "check"} size={16} />
+              <Icon name={isWait ? "clock" : "check"} size={14} />
               <span>{data.verdict}</span>
             </span>
           </div>
-
-          <dl className="mt-4 space-y-3 text-xs">
-            <div className="flex items-center justify-between border-b border-[var(--border)] pb-2">
-              <dt className="text-[var(--text-muted)]">Current Unit Price</dt>
-              <dd className="num text-sm font-semibold text-[var(--text)]">
-                ${product.unit_price_display.toFixed(4)} {product.unit_label}
-              </dd>
-            </div>
-            <div className="flex items-center justify-between border-b border-[var(--border)] pb-2">
-              <dt className="text-[var(--text-muted)]">14-Day Drop Probability</dt>
-              <dd className="num text-sm font-semibold text-[var(--accent)]">
-                {(data.drop_probability * 100).toFixed(0)}%
-              </dd>
-            </div>
-            <div className="flex items-center justify-between border-b border-[var(--border)] pb-2">
-              <dt className="text-[var(--text-muted)]">Expected Savings if Waiting</dt>
-              <dd className="num text-sm font-semibold text-[var(--accent)]">
-                {data.expected_savings_pct.toFixed(1)}%
-              </dd>
-            </div>
-            <div className="flex items-center justify-between">
-              <dt className="text-[var(--text-muted)]">
-                Calibration Method (<GlossaryTerm term="CQR" />)
-              </dt>
-              <dd className="num text-xs text-[var(--text)]">
-                <GlossaryTerm term="P10" /> / <GlossaryTerm term="P50" /> / <GlossaryTerm term="P90" />
-              </dd>
-            </div>
-          </dl>
         </div>
+      </header>
 
-        <div className="lg:col-span-8">
-          <EChartBox
-            title={`Unit price stepped up after package shrinkage and sits near the top of its 14-day conformal band (${product.unit_label})`}
-            source="Fictional seeded sample series (mirrors Cassandra + Conformalized Quantile LightGBM contract)"
-            option={fanOption}
-            height={280}
-            tableColumns={[
-              { key: "date", label: "Date" },
-              { key: "observed", label: "Observed", numeric: true },
-              { key: "p10", label: "P10", numeric: true },
-              { key: "p50", label: "P50", numeric: true },
-              { key: "p90", label: "P90", numeric: true },
-            ]}
-            tableRows={[
-              ...history.map((h) => ({
-                date: h.date,
-                observed: `$${h.unit_price.toFixed(4)}`,
-                p10: "n/a",
-                p50: "n/a",
-                p90: "n/a",
-              })),
-              ...forecast_14d.map((f) => ({
-                date: f.date,
-                observed: "n/a",
-                p10: `$${f.p10.toFixed(4)}`,
-                p50: `$${f.p50.toFixed(4)}`,
-                p90: `$${f.p90.toFixed(4)}`,
-              })),
-            ]}
-          />
+      {/* Module 1: Tape Measure Scrubber */}
+      <TapeMeasureScrubber product={product} history={history} />
+
+      {/* Module 2: P10 to P90 Tide Forecast */}
+      <div className="space-y-2">
+        <div className="flex flex-wrap items-center justify-between gap-2 px-0.5 text-xs text-[var(--muted)]">
+          <span>
+            14-Day <GlossaryTerm term="CQR" /> Forecast Tide:{" "}
+            <GlossaryTerm term="P10" />, <GlossaryTerm term="P50" />, and{" "}
+            <GlossaryTerm term="P90" /> bounds
+          </span>
+          <span className="num">Observed history + 14-day quantile band</span>
         </div>
+        <EChartBox
+          title={
+            product.p90_anomaly
+              ? `Unit price stepped up after package shrinkage and trades near the top of its 14-day conformal band (${product.unit_label})`
+              : `Unit price stepped up modestly and tracks inside its 14-day conformal tide (${product.unit_label})`
+          }
+          source="Fictional seeded sample series (Conformalized Quantile LightGBM contract)"
+          option={buildForecastOption}
+          height={300}
+          tableColumns={[
+            { key: "date", label: "Date" },
+            { key: "observed", label: "Observed", numeric: true },
+            { key: "p10", label: "P10", numeric: true },
+            { key: "p50", label: "P50", numeric: true },
+            { key: "p90", label: "P90", numeric: true },
+          ]}
+          tableRows={[
+            ...history.map((h) => ({
+              date: h.date,
+              observed: `$${h.unit_price.toFixed(4)}`,
+              p10: "n/a",
+              p50: "n/a",
+              p90: "n/a",
+            })),
+            ...forecast_14d.map((f) => ({
+              date: f.date,
+              observed: "n/a",
+              p10: `$${f.p10.toFixed(4)}`,
+              p50: `$${f.p50.toFixed(4)}`,
+              p90: `$${f.p90.toFixed(4)}`,
+            })),
+          ]}
+        />
       </div>
 
-      <EChartBox
-        title={`Package shrinkage accounts for the largest positive TreeSHAP contribution above the $${shap.base_value.toFixed(4)} baseline`}
-        source="Sample TreeSHAP decomposition (Macro Cost Push, Package Shrinkage, Retailer Repricing)"
-        option={shapOption}
-        height={220}
-        tableColumns={[
-          { key: "driver", label: "Driver Group" },
-          { key: "impact", label: `SHAP Impact (${product.unit_label})`, numeric: true },
-        ]}
-        tableRows={[
-          { driver: "Baseline Value", impact: `$${shap.base_value.toFixed(4)}` },
-          { driver: "Macro Cost Push (CPI/PPI)", impact: `+$${shap.macro_cost_push.toFixed(4)}` },
-          { driver: "Package Shrinkage (SCD2)", impact: `+$${shap.package_shrinkage.toFixed(4)}` },
-          {
-            driver: "Retailer Repricing and Seasonality",
-            impact: `${shap.retailer_repricing >= 0 ? "+" : ""}$${shap.retailer_repricing.toFixed(4)}`,
-          },
-          { driver: "Predicted Unit Price", impact: `$${shap.predicted_unit_price.toFixed(4)}` },
-        ]}
+      {/* Module 3: Attribution Balance Scale */}
+      <AttributionScale productId={product.id} unitLabel={product.unit_label} shap={shap} />
+
+      {/* Module 4: Original Idea #7 (Counterfactual Honest-Weight Tag + 6-Purchase Strip + 14-Day Buy/Wait Horizon) */}
+      <CounterfactualAssay
+        product={product}
+        verdict={data.verdict}
+        dropProbability={data.drop_probability}
+        expectedSavingsPct={data.expected_savings_pct}
+        forecast14d={forecast_14d}
       />
+
+      {/* One Clear Next Action */}
+      <section
+        aria-label="Next step in the guided tour"
+        className="panel-tint flex flex-wrap items-center justify-between gap-4 p-5"
+      >
+        <div>
+          <p className="text-xs font-medium uppercase tracking-wider text-[var(--aqua-deep)]">
+            Next Step
+          </p>
+          <p className="font-serif mt-1 text-lg font-medium text-[var(--ink)]">
+            Test your eye on two near-identical grocery packages
+          </p>
+          <p className="mt-0.5 text-xs text-[var(--muted)]">
+            Pick the pack that quietly shrank, then sweep the jeweller&apos;s loupe over it to reveal the lost portion.
+          </p>
+        </div>
+        <Link href="/play" className="btn-flat btn-accent shrink-0 px-4">
+          <span>Try Spot the Shrink</span>
+          <Icon name="arrowRight" size={16} />
+        </Link>
+      </section>
     </div>
   );
 }

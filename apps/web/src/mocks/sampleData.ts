@@ -158,6 +158,10 @@ export const FICTIONAL_PRODUCTS: WallOfShameItem[] = [
   },
 ];
 
+export function getAllProductIds(): string[] {
+  return FICTIONAL_PRODUCTS.map((product) => product.id);
+}
+
 export function buildMockWallOfShame(): WallOfShameResponse {
   return {
     is_sample: true,
@@ -177,11 +181,12 @@ export function buildMockInspector(productId: string): ProductInspectorResponse 
   const historyDays = ["2026-10-18", "2026-10-25", "2026-11-01", "2026-11-08", "2026-11-15", "2026-11-22", "2026-11-29"];
   const history: HistoryPoint[] = historyDays.map((day, idx) => {
     const shrunk = idx >= 4;
-    const noise = (rand() - 0.5) * 0.02;
+    const isLatest = idx === historyDays.length - 1;
+    const noise = isLatest ? 0 : (rand() - 0.5) * 0.02;
     const factor = shrunk ? 1.0 + noise : 1.0 / (1 + product.unit_price_inflation_pct / 100) + noise;
     return {
       date: day,
-      unit_price: Number((current * factor).toFixed(4)),
+      unit_price: isLatest ? Number(current.toFixed(4)) : Number((current * factor).toFixed(4)),
       shelf_price: product.shelf_price,
       size_label: shrunk ? product.new_size : product.old_size,
     };
@@ -211,7 +216,8 @@ export function buildMockInspector(productId: string): ProductInspectorResponse 
   const baseValue = Number((current * 0.83).toFixed(4));
   const macroPush = Number((current * 0.035).toFixed(4));
   const shrinkPush = Number((current * 0.105).toFixed(4));
-  const repricing = Number((current - (baseValue + macroPush + shrinkPush)).toFixed(4));
+  const repricing = Number((Number(current.toFixed(4)) - baseValue - macroPush - shrinkPush).toFixed(4));
+  const predictedUnitPrice = Number((baseValue + macroPush + shrinkPush + repricing).toFixed(4));
 
   return {
     is_sample: true,
@@ -227,7 +233,7 @@ export function buildMockInspector(productId: string): ProductInspectorResponse 
       macro_cost_push: macroPush,
       package_shrinkage: shrinkPush,
       retailer_repricing: repricing,
-      predicted_unit_price: Number(current.toFixed(4)),
+      predicted_unit_price: predictedUnitPrice,
     },
   };
 }
