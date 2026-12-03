@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import type { ReactNode } from "react";
 import type { EChartsOption } from "echarts";
 import { AttributionScale } from "@/components/case/AttributionScale";
 import { CounterfactualAssay } from "@/components/case/CounterfactualAssay";
@@ -9,26 +10,32 @@ import { type ChartThemeTokens, EChartBox } from "@/components/charts/EChartBox"
 import { FreshnessChip } from "@/components/FreshnessChip";
 import { GlossaryTerm } from "@/components/GlossaryTerm";
 import { Icon } from "@/components/Icon";
+import { formatUnitPrice } from "@/i18n/format";
 import type { ProductInspectorResponse } from "@/lib/types";
-import { FICTIONAL_PRODUCTS } from "@/mocks/sampleData";
+import { DEFAULT_CASE_ORDER } from "@/mocks/sampleData";
 
 interface ProductInspectorViewProps {
   data: ProductInspectorResponse;
+  validated: ReactNode;
 }
 
-export function ProductInspectorView({ data }: ProductInspectorViewProps) {
+export function ProductInspectorView({ data, validated }: ProductInspectorViewProps) {
   const { product, history, forecast_14d, shap } = data;
 
-  const skuIndex = FICTIONAL_PRODUCTS.findIndex((item) => item.id === product.id);
-  const totalSkus = FICTIONAL_PRODUCTS.length;
+  const skuIndex = DEFAULT_CASE_ORDER.findIndex((item) => item.id === product.id);
+  const totalSkus = DEFAULT_CASE_ORDER.length;
   const prevProduct =
     skuIndex >= 0
-      ? FICTIONAL_PRODUCTS[(skuIndex - 1 + totalSkus) % totalSkus]
+      ? DEFAULT_CASE_ORDER[(skuIndex - 1 + totalSkus) % totalSkus]
       : null;
   const nextProduct =
-    skuIndex >= 0 ? FICTIONAL_PRODUCTS[(skuIndex + 1) % totalSkus] : null;
+    skuIndex >= 0 ? DEFAULT_CASE_ORDER[(skuIndex + 1) % totalSkus] : null;
 
   const allDates = [...history.map((h) => h.date), ...forecast_14d.map((f) => f.date)];
+  const timestamps = allDates.map((date) => Date.parse(date));
+  const pointAtDate = (values: Array<number | null>) =>
+    timestamps.map((timestamp, index): [number, number | null] => [timestamp, values[index] ?? null]);
+  const price = (value: number) => formatUnitPrice(value, product.unit_label, "en");
   const historySeries: Array<number | null> = [
     ...history.map((h) => h.unit_price),
     ...forecast_14d.map(() => null),
@@ -38,24 +45,26 @@ export function ProductInspectorView({ data }: ProductInspectorViewProps) {
 
   const p50Series: Array<number | null> = [
     ...prefixNulls,
-    lastHistVal,
+    ...(history.length ? [lastHistVal] : []),
     ...forecast_14d.map((f) => f.p50),
   ];
   const p10Series: Array<number | null> = [
     ...prefixNulls,
-    lastHistVal,
+    ...(history.length ? [lastHistVal] : []),
     ...forecast_14d.map((f) => f.p10),
   ];
   const bandSpread: Array<number | null> = [
     ...prefixNulls,
-    lastHistVal !== null ? 0 : null,
+    ...(history.length ? [0] : []),
     ...forecast_14d.map((f) => Number((f.p90 - f.p10).toFixed(4))),
   ];
 
   const buildForecastOption = (tokens: ChartThemeTokens): EChartsOption => ({
     backgroundColor: "transparent",
+    useUTC: true,
     tooltip: {
       trigger: "axis",
+      renderMode: "richText",
       backgroundColor: tokens.surface,
       borderColor: tokens.hairlineStrong,
       borderWidth: 1,
@@ -66,31 +75,35 @@ export function ProductInspectorView({ data }: ProductInspectorViewProps) {
         const idx = typeof first?.dataIndex === "number" ? first.dataIndex : -1;
         if (idx < 0 || idx >= allDates.length) return "";
         const date = allDates[idx];
-        const lines = [`<strong>${date}</strong>`];
+        const lines = [date];
         if (idx < history.length) {
           const h = history[idx];
-          lines.push(`Observed: $${h.unit_price.toFixed(4)} ${product.unit_label}`);
+          lines.push(`Observed: $${price(h.unit_price)}`);
           lines.push(`Pack size: ${h.size_label}`);
         } else {
           const f = forecast_14d[idx - history.length];
           if (f) {
-            lines.push(`P90 Upper: $${f.p90.toFixed(4)} ${product.unit_label}`);
-            lines.push(`P50 Median: $${f.p50.toFixed(4)} ${product.unit_label}`);
-            lines.push(`P10 Floor: $${f.p10.toFixed(4)} ${product.unit_label}`);
+            lines.push(`P90 Upper: $${price(f.p90)}`);
+            lines.push(`P50 Median: $${price(f.p50)}`);
+            lines.push(`P10 Floor: $${price(f.p10)}`);
           }
         }
-        return lines.join("<br/>");
+        return lines.join("\n");
       },
     },
     legend: {
       top: 0,
       textStyle: { color: tokens.muted, fontSize: 12 },
-      data: ["Observed", "P50 Forecast", "P10 to P90 Band"],
+      data: [
+        "Observed",
+        "P50 Forecast",
+        { name: "P10 to P90 Band", icon: "rect", itemStyle: { color: tokens.bandFill } },
+      ],
     },
     grid: { left: 12, right: 16, top: 42, bottom: 16, containLabel: true },
     xAxis: {
-      type: "category",
-      data: allDates,
+      type: "time",
+      splitNumber: 4,
       axisLine: { lineStyle: { color: tokens.hairlineStrong } },
       axisLabel: { color: tokens.muted, fontSize: 11 },
     },
@@ -105,7 +118,7 @@ export function ProductInspectorView({ data }: ProductInspectorViewProps) {
         name: "P10 Base",
         type: "line",
         stack: "cqrBand",
-        data: p10Series,
+        data: pointAtDate(p10Series),
         lineStyle: { color: tokens.sea, width: 1, type: "dotted" },
         symbol: "none",
         silent: true,
@@ -114,15 +127,16 @@ export function ProductInspectorView({ data }: ProductInspectorViewProps) {
         name: "P10 to P90 Band",
         type: "line",
         stack: "cqrBand",
-        data: bandSpread,
+        data: pointAtDate(bandSpread),
         lineStyle: { color: tokens.sea, width: 1, type: "dotted" },
-        areaStyle: { color: tokens.bandFill },
+        areaStyle: { color: tokens.bandFill, opacity: 1 },
+        itemStyle: { color: tokens.bandFill },
         symbol: "none",
       },
       {
         name: "Observed",
         type: "line",
-        data: historySeries,
+        data: pointAtDate(historySeries),
         lineStyle: { color: tokens.ink, width: 2.5 },
         itemStyle: { color: tokens.ink },
         symbolSize: 6,
@@ -130,7 +144,7 @@ export function ProductInspectorView({ data }: ProductInspectorViewProps) {
       {
         name: "P50 Forecast",
         type: "line",
-        data: p50Series,
+        data: pointAtDate(p50Series),
         lineStyle: { color: tokens.aquaDeep, width: 2, type: "dashed" },
         itemStyle: { color: tokens.aquaDeep },
         symbolSize: 5,
@@ -143,7 +157,7 @@ export function ProductInspectorView({ data }: ProductInspectorViewProps) {
   return (
     <div className="space-y-8">
       {/* Breadcrumbs + SKU Stepper */}
-      <header className="space-y-4 border-b border-[var(--hairline)] pb-6">
+      <header id="case-overview" className="space-y-4 border-b border-[var(--hairline)] pb-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-1.5 text-xs">
             <Link
@@ -173,6 +187,7 @@ export function ProductInspectorView({ data }: ProductInspectorViewProps) {
             {prevProduct ? (
               <Link
                 href={`/products/${prevProduct.id}`}
+                transitionTypes={["case-previous"]}
                 className="btn-flat"
                 aria-label={`Previous case file: ${prevProduct.name}`}
               >
@@ -188,6 +203,7 @@ export function ProductInspectorView({ data }: ProductInspectorViewProps) {
             {nextProduct ? (
               <Link
                 href={`/products/${nextProduct.id}`}
+                transitionTypes={["case-next"]}
                 className="btn-flat"
                 aria-label={`Next case file: ${nextProduct.name}`}
               >
@@ -226,7 +242,7 @@ export function ProductInspectorView({ data }: ProductInspectorViewProps) {
               </span>{" "}
               to{" "}
               <span className="num text-[var(--ink)]">
-                ${product.unit_price_display.toFixed(4)} {product.unit_label}
+                {price(product.unit_price_display)}
               </span>
               .
             </p>
@@ -252,7 +268,8 @@ export function ProductInspectorView({ data }: ProductInspectorViewProps) {
       <TapeMeasureScrubber product={product} history={history} />
 
       {/* Module 2: P10 to P90 Tide Forecast */}
-      <div className="space-y-2">
+      <section id="forecast" className="space-y-2">
+        {validated}
         <div className="flex flex-wrap items-center justify-between gap-2 px-0.5 text-xs text-[var(--muted)]">
           <span>
             14-Day <GlossaryTerm term="CQR" /> Forecast Tide:{" "}
@@ -262,12 +279,8 @@ export function ProductInspectorView({ data }: ProductInspectorViewProps) {
           <span className="num">Observed history + 14-day quantile band</span>
         </div>
         <EChartBox
-          title={
-            product.p90_anomaly
-              ? `Unit price stepped up after package shrinkage and trades near the top of its 14-day conformal band (${product.unit_label})`
-              : `Unit price stepped up modestly and tracks inside its 14-day conformal tide (${product.unit_label})`
-          }
-          source="Fictional seeded sample series (Conformalized Quantile LightGBM contract)"
+          title="Sample unit prices and an illustrative 14-day forecast"
+          source="Illustrative figures showing how a conformal LightGBM forecast is read"
           option={buildForecastOption}
           height={300}
           tableColumns={[
@@ -294,7 +307,7 @@ export function ProductInspectorView({ data }: ProductInspectorViewProps) {
             })),
           ]}
         />
-      </div>
+      </section>
 
       {/* Module 3: Attribution Balance Scale */}
       <AttributionScale productId={product.id} unitLabel={product.unit_label} shap={shap} />

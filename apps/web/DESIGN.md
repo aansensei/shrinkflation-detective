@@ -298,3 +298,191 @@ Every implementation PR/worker must satisfy before completion:
 3. **Touch & Keyboard**: All interactive targets `>= 44 x 44 px` on touch; full Tab/Enter/Space/Arrow/Escape support on bowl scrubber, loupe, tape measure, glossary tooltips, table rows, and `Ctrl+K` palette.
 4. **No Emoji / No Dash Punctuation**: Zero emoji/pictographs (`node scripts/check_no_emoji.mjs` or equivalent check if present), zero em dashes (`U+2014`), zero en dashes (`U+2013`), and zero spaced hyphens used as punctuation.
 5. **No Tracking / No Secrets**: Zero third-party scripts or analytics; strictly fictional brands and figures outside the clearly labeled opening story.
+
+---
+
+## 11. Round 2 Specification: Phone-First Architecture
+
+Reference device: **iPhone 17 upright (`402 x 874` CSS px at 3x)** with ~`62 px` top safe area (Dynamic Island) and ~`34 px` bottom safe area (home indicator). Emulation in Chromium/Playwright is NOT a physical iPhone and must always be reported as emulation. Check viewports in order: **`402 x 874`**, **`375 x 812`**, **`320 x 568`**, and **`1440 x 900`**.
+
+### Viewport, Safe Areas, and Height Units
+- Export `viewportFit: "cover"` inside `export const viewport: Viewport` in `src/app/layout.tsx` so `env(safe-area-inset-top)`, `env(safe-area-inset-bottom)`, `env(safe-area-inset-left)`, and `env(safe-area-inset-right)` resolve on notched/island phones.
+- Replace `min-h-screen` (`100vh`) with `min-h-dvh` (`100dvh`) in `src/app/layout.tsx` and use `dvh` for full-height overlays and bottom-sheet `max-height: 82dvh` so mobile browser chrome never clips controls.
+- Keep `padding-bottom: calc(68px + env(safe-area-inset-bottom))` on `<main>` or `<body>` below `lg` (`1024px`) so the fixed bottom navigation bar never obscures footer links or page actions.
+- Reserve first-screen framing: on `402 x 874`, the opening screen of every route shows its primary `<h1>` question and main visual object above the fold (no tall stacked header + tall multi-line banner pushing content off-screen).
+
+### Compact Scroll-Reactive Header (`<= 56 px`)
+- Replace the two-row mobile header in `src/components/Header.tsx` (`min-h-14` + second `<nav aria-label="Compact navigation">` row) with a **single compact bar `<= 56 px` tall** (`height: 52px` to `56px` plus `env(safe-area-inset-top)` padding when pinned at top).
+- **Hide on scroll down, return on scroll up**: Track scroll delta via a passive `scroll` listener + `requestAnimationFrame`. Once scrolled past `64px` downward (and no dialog/sheet is open), translate the header off-screen (`transform: translateY(calc(-100% - env(safe-area-inset-top)))`) over `--dur-fast` (`150ms`); reveal immediately on upward scroll (`>= 8px` delta) or focus-within. Disabled (`transform: none`) when `prefers-reduced-motion: reduce` is active (static sticky header or clean in-flow header).
+- **Visible brand name on phones**: Render the selected compact horizontal lockup (`116px` to `136px` wide on `320px` to `402px`, `160px` on desktop) so **"Shrinkflation Detective"** remains legible in the `402px` phone header alongside the `EN / VI` switch, Theme toggle, and `Open a case` search trigger (icon-only `44 x 44 px` button on `< 640px`, text + optional shortcut badge on desktop).
+
+### Thumb-Reach Bottom Navigation Bar (`< 1024px`)
+- Render a fixed bottom navigation bar on `< 1024px` (`padding-bottom: env(safe-area-inset-bottom)`, `min-height: 56px` content row) containing 5 thumb-reachable destinations (`Story`, `Shelf`, `Wall`, `Cases`, `Receipt`) with Lucide icons (`20px`) + short `11px` to `12px` labels, each item at least `44 x 44 px`, `aria-current="page"` highlighted in `--aqua-deep`. Secondary routes (`About`, `Author`, `Macro & MLOps`, `Price History`) sit one tap away inside the Contents sheet and `Open a case` sheet.
+
+### Collapsible Sample Data Notice Badge
+- Replace the full-width multi-line `SampleBanner.tsx` block above the header with a **compact 1-line pill/badge** (`min-height: 36px` visual strip with `44px` hit target, staying pinned/accessible below the header or bottom-left clear of the Contents pill while scrolling) reading `Sample data` (with an info icon and subtle expand chevron).
+- Tapping the badge expands a compact popover/drawer (`aria-expanded`, `Escape` and outside-tap to close) containing the full explanation (*"Catalog products, brands, retailers, and figures are fictional sample data. Only the opening Ho Chi Minh City bowl story is a real observation, illustrated."*) and the `/about#disclaimer` link.
+
+### Phone Interaction, Inputs, Touch Targets, and Manifest Hygiene
+- **Touch targets `>= 44 x 44 px`**: Audit and enforce `min-h-[44px] min-w-[44px]` across EVERY interactive control on all breakpoints (removing `sm:min-h-[32px]` regressions in `Footer.tsx`, adding `min-h-[44px]` to `Data` column external links and `Read full disclaimer` in `Footer.tsx`, `44px` tap targets on `EN`/`VI` switch options, and `44px` close/step buttons).
+- **Bottom sheets on phones (`< 768px`)**: `ContentsSheet`, `CommandPalette` (`Open a case`), and `GlossaryTerm` mobile tooltips render as anchored bottom sheets (`border-radius: 12px 12px 0 0`, top drag handle, `touch-action: none` on handle for downward drag dismissal, backdrop tap, `Escape`, focus trap, body scroll lock, focus restoration).
+- **Prevent iOS Safari auto-zoom (`>= 16px` inputs)**: Set `font-size: 16px` (`text-base`) on `<select>` filters in `WallOfShameTable.tsx`, `<Command.Input>` in `CommandPalette.tsx`, and any future text/search/number `<input>`.
+- **Zero hover-only info & no `Ctrl+K` hint on touch**:
+  - Hide `<kbd>Ctrl+K</kbd>` via `@media (hover: none), (pointer: coarse)` (not merely viewport width, so wide iPads also omit keyboard shortcut hints), and replace `"Press Ctrl+K to open a case"` error/empty copy in `not-found.tsx` and `products/[id]/page.tsx` with `"Use Open a case to jump to any SKU"`.
+  - All rail labels, glossary definitions, and chart values remain accessible via tap/click (`Chart / Table` toggle and click tooltips).
+- **Manifest, themeColor, and Apple touch icon**:
+  - Standardize on `src/app/manifest.ts` (`/manifest.webmanifest`, `background_color: "#F7FCFA"`, `theme_color: "#F7FCFA"`), remove stale `site.webmanifest` references from `brand/build_icons.py` (or emit `manifest.webmanifest` cleanly), verify `apple-touch-icon.png` (`180 x 180` opaque RGB), and dynamically sync `<meta name="theme-color">` (`#F7FCFA` light / `#070B0C` dark) when the user toggles `ThemeToggle`.
+
+---
+
+## 12. Table of Contents Rail and Contents Bottom Sheet
+
+Architecture matches `macro-event-lab/web` (`SectionRail.tsx`, `lib/rail.ts`, `styles/reading.css`) adapted to Shrinkflation Detective's steel tape-measure aesthetic:
+
+- **Active-Section Detection (`src/lib/rail.ts`)**:
+  - Constant `READ_LINE = 0.35`. A section becomes current once its `getBoundingClientRect().top <= window.innerHeight * 0.35`; the first section is current before any passes; the last section is current once `window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4` (ensuring short closing sections like `#disclaimer` or `#next` always highlight).
+  - Passive `scroll` and `resize` listeners re-compute active section index without layout thrashing.
+- **Desktop Tape-Measure Rail (`>= 1180px`)**:
+  - `.with-rail` two-column grid (`grid-template-columns: 168px minmax(0, 1fr); gap: 32px;`).
+  - `.section-rail` sits `position: sticky; top: 28vh; align-self: start;` with a vertical `1px` tape-measure spine and fine tick marks (`4px` minor ticks, `8px` section marks) that fill/accent in `--aqua-deep` up to the current section progress.
+  - Current section shows its emphasized `10px` aqua marker + label; inactive labels fade in (`opacity: 1`, `transform: none`) on `.section-rail:hover` or `:focus-within`. Clicking glides smoothly (`behavior: prefersReducedMotion() ? "auto" : "smooth"`).
+- **Mobile/Tablet Floating Pill & Draggable Contents Sheet (`< 1180px`)**:
+  - Floating pill (`min-height: 44px`, bottom-right above the bottom nav bar + `env(safe-area-inset-bottom)`) displays a list icon + tabular counter (`2 / 5` in `.num`).
+  - Tapping opens a modal bottom sheet (`role="dialog"`, `aria-modal="true"`, `aria-labelledby="contents-title"`) containing:
+    1. Top drag handle supporting downward swipe (`pointerdown` / `pointermove` / `pointerup` via `transform: translateY(...)` + velocity/threshold dismiss at `> 88px`).
+    2. Section links (`>= 44px` height, current highlighted with `aria-current="location"`).
+    3. Compact `EN` / `VI` language switch and `Open a case` action for one-handed access.
+  - Accessibility lifecycle: focus moves into sheet on open, `Tab` / `Shift+Tab` stays trapped inside sheet controls, `Escape` / backdrop tap / Close button / swipe-down closes and restores focus to the floating pill, `html.contents-open` locks background scroll, and resizing `>= 1180px` closes the sheet automatically.
+- **Scroll Margin & Hash Preservation**:
+  - Every target section uses `.rail-target` with `scroll-margin-top: calc(72px + env(safe-area-inset-top))`.
+  - Clicking a rail or sheet link updates the URL hash (`window.history.replaceState(null, "", "#" + id)`) without triggering a Next.js scroll reset.
+- **Per-Route Section Inventory**:
+  - `/` (Story & Shelf): `bowl` ("The bowl"), `shelf` ("Lens shelf"), `next-wall` ("Next step")
+  - `/wall`: `filters` ("Filters"), `ledger` ("Wall of Shame"), `index-notes` ("Index notes")
+  - `/products/[id]`: `overview` ("Summary"), `tape-measure` ("Tape measure"), `forecast` ("14d tide"), `attribution` ("Balance scale"), `counterfactual` ("Honest weight")
+  - `/play`: `spot` ("Spot the shrink"), `receipt` ("Thermal receipt")
+  - `/about`: `method` ("Method"), `sources` ("Data sources"), `author` ("Author"), `roadmap` ("Build notes"), `disclaimer` ("Disclaimer")
+  - `/macro-health`: `macro-chart` ("CPI vs. shelf"), `mlops` ("Calibration & drift")
+
+---
+
+## 13. Smoothness, View Transitions, CLS, and LCP Engineering
+
+### Verified Next.js 16.4.6 & React 19.3.1 Support
+Inspection of installed packages in `apps/web/node_modules/` confirmed:
+1. **React `19.3.1`** (`node_modules/react/cjs/react.production.js` and `@types/react/index.d.ts`) exports stable `ViewTransition` (`Symbol(react.view_transition)`) and `addTransitionType(type: string)`.
+2. **Next.js `16.4.6`** (`node_modules/next/dist/server/config-shared.d.ts` and `config-schema.js`) does **NOT** include `experimental.viewTransition`; instead, `next/link` (`link.d.ts`) and `AppRouterInstance` (`app-router-context.shared-runtime.d.ts`) expose `transitionTypes?: string[]` on `<Link>` and `router.push/replace` for integration with React `<ViewTransition>`.
+3. **Recommended Transition Layer (`src/lib/viewTransition.ts`)**:
+   - Use React `<ViewTransition>` + `<Link transitionTypes={...}>` where App Router triggers transitions, paired with a safe progressive helper wrapping `document.startViewTransition` for imperative UI switches (e.g., locale toggle, Spot-the-Shrink reveal, sheet transitions).
+   - **Instant Fallback**: If `typeof document.startViewTransition !== "function"` OR `useReducedMotion()` is true, execute the callback synchronously with zero delay.
+   - **Shared-Element & Directional Moments**:
+     - Package silhouette continuity (`view-transition-name: pack-specimen-${id}`) connecting `/wall` and `/#shelf` specimen cards to the Case File `TapeMeasureScrubber` pack silhouette.
+     - Directional slide (`case-prev` / `case-next` transition types) on Case File `Previous SKU` / `Next SKU` buttons (`220ms`, `--ease-ui`).
+
+### Pointer, `requestAnimationFrame`, and Compositor Discipline
+- Animate ONLY `transform` and `opacity` (plus SVG `transform` / `stroke-dashoffset`).
+- During continuous pointer drags (Bowl scrub, Jeweller's Loupe drag, Tape Measure caliper drag, bottom-sheet drag), perform visual updates in a coalesced `requestAnimationFrame` callback driving direct DOM/SVG `transform` or attributes via refs; commit React state and `history.replaceState` query updates only on discrete index changes or `pointerup`.
+
+### Root-Cause Fix for Case File CLS `0.341` and Static `"Loading forensic dossier"`
+- **Verified Root Cause**: `TapeMeasureScrubber.tsx` (`src/components/case/TapeMeasureScrubber.tsx:4`) and `WallOfShameTable.tsx` call Next's `useSearchParams()`. Under static export (`output: "export"`), `useSearchParams()` forces `src/app/products/[id]/page.tsx` and `src/app/wall/page.tsx` to wrap the primary view in `<Suspense fallback={<DataStatePanel state="loading" title="Loading forensic dossier" ... />}>`. Inspection of `apps/web/out/products/sku-nv-001/index.html` confirmed that static HTML contains `"Loading forensic dossier"` (`~150px` tall) with zero `ProductInspectorView` markup, causing a `~1650px` vertical expansion on hydration (**CLS `0.341`**).
+- **Mandatory Fix**:
+  1. Remove `useSearchParams()` and `useRouter().replace` for query-param reading/writing in `TapeMeasureScrubber.tsx` and `WallOfShameTable.tsx`. Read `window.location.search` inside `useEffect` (defaulting cleanly to the SSR-safe baseline index/sort) and update query parameters via `window.history.replaceState(null, "", nextUrl)`.
+  2. Remove the outer `<Suspense>` loading fallback wrappers in `src/app/products/[id]/page.tsx` and `src/app/wall/page.tsx` so the full Case File dossier and Wall of Shame table prerender directly into static HTML (`out/`).
+  3. Reserve explicit heights (`height={300}` container) on `EChartBox`, `BowlStory`, and SVG specimens (`width`/`height` + `aspect-ratio`). Target **CLS `< 0.05`** (strictly `< 0.1`).
+
+### Root-Cause Fix for Phone LCP `2.57 s` and JS Weight Budget
+- **Verified Root Cause**: `EChartBox.tsx` imports the full package synchronously (`import * as echarts from "echarts"`), producing a **`1,106.6 KB` raw** JS chunk (`09l-uruu9p4eu.js`) out of `1,984.1 KB` total JS in `out/`.
+- **Mandatory Fix**:
+  1. Switch `EChartBox.tsx` to dynamic `import("echarts/core")` + `echarts/charts` (`LineChart`) + `echarts/components` (`GridComponent`, `TooltipComponent`, `LegendComponent`) + `echarts/renderers` (`CanvasRenderer`), loaded asynchronously inside `useEffect` (optionally gated on `IntersectionObserver` or `requestIdleCallback`) while rendering a theme-matched `300px` skeleton/table shell immediately.
+  2. Keep `/` (`BowlStory` + `LensShelf`) 100% free of ECharts and `@tanstack/react-table`.
+  3. Zero new animation libraries (`0 KB` added). Target **LCP `< 2.0 s`** on `402 x 874` fast-4G mobile emulation and report exact initial/route JS weights (raw + gzipped) in verification.
+
+---
+
+## 14. Bilingual Specification: English and Vietnamese
+
+### Routes, Persistence, and Zero-Flash Switching
+- **Routes**: English remains default at existing URLs (`/`, `/wall`, `/products/[id]`, `/play`, `/macro-health`, `/history`, `/about`). Vietnamese pages are statically prerendered under `/vi/` (`/vi/`, `/vi/wall`, `/vi/products/[id]`, `/vi/play`, `/vi/macro-health`, `/vi/history`, `/vi/about`).
+- **Two-State `EN` / `VI` Switch**:
+  - Visible in the compact header on every screen (including `320px` and `402px` phones) AND inside the mobile Contents sheet.
+  - Two-state segmented control (`EN` | `VI`), **no country flags**, `min-height: 44px` and `min-width: 44px` per segment, `aria-current="true"` / `aria-pressed` on the active locale.
+- **State Preservation**:
+  - Switching calls `switchLocaleHref(pathname, window.location.search, window.location.hash, targetLocale)` and persists `localStorage.setItem("sd-lang", targetLocale)`.
+  - Preserves exact screen, `#section` hash, query parameters (`?t=`, `?bowl=`, `?basket=`, `?retailer=`, `?category=`, `?sort=`, `?dir=`), and `data-theme` (`light` / `dark`) with zero theme or language flash.
+- **HTML Metadata & Share Assets**:
+  - Set `<html lang="en">` on English routes and `<html lang="vi">` on `/vi/` routes statically at build time (no client-side `<html lang>` flash).
+  - Emit `<link rel="alternate" hreflang="en" ...>`, `hreflang="vi"`, and `hreflang="x-default"` via Next `metadata.alternates.languages`.
+  - Provide localized `title`, `description`, and Open Graph share images (`og-image.png` for EN, `og-image-vi.png` for VI).
+
+### Dictionary, Formatting, and Typography Rules
+- **Flat Dictionaries (`src/i18n/en.json`, `src/i18n/vi.json`)**:
+  - Identical flat dot-namespaced keys enforced at compile time (`type TranslationKey = keyof typeof en`), supporting `{name}` interpolation placeholders. Never glue sentences from fragmented strings.
+- **Terminology Guardrails**:
+  - Brand names (`Northvale`, `Harborlight`, etc.), project name (`Shrinkflation Detective`), package units (`oz`, `fl oz`, `ml`, `sheets`, `count`), and `TreeSHAP` remain verbatim in Vietnamese, paired with a plain Vietnamese explanation on first appearance.
+  - Keep `Real observation, illustrated` (`Quan sát thực tế, minh họa`), `55,000 VND` -> `70,000 VND`, `+27%`, and **never add a percentage for the missing seafood**.
+  - Footer verbatim English disclaimer stays verbatim on English pages and receives an accurate full-meaning Vietnamese translation on `/vi/` pages.
+- **`Intl` Formatting (`src/i18n/format.ts`)**:
+  - Format numbers and dates with `Intl.NumberFormat` / `Intl.DateTimeFormat` (`en-US` vs. `vi-VN`) **without currency conversion** (USD catalog prices remain `$4.99`; VND noodle prices remain `55,000 VND`).
+  - Fix unit-price formatting defect: strip any leading `$` in `unit_label` (or split `unit_noun` cleanly) so `$0.5871 /oz`, `/ml`, `/count` never prints `$0.5871 $/oz`.
+- **Vietnamese Font Subset & Diacritic Safety**:
+  - Load `subsets: ["latin", "vietnamese"]` for `Fraunces` and `Inter` in `src/app/layout.tsx` (and `latin-ext`/`vietnamese` fallback on `JetBrains_Mono`).
+  - Enforce `line-height >= 1.45` on body prose and `>= 1.25` on display headings (`h1`/`h2`/`hero`) with `overflow-y: visible` on heading containers so stacked Vietnamese tone/vowel marks never clip.
+
+---
+
+## 15. Author Section (`#author` on `/about` and `/vi/about`)
+
+Add an `<section id="author" className="rail-target">` dossier card on `/about` and `/vi/about` matching the verified facts in `macro-event-lab/web/src/components/AuthorCard.tsx` **only** (omitting any email address per repository rules):
+
+- **Name**: `Cao Thien An Nguyen`
+- **Role**: `Data Science and Economics, University of Wisconsin-Madison`
+- **Bio**: From Ho Chi Minh City, Vietnam, now in Madison, blending economics with data science to turn raw price and package data into readable stories, trusting numbers only after checking when they were first observed.
+- **Fun Fact (`mì xào giòn index (2025)`)**: `52 plates` (one plate a week through all of 2025, zero revisions since first print).
+- **Links (4 only, `>= 44 x 44 px` touch targets, no email)**:
+  - Portfolio (`https://aansensei.dev`)
+  - LinkedIn (`https://www.linkedin.com/in/cao-thien-an-nguyen`)
+  - GitHub (`https://github.com/aansensei`)
+  - Source code (`https://github.com/aansensei/shrinkflation-detective`)
+- **Discoverability**: Listed in the `/about` TOC rail/sheet (`#author`), Footer `Project` column, Command Palette (`Open a case`), and Author anchor/tab.
+
+---
+
+## 16. New Logo Directions (Pre-Selection Specification)
+
+Three original geometric SVG directions have been authored for owner selection prior to replacing `brand/` and `public/brand/` (all flat shapes surviving `16px`, aquamarine palette `#0A6F63`, `#7FFFD4`, `#0B1F1C` / `#F0FDF9` plus max one warm coral accent `#FF5A5F`, zero gradients, zero pale enclosing boxes):
+
+1. **Direction 1: Loupe Clipped A**
+   - Bold chamfered capital `A` specimen swept by a diagonal jeweller's loupe ring (`#7FFFD4` / `#0A6F63`) with a `#FF5A5F` coral notched corner slice acting as the vanished-weight crossbar.
+   - Wordmark typeface: **`Bricolage Grotesque`** (`700`/`600`, SIL Open Font License 1.1).
+2. **Direction 2: Sleuth Cap A**
+   - Playful, confident capital `A` topped with a jaunty tilted detective brim and coral band accent (`#FF5A5F`), with an aquamarine ocular glint dot inside the `A` counter.
+   - Wordmark typeface: **`Fredoka`** (`600`/`500`, SIL Open Font License 1.1).
+3. **Direction 3: Caliper Lens A**
+   - Architectural rounded-pillar capital `A` framing a central `#7FFFD4` loupe ring and bottom-right handle, with a `#FF5A5F` coral shrink-tick notch on the right caliper leg.
+   - Wordmark typeface: **`Plus Jakarta Sans`** (`800`/`600`, SIL Open Font License 1.1).
+
+Once the owner selects one direction, `logo` converts the chosen wordmark cleanly to vector `<path>` outlines and updates `brand/build_icons.py` to regenerate all SVGs, favicons, Apple touch icon, `manifest.webmanifest` icons, and localized OG images.
+
+---
+
+## 17. Concrete Fix Blueprint for All 17 Verified Defects
+
+| # | Defect | Verified Root Cause & File | Round 2 Fix | Owner |
+| --- | --- | --- | --- | --- |
+| 1 | Phone header too tall (`~100px+`) & never hides on scroll | `Header.tsx` renders 2 rows `< lg` (`min-h-14` + `Compact navigation` row) | Single row `<= 56px` hiding on scroll down, returning on scroll up; move nav to thumb-reach bottom bar + Contents sheet | `shell` |
+| 2 | Mobile header drops brand name `< 480px` | `globals.css` hides `.brand-lockup-desktop` `< 480px`, showing `symbol-light.svg` only | Render compact horizontal lockup with visible name at `320px` and `402px` | `shell` + `logo` |
+| 3 | Tall `SampleBanner` pushes first-screen bowl heading down on `402x874` | `SampleBanner.tsx` renders full multi-line bar above sticky header | Collapse into `<= 36px` 1-line sample badge expanding full disclaimer on tap | `shell` |
+| 4 | Missing `viewport-fit=cover`, `env(safe-area-inset-*)`, `dvh` | `layout.tsx` omits `viewportFit: "cover"` and uses `min-h-screen` | Add `viewportFit: "cover"`, `min-h-dvh`, and `env(safe-area-inset-*)` top/bottom padding | `shell` |
+| 5 | No thumb-reach primary nav on phones | `< 1024px` nav sits at top of page | Add fixed bottom nav bar (`5` primary items, clear of `34px` home indicator) | `shell` |
+| 6 | Footer links fail `44 x 44 px` touch target rule | `Footer.tsx` uses `sm:min-h-[32px]` and omits `min-h-[44px]` on `Data` links & disclaimer link | Enforce `min-h-[44px]` on all footer links at every viewport size | `shell` |
+| 7 | Inputs `< 16px` trigger iOS Safari auto-zoom | `WallOfShameTable.tsx` `<select>` uses `text-xs` (`12px`); `CommandPalette.tsx` input uses `text-sm` (`14px`) | Set `text-base` (`16px`) on all `<select>`, `<input>`, and `Command.Input` elements | `shell` + `pages` |
+| 8 | `Ctrl+K` hint shown on touch devices | `Header.tsx`, `not-found.tsx`, `products/[id]/page.tsx` display `Ctrl+K` unconditionally | Hide `<kbd>Ctrl+K</kbd>` via `@media (hover: none), (pointer: coarse)` and rewrite touch-safe copy | `shell` + `pages` |
+| 9 | Phone panels not draggable bottom sheets | `CommandPalette.tsx` is top-aligned modal; `GlossaryTerm.tsx` uses tiny absolute popover; no Contents sheet | Convert phone overlays to draggable bottom sheets with swipe-down dismiss, Escape, focus trap | `shell` |
+| 10 | Unit price prints double dollar (`$0.5871 $/oz`) | `sampleData.ts` stores `unit_label: "$/oz"` while components prepend `$` (`$${v.toFixed(4)} ${unit_label}`) | Centralize `formatUnitPrice()` in `src/i18n/format.ts` outputting `$0.5871 /oz` | `i18n` + `pages` |
+| 11 | Case File `CLS 0.341` & `"Loading forensic dossier"` in static HTML | `TapeMeasureScrubber.tsx` & `WallOfShameTable.tsx` call `useSearchParams()`, forcing `<Suspense>` loading fallbacks in `out/` | Replace `useSearchParams()` with `useEffect` + `window.history.replaceState`; remove `<Suspense>` wrappers | `pages` |
+| 12 | Slow phone `LCP 2.57s` & `1.1 MB` eager ECharts chunk | `EChartBox.tsx` does synchronous `import * as echarts from "echarts"` (`1,106.6 KB` chunk) | Dynamic-import modular `echarts/core` (`LineChart`, `Grid`, `Tooltip`, `Legend`, `CanvasRenderer`) | `pages` |
+| 13 | Pointer drags trigger React re-renders + `router.replace` per move | `TapeMeasureScrubber.tsx` calls `selectIndex` -> `router.replace` inside `onPointerMove` | Coalesce visual SVG updates in `rAF` + DOM refs; commit state/URL on step change or `pointerup` | `pages` |
+| 14 | No Table of Contents rail or Contents sheet | No `SectionRail` / `rail.ts` implementation exists | Port `SectionRail` (`>= 1180px` tape-measure rail) + `< 1180px` pill & sheet with `READ_LINE = 0.35` | `shell` |
+| 15 | Internal env var names exposed on `/history` | `PriceHistoryStatus.tsx` prints `NEXT_PUBLIC_API_BASE_URL` and `NEXT_PUBLIC_API_URL` in UI copy | Replace with calm plain-language status copy with zero env var names | `pages` |
+| 16 | No EN/VI bilingual routes, switch, `lang`/`hreflang`, or `Intl` | `layout.tsx` hardcodes `lang="en"`; zero `/vi/` routes or dictionaries | Add `src/i18n/` (`en.json`, `vi.json`, `format.ts`, `routes.ts`), `/vi/` routes, `EN/VI` switch, `vietnamese` subsets | `i18n` + `translator` + `pages` |
+| 17 | Missing `#author` section & `manifest.ts` / `site.webmanifest` mismatch | `app/about/page.tsx` has no `#author` card; `build_icons.py` emits `site.webmanifest` while `layout.tsx` links `/manifest.webmanifest` | Add `#author` dossier card (no email) to `/about` & `/vi/about`; align manifest and dynamic `theme-color` | `pages` + `logo` |

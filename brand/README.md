@@ -1,22 +1,13 @@
-# Brand Identity and Logo Guidelines
+# Sleuth Cap
 
-## Selected Concept
+Sleuth Cap is a capital A with a tilted hat and an eye looking to the right. Use the separate 16 px and 32 px drawings at their native sizes. Their hat and eye are enlarged, and the coral stripe is absent. Use the full drawing at larger sizes. The horizontal lockup includes the full site name at phone widths.
 
-Three original geometric concepts were explored in `brand/concepts/`:
+The wordmark uses Fredoka at weight 650 and width 100. The approved outlines and optical drawings are in `sleuth-cap.json`. The outline source is Fredoka from the Google Fonts repository, Git blob `349b6ecef8a358ede29b7bf74a08196be5d71b25`, under the SIL Open Font License 1.1. The application serves vector outlines without shipping the font itself.
 
-1. `concept-1-fedora-a.svg`: Geometric detective fedora resting above a capital A.
-2. `concept-2-lens-a.svg` **(Selected)**: Magnifying lens ring and diagonal handle enclosing a bold capital A whose crossbar doubles as the lens horizon glint.
-3. `concept-3-collar-a.svg`: Upturned trench coat collar chevrons framing a capital A.
+[Font license](https://github.com/google/fonts/blob/main/ofl/fredoka/OFL.txt)
 
-**Selection rationale:** Concept 2 keeps the capital A unmistakably legible down to 16px while pairing it with a clear detective lens silhouette built from flat geometric primitives. Its three-color Aquamarine palette (`#7FFFD4`, `#070B0C`, `#F0FDF9`) holds contrast on both dark and light surfaces without gradients or fine detail loss.
+## Generate and inspect
 
-## Clear Space and Minimum Sizes
+From the repository root, run `python brand/build_icons.py` after installing the web app's declared dependencies. The generator uses Pillow and the Sharp renderer available in the installed Next.js dependency tree. It writes SVG symbols, lockups and pinned tab, PNG and ICO favicons, Apple and Android icons, manifests, Windows tiles and two 1200 by 630 share images.
 
-- **Clear space:** Maintain a minimum clear zone equal to 25 percent of the symbol height around all sides of the symbol and lockups.
-- **Minimum size (symbol):** 16px by 16px digital (use `symbol-16.svg` or `favicon-16x16.png` optical variants).
-- **Minimum size (horizontal lockup):** 140px wide digital. Default desktop header slot is `160px x 32px`; switch to the symbol alone below `480px` viewport width.
-- **Aspect ratio:** Never stretch or distort. Always render with `object-fit: contain`.
-
-## Regenerating Assets
-
-Run `python3 brand/build_icons.py` from the repository root to regenerate all SVGs, PNG favicons, `favicon.ico`, `site.webmanifest`, `browserconfig.xml`, and `og-image.png`. Open `brand/preview.html` in a browser to inspect every size on dark and light backgrounds at 1x and 4x.
+Open `brand/preview.html` to inspect the transparent light and dark lockups, larger icons and raster favicons at native and enlarged sizes. The 512 px maskable art stays within the Android safe circle.

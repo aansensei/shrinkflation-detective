@@ -23,6 +23,9 @@ export function setTheme(mode: ThemeMode, animate = true): void {
     window.setTimeout(() => root.classList.remove("theme-switching"), 260);
   }
   root.setAttribute("data-theme", mode);
+  document.querySelector('meta[name="theme-color"]')?.setAttribute(
+    "content", mode === "dark" ? "#070B0C" : "#F7FCFA",
+  );
   try {
     localStorage.setItem(THEME_STORAGE_KEY, mode);
   } catch {
@@ -35,7 +38,11 @@ export function useTheme(): [ThemeMode, (mode: ThemeMode) => void] {
   const [theme, setThemeState] = useState<ThemeMode>("light");
 
   useEffect(() => {
-    setThemeState(readTheme());
+    const initial = readTheme();
+    setThemeState(initial);
+    document.querySelector('meta[name="theme-color"]')?.setAttribute(
+      "content", initial === "dark" ? "#070B0C" : "#F7FCFA",
+    );
     const onThemeEvent = () => setThemeState(readTheme());
     window.addEventListener(THEME_CHANGE_EVENT, onThemeEvent);
     return () => window.removeEventListener(THEME_CHANGE_EVENT, onThemeEvent);

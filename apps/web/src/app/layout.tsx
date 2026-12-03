@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Fraunces, Inter, JetBrains_Mono } from "next/font/google";
 import { Footer } from "@/components/Footer";
 import { Header } from "@/components/Header";
+import { SectionRail } from "@/components/SectionRail";
 import { SampleBanner } from "@/components/SampleBanner";
 import { withBasePath } from "@/lib/basePath";
 import "./globals.css";
@@ -33,7 +34,7 @@ const siteUrl =
   (isGithubPages ? "https://aansensei.github.io" : "https://aansensei.dev");
 
 // Light is always the first-visit default; stored preference in sd-theme applies before first paint.
-const THEME_INIT_SCRIPT = `(function(){var m="light";try{var s=localStorage.getItem("sd-theme");if(s==="dark"||s==="light"){m=s;}else if(s==="system"&&window.matchMedia("(prefers-color-scheme: dark)").matches){m="dark";}}catch(e){}document.documentElement.setAttribute("data-theme",m);})();`;
+const THEME_INIT_SCRIPT = `(function(){var m="light";try{var s=localStorage.getItem("sd-theme");if(s==="dark"||s==="light"){m=s;}else if(s==="system"&&window.matchMedia("(prefers-color-scheme: dark)").matches){m="dark";}}catch(e){}document.documentElement.setAttribute("data-theme",m);var c=document.querySelector('meta[name="theme-color"]');if(c)c.content=m==="dark"?"#070B0C":"#F7FCFA";})();`;
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
@@ -69,7 +70,7 @@ export const metadata: Metadata = {
         url: withBasePath("/brand/og-image.png"),
         width: 1200,
         height: 630,
-        alt: "Shrinkflation Detective specimen lab preview",
+        alt: "Shrinkflation Detective logo with a tilted hat",
       },
     ],
   },
@@ -80,13 +81,11 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#F7FCFA" },
-    { media: "(prefers-color-scheme: dark)", color: "#070B0C" },
-  ],
+  themeColor: "#F7FCFA",
   colorScheme: "light dark",
   width: "device-width",
   initialScale: 1,
+  viewportFit: "cover",
 };
 
 export default function RootLayout({
@@ -104,15 +103,16 @@ export default function RootLayout({
       <head>
         <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
       </head>
-      <body className="flex min-h-screen flex-col bg-[var(--bg)] text-[var(--ink)]">
+      <body className="flex min-h-dvh flex-col bg-[var(--bg)] text-[var(--ink)]">
         <a href="#main-content" className="skip-link">
           Skip to content
         </a>
         <div className="paper-grain" aria-hidden="true" />
         <SampleBanner visible />
         <Header />
-        <main id="main-content" className="mx-auto w-full max-w-7xl flex-1 px-4 py-8">
-          {children}
+        <main id="main-content" className="with-section-rail mx-auto w-full max-w-7xl flex-1 px-4 py-8">
+          <SectionRail />
+          <div className="min-w-0">{children}</div>
         </main>
         <Footer />
       </body>

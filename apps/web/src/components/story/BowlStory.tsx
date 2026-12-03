@@ -183,7 +183,7 @@ export function BowlStory() {
         : "Shrimp and squid thinning out";
 
   return (
-    <section aria-labelledby="bowl-story-heading" className="pb-10 sm:pb-16">
+    <section id="story" aria-labelledby="bowl-story-heading" className="pb-10 sm:pb-16">
       <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-[minmax(0,1.02fr)_minmax(0,0.98fr)] lg:items-center lg:gap-x-12 lg:gap-y-6">
         <div className="min-w-0 lg:col-start-1 lg:row-start-1 lg:self-end">
           <div className="inline-flex items-center gap-2 rounded-full border border-[var(--hairline-strong)] bg-[var(--surface-2)] px-3 py-1 text-xs font-medium text-[var(--aqua-deep)]">

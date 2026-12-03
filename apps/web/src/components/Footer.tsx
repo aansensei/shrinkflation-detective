@@ -54,16 +54,16 @@ export function Footer() {
               <img
                 src={withBasePath("/brand/lockup-horizontal-light.svg")}
                 alt="Shrinkflation Detective"
-                width={160}
-                height={32}
-                className="brand-logo-light h-7 w-auto object-contain"
+                width={168}
+                height={44}
+                className="brand-logo-light h-11 w-auto object-contain"
               />
               <img
                 src={withBasePath("/brand/lockup-horizontal-dark.svg")}
                 alt="Shrinkflation Detective"
-                width={160}
-                height={32}
-                className="brand-logo-dark h-7 w-auto object-contain"
+                width={168}
+                height={44}
+                className="brand-logo-dark h-11 w-auto object-contain"
               />
             </Link>
             <p className="mt-3 max-w-[34ch] text-sm leading-6 text-[var(--muted)]">
@@ -102,7 +102,7 @@ export function Footer() {
                 <li key={item.href}>
                   <Link
                     href={item.href}
-                    className="inline-flex min-h-[44px] items-center text-sm text-[var(--ink)] underline-offset-4 hover:text-[var(--aqua-deep)] hover:underline sm:min-h-[32px]"
+                    className="inline-flex min-h-[44px] items-center text-sm text-[var(--ink)] underline-offset-4 hover:text-[var(--aqua-deep)] hover:underline"
                   >
                     {item.label}
                   </Link>
@@ -123,7 +123,7 @@ export function Footer() {
                         href={source.href}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1 text-sm font-medium text-[var(--ink)] underline-offset-4 hover:text-[var(--aqua-deep)] hover:underline"
+                        className="inline-flex min-h-[44px] items-center gap-1 text-sm font-medium text-[var(--ink)] underline-offset-4 hover:text-[var(--aqua-deep)] hover:underline"
                       >
                         <span>{source.name}</span>
                         <Icon name="externalLink" size={14} className="text-[var(--muted)]" />
@@ -146,7 +146,7 @@ export function Footer() {
                       href={REPO_URL}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex min-h-[44px] items-center gap-1 text-sm text-[var(--ink)] underline-offset-4 hover:text-[var(--aqua-deep)] hover:underline sm:min-h-[32px]"
+                      className="inline-flex min-h-[44px] items-center gap-1 text-sm text-[var(--ink)] underline-offset-4 hover:text-[var(--aqua-deep)] hover:underline"
                     >
                       <span>Source code</span>
                       <Icon name="externalLink" size={14} className="text-[var(--muted)]" />
@@ -155,15 +155,20 @@ export function Footer() {
                   <li>
                     <Link
                       href="/about"
-                      className="inline-flex min-h-[44px] items-center text-sm text-[var(--ink)] underline-offset-4 hover:text-[var(--aqua-deep)] hover:underline sm:min-h-[32px]"
+                      className="inline-flex min-h-[44px] items-center text-sm text-[var(--ink)] underline-offset-4 hover:text-[var(--aqua-deep)] hover:underline"
                     >
                       Method
                     </Link>
                   </li>
                   <li>
+                    <Link href="/about#author" className="inline-flex min-h-[44px] items-center hover:underline">
+                      Author
+                    </Link>
+                  </li>
+                  <li>
                     <Link
                       href="/about#roadmap"
-                      className="inline-flex min-h-[44px] items-center text-sm text-[var(--ink)] underline-offset-4 hover:text-[var(--aqua-deep)] hover:underline sm:min-h-[32px]"
+                      className="inline-flex min-h-[44px] items-center text-sm text-[var(--ink)] underline-offset-4 hover:text-[var(--aqua-deep)] hover:underline"
                     >
                       Build notes
                     </Link>
@@ -173,7 +178,7 @@ export function Footer() {
                       href={`${REPO_URL}/issues`}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex min-h-[44px] items-center gap-1 text-sm text-[var(--ink)] underline-offset-4 hover:text-[var(--aqua-deep)] hover:underline sm:min-h-[32px]"
+                      className="inline-flex min-h-[44px] items-center gap-1 text-sm text-[var(--ink)] underline-offset-4 hover:text-[var(--aqua-deep)] hover:underline"
                     >
                       <span>Report an issue</span>
                       <Icon name="externalLink" size={14} className="text-[var(--muted)]" />
@@ -186,10 +191,10 @@ export function Footer() {
 
         <div className="mt-10 border-t border-[var(--hairline)] pt-6 text-xs leading-5 text-[var(--muted)]">
           <div className="flex flex-wrap items-center justify-between gap-2 text-[var(--ink)]">
-            <span>(c) 2026 Cao Thien An Nguyen</span>
+            <span>© 2026 Cao Thien An Nguyen</span>
             <Link
               href="/about#disclaimer"
-              className="font-medium text-[var(--aqua-deep)] underline underline-offset-4"
+              className="inline-flex min-h-[44px] items-center font-medium text-[var(--aqua-deep)] underline underline-offset-4"
             >
               Read full disclaimer
             </Link>

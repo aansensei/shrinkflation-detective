@@ -14,10 +14,8 @@ export default async function MacroHealthPage() {
     getMeasuredModelHealth(),
   ]);
   const report = health.status === "ready" ? health.report : null;
-  return (
-    <div className="space-y-4">
-      {data && <MacroHealthView data={data} />}
-      <section className="panel space-y-2 p-4" aria-labelledby="measured-health-title">
+  const measured = (
+    <section id="measured-health" className="panel space-y-2 p-4" aria-labelledby="measured-health-title">
         <h2 id="measured-health-title" className="font-serif text-lg text-[var(--ink)]">
           {report?.is_synthetic ? "Synthetic model evaluation" : "Measured model health"}
         </h2>
@@ -42,6 +40,6 @@ export default async function MacroHealthPage() {
           </p>
         )}
       </section>
-    </div>
   );
+  return data ? <MacroHealthView data={data} measured={measured} /> : measured;
 }

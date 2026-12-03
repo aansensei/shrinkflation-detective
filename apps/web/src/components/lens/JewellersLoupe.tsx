@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, type KeyboardEvent, type PointerEvent, type RefObject } from "react";
+import { useEffect, useRef, type KeyboardEvent, type PointerEvent, type RefObject } from "react";
 
 interface JewellersLoupeProps {
   x: number;
@@ -37,7 +37,10 @@ export function JewellersLoupe({
 }: JewellersLoupeProps) {
   const dragOffsetRef = useRef<{ dx: number; dy: number }>({ dx: 0, dy: 0 });
   const activePointerRef = useRef<number | null>(null);
+  const point = useRef({ x, y });
+  const frame = useRef(0);
   const radius = diameter / 2;
+  useEffect(() => () => cancelAnimationFrame(frame.current), []);
 
   function clampToContainer(rawX: number, rawY: number): { nx: number; ny: number } {
     const el = containerRef?.current;
@@ -71,12 +74,22 @@ export function JewellersLoupe({
     const rawX = event.clientX - rect.left - dragOffsetRef.current.dx;
     const rawY = event.clientY - rect.top - dragOffsetRef.current.dy;
     const { nx, ny } = clampToContainer(rawX, rawY);
-    onMove(nx, ny);
+    point.current = { x: nx, y: ny };
+    if (frame.current) return;
+    frame.current = requestAnimationFrame(() => {
+      frame.current = 0;
+      onMove(point.current.x, point.current.y);
+    });
   }
 
   function handlePointerEnd(event: PointerEvent<HTMLDivElement>) {
     if (activePointerRef.current !== event.pointerId) return;
     activePointerRef.current = null;
+    if (frame.current) {
+      cancelAnimationFrame(frame.current);
+      frame.current = 0;
+      onMove?.(point.current.x, point.current.y);
+    }
     if (event.currentTarget.hasPointerCapture(event.pointerId)) {
       event.currentTarget.releasePointerCapture(event.pointerId);
     }

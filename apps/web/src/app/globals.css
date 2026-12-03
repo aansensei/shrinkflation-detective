@@ -196,25 +196,6 @@ html:not([data-theme="dark"]) .brand-logo-dark {
   display: none;
 }
 
-/* Header logo responsive switch at 480px */
-.brand-lockup-desktop {
-  display: none;
-}
-
-.brand-symbol-mobile {
-  display: block;
-}
-
-@media (min-width: 480px) {
-  .brand-lockup-desktop {
-    display: block;
-  }
-
-  .brand-symbol-mobile {
-    display: none;
-  }
-}
-
 html.theme-switching *,
 html.theme-switching *::before,
 html.theme-switching *::after {
@@ -263,4 +244,131 @@ html.theme-switching *::after {
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
+}
+
+.site-head {
+  position: sticky;
+  z-index: 30;
+  top: 0;
+  padding-top: env(safe-area-inset-top);
+  background: var(--bg);
+  border-bottom: 1px solid var(--hairline);
+  transition: transform var(--dur-fast) var(--ease-ui);
+}
+.site-head-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .5rem;
+  padding-inline: max(.75rem, env(safe-area-inset-left)) max(.75rem, env(safe-area-inset-right));
+  max-width: 80rem;
+  height: 55px;
+  margin-inline: auto;
+}
+.head-navigation { display: none; }
+.phone-navigation {
+  position: fixed;
+  z-index: 31;
+  inset: auto 0 0;
+  display: flex;
+  justify-content: space-evenly;
+  padding: .125rem env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  border-top: 1px solid var(--hairline-strong);
+  background: var(--bg);
+}
+.head-navigation a, .phone-navigation a {
+  display: inline-flex;
+  min-width: 44px;
+  min-height: 44px;
+  align-items: center;
+  justify-content: center;
+  color: var(--muted);
+  font-size: .78rem;
+}
+.head-navigation a[aria-current], .phone-navigation a[aria-current] {
+  background: var(--surface-2);
+  color: var(--aqua-deep);
+  font-weight: 600;
+}
+#main-content { padding-top: 1rem; }
+:where(section, header, div, aside, h2)[id] { scroll-margin-top: calc(65px + env(safe-area-inset-top)); }
+.bottom-sheet {
+  margin: auto auto 0;
+  width: min(100%, 34rem);
+  max-height: min(78dvh, 42rem);
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding-bottom: env(safe-area-inset-bottom);
+  border: 1px solid var(--hairline-strong);
+  border-radius: 1rem 1rem 0 0;
+  background: var(--surface);
+  color: var(--ink);
+  translate: 0 var(--sheet-drag, 0);
+}
+.bottom-sheet::backdrop { background: rgb(0 0 0 / 52%); }
+.sheet-open { overflow: hidden; }
+.sheet-handle { height: 25px; touch-action: none; display: grid; place-items: center; }
+.sheet-handle::before { content: ""; background: var(--hairline-strong); width: 40px; height: 4px; border-radius: 2px; }
+.sheet-heading { display: flex; justify-content: space-between; align-items: center; gap: .5rem; padding: 0 1rem .5rem; }
+.sheet-heading h2 { font-size: 1.25rem; font-weight: 600; }
+.contents-items { padding: 0 .75rem .75rem; }
+.rail-link { display: flex; align-items: center; min-height: 44px; gap: .6rem; color: var(--muted); }
+.contents-items .rail-link { padding-inline: .45rem; }
+.rail-link[aria-current] { color: var(--aqua-deep); font-weight: 600; }
+.rail-tick { width: .8rem; height: 2px; background: var(--hairline-strong); flex-shrink: 0; }
+[data-read="true"] .rail-tick { background: var(--aqua-deep); }
+.section-rail { display: none; }
+.contents-pill, .sample-badge {
+  position: fixed;
+  z-index: 32;
+  bottom: calc(52px + env(safe-area-inset-bottom));
+  background: var(--surface-2);
+  border-radius: 999px;
+}
+.contents-pill { right: max(.65rem, env(safe-area-inset-right)); }
+.sample-badge { left: max(.65rem, env(safe-area-inset-left)); }
+.author-dossier { display: grid; gap: 1rem; }
+.author-portrait { width: clamp(72px, 20vw, 112px); aspect-ratio: 1; object-fit: cover; border-radius: .5rem; }
+.receipt-live { position: sticky; top: calc(56px + env(safe-area-inset-top)); z-index: 12; }
+@media (max-width: 1023px) {
+  .site-head[data-hidden="true"]:not(:focus-within) { transform: translateY(-100%); }
+  body { padding-bottom: calc(103px + env(safe-area-inset-bottom)); }
+  select, input:not([type="range"]):not([type="checkbox"]):not([type="radio"]) { font-size: max(1rem, 16px); }
+}
+@media (hover: none), (pointer: coarse) {
+  .keyboard-hint, kbd { display: none !important; }
+}
+@media (min-width: 1024px) {
+  .head-navigation { display: flex; gap: .25rem; }
+  .head-navigation a { padding-inline: .6rem; }
+  .phone-navigation { display: none; }
+  .sample-badge, .contents-pill { bottom: 1rem; }
+  .bottom-sheet { margin: auto; border-radius: 1rem; }
+}
+@media (min-width: 1180px) {
+  .with-section-rail:has(> .section-rail) { display: grid; grid-template-columns: 8rem minmax(0, 1fr); gap: 1.25rem; }
+  .section-rail { display: block; position: sticky; top: 30dvh; align-self: start; }
+  .section-rail ol { border-left: 1px solid var(--hairline-strong); }
+  .section-rail .rail-label { visibility: hidden; font-size: .8rem; }
+  .section-rail .rail-link:is(:hover, :focus-visible, [aria-current]) .rail-label { visibility: visible; }
+  .section-rail .rail-link[aria-current] .rail-tick { width: 1.25rem; }
+  .contents-pill { display: none !important; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .site-head { transition: none; }
+}
+
+.rail-link:not([aria-current]):not(:hover):not(:focus-visible) .rail-label { pointer-events: none; }
+
+::view-transition { pointer-events: none; }
+::view-transition-old(*.screen-fade) { animation: screen-out 150ms var(--ease-ui) both; }
+::view-transition-new(*.screen-fade) { animation: screen-in 180ms var(--ease-ui) both; }
+::view-transition-new(*.case-next) { --case-offset: 20px; animation: case-in 200ms var(--ease-ui) both; }
+::view-transition-new(*.case-previous) { --case-offset: -20px; animation: case-in 200ms var(--ease-ui) both; }
+::view-transition-old(*.case-next), ::view-transition-old(*.case-previous) { animation: screen-out 150ms var(--ease-ui) both; }
+@keyframes screen-out { to { opacity: 0; } }
+@keyframes screen-in { from { opacity: 0; } }
+@keyframes case-in { from { opacity: 0; transform: translateX(var(--case-offset)); } }
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*), ::view-transition-new(*), ::view-transition-old(*) { animation: none !important; }
 }

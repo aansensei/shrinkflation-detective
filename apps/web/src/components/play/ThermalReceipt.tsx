@@ -465,6 +465,10 @@ export function ThermalReceipt() {
             </div>
           </div>
 
+          <div className="receipt-live panel-tint flex items-center justify-between gap-3 p-3 text-sm">
+            <span>Extra cost over 52 weeks</span>
+            <output className="num font-semibold text-[var(--alert)]">${totals.hiddenSurcharge.toFixed(2)}</output>
+          </div>
           <div className="divide-y divide-[var(--hairline)] rounded-[4px] border border-[var(--hairline)] bg-[var(--surface)]">
             {FICTIONAL_PRODUCTS.map((item) => {
               const qty = basket[item.id] ?? 0;

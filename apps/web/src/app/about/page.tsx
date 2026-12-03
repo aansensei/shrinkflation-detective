@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { AuthorDossier } from "@/components/AuthorDossier";
 import { GlossaryTerm } from "@/components/GlossaryTerm";
 import { Icon } from "@/components/Icon";
 
@@ -24,6 +25,7 @@ export default function AboutPage() {
           sticker alone, a product sheds ounces, milliliters, or sheet counts while the front
           label stays calm. This project puts a calibrated unit price lens over that quiet edit.
         </p>
+        <Link href="#author" className="btn-flat mt-4">Author</Link>
       </header>
 
       <section aria-labelledby="real-vs-sample" className="space-y-3">
@@ -170,6 +172,8 @@ export default function AboutPage() {
           </li>
         </ul>
       </section>
+
+      <AuthorDossier />
 
       <section id="disclaimer" aria-labelledby="disclaimer-heading" className="space-y-3 scroll-mt-24">
         <h2 id="disclaimer-heading" className="font-serif text-2xl font-medium text-[var(--ink)]">

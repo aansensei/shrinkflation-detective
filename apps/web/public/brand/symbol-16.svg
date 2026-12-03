@@ -1,7 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="16" height="16" role="img" aria-label="Shrinkflation Detective mark">
-  <rect width="64" height="64" rx="8" fill="#F7FCFA"/>
-  <circle cx="27" cy="27" r="19" fill="#FFFFFF" stroke="#0B1F1C" stroke-width="6"/>
-  <line x1="41" y1="41" x2="57" y2="57" stroke="#0A6F63" stroke-width="8" stroke-linecap="square"/>
-  <path d="M17 39 L27 14 L37 39" fill="none" stroke="#0B1F1C" stroke-width="6" stroke-linecap="square" stroke-linejoin="miter"/>
-  <line x1="20" y1="30.5" x2="34" y2="30.5" stroke="#0A6F63" stroke-width="5.5" stroke-linecap="square"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" role="img" aria-label="Shrinkflation Detective">
+<g transform="translate(0 0) scale(0.25)"><path fill="#0B2824" fill-rule="evenodd" d="M5 53 20 22q4-8 11-8h5q7 0 10 8l14 31q3 8-5 8H44l-5-13H25l-5 13H10q-8 0-5-8Zm24-13h6l-3-8Z"/>
+      <path fill="#129583" d="M3 28q-1-6 12-10l5-11q2-4 8-4l13 2q6 1 8 9l10-3q5-1 4 4-1 4-12 11-13 7-33 9Q4 37 3 28Z"/>
+      <ellipse cx="38" cy="35" rx="14" ry="10" fill="#F7FCFA" stroke="#0B2824" stroke-width="2"/>
+      <circle cx="44" cy="35" r="5.7" fill="#0B2824"/></g>
 </svg>

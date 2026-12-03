@@ -1,9 +1,9 @@
 "use client";
 
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
-import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { GlossaryTerm } from "@/components/GlossaryTerm";
 import { Icon } from "@/components/Icon";
+import { formatUnitPrice } from "@/i18n/format";
 import { useTween } from "@/hooks/useTween";
 import type { HistoryPoint, WallOfShameItem } from "@/lib/types";
 
@@ -244,40 +244,42 @@ function PackageSilhouette({
  * Supports pointer drag, range input, preset buttons, table fallback, and ?t=<index> URL sync.
  */
 export function TapeMeasureScrubber({ product, history }: TapeMeasureScrubberProps) {
-  const router = useRouter();
-  const pathname = usePathname();
-  const searchParams = useSearchParams();
   const sliderId = useId();
   const patternId = useId();
   const rulerRef = useRef<SVGSVGElement | null>(null);
   const draggingRef = useRef(false);
+  const pointerFrame = useRef(0);
+  const pointerX = useRef(0);
+
+  useEffect(() => () => cancelAnimationFrame(pointerFrame.current), []);
 
   const maxIdx = Math.max(0, history.length - 1);
 
-  const parsedQueryIdx = useMemo(() => {
-    const raw = searchParams.get("t");
-    if (raw === null) return maxIdx;
-    const parsed = Number.parseInt(raw, 10);
-    if (!Number.isFinite(parsed)) return maxIdx;
-    return Math.min(maxIdx, Math.max(0, parsed));
-  }, [searchParams, maxIdx]);
-
-  const [activeIndex, setActiveIndex] = useState<number>(parsedQueryIdx);
+  const [activeIndex, setActiveIndex] = useState(maxIdx);
   const [showTable, setShowTable] = useState(false);
 
   useEffect(() => {
-    setActiveIndex(parsedQueryIdx);
-  }, [parsedQueryIdx]);
+    function syncFromUrl() {
+      const rawIndex = new URL(window.location.href).searchParams.get("t");
+      const index = rawIndex === null ? maxIdx : Number(rawIndex);
+      setActiveIndex(Number.isInteger(index) ? Math.min(maxIdx, Math.max(0, index)) : maxIdx);
+    }
+
+    syncFromUrl();
+    window.addEventListener("popstate", syncFromUrl);
+    return () => window.removeEventListener("popstate", syncFromUrl);
+  }, [maxIdx]);
 
   const selectIndex = useCallback(
-    (nextIdx: number) => {
-      const clamped = Math.min(maxIdx, Math.max(0, nextIdx));
-      setActiveIndex(clamped);
-      const params = new URLSearchParams(searchParams.toString());
-      params.set("t", String(clamped));
-      router.replace(`${pathname}?${params.toString()}`, { scroll: false });
+    (nextIndex: number) => {
+      const index = Math.min(maxIdx, Math.max(0, nextIndex));
+      setActiveIndex(index);
+      const address = new URL(window.location.href);
+      if (address.searchParams.get("t") === String(index)) return;
+      address.searchParams.set("t", String(index));
+      window.history.replaceState(null, "", address);
     },
-    [maxIdx, pathname, router, searchParams],
+    [maxIdx],
   );
 
   const scd2Index = useMemo(() => {
@@ -336,9 +338,9 @@ export function TapeMeasureScrubber({ product, history }: TapeMeasureScrubberPro
   const minorTicks = Array.from({ length: 61 }, (_, i) => i * 2);
 
   return (
-    <section className="panel p-4 sm:p-6" aria-labelledby="tape-measure-heading">
+    <section id="package-timeline" className="panel p-4 sm:p-6" aria-labelledby="tape-measure-heading">
       <div className="flex flex-wrap items-start justify-between gap-3">
-        <div className="min-w-0 flex-1">
+        <div className="min-w-0 basis-full sm:flex-1">
           <div className="flex flex-wrap items-center gap-2 text-xs font-medium uppercase tracking-wider text-[var(--aqua-deep)]">
             <Icon name="ruler" size={16} />
             <span>Physical Package Elevation and Caliper Timeline</span>
@@ -471,12 +473,25 @@ export function TapeMeasureScrubber({ product, history }: TapeMeasureScrubberPro
                   event.currentTarget.setPointerCapture(event.pointerId);
                   updateFromPointer(event.clientX);
                 }}
+                onPointerCancel={() => {
+                  draggingRef.current = false;
+                  cancelAnimationFrame(pointerFrame.current);
+                  pointerFrame.current = 0;
+                }}
                 onPointerMove={(event) => {
                   if (!draggingRef.current) return;
-                  updateFromPointer(event.clientX);
+                  pointerX.current = event.clientX;
+                  if (pointerFrame.current) return;
+                  pointerFrame.current = requestAnimationFrame(() => {
+                    pointerFrame.current = 0;
+                    updateFromPointer(pointerX.current);
+                  });
                 }}
                 onPointerUp={(event) => {
                   draggingRef.current = false;
+                  cancelAnimationFrame(pointerFrame.current);
+                  pointerFrame.current = 0;
+                  updateFromPointer(event.clientX);
                   if (event.currentTarget.hasPointerCapture(event.pointerId)) {
                     event.currentTarget.releasePointerCapture(event.pointerId);
                   }
@@ -655,7 +670,7 @@ export function TapeMeasureScrubber({ product, history }: TapeMeasureScrubberPro
                 >
                   <span>Timeline Scrub ({baselinePoint.date} to {history[maxIdx]?.date})</span>
                   <span className="num text-[var(--ink)]">
-                    ${activePoint.unit_price.toFixed(4)} {product.unit_label}
+                    {formatUnitPrice(activePoint.unit_price, product.unit_label, "en")}
                   </span>
                 </label>
                 <input
@@ -759,7 +774,7 @@ export function TapeMeasureScrubber({ product, history }: TapeMeasureScrubberPro
                 <div className="flex items-center justify-between">
                   <dt className="text-[var(--muted)]">Normalized Unit Price</dt>
                   <dd className="num text-sm font-semibold text-[var(--aqua-deep)]">
-                    ${activePoint.unit_price.toFixed(4)} {product.unit_label}
+                    {formatUnitPrice(activePoint.unit_price, product.unit_label, "en")}
                   </dd>
                 </div>
               </dl>

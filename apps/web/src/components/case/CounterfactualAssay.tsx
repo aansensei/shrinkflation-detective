@@ -85,9 +85,9 @@ export function CounterfactualAssay({
   const currentPct = toPct(product.unit_price_display);
 
   return (
-    <section className="panel p-4 sm:p-6" aria-labelledby="counterfactual-heading">
+    <section id="basket-assay" className="panel p-4 sm:p-6" aria-labelledby="counterfactual-heading">
       <div className="flex flex-wrap items-start justify-between gap-3">
-        <div className="min-w-0 flex-1">
+        <div className="min-w-0 basis-full sm:flex-1">
           <div className="flex flex-wrap items-center gap-2 text-xs font-medium uppercase tracking-wider text-[var(--aqua-deep)]">
             <Icon name="receipt" size={16} />
             <span>Counterfactual Price Tag and 14-Day Timing Horizon</span>
