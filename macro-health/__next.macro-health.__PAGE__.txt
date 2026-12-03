@@ -1,0 +1,29 @@
+2:"$Sreact.fragment"
+3:"/shrinkflation-detective/_next/static/chunks/26r0brtv8gat4.js"
+4:"/shrinkflation-detective/_next/static/chunks/3m61h2ms488kr.js"
+5:I[10291,["$3","$4"],"default"]
+6:I[2968,["$3","$4"],"default"]
+b:"/shrinkflation-detective/_next/static/chunks/11r857u8pr00x.js"
+c:"/shrinkflation-detective/_next/static/chunks/09l-uruu9p4eu.js"
+d:I[65325,["$3","$4","$b","$c"],"MacroHealthView"]
+e:I[82520,["$3","$4"],"OutletBoundary"]
+f:"$Sreact.suspense"
+12:"ViewportBoundary"
+13:I[82520,["$3","$4"],"$12"]
+14:"MetadataBoundary"
+15:I[82520,["$3","$4"],"$14"]
+16:I[60329,["$3","$4"],"IconMark"]
+8:X
+8:C
+9:X
+a:[["children",{"s":"__PAGE__","h":160,"d":{"r":["$","$2","c",{"children":[["$","$Ld",null,{"data":{"is_sample":true,"freshness":{"source":"fictional_seed_v1","status":"sample","as_of_utc":"2026-12-01T14:00:00Z","message":"Deterministic fictional sample data. Connect FastAPI to stream live retail feeds."},"series":[{"month":"2026-05","cpi_food_yoy":2.4,"ppi_finished_yoy":3.1,"real_shelf_inflation_yoy":5.2},{"month":"2026-06","cpi_food_yoy":2.5,"ppi_finished_yoy":3.6,"real_shelf_inflation_yoy":5.8},{"month":"2026-07","cpi_food_yoy":2.6,"ppi_finished_yoy":4,"real_shelf_inflation_yoy":6.4},{"month":"2026-08","cpi_food_yoy":2.7,"ppi_finished_yoy":4.2,"real_shelf_inflation_yoy":7.1},{"month":"2026-09","cpi_food_yoy":2.8,"ppi_finished_yoy":4.5,"real_shelf_inflation_yoy":7.9},{"month":"2026-10","cpi_food_yoy":2.9,"ppi_finished_yoy":4.1,"real_shelf_inflation_yoy":8.3}],"mlops":{"model_version":"lgbm-cqr-sample-v0","pinball_loss_mean":0.0184,"cqr_coverage_pct":82.5,"wilson_ci_low_pct":78.1,"wilson_ci_high_pct":86.2,"target_coverage_pct":80,"drift_status":"stable","last_trained_utc":"2026-11-30T06:00:00Z"}}}],[["$","script","script-0",{"src":"/shrinkflation-detective/_next/static/chunks/11r857u8pr00x.js","async":true}],["$","script","script-1",{"src":"/shrinkflation-detective/_next/static/chunks/09l-uruu9p4eu.js","async":true}]],["$","$Le",null,{"children":["$","$f",null,{"name":"Next.MetadataOutlet","children":"$@10"}]}]]}],"p":"$@11","v":null,"s":"$9"}}]]
+1:[["children",{"s":"macro-health","h":64,"d":{"r":["$","$2","c",{"children":[null,["$","$L5",null,{"parallelRouterKey":"children","template":["$","$L6",null,{}]}]]}],"p":"$@7","v":"$8","s":"$9"},"c":"$Qa"}]]
+0:{"t":{"t":{"s":"","h":20,"c":"$Q1"},"h":{"r":["$","$2","h",{"children":[null,["$","$L13",null,{"children":[["$","meta","0",{"charSet":"utf-8"}],["$","meta","1",{"name":"viewport","content":"width=device-width, initial-scale=1"}],["$","meta","2",{"name":"theme-color","content":"#F7FCFA","media":"(prefers-color-scheme: light)"}],["$","meta","3",{"name":"theme-color","content":"#070B0C","media":"(prefers-color-scheme: dark)"}],["$","meta","4",{"name":"color-scheme","content":"light dark"}]]}],["$","$L15",null,{"children":[["$","div",null,{"hidden":true,"children":["$","$f",null,{"name":"Next.Metadata","children":[["$","title","0",{"children":"Macro Health and Calibration | Shrinkflation Detective"}],["$","meta","1",{"name":"description","content":"Compares unit-adjusted shelf inflation against Food at Home CPI and Finished Goods PPI alongside Conformalized Quantile Regression coverage and drift checks."}],["$","link","2",{"rel":"manifest","href":"/shrinkflation-detective/manifest.webmanifest"}],["$","meta","3",{"name":"robots","content":"noindex, nofollow"}],["$","meta","4",{"name":"msapplication-config","content":"/shrinkflation-detective/browserconfig.xml"}],["$","meta","5",{"name":"msapplication-TileColor","content":"#F7FCFA"}],["$","meta","6",{"property":"og:title","content":"Shrinkflation Detective"}],["$","meta","7",{"property":"og:description","content":"A jeweller's loupe for grocery prices: vanished package weight, unit inflation, and calibrated forecasts."}],["$","meta","8",{"property":"og:image","content":"https://aansensei.github.io/shrinkflation-detective/brand/og-image.png"}],["$","meta","9",{"property":"og:image:width","content":"1200"}],["$","meta","10",{"property":"og:image:height","content":"630"}],["$","meta","11",{"property":"og:image:alt","content":"Shrinkflation Detective specimen lab preview"}],["$","meta","12",{"name":"twitter:card","content":"summary_large_image"}],["$","meta","13",{"name":"twitter:title","content":"Shrinkflation Detective"}],["$","meta","14",{"name":"twitter:description","content":"A jeweller's loupe for grocery prices: vanished package weight, unit inflation, and calibrated forecasts."}],["$","meta","15",{"name":"twitter:image","content":"https://aansensei.github.io/shrinkflation-detective/brand/og-image.png"}],["$","meta","16",{"name":"twitter:image:alt","content":"Shrinkflation Detective specimen lab preview"}],["$","meta","17",{"name":"twitter:image:width","content":"1200"}],["$","meta","18",{"name":"twitter:image:height","content":"630"}],["$","link","19",{"rel":"icon","href":"/shrinkflation-detective/brand/favicon-16x16.png","sizes":"16x16","type":"image/png"}],["$","link","20",{"rel":"icon","href":"/shrinkflation-detective/brand/favicon-32x32.png","sizes":"32x32","type":"image/png"}],["$","link","21",{"rel":"icon","href":"/shrinkflation-detective/brand/favicon-48x48.png","sizes":"48x48","type":"image/png"}],["$","link","22",{"rel":"icon","href":"/shrinkflation-detective/brand/favicon-96x96.png","sizes":"96x96","type":"image/png"}],["$","link","23",{"rel":"icon","href":"/shrinkflation-detective/brand/icon.svg","type":"image/svg+xml"}],["$","link","24",{"rel":"apple-touch-icon","href":"/shrinkflation-detective/brand/apple-touch-icon.png","sizes":"180x180","type":"image/png"}],["$","link","25",{"rel":"mask-icon","href":"/shrinkflation-detective/brand/safari-pinned-tab.svg","color":"#0A6F63"}],["$","$L16","26",{}]]}]}],null]}],["$","meta",null,{"name":"next-size-adjust","content":""}]]}],"p":"$@17","v":null,"s":"$9"}},"a":"$@18","u":"$@19","b":"r3K8VwBaqOh4de-uYA7Np"}
+10:null
+19:true
+9:300
+9:C
+18:0
+7:"$undefined"
+17:"$undefined"
+11:"$undefined"
