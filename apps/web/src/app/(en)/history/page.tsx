@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
+import { buildLocaleAlternates } from "@/i18n/routes";
 import Link from "next/link";
 import { Icon } from "@/components/Icon";
 import { PriceHistoryStatus } from "@/components/PriceHistoryStatus";
 
 export const metadata: Metadata = {
+  alternates: buildLocaleAlternates("/history", "en"),
   title: "Price History",
   description:
     "Collection database counts and latest scrape freshness for the Shrinkflation Detective pipeline.",

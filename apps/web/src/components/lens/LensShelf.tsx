@@ -1,7 +1,9 @@
 "use client";
 
+import { useI18n } from "@/i18n/context";
+
 import { useCallback, useEffect, useId, useRef, useState } from "react";
-import Link from "next/link";
+import { LocalizedLink as Link } from "@/i18n/LocalizedLink";
 import { useRouter } from "next/navigation";
 import { formatUnitPrice } from "@/i18n/format";
 import { Icon } from "@/components/Icon";
@@ -439,6 +441,7 @@ interface LensShelfProps {
 }
 
 export function LensShelf({ items }: LensShelfProps) {
+  const { t: translate, locale, href: localize, formatUsd, formatPercent } = useI18n();
   const router = useRouter();
   const reducedMotion = useReducedMotion();
 
@@ -607,20 +610,20 @@ export function LensShelf({ items }: LensShelfProps) {
         <div>
           <div className="flex flex-wrap items-center gap-2">
             <span className="text-xs font-semibold uppercase tracking-wider text-[var(--aqua-deep)]">
-              Specimen shelf
+              {translate("contents.home.shelf")}
             </span>
             <span className="rounded-full border border-[var(--hairline)] bg-[var(--surface-2)] px-2.5 py-0.5 text-xs text-[var(--muted)]">
-              Fictional sample products
+              {translate("shelf.sampleBadge")}
             </span>
           </div>
           <h2
             id="shelf-heading"
             className="font-serif mt-2 text-2xl font-medium leading-[30px] tracking-[-0.015em] text-[var(--ink)] sm:text-[30px] sm:leading-[36px]"
           >
-            What is hiding behind identical shelves?
+            {translate("shelf.heading")}
           </h2>
           <p className="mt-2 max-w-[60ch] text-sm leading-6 text-[var(--muted)] sm:text-base">
-            Drag the loupe over any package, or click a specimen, to see what changed inside.
+            {translate("shelf.lead")}
           </p>
         </div>
 
@@ -633,11 +636,11 @@ export function LensShelf({ items }: LensShelfProps) {
           }`}
         >
           <Icon name="eye" size={16} />
-          <span>{inspectAll ? "Use optical loupe" : "Inspect all packages"}</span>
+          <span>{translate(inspectAll ? "shelf.toggleUseLoupe" : "shelf.toggleInspectAll")}</span>
         </button>
       </div>
 
-      <div className="mt-4 flex flex-wrap gap-2" role="group" aria-label="Jump loupe to specimen">
+      <div className="mt-4 flex flex-wrap gap-2" role="group" aria-label={translate("shelf.jumpGroupAria")}>
         {displayProducts.map((item, idx) => {
           const selected = activeProduct?.id === item.id;
           return (
@@ -701,14 +704,14 @@ export function LensShelf({ items }: LensShelfProps) {
               <div className="flex min-h-[54px] items-center justify-between gap-2 border-t border-[var(--hairline)] pt-3">
                 <div>
                   <span className="block text-[11px] uppercase tracking-wider text-[var(--muted)]">
-                    Shelf tag
+                    {translate("shelf.shelfTag")}
                   </span>
                   <span className="num text-lg font-semibold text-[var(--ink)]">
                     ${product.shelf_price.toFixed(2)}
                   </span>
                 </div>
                 <span className="text-xs text-[var(--muted)]">
-                  {activeIndex === idx || inspectAll ? "Size changed" : "Inspect size"}
+                  {locale === "vi" ? (activeIndex === idx || inspectAll ? "Đã thay đổi" : "Soi kích cỡ") : (activeIndex === idx || inspectAll ? "Size changed" : "Inspect size")}
                 </span>
               </div>
             </div>
@@ -735,7 +738,7 @@ export function LensShelf({ items }: LensShelfProps) {
                   {product.brand}
                 </span>
                 <span className="num shrink-0 rounded-[2px] border border-[var(--alert)] bg-[var(--surface)] px-2 py-0.5 text-[11px] font-semibold text-[var(--alert)]">
-                  {product.weight_delta_pct.toFixed(1)}% size
+                  {translate("shelf.sizeLossBadge", { pct: product.weight_delta_pct.toFixed(1) })}
                 </span>
               </div>
 
@@ -758,11 +761,11 @@ export function LensShelf({ items }: LensShelfProps) {
               <div className="flex min-h-[54px] items-center justify-between gap-2 border-t border-[var(--hairline-strong)] pt-3">
                 <div>
                   <span className="block text-[11px] uppercase tracking-wider text-[var(--aqua-deep)]">
-                    True unit cost
+                    {translate("shelf.trueUnitCost")}
                   </span>
                   <div className="flex items-baseline gap-2">
                     <span className="num text-base font-semibold text-[var(--ink)]">
-                      {formatUnitPrice(product.unit_price_display, product.unit_label, "en")}
+                      {formatUnitPrice(product.unit_price_display, product.unit_label, locale)}
                     </span>
                   </div>
                 </div>
@@ -775,7 +778,7 @@ export function LensShelf({ items }: LensShelfProps) {
                       href={`/products/${product.id}`}
                       className="text-xs font-medium text-[var(--aqua-deep)] underline underline-offset-4"
                     >
-                      Case file
+                      {translate("shelf.caseFileLink")}
                     </Link>
                   ) : (
                     <span className="num text-[11px] text-[var(--muted)]">
@@ -806,7 +809,7 @@ export function LensShelf({ items }: LensShelfProps) {
           onSelectIndex={(idx) => snapToCard(idx)}
           onActivateSelected={() => {
             if (activeProduct) {
-              router.push(`/products/${activeProduct.id}`);
+              router.push(localize(`/products/${activeProduct.id}`));
             }
           }}
         />
@@ -816,36 +819,28 @@ export function LensShelf({ items }: LensShelfProps) {
         <div className="panel-tint mt-5 flex flex-col justify-between gap-4 p-4 sm:flex-row sm:items-center">
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-2 text-xs text-[var(--aqua-deep)]">
-              <span className="font-semibold uppercase tracking-wider">Under the lens</span>
+              <span className="font-semibold uppercase tracking-wider">{translate("contents.home.underLens")}</span>
               <span className="num rounded-[2px] border border-[var(--hairline-strong)] bg-[var(--surface)] px-2 py-0.5 text-[var(--ink)]">
-                {activeProduct.old_size} to {activeProduct.new_size}
+                {translate("shelf.sizeTransition", { oldSize: activeProduct.old_size, newSize: activeProduct.new_size })}
               </span>
               <span className="num font-semibold text-[var(--alert)]">
-                {activeProduct.weight_delta_pct.toFixed(1)}% volume
+                {translate("shelf.volumeDelta", { pct: activeProduct.weight_delta_pct.toFixed(1) })}
               </span>
             </div>
             <p className="mt-1.5 text-sm font-medium text-[var(--ink)]">
               {activeProduct.name} ({activeProduct.brand})
             </p>
             <p className="mt-0.5 text-xs text-[var(--muted)]">
-              Shelf tag stays{" "}
-              <span className="num font-medium text-[var(--ink)]">
-                ${activeProduct.shelf_price.toFixed(2)}
-              </span>
-              , while unit price climbs to{" "}
-              <span className="num font-medium text-[var(--ink)]">
-                {formatUnitPrice(activeProduct.unit_price_display, activeProduct.unit_label, "en")}
-              </span>{" "}
-              (
-              <span className="num font-semibold text-[var(--alert)]">
-                +{activeProduct.unit_price_inflation_pct.toFixed(2)}%
-              </span>
-              ).
+              {translate("shelf.activeSummary", {
+                shelfPrice: formatUsd(activeProduct.shelf_price),
+                unitPrice: formatUnitPrice(activeProduct.unit_price_display, activeProduct.unit_label, locale),
+                inflation: formatPercent(activeProduct.unit_price_inflation_pct, { decimals: 2, signed: true }),
+              })}
             </p>
           </div>
 
           <Link href={`/products/${activeProduct.id}`} className="btn-flat shrink-0">
-            <span>Open case file</span>
+            <span>{translate("shelf.openCaseFile")}</span>
             <Icon name="arrowRight" size={16} />
           </Link>
         </div>
@@ -853,10 +848,10 @@ export function LensShelf({ items }: LensShelfProps) {
 
       <div className="mt-8 flex flex-wrap items-center justify-between gap-4 border-t border-[var(--hairline)] pt-6">
         <p className="text-sm text-[var(--muted)]">
-          Compare the full fictional catalog by unit price increase.
+          {translate("shelf.nextPrompt")}
         </p>
         <Link href="/wall" className="btn-flat btn-accent">
-          <span>Open the Wall of Shame</span>
+          <span>{translate("shelf.nextCta")}</span>
           <Icon name="arrowRight" size={16} />
         </Link>
       </div>

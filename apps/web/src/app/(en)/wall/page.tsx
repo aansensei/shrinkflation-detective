@@ -1,10 +1,12 @@
 import type { Metadata } from "next";
+import { buildLocaleAlternates } from "@/i18n/routes";
 import Link from "next/link";
 import { Icon } from "@/components/Icon";
 import { WallOfShameTable } from "@/components/WallOfShameTable";
 import { getWallOfShame } from "@/lib/apiClient";
 
 export const metadata: Metadata = {
+  alternates: buildLocaleAlternates("/wall", "en"),
   title: "Wall of Shame",
   description:
     "Sortable unit price inflation ledger comparing fictional grocery staples by lost package volume and P90 anomaly flags.",

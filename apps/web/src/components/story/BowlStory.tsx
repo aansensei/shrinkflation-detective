@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import { useI18n } from "@/i18n/context";
 import { Icon } from "@/components/Icon";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
 
@@ -55,10 +56,6 @@ function computePieceOpacity(progress: number, piece: SeafoodPiece): number {
   return 1 - (progress - piece.fadeStart) / (piece.fadeEnd - piece.fadeStart);
 }
 
-function formatVnd(amount: number): string {
-  return `${Math.round(amount).toLocaleString("en-US")} VND`;
-}
-
 function syncBowlUrl(pct: number): void {
   if (typeof window === "undefined") return;
   const url = new URL(window.location.href);
@@ -72,6 +69,7 @@ function syncBowlUrl(pct: number): void {
 
 export function BowlStory() {
   const reducedMotion = useReducedMotion();
+  const { t, tRich, href, formatVnd } = useI18n();
   const [progress, setProgress] = useState(0);
   const [playing, setPlaying] = useState(false);
   const rafRef = useRef<number | null>(null);
@@ -174,13 +172,13 @@ export function BowlStory() {
   const pctInt = Math.round(progress * 100);
 
   const eraLabel =
-    progress < 0.25 ? "Earlier" : progress > 0.78 ? "Today" : "In between";
+    progress < 0.25 ? t("bowl.era.earlier") : progress > 0.78 ? t("bowl.era.today") : t("bowl.era.middle");
   const seafoodNote =
     progress < 0.25
-      ? "Full of shrimp and squid"
+      ? t("bowl.seafood.earlier")
       : progress > 0.78
-        ? "Noticeably thinner seafood"
-        : "Shrimp and squid thinning out";
+        ? t("bowl.seafood.today")
+        : t("bowl.seafood.middle");
 
   return (
     <section id="story" aria-labelledby="bowl-story-heading" className="pb-10 sm:pb-16">
@@ -188,21 +186,21 @@ export function BowlStory() {
         <div className="min-w-0 lg:col-start-1 lg:row-start-1 lg:self-end">
           <div className="inline-flex items-center gap-2 rounded-full border border-[var(--hairline-strong)] bg-[var(--surface-2)] px-3 py-1 text-xs font-medium text-[var(--aqua-deep)]">
             <Icon name="eye" size={14} />
-            <span>Real observation, illustrated</span>
+            <span>{t("bowl.badge")}</span>
           </div>
 
           <h1
             id="bowl-story-heading"
             className="font-serif mt-3 text-[26px] font-semibold leading-[30px] tracking-[-0.025em] text-[var(--ink)] sm:mt-4 sm:text-[40px] sm:leading-[44px]"
           >
-            Same craving. 27% more money. Less in the bowl.
+            {t("bowl.heading")}
           </h1>
 
           <p className="mt-2.5 max-w-[54ch] text-sm leading-5 text-[var(--muted)] sm:mt-4 sm:text-base sm:leading-6">
-            In Ho Chi Minh City, a familiar plate of crispy stir-fried seafood noodles climbed from{" "}
-            <span className="num font-medium text-[var(--ink)]">55,000 VND</span> to{" "}
-            <span className="num font-medium text-[var(--ink)]">70,000 VND</span>. The bowl stayed
-            the same width, yet the shrimp and squid quietly thinned out.
+            {tRich("bowl.lead", {
+              startPrice: <span className="num font-medium text-[var(--ink)]">{formatVnd(PRICE_START)}</span>,
+              endPrice: <span className="num font-medium text-[var(--ink)]">{formatVnd(PRICE_END)}</span>,
+            })}
           </p>
         </div>
 
@@ -212,7 +210,7 @@ export function BowlStory() {
               viewBox="0 0 420 356"
               className="mx-auto block h-auto max-h-[210px] w-auto max-w-full sm:max-h-none sm:w-full sm:max-w-[440px]"
               role="img"
-              aria-label={`Overhead illustration of crispy stir-fried seafood noodles: ${eraLabel}, ${formatVnd(roundedPrice)}, ${seafoodNote}`}
+              aria-label={t("bowl.svg.ariaLabel", { era: eraLabel, price: formatVnd(roundedPrice), seafoodNote })}
             >
               <defs>
                 <radialGradient id="bowl-rim-grad" cx="45%" cy="40%" r="60%">
@@ -473,7 +471,7 @@ export function BowlStory() {
                   fontSize="10"
                   fontFamily="var(--font-mono), monospace"
                 >
-                  HCMC STIR-FRIED NOODLES
+                  {t("bowl.svg.title")}
                 </text>
                 <text
                   x="10"
@@ -516,7 +514,7 @@ export function BowlStory() {
                   fontSize="9.5"
                   fontFamily="var(--font-mono), monospace"
                 >
-                  SEAFOOD OBSERVED
+                  {t("bowl.svg.seafoodLabel")}
                 </text>
                 <text
                   x="10"
@@ -526,19 +524,11 @@ export function BowlStory() {
                   fontWeight="600"
                   fontFamily="var(--font-sans), sans-serif"
                 >
-                  {progress < 0.25 ? "Abundant" : progress > 0.78 ? "Thinned out" : "Thinning"}
+                  {progress < 0.25 ? t("bowl.svg.statusEarlier") : progress > 0.78 ? t("bowl.svg.statusToday") : t("bowl.svg.statusMiddle")}
                 </text>
               </g>
             </svg>
-            <figcaption className="mt-1.5 px-1 text-center text-xs text-[var(--muted)]">
-              Illustrated from the author&apos;s recurring street-noodle observation in Ho Chi Minh
-              City. Seafood change is qualitative; only the menu price jump (+27%) was recorded.
-            </figcaption>
-          </figure>
-        </div>
-
-        <div className="min-w-0 lg:col-start-1 lg:row-start-2 lg:self-start">
-          <div className="panel p-3.5 sm:p-5">
+          <div className="border-t border-[var(--hairline)] px-2 pt-3 sm:p-4">
             <div className="flex flex-wrap items-baseline justify-between gap-3 border-b border-[var(--hairline)] pb-2.5 sm:pb-3">
               <div>
                 <p className="text-xs font-medium uppercase tracking-wider text-[var(--aqua-deep)]">
@@ -565,9 +555,9 @@ export function BowlStory() {
 
             <div className="mt-3">
               <div className="flex items-center justify-between text-xs text-[var(--muted)]">
-                <span className="num">55,000 VND</span>
-                <span>Drag timeline</span>
-                <span className="num">70,000 VND</span>
+                <span className="num">{formatVnd(PRICE_START)}</span>
+                <span>{t("bowl.dragTimeline")}</span>
+                <span className="num">{formatVnd(PRICE_END)}</span>
               </div>
               <input
                 type="range"
@@ -576,7 +566,7 @@ export function BowlStory() {
                 step={1}
                 value={pctInt}
                 onChange={(e) => handleRangeChange(Number(e.target.value))}
-                aria-label="Timeline from Earlier (55,000 VND) to Today (70,000 VND)"
+                aria-label={t("bowl.sliderAria")}
                 aria-valuetext={`${eraLabel}, ${formatVnd(roundedPrice)}, ${seafoodNote}`}
                 className="block h-11 w-full cursor-pointer bg-transparent accent-[var(--aqua-deep)]"
               />
@@ -591,7 +581,7 @@ export function BowlStory() {
                   progress < 0.15 ? "border-[var(--aqua-deep)] bg-[var(--surface-2)]" : ""
                 }`}
               >
-                <span>Earlier</span>
+                <span>{t("bowl.btnEarlier")}</span>
               </button>
               <button
                 type="button"
@@ -601,7 +591,7 @@ export function BowlStory() {
                   progress > 0.85 ? "border-[var(--aqua-deep)] bg-[var(--surface-2)]" : ""
                 }`}
               >
-                <span>Today</span>
+                <span>{t("bowl.btnToday")}</span>
               </button>
               <button
                 type="button"
@@ -613,21 +603,29 @@ export function BowlStory() {
                   }
                 }}
                 className="btn-flat ml-auto"
-                aria-label={playing ? "Pause bowl timeline" : "Play bowl timeline"}
+                aria-label={t(playing ? "bowl.btnPauseAria" : "bowl.btnPlayAria")}
               >
                 <Icon name={playing ? "pause" : "play"} size={16} />
-                <span>{playing ? "Pause" : "Play"}</span>
+                <span>{t(playing ? "bowl.btnPause" : "bowl.btnPlay")}</span>
               </button>
             </div>
           </div>
+            <figcaption className="mt-1.5 px-1 text-center text-xs text-[var(--muted)]">
+              {t("bowl.figcaption")}
+            </figcaption>
+          </figure>
+        </div>
+
+        <div className="min-w-0 lg:col-start-1 lg:row-start-2 lg:self-start">
+
 
           <div className="mt-4 flex flex-wrap items-center gap-3 sm:mt-6">
             <a href="#shelf" className="btn-flat btn-accent">
-              <span>Inspect the grocery shelf</span>
+              <span>{t("bowl.ctaShelf")}</span>
               <Icon name="arrowDown" size={16} />
             </a>
-            <Link href="/wall" className="btn-flat">
-              <span>Skip to Wall of Shame</span>
+            <Link href={href("/wall")} className="btn-flat">
+              <span>{t("bowl.ctaWall")}</span>
               <Icon name="arrowRight" size={16} />
             </Link>
           </div>

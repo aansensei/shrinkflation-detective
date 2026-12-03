@@ -1,29 +1,31 @@
 import type { Metadata, Viewport } from "next";
-import { Fraunces, Inter, JetBrains_Mono } from "next/font/google";
+import localFont from "next/font/local";
 import { Footer } from "@/components/Footer";
 import { Header } from "@/components/Header";
 import { SectionRail } from "@/components/SectionRail";
 import { SampleBanner } from "@/components/SampleBanner";
+import { t } from "@/i18n";
+import { I18nProvider } from "@/i18n/context";
 import { withBasePath } from "@/lib/basePath";
-import "./globals.css";
+import "@/app/globals.css";
 
-const fraunces = Fraunces({
-  subsets: ["latin"],
-  weight: ["400", "500", "600"],
+const fraunces = localFont({
+  src: "../fonts/fraunces.woff2",
+  weight: "100 900",
   variable: "--font-serif",
   display: "swap",
 });
 
-const inter = Inter({
-  subsets: ["latin"],
-  weight: ["400", "500", "600"],
+const inter = localFont({
+  src: "../fonts/inter.woff2",
+  weight: "100 900",
   variable: "--font-sans",
   display: "swap",
 });
 
-const jetbrainsMono = JetBrains_Mono({
-  subsets: ["latin"],
-  weight: ["400", "500"],
+const jetbrainsMono = localFont({
+  src: "../fonts/jetbrainsmono.woff2",
+  weight: "100 800",
   variable: "--font-mono",
   display: "swap",
 });
@@ -88,14 +90,16 @@ export const viewport: Viewport = {
   viewportFit: "cover",
 };
 
-export default function RootLayout({
+export function SiteLayout({
   children,
+  locale,
 }: Readonly<{
   children: React.ReactNode;
+  locale: "en" | "vi";
 }>) {
   return (
     <html
-      lang="en"
+      lang={locale}
       data-theme="light"
       suppressHydrationWarning
       className={`${fraunces.variable} ${inter.variable} ${jetbrainsMono.variable}`}
@@ -104,8 +108,9 @@ export default function RootLayout({
         <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
       </head>
       <body className="flex min-h-dvh flex-col bg-[var(--bg)] text-[var(--ink)]">
+        <I18nProvider locale={locale}>
         <a href="#main-content" className="skip-link">
-          Skip to content
+          {t(locale, "skipLink.label")}
         </a>
         <div className="paper-grain" aria-hidden="true" />
         <SampleBanner visible />
@@ -115,6 +120,7 @@ export default function RootLayout({
           <div className="min-w-0">{children}</div>
         </main>
         <Footer />
+        </I18nProvider>
       </body>
     </html>
   );

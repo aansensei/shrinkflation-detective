@@ -1,10 +1,12 @@
 import type { Metadata } from "next";
+import { buildLocaleAlternates } from "@/i18n/routes";
 import Link from "next/link";
 import { AuthorDossier } from "@/components/AuthorDossier";
 import { GlossaryTerm } from "@/components/GlossaryTerm";
 import { Icon } from "@/components/Icon";
 
 export const metadata: Metadata = {
+  alternates: buildLocaleAlternates("/about", "en"),
   title: "About, Method and Disclaimer",
   description:
     "How Shrinkflation Detective measures unit price inflation, what is real versus fictional sample data, and licensing notes.",

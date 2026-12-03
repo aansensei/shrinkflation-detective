@@ -1,21 +1,18 @@
 "use client";
 
+import { useI18n } from "@/i18n/context";
+
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Icon } from "@/components/Icon";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
+import { formatNumber } from "@/i18n/format";
+import { t } from "@/i18n";
+import type { Locale, TranslationKey } from "@/i18n/types";
 import type { WallOfShameItem } from "@/lib/types";
 import { FICTIONAL_PRODUCTS } from "@/mocks/sampleData";
 
 const FREQ_STEPS = [0, 13, 26, 52, 104] as const;
 type FreqCount = (typeof FREQ_STEPS)[number];
-
-const FREQ_LABELS: Record<FreqCount, string> = {
-  0: "Skip",
-  13: "1 / 4 wks",
-  26: "1 / 2 wks",
-  52: "1 / wk",
-  104: "2 / wk",
-};
 
 const DEFAULT_BASKET: Record<string, FreqCount> = {
   "sku-nv-001": 26,
@@ -55,7 +52,7 @@ interface ReceiptLine {
   annualStickerSpend: number;
 }
 
-function buildReceiptLine(item: WallOfShameItem, annualCount: FreqCount): ReceiptLine {
+function buildReceiptLine(item: WallOfShameItem, annualCount: FreqCount, locale: Locale): ReceiptLine {
   const oldParsed = parseSizeLabel(item.old_size);
   const newParsed = parseSizeLabel(item.new_size);
   const missingPerPack = Math.max(0, oldParsed.value - newParsed.value);
@@ -69,17 +66,24 @@ function buildReceiptLine(item: WallOfShameItem, annualCount: FreqCount): Receip
   let missingDisplay = "";
   if (oldParsed.unit === "oz") {
     annualMissingGrams = Math.round(annualMissingPrimary * 28.3495);
-    missingDisplay = `${annualMissingGrams.toLocaleString("en-US")} g (${annualMissingPrimary.toFixed(1)} oz)`;
+    missingDisplay = t(locale, "receipt.unit.ozMissing", {
+      grams: formatNumber(annualMissingGrams, locale),
+      oz: formatNumber(annualMissingPrimary, locale, { minimumFractionDigits: 1, maximumFractionDigits: 1 }),
+    });
   } else if (oldParsed.unit === "fl oz") {
-    missingDisplay = `${annualMissingPrimary.toFixed(1)} fl oz`;
+    missingDisplay = t(locale, "receipt.unit.flOzMissing", {
+      flOz: formatNumber(annualMissingPrimary, locale, { minimumFractionDigits: 1, maximumFractionDigits: 1 }),
+    });
   } else {
-    missingDisplay = `${Math.round(annualMissingPrimary).toLocaleString("en-US")} sheets`;
+    missingDisplay = t(locale, "receipt.unit.sheetsMissing", {
+      sheets: formatNumber(Math.round(annualMissingPrimary), locale),
+    });
   }
 
   return {
     item,
     annualCount,
-    freqLabel: FREQ_LABELS[annualCount],
+    freqLabel: t(locale, `receipt.freq.${annualCount}` as TranslationKey),
     unit: oldParsed.unit,
     missingPerPack,
     annualMissingPrimary,
@@ -143,6 +147,7 @@ function encodeBasketParam(basket: Record<string, FreqCount>): string {
 }
 
 export function ThermalReceipt() {
+  const { t: translate, locale, formatUsd } = useI18n();
   const reducedMotion = useReducedMotion();
   const [basket, setBasket] = useState<Record<string, FreqCount>>(DEFAULT_BASKET);
   const [visibleLines, setVisibleLines] = useState<number>(FICTIONAL_PRODUCTS.length);
@@ -185,9 +190,9 @@ export function ThermalReceipt() {
 
   const activeLines = useMemo(() => {
     return FICTIONAL_PRODUCTS.map((item) =>
-      buildReceiptLine(item, basket[item.id] ?? 0),
+      buildReceiptLine(item, basket[item.id] ?? 0, locale),
     ).filter((line) => line.annualCount > 0);
-  }, [basket]);
+  }, [basket, locale]);
 
   const totals = useMemo(() => {
     let stickerSpend = 0;
@@ -298,20 +303,20 @@ export function ThermalReceipt() {
     ctx.fillStyle = "rgba(10, 111, 99, 0.06)";
     ctx.font = '600 22px "JetBrains Mono", monospace';
     ctx.textAlign = "center";
-    ctx.fillText("FICTIONAL SAMPLE DATA", 0, -40);
-    ctx.fillText("FICTIONAL SAMPLE DATA", 0, 80);
+    ctx.fillText(translate("receipt.canvas.watermark"), 0, -40);
+    ctx.fillText(translate("receipt.canvas.watermark"), 0, 80);
     ctx.restore();
 
     let y = 36;
     ctx.fillStyle = "#0B1F1C";
     ctx.textAlign = "center";
     ctx.font = '600 14px "JetBrains Mono", monospace';
-    ctx.fillText("SHRINKFLATION DETECTIVE", width / 2, y);
+    ctx.fillText(translate("receipt.canvas.title"), width / 2, y);
 
     y += 18;
     ctx.fillStyle = "#48635E";
     ctx.font = '400 10px "JetBrains Mono", monospace';
-    ctx.fillText("52-WEEK DEFICIT ASSAY (FICTIONAL SAMPLE)", width / 2, y);
+    ctx.fillText(translate("receipt.canvas.subtitle"), width / 2, y);
 
     y += 16;
     ctx.strokeStyle = "rgba(10, 111, 99, 0.30)";
@@ -327,7 +332,7 @@ export function ThermalReceipt() {
       ctx.fillStyle = "#48635E";
       ctx.textAlign = "center";
       ctx.font = '400 11px "JetBrains Mono", monospace';
-      ctx.fillText("No sample staples selected.", width / 2, y);
+      ctx.fillText(translate("receipt.canvas.empty"), width / 2, y);
       y += 24;
     } else {
       for (const line of activeLines) {
@@ -342,13 +347,13 @@ export function ThermalReceipt() {
 
         ctx.textAlign = "right";
         ctx.fillStyle = "#B4232F";
-        ctx.fillText(`+$${line.annualSurcharge.toFixed(2)}`, width - 22, y);
+        ctx.fillText(`+${formatUsd(line.annualSurcharge)}`, width - 22, y);
 
         y += 15;
         ctx.textAlign = "left";
         ctx.fillStyle = "#48635E";
         ctx.font = '400 10px "JetBrains Mono", monospace';
-        ctx.fillText(`${line.annualCount}x/yr (${line.freqLabel})`, 22, y);
+        ctx.fillText(translate("receipt.canvas.freqLine", { count: line.annualCount, freqLabel: line.freqLabel }), 22, y);
 
         ctx.textAlign = "right";
         ctx.fillText(`-${line.missingDisplay}`, width - 22, y);
@@ -368,15 +373,15 @@ export function ThermalReceipt() {
     ctx.textAlign = "left";
     ctx.fillStyle = "#48635E";
     ctx.font = '400 11px "JetBrains Mono", monospace';
-    ctx.fillText("MISSING SOLIDS (52 WKS)", 22, y);
+    ctx.fillText(translate("receipt.canvas.missingSolids"), 22, y);
     ctx.textAlign = "right";
     ctx.fillStyle = "#0B1F1C";
-    ctx.fillText(`${totals.missingGrams.toLocaleString("en-US")} g`, width - 22, y);
+    ctx.fillText(`${formatNumber(totals.missingGrams, locale)} g`, width - 22, y);
 
     y += 18;
     ctx.textAlign = "left";
     ctx.fillStyle = "#48635E";
-    ctx.fillText("MISSING LIQUIDS (52 WKS)", 22, y);
+    ctx.fillText(translate("receipt.canvas.missingLiquids"), 22, y);
     ctx.textAlign = "right";
     ctx.fillStyle = "#0B1F1C";
     ctx.fillText(`${totals.missingFlOz.toFixed(1)} fl oz`, width - 22, y);
@@ -384,32 +389,32 @@ export function ThermalReceipt() {
     y += 18;
     ctx.textAlign = "left";
     ctx.fillStyle = "#48635E";
-    ctx.fillText("MISSING SHEETS (52 WKS)", 22, y);
+    ctx.fillText(translate("receipt.canvas.missingTissue"), 22, y);
     ctx.textAlign = "right";
     ctx.fillStyle = "#0B1F1C";
-    ctx.fillText(`${totals.missingSheets.toLocaleString("en-US")} sheets`, width - 22, y);
+    ctx.fillText(`${formatNumber(totals.missingSheets, locale)} ${translate("receipt.unit.sheetsShort")}`, width - 22, y);
 
     y += 22;
     ctx.textAlign = "left";
     ctx.fillStyle = "#0B1F1C";
     ctx.font = '600 12px "JetBrains Mono", monospace';
-    ctx.fillText("ANNUAL STICKER SPEND", 22, y);
+    ctx.fillText(translate("receipt.canvas.annualSpend"), 22, y);
     ctx.textAlign = "right";
-    ctx.fillText(`$${totals.stickerSpend.toFixed(2)}`, width - 22, y);
+    ctx.fillText(formatUsd(totals.stickerSpend), width - 22, y);
 
     y += 22;
     ctx.textAlign = "left";
     ctx.fillStyle = "#B4232F";
     ctx.font = '600 13px "JetBrains Mono", monospace';
-    ctx.fillText("HIDDEN ANNUAL SURCHARGE", 22, y);
+    ctx.fillText(translate("receipt.canvas.hiddenSurcharge"), 22, y);
     ctx.textAlign = "right";
-    ctx.fillText(`$${totals.hiddenSurcharge.toFixed(2)}`, width - 22, y);
+    ctx.fillText(formatUsd(totals.hiddenSurcharge), width - 22, y);
 
     y += 32;
     ctx.textAlign = "center";
     ctx.fillStyle = "#48635E";
     ctx.font = '400 9.5px "JetBrains Mono", monospace';
-    ctx.fillText("Fictional sample receipt. Not real retail prices.", width / 2, y);
+    ctx.fillText(translate("receipt.canvas.footnote"), width / 2, y);
 
     const dataUrl = canvas.toDataURL("image/png");
     const link = document.createElement("a");
@@ -418,7 +423,7 @@ export function ThermalReceipt() {
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
-    setExportStatus("Saved shrinkflation-receipt.png");
+    setExportStatus(translate("receipt.savedStatus"));
   }
 
   return (
@@ -429,17 +434,16 @@ export function ThermalReceipt() {
     >
       <div className="flex flex-col gap-2">
         <span className="text-xs font-semibold uppercase tracking-wider text-[var(--aqua-deep)]">
-          Annual basket calculator
+          {translate("receipt.kicker")}
         </span>
         <h2
           id="receipt-heading"
           className="font-serif text-2xl font-medium leading-[30px] text-[var(--ink)] sm:text-[30px] sm:leading-[36px]"
         >
-          The receipt of what never arrived
+          {translate("receipt.heading")}
         </h2>
         <p className="max-w-[64ch] text-sm leading-6 text-[var(--muted)] sm:text-base">
-          Choose how often you buy each fictional staple over 52 weeks. The thermal slip totals
-          the grams, fluid ounces, and sheets paid for and never delivered.
+          {translate("receipt.lead")}
         </p>
       </div>
 
@@ -447,12 +451,12 @@ export function ThermalReceipt() {
         <div className="min-w-0 space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h3 className="text-sm font-semibold text-[var(--ink)]">
-              52-week sample basket (8 fictional staples)
+              {translate("receipt.basketTitle")}
             </h3>
             <div className="flex flex-wrap items-center gap-2">
               <button type="button" onClick={handleResetBasket} className="btn-flat text-xs">
                 <Icon name="reset" size={14} />
-                <span>Reset sample</span>
+                <span>{translate("receipt.resetSample")}</span>
               </button>
               <button
                 type="button"
@@ -460,19 +464,19 @@ export function ThermalReceipt() {
                 className="btn-flat btn-accent text-xs"
               >
                 <Icon name="receipt" size={14} />
-                <span>Reprint receipt</span>
+                <span>{translate("receipt.reprint")}</span>
               </button>
             </div>
           </div>
 
           <div className="receipt-live panel-tint flex items-center justify-between gap-3 p-3 text-sm">
-            <span>Extra cost over 52 weeks</span>
-            <output className="num font-semibold text-[var(--alert)]">${totals.hiddenSurcharge.toFixed(2)}</output>
+            <span>{translate("receipt.table.colSurcharge")}</span>
+            <output className="num font-semibold text-[var(--alert)]">{formatUsd(totals.hiddenSurcharge)}</output>
           </div>
           <div className="divide-y divide-[var(--hairline)] rounded-[4px] border border-[var(--hairline)] bg-[var(--surface)]">
             {FICTIONAL_PRODUCTS.map((item) => {
               const qty = basket[item.id] ?? 0;
-              const line = buildReceiptLine(item, qty);
+              const line = buildReceiptLine(item, qty, locale);
               const idx = FREQ_STEPS.indexOf(qty);
               return (
                 <div
@@ -485,10 +489,10 @@ export function ThermalReceipt() {
                       <span className="num">
                         {item.old_size} to {item.new_size}
                       </span>{" "}
-                      at <span className="num">${item.shelf_price.toFixed(2)}</span>
+                      at <span className="num">{formatUsd(item.shelf_price)}</span>
                       {qty > 0 ? (
                         <span className="num ml-2 text-[var(--alert)]">
-                          (+${line.annualSurcharge.toFixed(2)}/yr)
+                          {translate("receipt.itemSurcharge", { amount: formatUsd(line.annualSurcharge) })}
                         </span>
                       ) : null}
                     </p>
@@ -499,19 +503,19 @@ export function ThermalReceipt() {
                       type="button"
                       onClick={() => updateQuantity(item.id, -1)}
                       disabled={idx <= 0}
-                      aria-label={`Decrease purchase frequency for ${item.name}`}
+                      aria-label={translate("receipt.decreaseFreqAria", { name: item.name })}
                       className="btn-flat min-w-[44px] px-0 disabled:opacity-40"
                     >
                       <span className="num text-base font-semibold">-</span>
                     </button>
                     <span className="num min-w-[84px] text-center text-xs font-semibold text-[var(--ink)]">
-                      {FREQ_LABELS[qty]}
+                      {translate(`receipt.freq.${qty}` as TranslationKey)}
                     </span>
                     <button
                       type="button"
                       onClick={() => updateQuantity(item.id, 1)}
                       disabled={idx >= FREQ_STEPS.length - 1}
-                      aria-label={`Increase purchase frequency for ${item.name}`}
+                      aria-label={translate("receipt.increaseFreqAria", { name: item.name })}
                       className="btn-flat min-w-[44px] px-0 disabled:opacity-40"
                     >
                       <span className="num text-base font-semibold">+</span>
@@ -532,16 +536,16 @@ export function ThermalReceipt() {
                   SHRINKFLATION DETECTIVE
                 </p>
                 <p className="num mt-1 text-[11px] text-[var(--muted)]">
-                  52-WEEK DEFICIT RECEIPT
+                  {translate("receipt.slip.subheader")}
                 </p>
                 <span className="num mt-2 inline-block rounded-[2px] border border-[var(--hairline)] bg-[var(--surface-2)] px-2 py-0.5 text-[10px] font-medium text-[var(--aqua-deep)]">
-                  FICTIONAL SAMPLE BASKET
+                  {translate("receipt.slip.sampleTag")}
                 </span>
               </div>
 
               {activeLines.length === 0 ? (
                 <p className="num py-8 text-center text-xs text-[var(--muted)]">
-                  Add at least one staple to print your 52-week slip.
+                  {translate("receipt.slip.empty")}
                 </p>
               ) : (
                 <ul className="divide-y divide-dashed divide-[var(--hairline)] py-2">
@@ -564,7 +568,7 @@ export function ThermalReceipt() {
                             {line.item.name}
                           </span>
                           <span className="num shrink-0 font-semibold text-[var(--alert)]">
-                            +${line.annualSurcharge.toFixed(2)}
+                            +{formatUsd(line.annualSurcharge)}
                           </span>
                         </div>
                         <div className="num mt-1 flex items-baseline justify-between gap-2 text-[11px] text-[var(--muted)]">
@@ -581,41 +585,41 @@ export function ThermalReceipt() {
 
               <div className="mt-2 space-y-2 border-t border-dashed border-[var(--hairline-strong)] pt-3 text-xs">
                 <div className="num flex items-baseline justify-between gap-2">
-                  <span className="text-[var(--muted)]">MISSING SOLIDS</span>
+                  <span className="text-[var(--muted)]">{translate("receipt.slip.missingSolids")}</span>
                   <span className="font-medium text-[var(--ink)]">
-                    {totals.missingGrams.toLocaleString("en-US")} g
+                    {formatNumber(totals.missingGrams, locale)} g
                   </span>
                 </div>
                 <div className="num flex items-baseline justify-between gap-2">
-                  <span className="text-[var(--muted)]">MISSING LIQUIDS</span>
+                  <span className="text-[var(--muted)]">{translate("receipt.slip.missingLiquids")}</span>
                   <span className="font-medium text-[var(--ink)]">
                     {totals.missingFlOz.toFixed(1)} fl oz
                   </span>
                 </div>
                 <div className="num flex items-baseline justify-between gap-2">
-                  <span className="text-[var(--muted)]">MISSING TISSUE</span>
+                  <span className="text-[var(--muted)]">{translate("receipt.slip.missingTissue")}</span>
                   <span className="font-medium text-[var(--ink)]">
-                    {totals.missingSheets.toLocaleString("en-US")} sheets
+                    {formatNumber(totals.missingSheets, locale)} {translate("receipt.unit.sheetsShort")}
                   </span>
                 </div>
 
                 <div className="num flex items-baseline justify-between gap-2 border-t border-[var(--hairline)] pt-2">
-                  <span className="text-[var(--muted)]">ANNUAL STICKER SPEND</span>
+                  <span className="text-[var(--muted)]">{translate("receipt.slip.annualSpend")}</span>
                   <span className="font-semibold text-[var(--ink)]">
-                    ${totals.stickerSpend.toFixed(2)}
+                    {formatUsd(totals.stickerSpend)}
                   </span>
                 </div>
 
                 <div className="num flex items-baseline justify-between gap-2 rounded-[2px] bg-[var(--surface-2)] p-2">
-                  <span className="font-semibold text-[var(--alert)]">HIDDEN SURCHARGE</span>
+                  <span className="font-semibold text-[var(--alert)]">{translate("receipt.slip.hiddenSurcharge")}</span>
                   <span className="text-base font-semibold text-[var(--alert)]">
-                    ${totals.hiddenSurcharge.toFixed(2)}
+                    {formatUsd(totals.hiddenSurcharge)}
                   </span>
                 </div>
               </div>
 
               <p className="num mt-4 text-center text-[10px] leading-4 text-[var(--muted)]">
-                Fictional sample data. Check real shelf labels.
+                {translate("receipt.slip.footnote")}
               </p>
             </div>
             <SerratedEdge flip />
@@ -628,7 +632,7 @@ export function ThermalReceipt() {
               className="btn-flat btn-accent"
             >
               <Icon name="download" size={16} />
-              <span>Save receipt as PNG</span>
+              <span>{translate("receipt.savePng")}</span>
             </button>
           </div>
           {exportStatus ? (
@@ -642,24 +646,24 @@ export function ThermalReceipt() {
       <div className="panel mt-10 overflow-x-auto">
         <table className="w-full min-w-[540px] border-collapse text-left text-xs sm:text-sm">
           <caption className="border-b border-[var(--hairline)] bg-[var(--surface-2)] px-4 py-2.5 text-left text-xs font-semibold uppercase tracking-wider text-[var(--aqua-deep)]">
-            Accessible summary: 52-week missing quantities and hidden surcharge
+            {translate("receipt.table.caption")}
           </caption>
           <thead>
             <tr className="border-b border-[var(--hairline)] text-[var(--muted)]">
               <th scope="col" className="px-4 py-3 font-medium">
-                Sample item
+                {translate("receipt.table.colItem")}
               </th>
               <th scope="col" className="px-4 py-3 font-medium">
-                Frequency
+                {translate("receipt.table.colFreq")}
               </th>
               <th scope="col" className="px-4 py-3 text-right font-medium">
-                Lost per pack
+                {translate("receipt.table.colLostPerPack")}
               </th>
               <th scope="col" className="px-4 py-3 text-right font-medium">
-                52-week missing
+                {translate("receipt.table.colMissing52w")}
               </th>
               <th scope="col" className="px-4 py-3 text-right font-medium">
-                Hidden annual surcharge
+                {translate("receipt.table.colSurcharge")}
               </th>
             </tr>
           </thead>
@@ -667,7 +671,7 @@ export function ThermalReceipt() {
             {activeLines.length === 0 ? (
               <tr>
                 <td colSpan={5} className="px-4 py-4 text-center text-[var(--muted)]">
-                  No staples selected in basket.
+                  {translate("receipt.table.empty")}
                 </td>
               </tr>
             ) : (
@@ -684,7 +688,7 @@ export function ThermalReceipt() {
                     {line.missingDisplay}
                   </td>
                   <td className="num px-4 py-3 text-right font-semibold text-[var(--alert)]">
-                    ${line.annualSurcharge.toFixed(2)}
+                    {formatUsd(line.annualSurcharge)}
                   </td>
                 </tr>
               ))
@@ -693,14 +697,14 @@ export function ThermalReceipt() {
           <tfoot>
             <tr className="border-t border-[var(--hairline-strong)] bg-[var(--surface-2)] font-semibold">
               <td className="px-4 py-3 text-[var(--ink)]" colSpan={3}>
-                52-week basket total
+                {translate("receipt.table.totalLabel")}
               </td>
               <td className="num px-4 py-3 text-right text-[var(--ink)]">
                 {totals.missingGrams} g, {totals.missingFlOz.toFixed(1)} fl oz,{" "}
-                {totals.missingSheets} sheets
+                {totals.missingSheets} {translate("receipt.unit.sheetsShort")}
               </td>
               <td className="num px-4 py-3 text-right text-[var(--alert)]">
-                ${totals.hiddenSurcharge.toFixed(2)}
+                {formatUsd(totals.hiddenSurcharge)}
               </td>
             </tr>
           </tfoot>

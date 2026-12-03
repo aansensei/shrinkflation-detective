@@ -1,10 +1,12 @@
 import type { Metadata } from "next";
+import { buildLocaleAlternates } from "@/i18n/routes";
 import Link from "next/link";
 import { Icon } from "@/components/Icon";
 import { SpotTheShrink } from "@/components/play/SpotTheShrink";
 import { ThermalReceipt } from "@/components/play/ThermalReceipt";
 
 export const metadata: Metadata = {
+  alternates: buildLocaleAlternates("/play", "en"),
   title: "Spot the Shrink and Annual Receipt",
   description:
     "Test your eye across two near-identical packages, then print your 52-week Receipt of What Never Arrived.",

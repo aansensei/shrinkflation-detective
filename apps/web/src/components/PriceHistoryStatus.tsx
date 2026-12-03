@@ -1,7 +1,9 @@
 "use client";
 
+import { useI18n } from "@/i18n/context";
+
 import { useCallback, useEffect, useState } from "react";
-import Link from "next/link";
+import { LocalizedLink as Link } from "@/i18n/LocalizedLink";
 import { DataStatePanel } from "@/components/DataStatePanel";
 import { Icon } from "@/components/Icon";
 
@@ -44,6 +46,7 @@ const STATIC_PREVIEW_STATUS: HistoryStatus = {
 };
 
 export function PriceHistoryStatus() {
+  const { t: translate, locale, formatNumber } = useI18n();
   const endpoint = resolveHistoryEndpoint();
   const [status, setStatus] = useState<HistoryStatus | null>(
     endpoint === null ? STATIC_PREVIEW_STATUS : null,
@@ -94,8 +97,8 @@ export function PriceHistoryStatus() {
     return (
       <DataStatePanel
         state="loading"
-        title="Checking saved price history"
-        description="Contacting the collection status endpoint for PostgreSQL observation counts."
+        title={translate("history.loadingTitle")}
+        description={translate("history.loadingDesc")}
       />
     );
   }
@@ -105,18 +108,17 @@ export function PriceHistoryStatus() {
       <div className="space-y-4">
         <DataStatePanel
           state="empty"
-          title="Collection database is not connected in this preview"
-          description={status?.message ?? STATIC_PREVIEW_STATUS.message}
+          title={translate("history.notConfiguredTitle")}
+          description={locale === "vi" ? translate("history.notConfiguredDesc") : (status?.message ?? STATIC_PREVIEW_STATUS.message)}
         />
         <div className="panel-tint p-4 text-xs leading-5 text-[var(--muted)] sm:p-5">
-          <p className="font-medium text-[var(--ink)]">What appears here when connected</p>
+          <p className="font-medium text-[var(--ink)]">{translate("history.connectedExplainHeading")}</p>
           <p className="mt-1 max-w-[68ch]">
-            When the collection feed is connected, this screen shows catalog items, saved prices,
-            collection dates and raw batches.
+            {translate("history.connectedExplainBody")}
           </p>
           <div className="mt-3 flex flex-wrap items-center gap-3">
             <Link href="/wall" className="btn-flat">
-              <span>Inspect fictional Wall of Shame</span>
+              <span>{translate("history.ctaWall")}</span>
               <Icon name="arrowRight" size={16} />
             </Link>
           </div>
@@ -129,7 +131,7 @@ export function PriceHistoryStatus() {
     return (
       <DataStatePanel
         state="stale"
-        title="Saved price history is currently unavailable"
+        title={translate("history.unavailableTitle")}
         description={status.message}
         onRetry={() => void loadStatus()}
       />
@@ -137,10 +139,10 @@ export function PriceHistoryStatus() {
   }
 
   const metrics = [
-    { label: "Catalog products", value: status.catalog_products },
-    { label: "Saved price observations", value: status.saved_observations },
-    { label: "Scrape days", value: status.scrape_days },
-    { label: "Raw observation batches", value: status.bronze_payloads },
+    { label: translate("history.metric.catalogProducts"), value: status.catalog_products },
+    { label: translate("history.metric.savedObservations"), value: status.saved_observations },
+    { label: translate("history.metric.scrapeDays"), value: status.scrape_days },
+    { label: translate("history.metric.rawBatches"), value: status.bronze_payloads },
   ];
 
   return (
@@ -149,13 +151,10 @@ export function PriceHistoryStatus() {
         <div className="flex flex-wrap items-center gap-2.5 text-xs">
           <span className="inline-flex items-center gap-1.5 rounded-[2px] border border-[var(--hairline-strong)] bg-[var(--surface-2)] px-2.5 py-1 font-medium text-[var(--aqua-deep)]">
             <Icon name="check" size={14} />
-            <span>Connected</span>
+            <span>{translate("history.connectedBadge")}</span>
           </span>
           <span className="text-[var(--muted)]">
-            Latest saved scrape:{" "}
-            <strong className="num font-medium text-[var(--ink)]">
-              {status.latest_scrape_date ?? "Not available"}
-            </strong>
+            {translate("history.latestScrape", {date: status.latest_scrape_date ?? translate("history.notAvailable")})}
           </span>
         </div>
         <button
@@ -165,7 +164,7 @@ export function PriceHistoryStatus() {
           className="btn-flat"
         >
           <Icon name="reset" size={16} />
-          <span>{loading ? "Refreshing..." : "Refresh"}</span>
+          <span>{translate(loading ? "history.refreshing" : "history.refresh")}</span>
         </button>
       </div>
 
@@ -174,15 +173,14 @@ export function PriceHistoryStatus() {
           <div className="panel min-w-0 p-5" key={label}>
             <p className="text-xs font-medium text-[var(--muted)]">{label}</p>
             <p className="num mt-2 text-2xl font-medium text-[var(--aqua-deep)]">
-              {value == null ? "Not initialized" : value.toLocaleString()}
+              {value == null ? translate("history.notInitialized") : formatNumber(value)}
             </p>
           </div>
         ))}
       </div>
 
       <p className="text-xs text-[var(--muted)]">
-        These counts come directly from saved collection database observations, with no fictional
-        sample records mixed in.
+        {translate("history.liveFootnote")}
       </p>
     </div>
   );

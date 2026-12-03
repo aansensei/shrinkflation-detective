@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { buildLocaleAlternates } from "@/i18n/routes";
 import Link from "next/link";
 import { DataStatePanel } from "@/components/DataStatePanel";
 import { Icon } from "@/components/Icon";
@@ -19,6 +20,7 @@ export async function generateMetadata({ params }: ProductPageProps): Promise<Me
   const match = FICTIONAL_PRODUCTS.find((item) => item.id === id);
   return {
     title: match ? `${match.name} Case File` : "Case File",
+    alternates: buildLocaleAlternates(`/products/${id}`, "en"),
   };
 }
 

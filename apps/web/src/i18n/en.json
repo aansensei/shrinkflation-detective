@@ -5,7 +5,6 @@
   "brand.previewPill": "Preview: fictional seed + opening story",
   "brand.homeAria": "Shrinkflation Detective home",
   "skipLink.label": "Skip to content",
-
   "meta.siteTitle": "Shrinkflation Detective",
   "meta.titleTemplate": "{title} | Shrinkflation Detective",
   "meta.siteDescription": "Calibrated unit price forensics for everyday groceries, comparing shelf prices against package weight changes.",
@@ -27,7 +26,6 @@
   "meta.historyDescription": "Collection database counts and latest observation freshness for the Shrinkflation Detective pipeline.",
   "meta.aboutTitle": "About, Method and Disclaimer",
   "meta.aboutDescription": "How Shrinkflation Detective measures unit price inflation, what is real versus fictional sample data, author dossier, and licensing notes.",
-
   "nav.primaryAria": "Primary navigation",
   "nav.compactAria": "Compact navigation",
   "nav.bottomAria": "Bottom navigation",
@@ -45,7 +43,6 @@
   "nav.about": "About",
   "nav.more": "More",
   "nav.explore": "Explore",
-
   "contents.railLabel": "On this page",
   "contents.sheetButton": "Contents",
   "contents.sheetTitle": "Jump to section",
@@ -71,12 +68,10 @@
   "contents.about.roadmap": "What is not built yet",
   "contents.about.author": "Author",
   "contents.about.disclaimer": "Disclaimer",
-
   "theme.toLight": "Switch to light theme",
   "theme.toDark": "Switch to dark theme",
   "theme.lightLabel": "Light",
   "theme.darkLabel": "Dark",
-
   "lang.label": "Language",
   "lang.switchAria": "Switch language",
   "lang.enShort": "EN",
@@ -85,7 +80,6 @@
   "lang.viName": "Vietnamese",
   "lang.switchToEn": "Switch language to English",
   "lang.switchToVi": "Switch language to Vietnamese",
-
   "sampleBanner.collapsedLabel": "Sample data",
   "sampleBanner.collapsedAria": "Sample data preview notice, tap for details",
   "sampleBanner.badge": "Sample data:",
@@ -93,14 +87,12 @@
   "sampleBanner.link": "Sources and disclaimer",
   "sampleBanner.expand": "Details",
   "sampleBanner.collapse": "Hide",
-
   "freshness.ok": "Fresh",
   "freshness.sample": "Sample seed",
   "freshness.stale": "Stale data",
   "freshness.error": "Feed error",
   "freshness.utcSuffix": "UTC",
   "freshness.sampleMessage": "Deterministic fictional sample data. Connect the live API to stream retail feeds.",
-
   "footer.exploreHeading": "Explore",
   "footer.exploreAria": "Footer explore",
   "footer.dataHeading": "Data",
@@ -131,7 +123,6 @@
   "footer.copyright": "(c) 2026 Cao Thien An Nguyen",
   "footer.readDisclaimer": "Read full disclaimer",
   "disclaimer.verbatim": "Shrinkflation Detective is an independent educational and research project. Products, brands, retailers and figures on this preview are fictional sample data, apart from the clearly labeled opening story. Nothing here is financial, legal or purchasing advice, or an allegation about any real company. Forecasts are illustrative and may be wrong. Check real prices and package labels yourself. Not affiliated with or endorsed by any retailer, manufacturer or data provider.",
-
   "bowl.badge": "Real observation, illustrated",
   "bowl.heading": "Same craving. 27% more money. Less in the bowl.",
   "bowl.lead": "In Ho Chi Minh City, a familiar plate of crispy stir-fried seafood noodles climbed from {startPrice} to {endPrice}. The bowl stayed the same width, yet the shrimp and squid quietly thinned out.",
@@ -161,7 +152,6 @@
   "bowl.btnPauseAria": "Pause bowl timeline",
   "bowl.ctaShelf": "Inspect the grocery shelf",
   "bowl.ctaWall": "Skip to Wall of Shame",
-
   "shelf.kicker": "Specimen shelf",
   "shelf.sampleBadge": "Fictional sample products",
   "shelf.heading": "What is hiding behind identical shelves?",
@@ -184,7 +174,6 @@
   "loupe.ariaLabel": "Jeweller's loupe inspecting {label}. Use arrow keys to move, keys 1 through 6 to jump between specimens, or Enter to open case file.",
   "loupe.defaultSpecimen": "Specimen",
   "specimen.sampleFallbackBrand": "SAMPLE",
-
   "spot.challengeLabel": "Challenge {current} of {total}",
   "spot.heading": "Spot the shrink before the loupe checks",
   "spot.leadTouch": "Two shelves, same sticker price. Tap which package carries less inside.",
@@ -213,7 +202,6 @@
   "spot.nextRound": "Next round",
   "spot.nextPrompt": "See how small missing slices add up across 52 weeks of grocery runs.",
   "spot.nextCta": "Print your receipt below",
-
   "receipt.kicker": "Annual basket calculator",
   "receipt.heading": "The receipt of what never arrived",
   "receipt.lead": "Choose how often you buy each fictional staple over 52 weeks. The thermal slip totals the grams, fluid ounces, and sheets paid for and never delivered.",
@@ -270,14 +258,12 @@
   "receipt.unit.ozShort": "oz",
   "receipt.unit.flOzShort": "fl oz",
   "receipt.unit.sheetsShort": "sheets",
-
   "play.badge": "Interactive lab",
   "play.sampleNote": "(Fictional sample data)",
   "play.heading": "Can you spot the shrunken pack, and what does it cost you a year?",
   "play.nextPrompt": "Continue to the sortable evidence ledger or read how unit-price forensics work.",
   "play.ctaMethod": "Read the method",
   "play.ctaWall": "Open the Wall of Shame",
-
   "wall.heading": "Which grocery staples shrank most per unit?",
   "wall.intro": "Package size transitions tracked via {scd2} and tested against calibrated {p90} upper bounds. Open any row to scrub its timeline and inspect {treeShap} cost drivers.",
   "wall.staleTitle": "Feed is stale",
@@ -328,7 +314,6 @@
   "wall.next.fallback": "Open the leading case file to inspect the package shrinkage timeline.",
   "wall.next.inspectTop": "Inspect the top case",
   "wall.next.tryPlay": "Try Spot the Shrink",
-
   "unit.perOz": "/oz",
   "unit.perMl": "/ml",
   "unit.perCount": "/count",
@@ -336,13 +321,11 @@
   "unit.oz": "oz",
   "unit.flOz": "fl oz",
   "unit.sheets": "sheets",
-
   "category.snacks": "Snacks",
   "category.dairy": "Dairy",
   "category.household": "Household",
   "category.beverages": "Beverages",
   "category.personalCare": "Personal care",
-
   "case.sampleBadge": "Fictional Sample Case: {id}",
   "case.brandRetailer": "{brand} at {retailer} ({category})",
   "case.heading": "How much did {name} shrink, and should you wait to buy?",
@@ -382,11 +365,9 @@
   "case.notFound.returnWall": "Return to Wall of Shame",
   "case.loading.title": "Loading forensic dossier",
   "case.loading.desc": "Preparing tape measure timeline, conformal forecast band, and TreeSHAP attribution.",
-
   "chart.sourcePrefix": "Source: {source}",
   "chart.showChart": "Chart",
   "chart.showTable": "Table",
-
   "tape.kicker": "Physical Package Elevation and Caliper Timeline",
   "tape.heading": "Package contracted from {oldSize} to {newSize} while shelf sticker stayed flat",
   "tape.lead": "Scrub across observation dates to inspect the {scd2} size transition along a 120 mm caliper scale.",
@@ -436,10 +417,9 @@
   "tape.stamp.p90Active": "Observed unit price exceeded conformal 90th percentile upper bound.",
   "tape.stamp.p90Later": "Flagged at latest date; scrub to end to view breach.",
   "tape.stamp.p90Clear": "Observed unit price remains inside the conformal P90 bound.",
-
   "scale.kicker": "Exact Attribution Assay",
   "scale.heading": "Package shrinkage outweighs macro costs on the unit-price balance scale",
-  "scale.lead": "{treeShap} splits the move from the {baseValue} baseline to {predictedPrice} into three signed weights that sum exactly to {netDelta}.",
+  "scale.lead": "This example illustrates how {treeShap} could split the change from {baseValue} to {predictedPrice} into three signed contributions totaling {netDelta}.",
   "scale.svgAria": "Balance scale showing baseline {baseValue} on the left pan against predicted {predictedPrice} on the right pan, tilting {tilt} degrees toward the added drivers",
   "scale.svgBase": "BASE",
   "scale.driver.shrinkage.label": "Package Shrinkage (SCD2)",
@@ -461,7 +441,6 @@
   "scale.row.sum": "Sum of 3 Drivers ({code})",
   "scale.row.predicted": "Predicted Unit Price",
   "scale.row.exactBalance": "Exact balance",
-
   "assay.kicker": "Counterfactual Price Tag and 14-Day Timing Horizon",
   "assay.heading": "What this smaller pack would cost at the old unit rate, and whether to buy now or wait",
   "assay.tagHeading": "1. Counterfactual Honest-Weight Tag",
@@ -489,7 +468,6 @@
   "assay.expectedSavings": "Expected Savings if Waiting",
   "assay.calibration": "Interval Calibration ({cqr})",
   "assay.nominalTarget": "80% nominal target",
-
   "macro.breadcrumb": "Macro and MLOps",
   "macro.heading": "How does shelf unit inflation compare with CPI, and is the model calibrated?",
   "macro.lead": "Compares point-in-time FRED Food at Home CPI ({cpiCode}) and Finished Goods PPI ({ppiCode}) against unit-adjusted shelf inflation, alongside {cqr} forecast coverage and drift checks.",
@@ -526,7 +504,6 @@
   "macro.metric.lastTrained": "Last trained",
   "macro.ctaHistory": "Check collection history",
   "macro.ctaMethod": "Read the method",
-
   "history.breadcrumb": "Price History",
   "history.heading": "What has the collection pipeline saved so far?",
   "history.lead": "Saved catalog products, shelf price observations, scrape days, and raw batches from the collection database when a live backend API is connected.",
@@ -553,7 +530,6 @@
   "history.liveFootnote": "These counts come directly from saved collection database observations, with no fictional sample records mixed in.",
   "history.ctaMethod": "Read the method",
   "history.ctaMacro": "Check macro health",
-
   "about.kicker": "Method and transparency",
   "about.heading": "How does Shrinkflation Detective work, and what is real vs. sample?",
   "about.lead": "Grocery inflation often hides inside unchanged packaging. Instead of raising the shelf sticker alone, a product sheds ounces, milliliters, or sheet counts while the front label stays calm. This project puts a calibrated unit price lens over that quiet edit.",
@@ -583,7 +559,7 @@
   "about.roadmap.item2": "Automated Open Prices and Open Food Facts ODbL attribution export for live catalog snapshots.",
   "about.roadmap.item3": "Scheduled multi-retailer LightGBM quantile retraining and online Wilson coverage monitoring on live feeds instead of deterministic seed outputs.",
   "about.author.heading": "Author",
-  "about.author.barCode": "AUTHOR_DOSSIER // ACCESS_GRANTED // 43.07°N (MADISON, WI)",
+  "about.author.barCode": "AUTHOR DOSSIER",
   "about.author.barRef": "[REF: 2026.11]",
   "about.author.photoAlt": "Avatar of Cao Thien An Nguyen",
   "about.author.name": "Cao Thien An Nguyen",
@@ -592,9 +568,9 @@
   "about.author.bio": "From Ho Chi Minh City, Vietnam, now in Madison, where the winters are long enough to build a whole data pipeline indoors. I {highlight1} to turn raw data into stories about the economy that anyone can follow, and I only trust a number after {highlight2}.",
   "about.author.bioHighlight1": "blend economics with data science",
   "about.author.bioHighlight2": "checking when it was first published",
-  "about.author.factKicker": "Fun fact // mì xào giòn index (2025)",
+  "about.author.factKicker": "A 2025 crispy noodle habit",
   "about.author.factNumber": "52 plates",
-  "about.author.factText": "One plate a week through all of 2025. Revisions since first print: zero.",
+  "about.author.factText": "One plate of mì xào giòn a week through 2025.",
   "about.author.linkPortfolio": "Portfolio",
   "about.author.linkLinkedin": "LinkedIn",
   "about.author.linkGithub": "GitHub",
@@ -603,7 +579,6 @@
   "about.disclaimer.heading": "Disclaimer",
   "about.ctaStory": "Return to Story",
   "about.ctaWall": "Open Wall of Shame",
-
   "notFound.svgAria": "Empty specimen under a jeweller's loupe",
   "notFound.kicker": "Error 404",
   "notFound.heading": "Case file not found under the lens",
@@ -612,13 +587,11 @@
   "notFound.backToStory": "Back to Story",
   "notFound.wallOfShame": "Wall of Shame",
   "notFound.openCase": "Open a case",
-
   "error.title": "Unable to render view",
   "error.fallbackDesc": "An unexpected client or API error occurred.",
   "loading.title": "Calibrating specimen view",
   "loading.desc": "Loading unit price snapshots, conformal intervals, and macro series.",
   "state.retry": "Retry",
-
   "palette.openButton": "Open a case",
   "palette.openButtonDesktopAria": "Open a case (Ctrl+K)",
   "palette.openButtonTouchAria": "Open a case",
@@ -636,7 +609,6 @@
   "palette.route.macro": "Macro & MLOps Health",
   "palette.route.history": "Collected Price History",
   "palette.route.about": "About, Method and Disclaimer",
-
   "glossary.P10": "10th percentile forecast: expected lower bound (likely promotional floor) over the next 14 days.",
   "glossary.P50": "50th percentile forecast: median expected unit price over the next 14 days.",
   "glossary.P90": "90th percentile forecast: calibrated upper bound. Observed prices above P90 trigger a Price Integrity Anomaly.",
@@ -645,7 +617,6 @@
   "glossary.SCD2": "Slowly Changing Dimension Type 2: stores versioned package sizes with valid_from and valid_to windows in PostgreSQL.",
   "glossary.SFI": "Shrinkflation Index: share of evaluated SKU pairs in a category and month with a weight drop above 1 percent and non-falling shelf price.",
   "glossary.ODbL": "Open Database License: share-alike license used by Open Food Facts and Open Prices. Live ODbL records are not shown in this sample preview.",
-
   "product.sku-nv-001.name": "Northvale Kettle Corn Sea Salt",
   "product.sku-nv-001.desc": "Sweet and salted popped kettle corn in a flexible snack pouch",
   "product.sku-hl-002.name": "Harborlight Whole Oat Beverage",

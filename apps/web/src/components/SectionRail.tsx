@@ -4,6 +4,8 @@ import { type MouseEvent, useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
 import { BottomSheet } from "@/components/BottomSheet";
 import { Icon } from "@/components/Icon";
+import { LanguageSwitch, useI18n } from "@/i18n/context";
+import { stripLocalePrefix } from "@/i18n/routes";
 import { activeSection } from "@/lib/sectionPosition";
 
 type Section = { id: string; label: string };
@@ -36,7 +38,9 @@ const sectionsByPage: Record<string, Section[]> = {
 
 export function SectionRail() {
   const pathname = usePathname();
-  const route = pathname.startsWith("/products/") ? "/products" : pathname.replace(/\/$/, "") || "/";
+  const { t, locale } = useI18n();
+  const normalized = stripLocalePrefix(pathname);
+  const route = normalized.startsWith("/products/") ? "/products" : normalized;
   const [present, setPresent] = useState<Section[]>(sectionsByPage[route] ?? []);
   const [active, setActive] = useState(0);
   const [open, setOpen] = useState(false);
@@ -86,7 +90,23 @@ export function SectionRail() {
   }
 
   if (present.length < 2) return null;
-  const items = present.map(({ id, label }, index) => (
+  const translations: Record<string, string> = {
+    story: t("contents.home.story"), shelf: t("contents.home.shelf"),
+    wall: t("contents.wall.filters"), "top-case": t("contents.wall.next"),
+    "case-overview": locale === "vi" ? "Tổng quan" : "Case overview",
+    "package-timeline": t("contents.case.tape"), forecast: t("contents.case.forecast"),
+    attribution: t("contents.case.scale"), "basket-assay": t("contents.case.assay"),
+    quiz: t("contents.play.spot"), receipt: t("contents.play.receipt"),
+    "real-vs-sample": t("contents.about.realVsSample"), method: t("contents.about.method"),
+    sources: t("contents.about.sources"), roadmap: t("contents.about.roadmap"),
+    author: t("contents.about.author"), disclaimer: t("contents.about.disclaimer"),
+    "macro-overview": locale === "vi" ? "Tổng quan" : "Overview",
+    "macro-chart": t("contents.macro.chart"),
+    "measured-health": locale === "vi" ? "Đánh giá mô hình" : "Measured health",
+  };
+  const items = present.map(({ id, label: english }, index) => {
+    const label = translations[id] ?? english;
+    return (
     <li key={id} data-read={index <= active}>
       <a className="rail-link" aria-label={label} href={`#${id}`} onClick={(event) => jump(event, id)}
         aria-current={index === active ? "location" : undefined}>
@@ -94,23 +114,25 @@ export function SectionRail() {
         <span className="rail-label">{label}</span>
       </a>
     </li>
-  ));
+    );
+  });
 
   return <>
-    <nav className="section-rail" aria-label="On this page"><ol>{items}</ol></nav>
+    <nav className="section-rail" aria-label={t("contents.railLabel")}><ol>{items}</ol></nav>
     <button type="button" className="contents-pill btn-flat" onClick={() => setOpen(true)}
-      aria-haspopup="dialog" aria-expanded={open} aria-label={`Contents, section ${active + 1} of ${present.length}`}>
+      aria-haspopup="dialog" aria-expanded={open} aria-label={`${t("contents.sheetButton")}, ${t("contents.progressLabel", { current: active + 1, total: present.length })}`}>
       <Icon name="ruler" size={16} />
       <span className="num">{active + 1} / {present.length}</span>
     </button>
-    <BottomSheet open={open} onClose={() => setOpen(false)} label="Contents">
+    <BottomSheet open={open} onClose={() => setOpen(false)} label={t("contents.sheetButton")}>
       <div className="sheet-heading">
-        <h2>Contents</h2>
-        <button data-initial-focus type="button" className="btn-flat" onClick={() => setOpen(false)} aria-label="Close contents">
+        <h2>{t("contents.sheetButton")}</h2>
+        <button data-initial-focus type="button" className="btn-flat" onClick={() => setOpen(false)} aria-label={t("contents.sheetClose")}>
           <Icon name="close" size={16} />
         </button>
       </div>
       <ol className="contents-items">{items}</ol>
+      <div className="px-4 pb-4"><LanguageSwitch compact onSwitch={() => setOpen(false)} /></div>
     </BottomSheet>
   </>;
 }

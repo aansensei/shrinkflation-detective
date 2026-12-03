@@ -1,3 +1,6 @@
+"use client";
+
+import { useI18n } from "@/i18n/context";
 import { Icon } from "@/components/Icon";
 
 interface DataStatePanelProps {
@@ -8,6 +11,7 @@ interface DataStatePanelProps {
 }
 
 export function DataStatePanel({ state, title, description, onRetry }: DataStatePanelProps) {
+  const { t } = useI18n();
   if (state === "loading") {
     return (
       <div className="panel p-6" role="status" aria-live="polite">
@@ -45,7 +49,7 @@ export function DataStatePanel({ state, title, description, onRetry }: DataState
         </div>
         {onRetry ? (
           <button type="button" onClick={onRetry} className="btn-flat">
-            Retry
+            {t("state.retry")}
           </button>
         ) : null}
       </div>

@@ -4,10 +4,12 @@ import { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { BottomSheet } from "@/components/BottomSheet";
+import { useI18n } from "@/i18n/context";
 import { Icon } from "@/components/Icon";
 
 export function SampleBanner({ visible }: { visible: boolean }) {
   const pathname = usePathname();
+  const { t, href } = useI18n();
   const [open, setOpen] = useState(false);
   if (!visible || /^\/(?:vi\/)?history\/?$/.test(pathname)) return null;
 
@@ -15,16 +17,16 @@ export function SampleBanner({ visible }: { visible: boolean }) {
     <button className="sample-badge btn-flat" type="button" aria-haspopup="dialog" aria-expanded={open}
       onClick={() => setOpen(true)}>
       <Icon name="info" size={16} />
-      <span>Sample data</span>
+      <span>{t("sampleBanner.collapsedLabel")}</span>
     </button>
-    <BottomSheet open={open} onClose={() => setOpen(false)} label="Sample data">
+    <BottomSheet open={open} onClose={() => setOpen(false)} label={t("sampleBanner.collapsedLabel")}>
       <div className="sheet-heading">
-        <h2>Sample data</h2>
+        <h2>{t("sampleBanner.collapsedLabel")}</h2>
         <button data-initial-focus type="button" className="btn-flat" onClick={() => setOpen(false)}
           aria-label="Close sample notice"><Icon name="close" size={16} /></button>
       </div>
-      <p className="px-4 pb-2 text-sm">Catalog products, brands, retailers and figures are fictional. The opening story illustrates a real observation in Ho Chi Minh City.</p>
-      <Link href="/about#disclaimer" onClick={() => setOpen(false)} className="btn-flat mx-4 mb-4">Sources and disclaimer</Link>
+      <p className="px-4 pb-2 text-sm">{t("sampleBanner.body")}</p>
+      <Link href={href("/about#disclaimer")} onClick={() => setOpen(false)} className="btn-flat mx-4 mb-4">{t("sampleBanner.link")}</Link>
     </BottomSheet>
   </>;
 }

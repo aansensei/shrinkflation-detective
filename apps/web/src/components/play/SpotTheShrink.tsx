@@ -1,7 +1,9 @@
 "use client";
 
+import { useI18n } from "@/i18n/context";
+
 import { useCallback, useEffect, useRef, useState } from "react";
-import Link from "next/link";
+import { LocalizedLink as Link } from "@/i18n/LocalizedLink";
 import { formatUnitPrice } from "@/i18n/format";
 import { Icon } from "@/components/Icon";
 import { JewellersLoupe } from "@/components/lens/JewellersLoupe";
@@ -25,6 +27,7 @@ const ROUND_SPECS: RoundSpec[] = [
 ];
 
 export function SpotTheShrink() {
+  const { t: translate, locale, formatUsd, formatPercent } = useI18n();
   const reducedMotion = useReducedMotion();
   const [roundIdx, setRoundIdx] = useState(0);
   const [pickedSide, setPickedSide] = useState<Side | null>(null);
@@ -143,30 +146,31 @@ export function SpotTheShrink() {
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <span className="text-xs font-semibold uppercase tracking-wider text-[var(--aqua-deep)]">
-            Challenge {roundIdx + 1} of {rounds.length}
+            {translate("spot.challengeLabel", { current: roundIdx + 1, total: rounds.length })}
           </span>
           <h2
             id="spot-heading"
             className="font-serif mt-1 text-2xl font-medium leading-[30px] text-[var(--ink)]"
           >
-            Spot the shrink before the loupe checks
+            {translate("spot.heading")}
           </h2>
           <p className="mt-1.5 text-sm text-[var(--muted)]">
-            Two shelves, same sticker price. Pick which package carries less inside, or press{" "}
+            <span className="touch-only">{translate("spot.leadTouch")}</span>
+            <span className="keyboard-only">{locale === "vi" ? "Hai gói cùng giá. Chọn gói ít hàng hơn hoặc nhấn" : "Two shelves, same sticker price. Pick which package carries less inside, or press"}{" "}
             <kbd className="num rounded-[2px] border border-[var(--hairline)] bg-[var(--surface-2)] px-1.5 py-0.5 text-xs text-[var(--aqua-deep)]">
               1
             </kbd>{" "}
-            or{" "}
+            {locale === "vi" ? "hoặc" : "or"}{" "}
             <kbd className="num rounded-[2px] border border-[var(--hairline)] bg-[var(--surface-2)] px-1.5 py-0.5 text-xs text-[var(--aqua-deep)]">
               2
             </kbd>
-            .
+            .</span>
           </p>
         </div>
 
         <div className="panel-tint flex items-center gap-3 px-4 py-2">
           <span className="text-xs font-medium uppercase tracking-wider text-[var(--muted)]">
-            Score
+            {translate("spot.scoreLabel")}
           </span>
           <span className="num text-lg font-semibold text-[var(--ink)]">
             {score} / {rounds.length}
@@ -195,10 +199,10 @@ export function SpotTheShrink() {
               >
                 <div className="flex items-center justify-between gap-2 text-xs">
                   <span className="num font-semibold uppercase tracking-wider text-[var(--aqua-deep)]">
-                    {side === "left" ? "Left (1)" : "Right (2)"}
+                    {translate(side === "left" ? "spot.leftLabel" : "spot.rightLabel")}
                   </span>
                   <span className="num font-medium text-[var(--ink)]">
-                    ${item.shelf_price.toFixed(2)}
+                    {formatUsd(item.shelf_price)}
                   </span>
                 </div>
 
@@ -225,16 +229,16 @@ export function SpotTheShrink() {
                         {item.old_size} to {item.new_size}
                       </span>
                       <span className="num font-semibold text-[var(--alert)]">
-                        +{item.unit_price_inflation_pct.toFixed(2)}% unit
+                        {translate("spot.unitInflation", { inflation: formatPercent(item.unit_price_inflation_pct, { decimals: 2, signed: true }) })}
                       </span>
                     </div>
                   ) : (
                     <span className="text-[var(--muted)]">
                       {pickedSide === null
                         ? idx === 0
-                          ? "Check weight and fill"
-                          : "Compare proportions"
-                        : "Original full size"}
+                          ? translate("spot.clueLeft")
+                          : translate("spot.clueRight")
+                        : translate("spot.originalFullSize")}
                     </span>
                   )}
                 </div>
@@ -263,7 +267,7 @@ export function SpotTheShrink() {
             pickedSide === "left" ? "border-[var(--aqua-deep)] bg-[var(--surface-2)]" : ""
           } disabled:cursor-default disabled:opacity-75`}
         >
-          <span>Left shrank</span>
+          <span>{translate("spot.leftShrank")}</span>
           <kbd className="num rounded-[2px] border border-[var(--hairline)] px-1.5 py-0.5 text-[11px] text-[var(--muted)]">
             1
           </kbd>
@@ -276,7 +280,7 @@ export function SpotTheShrink() {
             pickedSide === "right" ? "border-[var(--aqua-deep)] bg-[var(--surface-2)]" : ""
           } disabled:cursor-default disabled:opacity-75`}
         >
-          <span>Right shrank</span>
+          <span>{translate("spot.rightShrank")}</span>
           <kbd className="num rounded-[2px] border border-[var(--hairline)] px-1.5 py-0.5 text-[11px] text-[var(--muted)]">
             2
           </kbd>
@@ -290,35 +294,29 @@ export function SpotTheShrink() {
         >
           <div className="min-w-0">
             <p className="text-sm font-semibold text-[var(--ink)]">
-              {userCorrect ? "Spotted it." : "Missed that one."} The {shrunkSide} package dropped
-              from <span className="num">{item.old_size}</span> to{" "}
-              <span className="num">{item.new_size}</span> (
-              <span className="num text-[var(--alert)]">
-                {item.weight_delta_pct.toFixed(1)}%
-              </span>
-              ).
+              {translate("spot.resultSummary", {
+                verdict: translate(userCorrect ? "spot.resultCorrect" : "spot.resultWrong"),
+                side: translate(shrunkSide === "left" ? "spot.sideLeft" : "spot.sideRight"),
+                oldSize: item.old_size, newSize: item.new_size,
+                weightDelta: formatPercent(item.weight_delta_pct),
+              })}
             </p>
             <p className="mt-1 text-xs text-[var(--muted)]">
-              At the same <span className="num">${item.shelf_price.toFixed(2)}</span> shelf tag,
-              unit price jumped to{" "}
-              <span className="num font-medium text-[var(--ink)]">
-                {formatUnitPrice(item.unit_price_display, item.unit_label, "en")}
-              </span>{" "}
-              (
-              <span className="num font-semibold text-[var(--alert)]">
-                +{item.unit_price_inflation_pct.toFixed(2)}%
-              </span>
-              ).
-              {isFinished ? ` Final score: ${score} of ${rounds.length}.` : ""}
+              {translate("spot.resultDetail", {
+                shelfPrice: formatUsd(item.shelf_price),
+                unitPrice: formatUnitPrice(item.unit_price_display, item.unit_label, locale),
+                inflation: formatPercent(item.unit_price_inflation_pct, { decimals: 2, signed: true }),
+              })}
+              {isFinished ? ` ${translate("spot.finalScoreSuffix", { score, total: rounds.length })}` : ""}
             </p>
           </div>
 
           <div className="flex flex-wrap items-center gap-2 shrink-0">
             <Link href={`/products/${item.id}`} className="btn-flat">
-              <span>Inspect case</span>
+              <span>{translate("spot.inspectCase")}</span>
             </Link>
             <button type="button" onClick={handleNext} className="btn-flat btn-accent">
-              <span>{isFinished ? "Play again" : "Next round"}</span>
+              <span>{translate(isFinished ? "spot.playAgain" : "spot.nextRound")}</span>
               <Icon name={isFinished ? "reset" : "arrowRight"} size={16} />
             </button>
           </div>
@@ -327,10 +325,10 @@ export function SpotTheShrink() {
 
       <div className="mt-8 flex flex-wrap items-center justify-between gap-4 border-t border-[var(--hairline)] pt-6">
         <p className="text-sm text-[var(--muted)]">
-          See how small missing slices add up across 52 weeks of grocery runs.
+          {translate("spot.nextPrompt")}
         </p>
         <a href="#receipt" className="btn-flat btn-accent">
-          <span>Print your receipt below</span>
+          <span>{translate("spot.nextCta")}</span>
           <Icon name="arrowDown" size={16} />
         </a>
       </div>

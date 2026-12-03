@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { EChartsOption } from "echarts";
 import type { EChartsType } from "echarts/core";
+import { useI18n } from "@/i18n/context";
 import { Icon } from "@/components/Icon";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
 import { type ThemeMode, useTheme } from "@/lib/theme";
@@ -139,6 +140,7 @@ export function EChartBox({
   tableRows,
 }: EChartBoxProps) {
   const [showTable, setShowTable] = useState(false);
+  const { t, locale } = useI18n();
   const [theme] = useTheme();
   const reducedMotion = useReducedMotion();
   const containerRef = useRef<HTMLDivElement | null>(null);
@@ -213,7 +215,7 @@ export function EChartBox({
           <h2 className="text-sm font-medium leading-snug text-[var(--ink)] sm:text-base">
             {title}
           </h2>
-          <p className="mt-1 text-xs text-[var(--muted)]">Source: {source}</p>
+          <p className="mt-1 text-xs text-[var(--muted)]">{t("chart.sourcePrefix", { source })}</p>
         </div>
         <button
           type="button"
@@ -222,7 +224,7 @@ export function EChartBox({
           aria-pressed={showTable}
         >
           <Icon name={showTable ? "lineChart" : "table"} size={16} />
-          <span>{showTable ? "Chart" : "Table"}</span>
+          <span>{t(showTable ? "chart.showChart" : "chart.showTable")}</span>
         </button>
       </div>
 
@@ -273,7 +275,7 @@ export function EChartBox({
           role="img"
           aria-label={title}
         >
-          {failed ? <p role="status">The chart is unavailable. Switch to Table to see the values.</p> : null}
+          {failed ? <p role="status">{locale === "vi" ? "Không tải được biểu đồ. Hãy chọn Bảng để xem số liệu." : "The chart is unavailable. Switch to Table to see the values."}</p> : null}
         </div>
       )}
     </section>

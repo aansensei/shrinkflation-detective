@@ -1,8 +1,9 @@
 "use client";
 
+import { useI18n } from "@/i18n/context";
+
 import { useMemo, useState } from "react";
 import { GlossaryTerm } from "@/components/GlossaryTerm";
-import { formatUnitPrice } from "@/i18n/format";
 import { Icon } from "@/components/Icon";
 import { useTween } from "@/hooks/useTween";
 import type { ShapBreakdown } from "@/lib/types";
@@ -36,39 +37,40 @@ function formatSignedPrice(value: number): string {
  * macro_cost_push + package_shrinkage + retailer_repricing === predicted_unit_price - base_value.
  */
 export function AttributionScale({ productId, unitLabel, shap }: AttributionScaleProps) {
+  const { t: translate, tRich, formatUnitPrice: unitPrice, formatSignedUsd } = useI18n();
   const [selectedDriver, setSelectedDriver] = useState<DriverKey | null>(null);
 
   const drivers: DriverRow[] = useMemo(
     () => [
       {
         key: "package_shrinkage",
-        label: "Package Shrinkage (SCD2)",
-        shortLabel: "Shrinkage",
-        mechanism: "Smaller net package weight under a sticky shelf sticker",
+        label: translate("scale.driver.shrinkage.label"),
+        shortLabel: translate("scale.driver.shrinkage.short"),
+        mechanism: translate("scale.driver.shrinkage.mechanism"),
         value: shap.package_shrinkage,
         fill: "var(--alert-fill)",
         textClass: "text-[var(--alert)]",
       },
       {
         key: "macro_cost_push",
-        label: "Macro Cost Push (CPI / PPI)",
-        shortLabel: "Macro",
-        mechanism: "Food input cost and finished-goods producer inflation pass-through",
+        label: translate("scale.driver.macro.label"),
+        shortLabel: translate("scale.driver.macro.short"),
+        mechanism: translate("scale.driver.macro.mechanism"),
         value: shap.macro_cost_push,
         fill: "var(--aqua-deep)",
         textClass: "text-[var(--aqua-deep)]",
       },
       {
         key: "retailer_repricing",
-        label: "Retailer Repricing and Seasonality",
-        shortLabel: "Repricing",
-        mechanism: "Store margin cadence, promotional timing, and residual pricing",
+        label: translate("scale.driver.repricing.label"),
+        shortLabel: translate("scale.driver.repricing.short"),
+        mechanism: translate("scale.driver.repricing.mechanism"),
         value: shap.retailer_repricing,
         fill: "var(--sea)",
         textClass: "text-[var(--ink)]",
       },
     ],
-    [shap],
+    [shap, translate],
   );
 
   const driverSum = Number(
@@ -101,20 +103,21 @@ export function AttributionScale({ productId, unitLabel, shap }: AttributionScal
         <div className="min-w-0 basis-full sm:flex-1">
           <div className="flex flex-wrap items-center gap-2 text-xs font-medium uppercase tracking-wider text-[var(--aqua-deep)]">
             <Icon name="scale" size={16} />
-            <span>Exact Attribution Assay</span>
+            <span>{translate("scale.kicker")}</span>
           </div>
           <h2
             id="attribution-scale-heading"
             className="font-serif mt-1.5 text-lg font-medium leading-snug text-[var(--ink)] sm:text-xl"
           >
-            Package shrinkage outweighs macro costs on the unit-price balance scale
+            {translate("scale.heading")}
           </h2>
           <p className="mt-1 text-xs leading-relaxed text-[var(--muted)]">
-            This example shows how <GlossaryTerm term="TreeSHAP" /> could explain the move from the{" "}
-            <span className="num text-[var(--ink)]">${shap.base_value.toFixed(4)}</span> baseline to{" "}
-            <span className="num text-[var(--ink)]">{formatUnitPrice(shap.predicted_unit_price, unitLabel, "en")}</span>{" "}
-            using three signed weights that sum exactly to{" "}
-            <span className="num text-[var(--ink)]">{formatSignedPrice(netDelta)}</span>.
+            {tRich("scale.lead", {
+              treeShap: <GlossaryTerm term="TreeSHAP" />,
+              baseValue: unitPrice(shap.base_value, unitLabel),
+              predictedPrice: unitPrice(shap.predicted_unit_price, unitLabel),
+              netDelta: formatSignedUsd(netDelta),
+            })}
           </p>
         </div>
 
@@ -248,7 +251,7 @@ export function AttributionScale({ productId, unitLabel, shap }: AttributionScal
                     fontWeight="600"
                     fill="var(--ink)"
                   >
-                    BASE
+                    {translate("scale.svgBase")}
                   </text>
                   <path
                     d={`M ${leftHookX - 38} ${fulcrumY + 78} Q ${leftHookX} ${fulcrumY + 89} ${leftHookX + 38} ${fulcrumY + 78} Z`}
@@ -367,12 +370,12 @@ export function AttributionScale({ productId, unitLabel, shap }: AttributionScal
                     onClick={() => setSelectedDriver(null)}
                     className="min-h-[32px] px-1 text-xs font-medium text-[var(--aqua-deep)] underline underline-offset-4"
                   >
-                    Show all
+                    {translate("scale.showAll")}
                   </button>
                 </div>
               ) : (
                 <p className="text-[var(--muted)]">
-                  Click any weight on the pan or row in the breakdown to inspect its individual driver.
+                  {translate("scale.hint")}
                 </p>
               )}
             </div>
@@ -386,26 +389,26 @@ export function AttributionScale({ productId, unitLabel, shap }: AttributionScal
               <thead>
                 <tr className="border-b border-[var(--hairline)] bg-[var(--surface-2)] text-[var(--muted)]">
                   <th scope="col" className="px-3 py-2.5 text-xs font-medium">
-                    Component
+                    {translate("scale.col.component")}
                   </th>
                   <th scope="col" className="whitespace-nowrap px-3 py-2.5 text-right text-xs font-medium">
-                    Amount ({unitLabel})
+                    {translate("scale.col.amount", { unit: unitLabel })}
                   </th>
                   <th scope="col" className="whitespace-nowrap px-3 py-2.5 text-right text-xs font-medium">
-                    Share of Delta
+                    {translate("scale.col.share")}
                   </th>
                 </tr>
               </thead>
               <tbody>
                 <tr className="border-b border-[var(--hairline)] bg-[var(--surface)]">
                   <td className="px-3 py-2.5 font-medium text-[var(--ink)]">
-                    Baseline Reference (<code className="num text-xs">base_value</code>)
+                    {tRich("scale.row.base", { code: <code className="num text-xs">base_value</code> })}
                   </td>
                   <td className="num whitespace-nowrap px-3 py-2.5 text-right text-[var(--ink)]">
                     ${shap.base_value.toFixed(4)}
                   </td>
                   <td className="num whitespace-nowrap px-3 py-2.5 text-right text-[var(--muted)]">
-                    Anchor
+                    {translate("scale.row.anchor")}
                   </td>
                 </tr>
 
@@ -454,7 +457,7 @@ export function AttributionScale({ productId, unitLabel, shap }: AttributionScal
 
                 <tr className="border-b border-[var(--hairline)] bg-[var(--surface-2)]">
                   <td className="px-3 py-2.5 font-medium text-[var(--ink)]">
-                    Sum of 3 Drivers (<code className="num text-xs">predicted - base</code>)
+                    {tRich("scale.row.sum", { code: <code className="num text-xs">predicted - base</code> })}
                   </td>
                   <td className="num whitespace-nowrap px-3 py-2.5 text-right font-semibold text-[var(--aqua-deep)]">
                     {formatSignedPrice(driverSum)}
@@ -466,13 +469,13 @@ export function AttributionScale({ productId, unitLabel, shap }: AttributionScal
 
                 <tr className="bg-[var(--surface)]">
                   <td className="px-3 py-3 font-semibold text-[var(--ink)]">
-                    Predicted Unit Price
+                    {translate("scale.row.predicted")}
                   </td>
                   <td className="num whitespace-nowrap px-3 py-3 text-right text-base font-semibold text-[var(--ink)]">
                     ${shap.predicted_unit_price.toFixed(4)}
                   </td>
                   <td className="num whitespace-nowrap px-3 py-3 text-right text-xs text-[var(--muted)]">
-                    Exact balance
+                    {translate("scale.row.exactBalance")}
                   </td>
                 </tr>
               </tbody>

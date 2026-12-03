@@ -1,6 +1,8 @@
 "use client";
 
-import Link from "next/link";
+import { useI18n } from "@/i18n/context";
+
+import { LocalizedLink as Link } from "@/i18n/LocalizedLink";
 import type { ReactNode } from "react";
 import type { EChartsOption } from "echarts";
 import { AttributionScale } from "@/components/case/AttributionScale";
@@ -20,6 +22,7 @@ interface ProductInspectorViewProps {
 }
 
 export function ProductInspectorView({ data, validated }: ProductInspectorViewProps) {
+  const { t: translate, tRich, locale, formatUsd, formatPercent, translateCategory } = useI18n();
   const { product, history, forecast_14d, shap } = data;
 
   const skuIndex = DEFAULT_CASE_ORDER.findIndex((item) => item.id === product.id);
@@ -35,7 +38,7 @@ export function ProductInspectorView({ data, validated }: ProductInspectorViewPr
   const timestamps = allDates.map((date) => Date.parse(date));
   const pointAtDate = (values: Array<number | null>) =>
     timestamps.map((timestamp, index): [number, number | null] => [timestamp, values[index] ?? null]);
-  const price = (value: number) => formatUnitPrice(value, product.unit_label, "en");
+  const price = (value: number) => formatUnitPrice(value, product.unit_label, locale);
   const historySeries: Array<number | null> = [
     ...history.map((h) => h.unit_price),
     ...forecast_14d.map(() => null),
@@ -78,14 +81,14 @@ export function ProductInspectorView({ data, validated }: ProductInspectorViewPr
         const lines = [date];
         if (idx < history.length) {
           const h = history[idx];
-          lines.push(`Observed: $${price(h.unit_price)}`);
+          lines.push(`Observed: ${price(h.unit_price)}`);
           lines.push(`Pack size: ${h.size_label}`);
         } else {
           const f = forecast_14d[idx - history.length];
           if (f) {
-            lines.push(`P90 Upper: $${price(f.p90)}`);
-            lines.push(`P50 Median: $${price(f.p50)}`);
-            lines.push(`P10 Floor: $${price(f.p10)}`);
+            lines.push(`P90 Upper: ${price(f.p90)}`);
+            lines.push(`P50 Median: ${price(f.p50)}`);
+            lines.push(`P10 Floor: ${price(f.p10)}`);
           }
         }
         return lines.join("\n");
@@ -159,12 +162,12 @@ export function ProductInspectorView({ data, validated }: ProductInspectorViewPr
       {/* Breadcrumbs + SKU Stepper */}
       <header id="case-overview" className="space-y-4 border-b border-[var(--hairline)] pb-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-1.5 text-xs">
+          <nav aria-label={translate("nav.breadcrumbAria")} className="flex flex-wrap items-center gap-1.5 text-xs">
             <Link
               href="/"
               className="inline-flex min-h-[44px] items-center px-1 text-[var(--muted)] underline-offset-4 hover:text-[var(--aqua-deep)] hover:underline"
             >
-              Story
+              {translate("nav.story")}
             </Link>
             <span aria-hidden="true" className="text-[var(--muted)]">
               /
@@ -173,7 +176,7 @@ export function ProductInspectorView({ data, validated }: ProductInspectorViewPr
               href="/wall"
               className="inline-flex min-h-[44px] items-center px-1 text-[var(--muted)] underline-offset-4 hover:text-[var(--aqua-deep)] hover:underline"
             >
-              Wall
+              {translate("nav.wall")}
             </Link>
             <span aria-hidden="true" className="text-[var(--muted)]">
               /
@@ -189,15 +192,15 @@ export function ProductInspectorView({ data, validated }: ProductInspectorViewPr
                 href={`/products/${prevProduct.id}`}
                 transitionTypes={["case-previous"]}
                 className="btn-flat"
-                aria-label={`Previous case file: ${prevProduct.name}`}
+                aria-label={translate("case.prevSkuAria", { name: prevProduct.name })}
               >
                 <Icon name="chevronLeft" size={16} />
-                <span>Previous SKU</span>
+                <span>{translate("case.prevSku")}</span>
               </Link>
             ) : null}
             {skuIndex >= 0 ? (
               <span className="num px-1.5 text-xs text-[var(--muted)]">
-                Case {skuIndex + 1} of {totalSkus}
+                {translate("case.counter", { current: skuIndex + 1, total: totalSkus })}
               </span>
             ) : null}
             {nextProduct ? (
@@ -205,9 +208,9 @@ export function ProductInspectorView({ data, validated }: ProductInspectorViewPr
                 href={`/products/${nextProduct.id}`}
                 transitionTypes={["case-next"]}
                 className="btn-flat"
-                aria-label={`Next case file: ${nextProduct.name}`}
+                aria-label={translate("case.nextSkuAria", { name: nextProduct.name })}
               >
-                <span>Next SKU</span>
+                <span>{translate("case.nextSku")}</span>
                 <Icon name="chevronRight" size={16} />
               </Link>
             ) : null}
@@ -218,33 +221,26 @@ export function ProductInspectorView({ data, validated }: ProductInspectorViewPr
           <div className="max-w-3xl">
             <div className="flex flex-wrap items-center gap-2">
               <span className="num inline-flex items-center rounded-[2px] border border-[var(--hairline-strong)] bg-[var(--surface-2)] px-2 py-0.5 text-xs font-medium text-[var(--aqua-deep)]">
-                Fictional Sample Case: {product.id}
+                {translate("case.sampleBadge", { id: product.id })}
               </span>
               <span className="text-xs text-[var(--muted)]">
-                {product.brand} at {product.retailer} ({product.category})
+                {translate("case.brandRetailer", { brand: product.brand, retailer: product.retailer, category: translateCategory(product.category) })}
               </span>
             </div>
 
             <h1 className="font-serif mt-2.5 text-[24px] font-semibold leading-[30px] tracking-[-0.02em] text-[var(--ink)] sm:text-[30px] sm:leading-[36px]">
-              How much did {product.name} shrink, and should you wait to buy?
+              {translate("case.heading", { name: product.name })}
             </h1>
 
             <p className="mt-2 max-w-[68ch] text-sm leading-relaxed text-[var(--muted)]">
-              Net package size dropped from{" "}
-              <span className="num text-[var(--ink)]">{product.old_size}</span> to{" "}
-              <span className="num font-semibold text-[var(--alert)]">{product.new_size}</span> (
-              <span className="num text-[var(--alert)]">{product.weight_delta_pct.toFixed(1)}%</span>
-              ) while the shelf sticker stayed at{" "}
-              <span className="num text-[var(--ink)]">${product.shelf_price.toFixed(2)}</span>,
-              lifting true unit price by{" "}
-              <span className="num font-semibold text-[var(--alert)]">
-                +{product.unit_price_inflation_pct.toFixed(2)}%
-              </span>{" "}
-              to{" "}
-              <span className="num text-[var(--ink)]">
-                {price(product.unit_price_display)}
-              </span>
-              .
+              {tRich("case.lead", {
+                oldSize: <span className="num">{product.old_size}</span>,
+                newSize: <span className="num text-[var(--alert)]">{product.new_size}</span>,
+                weightDelta: formatPercent(product.weight_delta_pct),
+                shelfPrice: formatUsd(product.shelf_price),
+                inflation: formatPercent(product.unit_price_inflation_pct, { decimals: 2, signed: true }),
+                unitPrice: price(product.unit_price_display),
+              })}
             </p>
           </div>
 
@@ -258,7 +254,7 @@ export function ProductInspectorView({ data, validated }: ProductInspectorViewPr
               }`}
             >
               <Icon name={isWait ? "clock" : "check"} size={14} />
-              <span>{data.verdict}</span>
+              <span>{translate(isWait ? "case.verdict.WAIT" : "case.verdict.BUY")}</span>
             </span>
           </div>
         </div>
@@ -272,20 +268,21 @@ export function ProductInspectorView({ data, validated }: ProductInspectorViewPr
         {validated}
         <div className="flex flex-wrap items-center justify-between gap-2 px-0.5 text-xs text-[var(--muted)]">
           <span>
-            14-Day <GlossaryTerm term="CQR" /> Forecast Tide:{" "}
-            <GlossaryTerm term="P10" />, <GlossaryTerm term="P50" />, and{" "}
-            <GlossaryTerm term="P90" /> bounds
+            {tRich("case.forecast.caption", {
+              cqr: <GlossaryTerm term="CQR" />, p10: <GlossaryTerm term="P10" />,
+              p50: <GlossaryTerm term="P50" />, p90: <GlossaryTerm term="P90" />,
+            })}
           </span>
-          <span className="num">Observed history + 14-day quantile band</span>
+          <span className="num">{translate("case.forecast.captionRight")}</span>
         </div>
         <EChartBox
-          title="Sample unit prices and an illustrative 14-day forecast"
-          source="Illustrative figures showing how a conformal LightGBM forecast is read"
+          title={locale === "vi" ? "Giá mẫu và dự báo minh họa trong 14 ngày" : "Sample unit prices and an illustrative 14-day forecast"}
+          source={translate("case.forecast.source")}
           option={buildForecastOption}
           height={300}
           tableColumns={[
-            { key: "date", label: "Date" },
-            { key: "observed", label: "Observed", numeric: true },
+            { key: "date", label: translate("case.forecast.colDate") },
+            { key: "observed", label: translate("case.forecast.colObserved"), numeric: true },
             { key: "p10", label: "P10", numeric: true },
             { key: "p50", label: "P50", numeric: true },
             { key: "p90", label: "P90", numeric: true },
@@ -328,17 +325,17 @@ export function ProductInspectorView({ data, validated }: ProductInspectorViewPr
       >
         <div>
           <p className="text-xs font-medium uppercase tracking-wider text-[var(--aqua-deep)]">
-            Next Step
+            {translate("case.next.kicker")}
           </p>
           <p className="font-serif mt-1 text-lg font-medium text-[var(--ink)]">
-            Test your eye on two near-identical grocery packages
+            {translate("case.next.heading")}
           </p>
           <p className="mt-0.5 text-xs text-[var(--muted)]">
-            Pick the pack that quietly shrank, then sweep the jeweller&apos;s loupe over it to reveal the lost portion.
+            {translate("case.next.desc")}
           </p>
         </div>
         <Link href="/play" className="btn-flat btn-accent shrink-0 px-4">
-          <span>Try Spot the Shrink</span>
+          <span>{translate("wall.next.tryPlay")}</span>
           <Icon name="arrowRight" size={16} />
         </Link>
       </section>

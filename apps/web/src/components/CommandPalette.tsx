@@ -4,6 +4,7 @@ import { useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { Command } from "cmdk";
 import { BottomSheet } from "@/components/BottomSheet";
+import { useI18n } from "@/i18n/context";
 import { Icon } from "@/components/Icon";
 import { FICTIONAL_PRODUCTS } from "@/mocks/sampleData";
 
@@ -27,6 +28,7 @@ const ROUTE_ITEMS = [
 
 export function CommandPalette({ open, onOpenChange }: CommandPaletteProps) {
   const router = useRouter();
+  const { t, href: localizedHref, locale } = useI18n();
 
   useEffect(() => {
     function onKeyDown(event: KeyboardEvent) {
@@ -52,23 +54,23 @@ export function CommandPalette({ open, onOpenChange }: CommandPaletteProps) {
 
   function navigate(href: string) {
     onOpenChange(false);
-    router.push(href);
+    router.push(localizedHref(href));
   }
 
   return (
-    <BottomSheet open={open} onClose={() => onOpenChange(false)} label="Open a case">
-        <Command label="Open a case">
+    <BottomSheet open={open} onClose={() => onOpenChange(false)} label={t("palette.dialogAria")}>
+        <Command label={t("palette.dialogAria")}>
           <div className="flex items-center gap-2 border-b border-[var(--hairline)] px-3 py-2">
             <Icon name="search" size={16} className="shrink-0 text-[var(--aqua-deep)]" />
             <Command.Input
               data-initial-focus
-              placeholder="Search cases or pages"
+              placeholder={t("palette.placeholder")}
               className="min-h-[40px] min-w-0 w-full bg-transparent text-base text-[var(--ink)] placeholder:text-[var(--muted)] focus:outline-none"
             />
             <button
               type="button"
               onClick={() => onOpenChange(false)}
-              aria-label="Close Open a case dialog"
+              aria-label={t("palette.closeAria")}
               className="btn-flat min-h-[44px] min-w-[44px] px-2"
             >
               <Icon name="close" size={16} />
@@ -76,10 +78,10 @@ export function CommandPalette({ open, onOpenChange }: CommandPaletteProps) {
           </div>
           <Command.List className="max-h-80 overflow-y-auto p-2 text-sm">
             <Command.Empty className="px-3 py-6 text-center text-xs text-[var(--muted)]">
-              No matching case file or screen found.
+              {t("palette.empty")}
             </Command.Empty>
             <Command.Group
-              heading="Screens"
+              heading={t("palette.groupScreens")}
               className="px-2 py-1 text-[11px] font-medium text-[var(--muted)]"
             >
               {ROUTE_ITEMS.map((item) => (
@@ -89,12 +91,12 @@ export function CommandPalette({ open, onOpenChange }: CommandPaletteProps) {
                   onSelect={() => navigate(item.href)}
                   className="flex min-h-[44px] cursor-pointer items-center justify-between gap-2 rounded-[2px] px-2.5 py-2 text-sm text-[var(--ink)] aria-selected:bg-[var(--surface-2)] aria-selected:text-[var(--aqua-deep)]"
                 >
-                  <span>{item.label}</span>
+                  <span>{locale === "vi" ? ({ "/": t("palette.route.story"), "/#shelf": t("palette.route.shelf"), "/wall": t("palette.route.wall"), "/play": t("palette.route.play"), "/macro-health": t("palette.route.macro"), "/history": t("palette.route.history"), "/about": t("palette.route.about"), "/about#author": t("about.author.heading") } as Record<string, string>)[item.href] : item.label}</span>
                 </Command.Item>
               ))}
             </Command.Group>
             <Command.Group
-              heading="Case Files (Sample Catalog)"
+              heading={t("palette.groupCases")}
               className="mt-2 px-2 py-1 text-[11px] font-medium text-[var(--muted)]"
             >
               {FICTIONAL_PRODUCTS.map((item) => (

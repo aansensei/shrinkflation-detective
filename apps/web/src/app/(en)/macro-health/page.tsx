@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
+import { buildLocaleAlternates } from "@/i18n/routes";
 import { MacroHealthView } from "@/components/MacroHealthView";
 import { getMacroHealth, getMeasuredModelHealth } from "@/lib/apiClient";
 
 export const metadata: Metadata = {
+  alternates: buildLocaleAlternates("/macro-health", "en"),
   title: "Macro Health and Calibration",
   description:
     "Compares unit-adjusted shelf inflation against Food at Home CPI and Finished Goods PPI alongside Conformalized Quantile Regression coverage and drift checks.",

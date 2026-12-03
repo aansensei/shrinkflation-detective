@@ -372,3 +372,17 @@ html.theme-switching *::after {
 @media (prefers-reduced-motion: reduce) {
   ::view-transition-group(*), ::view-transition-new(*), ::view-transition-old(*) { animation: none !important; }
 }
+
+@media (min-width: 1024px) and (max-width: 1279px) {
+  .head-navigation a { padding-inline: .25rem; font-size: .72rem; }
+  .site-head-row { gap: .2rem; }
+}
+@media (max-width: 374px) {
+  .site-head-row { padding-inline: .4rem; }
+}
+
+.touch-only { display: none; }
+@media (hover: none), (pointer: coarse) {
+  .touch-only { display: inline; }
+  .keyboard-only { display: none; }
+}

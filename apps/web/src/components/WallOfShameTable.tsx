@@ -1,7 +1,9 @@
 "use client";
 
+import { useI18n } from "@/i18n/context";
+
 import { useCallback, useEffect, useMemo, useState } from "react";
-import Link from "next/link";
+import { LocalizedLink as Link } from "@/i18n/LocalizedLink";
 import { useRouter } from "next/navigation";
 import {
   createColumnHelper,
@@ -25,12 +27,12 @@ interface WallOfShameTableProps {
 }
 
 const SORTABLE_OPTIONS = [
-  { id: "unit_price_inflation_pct", label: "True Unit Inflation" },
-  { id: "weight_delta_pct", label: "Lost Portion" },
-  { id: "old_size", label: "Old to New Size" },
-  { id: "shelf_price", label: "Shelf Price" },
-  { id: "name", label: "Product" },
-  { id: "p90_anomaly", label: "P90 Anomaly" },
+  { id: "unit_price_inflation_pct", label: "True Unit Inflation", key: "wall.col.trueUnitInflation" },
+  { id: "weight_delta_pct", label: "Lost Portion", key: "wall.col.lostPortion" },
+  { id: "old_size", label: "Old to New Size", key: "wall.col.oldToNew" },
+  { id: "shelf_price", label: "Shelf Price", key: "tape.col.shelfPrice" },
+  { id: "name", label: "Product", key: "wall.col.product" },
+  { id: "p90_anomaly", label: "P90 Anomaly", key: "wall.col.p90Anomaly" },
 ] as const;
 
 type SortColumnId = (typeof SORTABLE_OPTIONS)[number]["id"];
@@ -46,6 +48,7 @@ function isSortColumnId(value: string | null): value is SortColumnId {
 const columnHelper = createColumnHelper<WallOfShameItem>();
 
 export function WallOfShameTable({ initialData }: WallOfShameTableProps) {
+  const { t: translate, tRich, locale, translateCategory, href: localize } = useI18n();
   const router = useRouter();
   const [search, setSearch] = useState("");
   const [filtersOpen, setFiltersOpen] = useState(false);
@@ -224,7 +227,7 @@ export function WallOfShameTable({ initialData }: WallOfShameTableProps) {
             <div className="num whitespace-nowrap text-right">
               <div className="font-medium text-[var(--ink)]">${row.shelf_price.toFixed(2)}</div>
               <div className="text-xs text-[var(--muted)]">
-                {formatUnitPrice(row.unit_price_display, row.unit_label, "en")}
+                {formatUnitPrice(row.unit_price_display, row.unit_label, locale)}
               </div>
             </div>
           );
@@ -244,18 +247,18 @@ export function WallOfShameTable({ initialData }: WallOfShameTableProps) {
           info.getValue() ? (
             <span className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-[2px] border border-[var(--alert)]/40 bg-[var(--surface-2)] px-2 py-1 text-xs font-medium text-[var(--alert)]">
               <Icon name="shieldAlert" size={14} />
-              <span>P90 Breach</span>
+              <span>{translate("wall.badge.p90Breach")}</span>
             </span>
           ) : (
             <span className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-[2px] border border-[var(--hairline-strong)] bg-[var(--surface)] px-2 py-1 text-xs text-[var(--muted)]">
               <Icon name="check" size={14} />
-              <span>Within Band</span>
+              <span>{translate("wall.badge.withinBand")}</span>
             </span>
           ),
       }),
       columnHelper.display({
         id: "case_link",
-        header: () => <span className="sr-only">Case file</span>,
+        header: () => <span className="sr-only">{translate("shelf.caseFileLink")}</span>,
         cell: (info) => {
           const row = info.row.original;
           return (
@@ -265,7 +268,7 @@ export function WallOfShameTable({ initialData }: WallOfShameTableProps) {
                 aria-label={`Inspect ${row.name} case file`}
                 className="btn-flat whitespace-nowrap px-3 text-xs"
               >
-                <span>Case</span>
+                <span>{translate("wall.action.case")}</span>
                 <Icon name="arrowRight" size={14} />
               </Link>
             </div>
@@ -273,7 +276,7 @@ export function WallOfShameTable({ initialData }: WallOfShameTableProps) {
         },
       }),
     ],
-    [],
+    [translate, locale],
   );
 
   const table = useReactTable({
@@ -289,9 +292,7 @@ export function WallOfShameTable({ initialData }: WallOfShameTableProps) {
     <div className="space-y-4">
       <div className="hidden flex-wrap items-center justify-between gap-3 sm:flex">
         <p className="max-w-[68ch] text-sm leading-6 text-[var(--muted)]">
-          Package size transitions tracked via <GlossaryTerm term="SCD2" /> and tested against
-          calibrated <GlossaryTerm term="P90" /> upper bounds. Open any row to scrub its timeline
-          and inspect <GlossaryTerm term="TreeSHAP" /> cost drivers.
+          {tRich("wall.intro", {scd2: <GlossaryTerm term="SCD2" />, p90: <GlossaryTerm term="P90" />, treeShap: <GlossaryTerm term="TreeSHAP" />})}
         </p>
         <FreshnessChip freshness={initialData.freshness} />
       </div>
@@ -299,8 +300,8 @@ export function WallOfShameTable({ initialData }: WallOfShameTableProps) {
       {initialData.freshness.status === "stale" ? (
         <DataStatePanel
           state="stale"
-          title="Feed is stale"
-          description="Showing the latest available snapshot while ingestion catches up."
+          title={translate("wall.staleTitle")}
+          description={translate("wall.staleDescription")}
         />
       ) : null}
 
@@ -311,15 +312,15 @@ export function WallOfShameTable({ initialData }: WallOfShameTableProps) {
         aria-controls="ledger-filters ledger-sort"
         onClick={() => setFiltersOpen((open) => !open)}
       >
-        {filtersOpen ? "Hide filters and sort" : "Filters and sort"}
+        {locale === "vi" ? (filtersOpen ? "Ẩn bộ lọc" : "Lọc và sắp xếp") : (filtersOpen ? "Hide filters and sort" : "Filters and sort")}
       </button>
 
       <div id="ledger-filters" className={`${filtersOpen ? "grid" : "hidden"} grid-cols-1 gap-3 sm:grid lg:grid-cols-12`}>
         <div className="panel flex flex-wrap items-center gap-3 p-3 lg:col-span-9">
           <label className="flex min-w-0 flex-1 basis-40 items-center gap-2 text-xs font-medium text-[var(--muted)] sm:flex-initial">
-            <span className="shrink-0">Retailer</span>
+            <span className="shrink-0">{translate("wall.filter.retailerLabel")}</span>
             <select
-              aria-label="Filter by retailer"
+              aria-label={translate("wall.filter.retailerAria")}
               value={retailerFilter}
               onChange={(e) =>
                 updateUrlParams({
@@ -331,7 +332,7 @@ export function WallOfShameTable({ initialData }: WallOfShameTableProps) {
               }
               className="min-h-[44px] w-full min-w-0 rounded-[2px] border border-[var(--hairline-strong)] bg-[var(--surface)] px-2.5 py-2 text-base text-[var(--ink)] transition-colors duration-[var(--dur-fast)] ease-[var(--ease-ui)] focus:border-[var(--aqua-deep)] focus:outline-none sm:w-auto"
             >
-              <option value="all">All retailers</option>
+              <option value="all">{translate("wall.filter.allRetailers")}</option>
               {retailers.map((retailer) => (
                 <option key={retailer} value={retailer}>
                   {retailer}
@@ -341,9 +342,9 @@ export function WallOfShameTable({ initialData }: WallOfShameTableProps) {
           </label>
 
           <label className="flex min-w-0 flex-1 basis-40 items-center gap-2 text-xs font-medium text-[var(--muted)] sm:flex-initial">
-            <span className="shrink-0">Category</span>
+            <span className="shrink-0">{translate("wall.filter.categoryLabel")}</span>
             <select
-              aria-label="Filter by category"
+              aria-label={translate("wall.filter.categoryAria")}
               value={categoryFilter}
               onChange={(e) =>
                 updateUrlParams({
@@ -355,10 +356,10 @@ export function WallOfShameTable({ initialData }: WallOfShameTableProps) {
               }
               className="min-h-[44px] w-full min-w-0 rounded-[2px] border border-[var(--hairline-strong)] bg-[var(--surface)] px-2.5 py-2 text-base text-[var(--ink)] transition-colors duration-[var(--dur-fast)] ease-[var(--ease-ui)] focus:border-[var(--aqua-deep)] focus:outline-none sm:w-auto"
             >
-              <option value="all">All categories</option>
+              <option value="all">{translate("wall.filter.allCategories")}</option>
               {categories.map((category) => (
                 <option key={category} value={category}>
-                  {category}
+                  {translateCategory(category)}
                 </option>
               ))}
             </select>
@@ -378,7 +379,7 @@ export function WallOfShameTable({ initialData }: WallOfShameTableProps) {
               className="btn-flat text-xs"
             >
               <Icon name="reset" size={14} />
-              <span>Reset</span>
+              <span>{translate("wall.filter.reset")}</span>
             </button>
           ) : null}
 
@@ -386,7 +387,7 @@ export function WallOfShameTable({ initialData }: WallOfShameTableProps) {
 
         <div className="panel flex items-center justify-between gap-4 px-4 py-3 text-xs lg:col-span-3">
           <div>
-            <div className="text-[var(--muted)]">Tracked SKUs</div>
+            <div className="text-[var(--muted)]">{translate("wall.stats.trackedSkus")}</div>
             <div className="num mt-0.5 text-base font-semibold text-[var(--aqua-deep)]">
               {filteredItems.length}
               <span className="ml-1 text-xs font-normal text-[var(--muted)]">
@@ -395,7 +396,7 @@ export function WallOfShameTable({ initialData }: WallOfShameTableProps) {
             </div>
           </div>
           <div className="text-right">
-            <div className="text-[var(--muted)]">P90 Breaches</div>
+            <div className="text-[var(--muted)]">{translate("wall.stats.p90Breaches")}</div>
             <div className="num mt-0.5 text-base font-semibold text-[var(--alert)]">
               {anomalyCount}
             </div>
@@ -406,20 +407,20 @@ export function WallOfShameTable({ initialData }: WallOfShameTableProps) {
       {uiState === "loading" ? (
         <DataStatePanel
           state="loading"
-          title="Loading retail snapshots"
+          title={translate("wall.snapshotsLoadingTitle")}
           description="Querying normalized unit price series and P90 anomaly status."
         />
       ) : uiState === "error" ? (
         <DataStatePanel
           state="error"
-          title="Could not load Wall of Shame"
+          title={translate("wall.errorTitle")}
           description="The data feed did not respond. Try again."
           onRetry={() => setUiState("ready")}
         />
       ) : filteredItems.length === 0 ? (
         <DataStatePanel
           state="empty"
-          title="No SKUs match these filters"
+          title={translate("wall.emptyTitle")}
           description="Reset retailer or category filters to view all tracked shrinkflation events."
           onRetry={() =>
             updateUrlParams({
@@ -436,9 +437,9 @@ export function WallOfShameTable({ initialData }: WallOfShameTableProps) {
           <div className="space-y-3 sm:hidden">
             <div id="ledger-sort" className={`${filtersOpen ? "flex" : "hidden"} panel items-center gap-2 p-2.5`}>
               <label className="flex min-w-0 flex-1 items-center gap-2 text-xs font-medium text-[var(--muted)]">
-                <span className="shrink-0">Sort</span>
+                <span className="shrink-0">{translate("wall.sort.label")}</span>
                 <select
-                  aria-label="Sort products by"
+                  aria-label={translate("wall.sort.aria")}
                   value={activeSort.id}
                   onChange={(e) => {
                     const nextId = isSortColumnId(e.target.value)
@@ -479,7 +480,7 @@ export function WallOfShameTable({ initialData }: WallOfShameTableProps) {
               </button>
             </div>
 
-            <ul className="space-y-2.5" aria-label="Wall of Shame product ledger">
+            <ul className="space-y-2.5" aria-label={translate("wall.mobile.ledgerAria")}>
               {table.getRowModel().rows.map((row) => {
                 const item = row.original;
                 return (
@@ -510,25 +511,25 @@ export function WallOfShameTable({ initialData }: WallOfShameTableProps) {
                           +{item.unit_price_inflation_pct.toFixed(2)}%
                         </div>
                         <div className="num text-xs text-[var(--muted)]">
-                          {item.weight_delta_pct.toFixed(1)}% vol
+                          {translate("wall.mobile.volDelta", { pct: item.weight_delta_pct.toFixed(1) })}
                         </div>
                       </div>
                     </div>
 
                     <div className="mt-3 grid grid-cols-2 gap-2 border-t border-[var(--hairline)] pt-2.5 text-xs">
                       <div className="min-w-0">
-                        <div className="text-[var(--muted)]">Old to New Size</div>
+                        <div className="text-[var(--muted)]">{translate("wall.col.oldToNew")}</div>
                         <div className="num mt-0.5 font-medium text-[var(--ink)]">
                           <span className="whitespace-nowrap">{item.old_size}</span> to <span className="whitespace-nowrap">{item.new_size}</span>
                         </div>
                       </div>
                       <div className="min-w-0 text-right">
-                        <div className="text-[var(--muted)]">Shelf &amp; Unit</div>
+                        <div className="text-[var(--muted)]">{translate("wall.col.shelfAndUnit")}</div>
                         <div className="num mt-0.5 font-medium text-[var(--ink)]">
                           ${item.shelf_price.toFixed(2)}
                         </div>
                         <div className="num text-[var(--muted)]">
-                          {formatUnitPrice(item.unit_price_display, item.unit_label, "en")}
+                          {formatUnitPrice(item.unit_price_display, item.unit_label, locale)}
                         </div>
                       </div>
                     </div>
@@ -537,12 +538,12 @@ export function WallOfShameTable({ initialData }: WallOfShameTableProps) {
                       {item.p90_anomaly ? (
                         <span className="inline-flex items-center gap-1 rounded-[2px] border border-[var(--alert)]/40 bg-[var(--surface-2)] px-2 py-1 text-xs font-medium text-[var(--alert)]">
                           <Icon name="shieldAlert" size={14} />
-                          <span>P90 Breach</span>
+                          <span>{translate("wall.badge.p90Breach")}</span>
                         </span>
                       ) : (
                         <span className="inline-flex items-center gap-1 rounded-[2px] border border-[var(--hairline-strong)] bg-[var(--surface)] px-2 py-1 text-xs text-[var(--muted)]">
                           <Icon name="check" size={14} />
-                          <span>Within Band</span>
+                          <span>{translate("wall.badge.withinBand")}</span>
                         </span>
                       )}
 
@@ -550,7 +551,7 @@ export function WallOfShameTable({ initialData }: WallOfShameTableProps) {
                         href={`/products/${item.id}`}
                         className="btn-flat px-3 text-xs font-medium text-[var(--aqua-deep)]"
                       >
-                        <span>Inspect case</span>
+                        <span>{translate("spot.inspectCase")}</span>
                         <Icon name="arrowRight" size={14} />
                       </Link>
                     </div>
@@ -624,7 +625,7 @@ export function WallOfShameTable({ initialData }: WallOfShameTableProps) {
                       key={row.id}
                       onClick={(e) => {
                         if ((e.target as HTMLElement).closest("a, button")) return;
-                        router.push(`/products/${row.original.id}`);
+                        router.push(localize(`/products/${row.original.id}`));
                       }}
                       className={`cursor-pointer border-b border-[var(--hairline)] transition-colors duration-[var(--dur-fast)] ease-[var(--ease-ui)] hover:bg-[var(--surface-2)] ${
                         rowIndex % 2 === 1 ? "bg-[var(--surface-2)]/40" : "bg-[var(--surface)]"

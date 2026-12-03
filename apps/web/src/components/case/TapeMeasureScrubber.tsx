@@ -1,5 +1,7 @@
 "use client";
 
+import { useI18n } from "@/i18n/context";
+
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
 import { GlossaryTerm } from "@/components/GlossaryTerm";
 import { Icon } from "@/components/Icon";
@@ -244,6 +246,7 @@ function PackageSilhouette({
  * Supports pointer drag, range input, preset buttons, table fallback, and ?t=<index> URL sync.
  */
 export function TapeMeasureScrubber({ product, history }: TapeMeasureScrubberProps) {
+  const { t: translate, tRich, locale } = useI18n();
   const sliderId = useId();
   const patternId = useId();
   const rulerRef = useRef<SVGSVGElement | null>(null);
@@ -343,17 +346,16 @@ export function TapeMeasureScrubber({ product, history }: TapeMeasureScrubberPro
         <div className="min-w-0 basis-full sm:flex-1">
           <div className="flex flex-wrap items-center gap-2 text-xs font-medium uppercase tracking-wider text-[var(--aqua-deep)]">
             <Icon name="ruler" size={16} />
-            <span>Physical Package Elevation and Caliper Timeline</span>
+            <span>{translate("tape.kicker")}</span>
           </div>
           <h2
             id="tape-measure-heading"
             className="font-serif mt-1.5 text-lg font-medium leading-snug text-[var(--ink)] sm:text-xl"
           >
-            Package contracted from {product.old_size} to {product.new_size} while shelf sticker stayed flat
+            {translate("tape.heading", { oldSize: product.old_size, newSize: product.new_size })}
           </h2>
           <p className="mt-1 text-xs leading-relaxed text-[var(--muted)]">
-            Scrub across observation dates to inspect the <GlossaryTerm term="SCD2" /> size
-            transition along a 120 mm caliper scale.
+            {tRich("tape.lead", { scd2: <GlossaryTerm term="SCD2" /> })}
           </p>
         </div>
         <button
@@ -363,7 +365,7 @@ export function TapeMeasureScrubber({ product, history }: TapeMeasureScrubberPro
           aria-pressed={showTable}
         >
           <Icon name={showTable ? "ruler" : "table"} size={16} />
-          <span>{showTable ? "Tape View" : "Table"}</span>
+          <span>{translate(showTable ? "tape.toggleTape" : "tape.toggleTable")}</span>
         </button>
       </div>
 
@@ -373,22 +375,22 @@ export function TapeMeasureScrubber({ product, history }: TapeMeasureScrubberPro
             <thead>
               <tr className="border-b border-[var(--hairline)] bg-[var(--surface-2)] text-[var(--muted)]">
                 <th scope="col" className="whitespace-nowrap px-3 py-2.5 text-xs font-medium">
-                  Date
+                  {translate("case.forecast.colDate")}
                 </th>
                 <th scope="col" className="whitespace-nowrap px-3 py-2.5 text-xs font-medium">
-                  Net Size
+                  {translate("tape.col.netSize")}
                 </th>
                 <th scope="col" className="whitespace-nowrap px-3 py-2.5 text-right text-xs font-medium">
-                  Shelf Price
+                  {translate("tape.col.shelfPrice")}
                 </th>
                 <th scope="col" className="whitespace-nowrap px-3 py-2.5 text-right text-xs font-medium">
-                  Unit Price ({product.unit_label})
+                  {translate("tape.col.unitPrice", { unit: product.unit_label })}
                 </th>
                 <th scope="col" className="whitespace-nowrap px-3 py-2.5 text-xs font-medium">
-                  Evidence Event
+                  {translate("tape.col.event")}
                 </th>
                 <th scope="col" className="whitespace-nowrap px-3 py-2.5 text-right text-xs font-medium">
-                  Inspect
+                  {translate("tape.col.inspect")}
                 </th>
               </tr>
             </thead>
@@ -454,11 +456,10 @@ export function TapeMeasureScrubber({ product, history }: TapeMeasureScrubberPro
             <div className="rounded-[4px] border border-[var(--hairline)] bg-[var(--bg)] p-3 sm:p-4">
               <div className="mb-2 flex flex-wrap items-center justify-between gap-2 text-xs">
                 <span className="num font-medium text-[var(--ink)]">
-                  Snapshot: {activePoint.date} ({activeIndex + 1} of {history.length})
+                  {translate("tape.snapshot", { date: activePoint.date, current: activeIndex + 1, total: history.length })}
                 </span>
                 <span className="num text-[var(--muted)]">
-                  Caliper width: <strong className="text-[var(--ink)]">{calibratedMm.toFixed(1)} mm</strong> of{" "}
-                  {REFERENCE_MM.toFixed(0)} mm
+                  {translate("tape.caliperWidth", { mm: calibratedMm.toFixed(1), refMm: REFERENCE_MM })}
                 </span>
               </div>
 
@@ -467,7 +468,7 @@ export function TapeMeasureScrubber({ product, history }: TapeMeasureScrubberPro
                 viewBox={`0 0 ${SVG_WIDTH} 214`}
                 className="block h-auto w-full touch-pan-y select-none"
                 role="img"
-                aria-label={`Package elevation on ${activePoint.date}: size ${activePoint.size_label} (${calibratedMm.toFixed(1)} mm of ${REFERENCE_MM} mm)`}
+                aria-label={translate("tape.svgAria", { date: activePoint.date, size: activePoint.size_label, mm: calibratedMm.toFixed(1), refMm: REFERENCE_MM })}
                 onPointerDown={(event) => {
                   draggingRef.current = true;
                   event.currentTarget.setPointerCapture(event.pointerId);
@@ -658,7 +659,7 @@ export function TapeMeasureScrubber({ product, history }: TapeMeasureScrubberPro
                   fontFamily="var(--font-mono), monospace"
                   fill="var(--muted)"
                 >
-                  Old: {product.old_size}
+                  {translate("tape.svgOldLabel", { size: product.old_size })}
                 </text>
               </svg>
 
@@ -668,9 +669,9 @@ export function TapeMeasureScrubber({ product, history }: TapeMeasureScrubberPro
                   htmlFor={sliderId}
                   className="flex items-center justify-between text-xs text-[var(--muted)]"
                 >
-                  <span>Timeline Scrub ({baselinePoint.date} to {history[maxIdx]?.date})</span>
+                  <span>{translate("tape.sliderLabel", { startDate: baselinePoint.date, endDate: history[maxIdx]?.date ?? baselinePoint.date })}</span>
                   <span className="num text-[var(--ink)]">
-                    {formatUnitPrice(activePoint.unit_price, product.unit_label, "en")}
+                    {formatUnitPrice(activePoint.unit_price, product.unit_label, locale)}
                   </span>
                 </label>
                 <input
@@ -681,7 +682,7 @@ export function TapeMeasureScrubber({ product, history }: TapeMeasureScrubberPro
                   step={1}
                   value={activeIndex}
                   onChange={(event) => selectIndex(Number(event.target.value))}
-                  aria-label="Scrub observation date along package history"
+                  aria-label={translate("tape.sliderAria")}
                   className="mt-1 h-11 w-full cursor-pointer accent-[var(--aqua-deep)]"
                 />
 
@@ -692,10 +693,10 @@ export function TapeMeasureScrubber({ product, history }: TapeMeasureScrubberPro
                     onClick={() => selectIndex(activeIndex - 1)}
                     disabled={activeIndex <= 0}
                     className="btn-flat disabled:cursor-not-allowed disabled:opacity-45"
-                    aria-label="Previous observation date"
+                    aria-label={translate("tape.btn.prevAria")}
                   >
                     <Icon name="chevronLeft" size={16} />
-                    <span>Prev</span>
+                    <span>{translate("tape.btn.prev")}</span>
                   </button>
                   <button
                     type="button"
@@ -705,7 +706,7 @@ export function TapeMeasureScrubber({ product, history }: TapeMeasureScrubberPro
                       activeIndex === 0 ? "border-[var(--aqua-deep)] bg-[var(--surface-2)] text-[var(--aqua-deep)]" : ""
                     }`}
                   >
-                    Before shrink ({baselinePoint.date.slice(5)})
+                    {translate("tape.btn.beforeShrink", { date: baselinePoint.date.slice(5) })}
                   </button>
                   {scd2Index >= 0 ? (
                     <button
@@ -718,7 +719,7 @@ export function TapeMeasureScrubber({ product, history }: TapeMeasureScrubberPro
                           : ""
                       }`}
                     >
-                      SCD2 shift ({history[scd2Index].date.slice(5)})
+                      {translate("tape.btn.scd2Shift", { date: history[scd2Index].date.slice(5) })}
                     </button>
                   ) : null}
                   <button
@@ -731,16 +732,16 @@ export function TapeMeasureScrubber({ product, history }: TapeMeasureScrubberPro
                         : ""
                     }`}
                   >
-                    Latest ({history[maxIdx]?.date.slice(5)})
+                    {translate("tape.btn.latest", { date: history[maxIdx]?.date.slice(5) ?? "" })}
                   </button>
                   <button
                     type="button"
                     onClick={() => selectIndex(activeIndex + 1)}
                     disabled={activeIndex >= maxIdx}
                     className="btn-flat disabled:cursor-not-allowed disabled:opacity-45"
-                    aria-label="Next observation date"
+                    aria-label={translate("tape.btn.nextAria")}
                   >
-                    <span>Next</span>
+                    <span>{translate("tape.btn.next")}</span>
                     <Icon name="chevronRight" size={16} />
                   </button>
                 </div>
@@ -752,11 +753,11 @@ export function TapeMeasureScrubber({ product, history }: TapeMeasureScrubberPro
           <div className="flex flex-col justify-between gap-4 lg:col-span-4">
             <div className="rounded-[4px] border border-[var(--hairline)] bg-[var(--surface-2)] p-4">
               <p className="text-xs font-medium uppercase tracking-wider text-[var(--muted)]">
-                Selected Date Assay
+                {translate("tape.assayHeading")}
               </p>
               <dl className="mt-3 space-y-2.5 text-xs">
                 <div className="flex items-center justify-between border-b border-[var(--hairline)] pb-2">
-                  <dt className="text-[var(--muted)]">Package Size</dt>
+                  <dt className="text-[var(--muted)]">{translate("tape.assay.packageSize")}</dt>
                   <dd
                     className={`num text-sm font-semibold ${
                       hasScd2Shift ? "text-[var(--alert)]" : "text-[var(--ink)]"
@@ -766,15 +767,15 @@ export function TapeMeasureScrubber({ product, history }: TapeMeasureScrubberPro
                   </dd>
                 </div>
                 <div className="flex items-center justify-between border-b border-[var(--hairline)] pb-2">
-                  <dt className="text-[var(--muted)]">Shelf Sticker</dt>
+                  <dt className="text-[var(--muted)]">{translate("tape.assay.shelfSticker")}</dt>
                   <dd className="num text-sm font-semibold text-[var(--ink)]">
                     ${activePoint.shelf_price.toFixed(2)}
                   </dd>
                 </div>
                 <div className="flex items-center justify-between">
-                  <dt className="text-[var(--muted)]">Normalized Unit Price</dt>
+                  <dt className="text-[var(--muted)]">{translate("tape.assay.unitPrice")}</dt>
                   <dd className="num text-sm font-semibold text-[var(--aqua-deep)]">
-                    {formatUnitPrice(activePoint.unit_price, product.unit_label, "en")}
+                    {formatUnitPrice(activePoint.unit_price, product.unit_label, locale)}
                   </dd>
                 </div>
               </dl>
@@ -782,7 +783,7 @@ export function TapeMeasureScrubber({ product, history }: TapeMeasureScrubberPro
 
             <div className="space-y-2.5">
               <p className="text-xs font-medium uppercase tracking-wider text-[var(--muted)]">
-                Ink Evidence Stamps
+                {translate("tape.stampsHeading")}
               </p>
 
               <div
@@ -800,16 +801,16 @@ export function TapeMeasureScrubber({ product, history }: TapeMeasureScrubberPro
                         : "border-[var(--hairline-strong)] text-[var(--muted)]"
                     }`}
                   >
-                    SCD2 SHIFT
+                    {translate("tape.stamp.scd2Title")}
                   </span>
                   <span className="num text-xs text-[var(--muted)]">
-                    {scd2Index >= 0 ? history[scd2Index].date : "None"}
+                    {scd2Index >= 0 ? history[scd2Index].date : translate("tape.stamp.none")}
                   </span>
                 </div>
                 <p className="mt-1.5 text-xs text-[var(--muted)]">
                   {hasScd2Shift
-                    ? `Net weight dropped from ${product.old_size} to ${product.new_size}.`
-                    : "Pending on timeline: scrub forward to inspect size change."}
+                    ? translate("tape.stamp.scd2Active", { oldSize: product.old_size, newSize: product.new_size })
+                    : translate("tape.stamp.scd2Pending")}
                 </p>
               </div>
 
@@ -828,7 +829,7 @@ export function TapeMeasureScrubber({ product, history }: TapeMeasureScrubberPro
                         : "border-[var(--hairline-strong)] text-[var(--muted)]"
                     }`}
                   >
-                    FLAT SHELF TAG
+                    {translate("tape.stamp.flatTitle")}
                   </span>
                   <span className="num text-xs text-[var(--muted)]">
                     ${activePoint.shelf_price.toFixed(2)}
@@ -836,8 +837,8 @@ export function TapeMeasureScrubber({ product, history }: TapeMeasureScrubberPro
                 </div>
                 <p className="mt-1.5 text-xs text-[var(--muted)]">
                   {hasFlatShelfTag
-                    ? `Shelf price remained $${baselinePoint.shelf_price.toFixed(2)} despite smaller pack.`
-                    : "Shelf price matches initial baseline period."}
+                    ? translate("tape.stamp.flatActive", { price: `$${baselinePoint.shelf_price.toFixed(2)}` })
+                    : translate("tape.stamp.flatPending")}
                 </p>
               </div>
 
@@ -856,7 +857,7 @@ export function TapeMeasureScrubber({ product, history }: TapeMeasureScrubberPro
                         : "border-[var(--hairline-strong)] text-[var(--muted)]"
                     }`}
                   >
-                    P90 BREACH
+                    {translate("tape.event.p90Breach")}
                   </span>
                   <span className="num text-xs text-[var(--muted)]">
                     {product.p90_anomaly ? "Flagged" : "Within band"}

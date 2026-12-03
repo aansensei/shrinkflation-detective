@@ -1,12 +1,13 @@
 "use client";
 
+import { useI18n } from "@/i18n/context";
 import { useEffect, useId, useRef, useState } from "react";
 
 const GLOSSARY: Record<string, string> = {
   P10: "10th percentile forecast: expected lower bound (likely promotional floor) over the next 14 days.",
   P50: "50th percentile forecast: median expected unit price over the next 14 days.",
-  P90: "90th percentile forecast: calibrated upper bound. Observed prices above P90 trigger a Price Integrity Anomaly.",
-  CQR: "Conformalized Quantile Regression: adjusts raw LightGBM quantiles on a holdout set to guarantee finite sample coverage.",
+  P90: "90th percentile forecast. A price above P90 can be flagged for review.",
+  CQR: "Conformalized Quantile Regression adjusts quantile forecasts using a calibration set. Its coverage guarantee depends on exchangeability.",
   TreeSHAP: "Exact game theoretic attribution for tree ensembles, splitting unit price movement into macro, shrinkage, and repricing drivers.",
   SCD2: "Slowly Changing Dimension Type 2: stores versioned package sizes with valid_from and valid_to windows in PostgreSQL.",
   SFI: "Shrinkflation Index: share of evaluated SKU pairs in a category and month with a weight drop above 1 percent and non falling shelf price.",
@@ -23,6 +24,7 @@ interface GlossaryTermProps {
  * with Escape and outside-click dismissal for mobile accessibility.
  */
 export function GlossaryTerm({ term, label }: GlossaryTermProps) {
+  const { t, locale } = useI18n();
   const [pinned, setPinned] = useState(false);
   const [hovered, setHovered] = useState(false);
   const [focused, setFocused] = useState(false);
@@ -108,7 +110,7 @@ export function GlossaryTerm({ term, label }: GlossaryTermProps) {
           className="absolute left-0 top-full z-40 mt-1 w-64 max-w-[min(17rem,calc(100vw-2rem))] rounded-[4px] border border-[var(--hairline-strong)] bg-[var(--surface)] p-3 text-left text-xs font-normal leading-relaxed text-[var(--ink)] shadow-sm"
         >
           <strong className="block text-[var(--aqua-deep)]">{term}</strong>
-          <span className="mt-1 block text-[var(--muted)]">{GLOSSARY[term]}</span>
+          <span className="mt-1 block text-[var(--muted)]">{locale === "vi" ? t(`glossary.${term}` as import("@/i18n/types").TranslationKey) : GLOSSARY[term]}</span>
         </span>
       ) : null}
     </span>

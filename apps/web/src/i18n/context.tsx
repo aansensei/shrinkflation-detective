@@ -12,7 +12,6 @@ import {
 } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useReducedMotion } from "@/hooks/useReducedMotion";
 import {
   formatDate,
   formatNumber,
@@ -108,10 +107,6 @@ interface LanguageSwitchProps {
   onSwitch?: (nextLocale: Locale) => void;
 }
 
-type DocumentWithTransition = Document & {
-  startViewTransition?: (callback: () => void) => { finished: Promise<void> };
-};
-
 /**
  * Accessible two-state `EN` / `VI` language switch (zero flags, >= 44 x 44 px per state).
  * Preserves current screen, query params (`?t=`, `?bowl=`, `?basket=`, `?retailer=`, etc.),
@@ -125,7 +120,6 @@ export function LanguageSwitch({
   const { locale, t: tr } = useI18n();
   const pathname = usePathname() || "/";
   const router = useRouter();
-  const reducedMotion = useReducedMotion();
   const [locationSuffix, setLocationSuffix] = useState<{ search: string; hash: string }>({
     search: "",
     hash: "",
@@ -183,16 +177,9 @@ export function LanguageSwitch({
         typeof window !== "undefined" ? window.location.hash : locationSuffix.hash;
       const targetHref = switchLocaleHref(pathname, liveSearch, liveHash, targetLocale);
 
-      const doc = typeof document !== "undefined" ? (document as DocumentWithTransition) : null;
-      if (doc?.startViewTransition && !reducedMotion) {
-        doc.startViewTransition(() => {
-          router.push(targetHref);
-        });
-      } else {
-        router.push(targetHref);
-      }
+      router.push(targetHref);
     },
-    [locale, locationSuffix.hash, locationSuffix.search, onSwitch, pathname, reducedMotion, router],
+    [locale, locationSuffix.hash, locationSuffix.search, onSwitch, pathname, router],
   );
 
   const options: Array<{
