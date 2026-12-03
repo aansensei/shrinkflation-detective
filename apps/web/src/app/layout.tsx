@@ -3,7 +3,6 @@ import { Fraunces, Inter, JetBrains_Mono } from "next/font/google";
 import { Footer } from "@/components/Footer";
 import { Header } from "@/components/Header";
 import { SampleBanner } from "@/components/SampleBanner";
-import { isSampleMode } from "@/lib/apiClient";
 import { withBasePath } from "@/lib/basePath";
 import "./globals.css";
 
@@ -43,7 +42,7 @@ export const metadata: Metadata = {
     template: "%s | Shrinkflation Detective",
   },
   description:
-    "Calibrated unit price forensics for everyday groceries, comparing shelf prices against package weight changes.",
+    "Explore grocery price history, package sizes, and changes in unit prices.",
   ...(isGithubPages ? { robots: { index: false, follow: false } } : {}),
   icons: {
     icon: [
@@ -64,7 +63,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: "Shrinkflation Detective",
     description:
-      "A jeweller's loupe for grocery prices: vanished package weight, unit inflation, and calibrated forecasts.",
+      "Compare grocery prices and package sizes, and explore how price forecasts are evaluated.",
     images: [
       {
         url: withBasePath("/brand/og-image.png"),
@@ -110,7 +109,7 @@ export default function RootLayout({
           Skip to content
         </a>
         <div className="paper-grain" aria-hidden="true" />
-        <SampleBanner visible={isSampleMode()} />
+        <SampleBanner visible />
         <Header />
         <main id="main-content" className="mx-auto w-full max-w-7xl flex-1 px-4 py-8">
           {children}

@@ -90,3 +90,43 @@ export interface MacroHealthResponse {
   series: MacroComparisonPoint[];
   mlops: MlopsHealthMetrics;
 }
+
+export interface ValidatedForecastResponse {
+  status: "ready" | "not_ready";
+  product_id: string;
+  forecast: {
+    product_id: string;
+    model_version: string;
+    forecast_at: string;
+    target_at: string;
+    currency: string;
+    base_unit: "g" | "ml" | "ct";
+    is_sample: boolean;
+    interval: {
+      p10: number;
+      p50: number;
+      p90: number;
+      conformity_adjustment: number;
+      target_coverage: number;
+    };
+  } | null;
+  message: string;
+}
+
+export interface MeasuredModelHealthResponse {
+  status: "ready" | "not_ready";
+  report: {
+    model_version: string;
+    evaluated_at_utc: string;
+    pinball_loss_mean: number;
+    empirical_coverage: number;
+    wilson_ci_low: number;
+    wilson_ci_high: number;
+    coverage_alert: boolean;
+    data_drift_detected: boolean | null;
+    drifted_features: string[];
+    evaluation_count: number;
+    is_synthetic: boolean;
+  } | null;
+  message: string;
+}

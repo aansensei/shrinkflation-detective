@@ -1,6 +1,8 @@
 import type {
   MacroHealthResponse,
+  MeasuredModelHealthResponse,
   ProductInspectorResponse,
+  ValidatedForecastResponse,
   WallOfShameResponse,
 } from "@/lib/types";
 import {
@@ -17,7 +19,10 @@ export function isSampleMode(): boolean {
 }
 
 async function fetchJson<T>(path: string): Promise<T> {
-  const res = await fetch(`${API_BASE}${path}`, { cache: "no-store" });
+  const res = await fetch(`${API_BASE}${path}`, {
+    cache: "no-store",
+    signal: AbortSignal.timeout(5_000),
+  });
   if (!res.ok) {
     throw new Error(`API request failed (${res.status}) for ${path}`);
   }
@@ -51,4 +56,35 @@ export async function getMacroHealth(): Promise<MacroHealthResponse> {
     return buildMockMacroHealth();
   }
   return fetchJson<MacroHealthResponse>("/api/v1/macro-health");
+}
+
+export async function getValidatedForecast(productId: string): Promise<ValidatedForecastResponse> {
+  const unavailable: ValidatedForecastResponse = {
+    status: "not_ready",
+    product_id: productId,
+    forecast: null,
+    message: "No validated forecast is available for this product.",
+  };
+  if (USE_MOCK) return unavailable;
+  try {
+    return await fetchJson<ValidatedForecastResponse>(
+      `/api/v1/forecasts/${encodeURIComponent(productId)}`,
+    );
+  } catch {
+    return unavailable;
+  }
+}
+
+export async function getMeasuredModelHealth(): Promise<MeasuredModelHealthResponse> {
+  const unavailable: MeasuredModelHealthResponse = {
+    status: "not_ready",
+    report: null,
+    message: "No measured model health is available.",
+  };
+  if (USE_MOCK) return unavailable;
+  try {
+    return await fetchJson<MeasuredModelHealthResponse>("/api/v1/model/health");
+  } catch {
+    return unavailable;
+  }
 }
