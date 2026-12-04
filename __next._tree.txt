@@ -4,4 +4,4 @@
 :HL["/shrinkflation-detective/_next/static/media/jetbrainsmono-s.p.2ah7crrf5u9k_.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
 2:[["children",{"s":"__PAGE__","h":160}]]
 1:[["children",{"s":"(en)","h":116,"c":"$Q2"}]]
-0:{"b":"RVs9uL2AQpcHjAyR_B4Zi","t":{"t":{"s":"","h":88,"c":"$Q1"}}}
+0:{"b":"AEEy3DowAPphmX51NY8x4","t":{"t":{"s":"","h":88,"c":"$Q1"}}}
