@@ -64,6 +64,17 @@ Parquet writer and reported `No module named 'pyarrow'`. The [local run commands
 produce synthetic diagnostics and a rolling last-value comparison on a compatible
 machine. Fixture results are not reported as native model results.
 
+The December 3 follow-up found Python 3.14.3 and no native ML modules. A binary-only
+resolution of pyarrow>=17,<19 returned No matching distribution found. The Python
+launcher reports no installed interpreter. The documented native environment uses
+Python 3.11 and the existing api and ml extras; preview artifact validation imports
+API types. Dependency declarations remain unchanged.
+
+The native runner checks its dependencies before training. When native drift runs,
+its measured result is carried into the synthetic health artifact consumed by the
+API as well as native-run.json. Regression fixtures verify detected and unavailable
+drift without measuring actual Evidently output. No native numbers are substituted.
+
 ## Limitations
 
 - Sample UI figures are generated from fictional brands and are clearly badged as sample data; they must never be cited as real market measurements.

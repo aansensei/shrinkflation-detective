@@ -6,10 +6,11 @@ import argparse
 import json
 import math
 from dataclasses import asdict
+from importlib.util import find_spec
 from pathlib import Path
 
 from services.ml.features import ProductFeatureVector
-from services.ml.monitoring import EvidentlyDriftDetector
+from services.ml.monitoring import EvidentlyDriftDetector, ModelHealthReport, wilson_interval
 from services.ml.shap import explain_unit_price_treeshap
 from services.ml.train import (
     FEATURE_NAMES,
@@ -26,6 +27,15 @@ def main() -> int:
     parser.add_argument("--trials", type=int, default=3)
     parser.add_argument("--splits", type=int, default=3)
     args = parser.parse_args()
+
+    required = ("pyarrow", "lightgbm", "optuna", "mlflow", "evidently", "numpy", "pandas",
+                "fastapi", "redis")
+    missing = [name for name in required if find_spec(name) is None]
+    if missing:
+        parser.error(
+            "Native dependencies missing: " + ", ".join(missing)
+            + '. Use a Python 3.11 environment and python -m pip install -e ".[api,ml]".'
+        )
 
     import pyarrow.parquet as pq
 
@@ -56,6 +66,16 @@ def main() -> int:
         ]
 
     drift = EvidentlyDriftDetector().evaluate(numeric_rows(calibration), numeric_rows(holdout))
+    from services.ml.synthetic_artifacts import write_synthetic_health
+
+    count = training.holdout_count
+    low, high = wilson_interval(round(training.holdout_coverage * count), count)
+    write_synthetic_health(directory, ModelHealthReport(
+        training.model_version, max(rows[i].target_available_at for i in holdout),
+        training.mean_pinball_loss, training.holdout_coverage, low, high, high < 0.8,
+        None if drift is None else drift.detected,
+        [] if drift is None else list(drift.features), count, True,
+    ))
     summary = {
         "is_synthetic": True, "training": asdict(training), "treeshap_additivity_error": error,
         "drift": asdict(drift) if drift is not None else None,

@@ -229,3 +229,12 @@ schedule, extra database collection, dependency or external scheduler is added.
 Manual success is insufficient: recovery requires a successful run whose event
 is schedule on the default branch. The existing state restoration and retention
 settings remain the recovery boundary; a missing state can rebuild the catalog.
+
+## 21. Native preview health consistency
+
+The native synthetic runner publishes its measured drift result into the same
+health artifact used by the API. Missing evidence stays unknown. Health evaluation
+uses the holdout label availability clock and retains synthetic labeling and expiry.
+The documented setup installs the existing api and ml extras in a separate Python
+3.11 environment under ignored data. This avoids changing dependency constraints
+or replacing the existing environment to accommodate an unavailable PyArrow wheel.

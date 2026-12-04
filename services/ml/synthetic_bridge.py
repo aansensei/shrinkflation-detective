@@ -107,8 +107,14 @@ def main() -> int:
     if not rows:
         parser.error("No training rows with complete history and exact 14-day targets")
 
-    import pyarrow as pa
-    import pyarrow.parquet as pq
+    try:
+        import pyarrow as pa
+        import pyarrow.parquet as pq
+    except ModuleNotFoundError:
+        parser.error(
+            'Parquet output requires pyarrow. Use a Python 3.11 environment and '
+            'python -m pip install -e ".[api,ml]".'
+        )
 
     output = Path("data/synthetic/training") / f"{args.corpus.resolve().name}-{args.unit}.parquet"
     output.parent.mkdir(parents=True, exist_ok=True)

@@ -81,6 +81,11 @@ Verified manual GitHub run on December 3, 2026 (UTC): all 516 batches containing
 batch was missing, mismatched or pending. A scheduled run has not yet been
 observed.
 
+The manual recovery run on December 3 at 16:40 UTC also succeeded with zero
+changed records, zero queued or pending batches and 516 of 516 batches verified.
+See [the recovery run](https://github.com/aansensei/shrinkflation-detective/actions/runs/47153415385).
+This confirms manual collection only; a scheduled event remains unverified.
+
 1. Configure DATABASE_URL in the existing local .env file. The legacy NEON_DB_URL
    name is also accepted locally. Do not put credentials into Git.
 2. Send an existing local collection with `./scripts/deliver_open_prices.ps1`.

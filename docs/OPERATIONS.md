@@ -23,21 +23,26 @@ See [the web contract](WEB_CONTRACT.md) for reason codes and response schemas.
 
 ## Local synthetic model evaluation
 
-Use a compatible environment with the declared ml extra. Use a fresh seed when
-generating a longer corpus to avoid replacing an existing named corpus.
+Use Python 3.11 with the declared api and ml extras. The API extra is required
+because preview artifacts use the same validated types as the API. Use a fresh
+seed when generating a longer corpus to avoid replacing an existing named corpus.
+The following PowerShell commands require an installed Python 3.11 interpreter:
 
 ```powershell
-python -m pip install -e ".[ml]"
-python -m scripts.generate_synthetic --seed 240 --num-skus 30 --days 240
-python -m services.ml.synthetic_bridge data/synthetic/seed-240-mixed --unit g
-python -m scripts.run_synthetic_ml data/synthetic/training/seed-240-mixed-g.parquet
+py -3.11 -m venv data/ml-env
+$mlPython = Join-Path (Get-Location) 'data/ml-env/Scripts/python.exe'
+& $mlPython -m pip install -e ".[api,ml]"
+& $mlPython -m scripts.generate_synthetic --seed 240 --num-skus 30 --days 240
+& $mlPython -m services.ml.synthetic_bridge data/synthetic/seed-240-mixed --unit g
+& $mlPython -m scripts.run_synthetic_ml data/synthetic/training/seed-240-mixed-g.parquet
 ```
 
-The bridge uses shelf price in simulated USD and one normalized basis at a time.
+The bridge divides each fictional shelf price by its independently simulated
+quantity, producing simulated USD per g, ml or ct in one normalized cohort.
 It reads exact daily feature history and 14-day outcomes from fictional events.
 Availability defaults to the simulated observation clock when the event omits it.
 Optional macro and sketch features remain missing. The naive baseline uses the
-latest known shelf price and a calibration-only interval radius. Backtest metrics
+latest known normalized unit price and a calibration-only interval radius. Backtest metrics
 compare identical test rows and use seven distinct origins per rolling window.
 
 The command writes native diagnostics, read-only preview artifacts and backtest
@@ -46,7 +51,18 @@ forecast files expire on their original target date, and health expires seven da
 after the last holdout label becomes available. Old simulations can be exercised
 with an injected clock in tests. The API uses the actual clock in normal runs.
 The command checks native TreeSHAP additivity and Evidently drift when installed.
-This environment could not install the ml extra, so native execution is unverified.
+Measured drift is written to both native-run.json and the API-readable synthetic
+health artifact. An unavailable drift result stays unknown. Missing native modules
+are reported before training starts. The bridge reports missing Parquet support
+with setup instructions and writes no partial table.
+
+The current local environment is Python 3.14.3 with none of the native ML modules.
+A binary-only dry run for pyarrow>=17,<19 returned No matching distribution found.
+The [PyArrow 18.1 release files](https://pypi.org/project/pyarrow/18.1.0/#files)
+include a Windows CPython 3.11 wheel and no CPython 3.14 wheel. Use the separate
+3.11 environment instead of changing package constraints to force installation.
+The Python launcher currently reports no installed interpreter. No native training,
+TreeSHAP or Evidently execution is claimed from fixture tests.
 
 ## Preparation
 
