@@ -14,8 +14,8 @@ question is how much more someone pays for the same quantity.
 
 A retail price integrity engine that compares package sizes and prices per unit.
 The project combines store-aware collection, traceable raw observations, package
-history and a local streaming stack. Forecasting code is tested with fixtures
-only: no model is fitted on real data or deployed.
+history and a local streaming stack. Forecasting has fixture tests and a native
+synthetic evaluation. No model is fitted on real data or deployed.
 
 The [web preview](https://aansensei.dev/shrinkflation-detective/) shows fictional
 catalog data apart from the labeled opening story.
@@ -29,10 +29,11 @@ catalog data apart from the labeled opening story.
 | Phase 2: streaming | Kafka to Spark, locked Postgres SCD2, Cassandra observations, Redis features, Count-Min Sketch and MinHash/LSH candidates | Available unit tests pass; real datasketch tests and the live stack remain pending |
 | Baseline and normalization | Package-size normalization, consecutive-snapshot shrink detection and monthly SFI logic | Covered by unit tests |
 | Macro bridge | Point-in-time interfaces and existing adapters | Existing leakage checks are retained |
-| API and web | Typed forecast and model health endpoints with readiness reasons, FastAPI sample pages, a read-only price-history status page and the redesigned Next.js front end | Unit tests and web builds pass; missing artifacts return no numbers; the live database connection remains unverified |
+| API and web | Typed forecast and model health endpoints with readiness reasons, FastAPI sample pages, a read-only price-history status page and the redesigned Next.js front end | Typed response tests pass; missing artifacts return no numbers; the live database connection remains unverified |
+| Practical shopping workspace | EN/VI real-price search, two-package comparison and a bounded read-only Open Prices snapshot export | 33 related Python and 6 Node tests pass, with typecheck. Final builds need verification outside sandbox output-directory restrictions. No publication yet. |
 | Silver data and readiness | Read-only quality-flagged observations from the local Open Prices state, with an explicit go or no go for real training | NO GO: 261,540 series and no complete 45-day window |
-| Forecasting core | Point-in-time features, expanding window validation, split conformal calibration, attribution grouping, price guidance, a hash chained ledger and Wilson monitoring | Fixture tests pass; no fitted model exists |
-| Native synthetic evaluation | Optional LightGBM, Optuna, TreeSHAP, Evidently and MLflow path on fictional data | Unverified until the declared ML extra installs |
+| Forecasting core | Point-in-time features, expanding window validation, split conformal calibration, attribution grouping, price guidance, a hash chained ledger and Wilson monitoring | Fixture tests and native synthetic evaluation pass; no real-data model exists |
+| Native synthetic evaluation | LightGBM, Optuna, TreeSHAP, Evidently and local MLflow on fictional data | Measured coverage 79.37 percent on 252 rows; last-value baseline coverage 82.14 percent and lower pinball loss. See the model card. Historical artifacts are expired, not live forecasts. |
 
 Latest local verification (December 3, 2026): **214 passed, 1 skipped** in a fresh
 environment using the CI install commands on Python 3.14.3, with Ruff and the
@@ -205,7 +206,8 @@ failures are shown explicitly, without substituting sample counts.
 The Python API uses the existing psycopg driver. Set DATABASE_URL, or retain the
 legacy NEON_DB_URL setting. Process variables take precedence over local files;
 the API also reads .env and .env.local in the project root. Keep credentials on
-the server. The other web pages still use their existing fictional sample data.
+the server. The existing sample pages retain their fictional data. The `/shop`
+workspace uses a separate, explicitly dated Open Prices snapshot.
 
 Neon configuration is in neon.ts. `npm run neon:login` stores CLI configuration
 under the ignored raw_data/neon-cli directory. `npm run neon:deploy` requires a
@@ -225,6 +227,50 @@ unverified until database connectivity works.
 For the API's core Docker profile, configure POSTGRES_PASSWORD and the intended
 service URLs before running `docker compose --profile core up -d`. The local
 streaming setup has separate prerequisites described above.
+
+## Practical shopping workspace
+
+The EN/VI routes `/shop` and `/vi/shop` compare two package offers using prices,
+quantities, compatible units and multipack counts. They also search a bounded
+snapshot of genuine Open Prices observations by name, brand or barcode, with
+country, currency and observation-date filters. Saved observations retain their
+store, date and attribution. Empty and unavailable states never use fake prices.
+
+From the repository root, prepare the real snapshot before starting or building
+the web app:
+
+```powershell
+.venv/Scripts/python.exe -m services.ingestion.web_catalog
+npm --prefix apps/web run dev
+```
+
+The exporter opens the existing `data/open_prices/state.sqlite3` archive read-only
+and writes `apps/web/public/data/open-prices.json`. Its default caps are 200
+observations per country and 5000 overall, balanced across countries. Coverage
+counts describe the full eligible archive; search covers only the exported subset.
+The initial local export contains 5000 observations from 119 countries, including
+100 US observations, and occupies about 2.23 MB. All selected prices are per
+package. This is a dated, nonrepresentative subset, not a live store price feed.
+
+The snapshot is ignored by Git. A static release must include it in the web build
+output. Pushing source alone does not publish or refresh the real data. Automated
+refresh and deployment wiring remain proposed in [the product plan](docs/PRODUCT_PLAN.md).
+The public snapshot credits Open Prices and Open Food Facts under ODbL-1.0 and
+can be downloaded from the workspace.
+
+Only explicit per-kilogram, per-liter or per-item observations can fill comparison
+quantities automatically. Package prices require user-entered quantity, never
+a quantity copied from current metadata into historical prices. Currency
+conversion, shrinkage claims and ML purchase recommendations are not applied.
+
+Focused checks:
+
+```powershell
+.venv/Scripts/python.exe -m pytest tests/test_web_catalog.py -q
+node --experimental-strip-types --test tests/web_shopping.test.mjs
+npm --prefix apps/web run typecheck
+node scripts/check_no_emoji.mjs
+```
 
 ## Research direction
 

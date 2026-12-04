@@ -235,6 +235,25 @@ settings remain the recovery boundary; a missing state can rebuild the catalog.
 The native synthetic runner publishes its measured drift result into the same
 health artifact used by the API. Missing evidence stays unknown. Health evaluation
 uses the holdout label availability clock and retains synthetic labeling and expiry.
-The documented setup installs the existing api and ml extras in a separate Python
-3.11 environment under ignored data. This avoids changing dependency constraints
+The documented setup installs the existing api and ml extras in a separate compatible
+Python environment under ignored data. This avoids changing dependency constraints
 or replacing the existing environment to accommodate an unavailable PyArrow wheel.
+
+The verified Windows selection uses the already installed Python 3.12 runtime and
+LightGBM 4.6.0 within the declared range. LightGBM 4.7.0 produced a first-fold access
+violation on this host; its precise native cause remains unverified. Measured
+synthetic results are reported beside the stronger last-value baseline. Historical
+artifacts retain their original expiry rather than being relabeled as live output.
+
+## 22. First practical shopping workspace
+
+The owner's current request authorizes building a real-data web workspace. The
+initial slice uses an explicitly bounded, country-balanced Open Prices snapshot
+generated from the existing archive in a read-only transaction. Static hosting
+remains the deployment target; no new public API host or database write is added.
+The shopper can compare compatible offers immediately through unit arithmetic.
+Only an observation's explicit basis permits automatic normalization. Package
+quantity must be entered by the shopper, not borrowed from current product metadata.
+Provider display labels are normalized to remove pictographs and punctuation
+dashes without changing recorded price facts. No ML purchase recommendation is
+served until a real-data model passes its readiness and baseline gates.

@@ -3,6 +3,7 @@ import { buildLocaleAlternates } from "@/i18n/routes";
 import { LensShelf } from "@/components/lens/LensShelf";
 import { BowlStory } from "@/components/story/BowlStory";
 import { getWallOfShame } from "@/lib/apiClient";
+import { ShoppingEntry } from "@/components/ShoppingEntry";
 
 export const metadata: Metadata = {
   alternates: buildLocaleAlternates("/", "en"),
@@ -16,6 +17,7 @@ export default async function HomePage() {
 
   return (
     <div className="space-y-4">
+      <ShoppingEntry />
       <BowlStory />
       <LensShelf items={data.items} />
     </div>

@@ -16,6 +16,7 @@ interface CommandPaletteProps {
 }
 
 const ROUTE_ITEMS = [
+  { label: "Real prices and package comparison", href: "/shop", pathLabel: "/shop" },
   { label: "Story: Ho Chi Minh City Noodle Bowl", href: "/", pathLabel: "/" },
   { label: "Shelf: Jeweller's Loupe Specimen Shelf", href: "/#shelf", pathLabel: "/#shelf" },
   { label: "Wall of Shame: Sortable Shrinkflation Ledger", href: "/wall", pathLabel: "/wall" },
@@ -87,11 +88,11 @@ export function CommandPalette({ open, onOpenChange }: CommandPaletteProps) {
               {ROUTE_ITEMS.map((item) => (
                 <Command.Item
                   key={item.href}
-                  value={`${item.label} ${item.pathLabel}`}
+                  value={`${item.label} ${item.pathLabel} ${item.href === "/shop" ? t("nav.realPrices") : ""}`}
                   onSelect={() => navigate(item.href)}
                   className="flex min-h-[44px] cursor-pointer items-center justify-between gap-2 rounded-[2px] px-2.5 py-2 text-sm text-[var(--ink)] aria-selected:bg-[var(--surface-2)] aria-selected:text-[var(--aqua-deep)]"
                 >
-                  <span>{locale === "vi" ? ({ "/": t("palette.route.story"), "/#shelf": t("palette.route.shelf"), "/wall": t("palette.route.wall"), "/play": t("palette.route.play"), "/macro-health": t("palette.route.macro"), "/history": t("palette.route.history"), "/about": t("palette.route.about"), "/about#author": t("about.author.heading") } as Record<string, string>)[item.href] : item.label}</span>
+                  <span>{locale === "vi" ? ({ "/shop": t("nav.realPrices"), "/": t("palette.route.story"), "/#shelf": t("palette.route.shelf"), "/wall": t("palette.route.wall"), "/play": t("palette.route.play"), "/macro-health": t("palette.route.macro"), "/history": t("palette.route.history"), "/about": t("palette.route.about"), "/about#author": t("about.author.heading") } as Record<string, string>)[item.href] : item.label}</span>
                 </Command.Item>
               ))}
             </Command.Group>

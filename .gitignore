@@ -41,3 +41,6 @@ legacy/
 JOURNEY.md
 handoff/
 .neon
+
+# Derived public price snapshot, regenerated from the local archive.
+apps/web/public/data/open-prices.json

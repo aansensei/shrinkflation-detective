@@ -3,6 +3,7 @@ import { LensShelf } from "@/components/lens/LensShelf";
 import { BowlStory } from "@/components/story/BowlStory";
 import { buildLocaleAlternates } from "@/i18n/routes";
 import { getWallOfShame } from "@/lib/apiClient";
+import { ShoppingEntry } from "@/components/ShoppingEntry";
 
 export const metadata: Metadata = {
   title: "Câu chuyện và kệ hàng",
@@ -12,5 +13,5 @@ export const metadata: Metadata = {
 
 export default async function VietnameseHome() {
   const data = await getWallOfShame();
-  return <div className="space-y-4"><BowlStory /><LensShelf items={data.items} /></div>;
+  return <div className="space-y-4"><ShoppingEntry /><BowlStory /><LensShelf items={data.items} /></div>;
 }

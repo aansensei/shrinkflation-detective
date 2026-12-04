@@ -23,15 +23,19 @@ See [the web contract](WEB_CONTRACT.md) for reason codes and response schemas.
 
 ## Local synthetic model evaluation
 
-Use Python 3.11 with the declared api and ml extras. The API extra is required
+The verified Windows run uses Python 3.12 with the declared api and ml extras.
+LightGBM 4.6.0 is the tested local selection within the existing project range.
+The API extra is required
 because preview artifacts use the same validated types as the API. Use a fresh
 seed when generating a longer corpus to avoid replacing an existing named corpus.
-The following PowerShell commands require an installed Python 3.11 interpreter:
+For a fresh environment, these PowerShell commands use an installed Python 3.12
+runtime and the existing uv command. Preserve an existing named corpus rather
+than generating it again:
 
 ```powershell
-py -3.11 -m venv data/ml-env
-$mlPython = Join-Path (Get-Location) 'data/ml-env/Scripts/python.exe'
-& $mlPython -m pip install -e ".[api,ml]"
+uv --cache-dir data/uv-cache venv data/native-ml-py312 --python 3.12 --no-python-downloads
+$mlPython = Join-Path (Get-Location) 'data/native-ml-py312/Scripts/python.exe'
+uv --cache-dir data/uv-cache pip install --python $mlPython -e ".[api,ml]" "lightgbm==4.6.0"
 & $mlPython -m scripts.generate_synthetic --seed 240 --num-skus 30 --days 240
 & $mlPython -m services.ml.synthetic_bridge data/synthetic/seed-240-mixed --unit g
 & $mlPython -m scripts.run_synthetic_ml data/synthetic/training/seed-240-mixed-g.parquet
@@ -56,20 +60,25 @@ health artifact. An unavailable drift result stays unknown. Missing native modul
 are reported before training starts. The bridge reports missing Parquet support
 with setup instructions and writes no partial table.
 
-The current local environment is Python 3.14.3 with none of the native ML modules.
-A binary-only dry run for pyarrow>=17,<19 returned No matching distribution found.
-The [PyArrow 18.1 release files](https://pypi.org/project/pyarrow/18.1.0/#files)
-include a Windows CPython 3.11 wheel and no CPython 3.14 wheel. Use the separate
-3.11 environment instead of changing package constraints to force installation.
-The Python launcher currently reports no installed interpreter. No native training,
-TreeSHAP or Evidently execution is claimed from fixture tests.
+The original Python 3.14.3 environment could not resolve the declared PyArrow
+binary constraint. The Python launcher did not list the compatible uv-managed
+runtime, which was found through uv python list --only-installed. A separate
+Python 3.12 environment completed the native run. LightGBM 4.7.0 failed setting
+labels on this host; 4.6.0 completed the same pipeline. This local compatibility
+selection does not change pyproject.toml or establish a universal library defect.
+
+The [model card](MODEL_CARD.md#native-evaluation-status) records measured metrics
+and package versions. The synthetic model loses to the last-value baseline on
+holdout pinball loss. Preview forecasts expire on August 28, 2026, and health
+expires seven days later. They remain historical evaluation artifacts; a current
+API clock returns not_ready rather than treating them as live forecasts.
 
 ## Preparation
 
 Use Python 3.11 or newer and install `pip install -e ".[ingestion,api,dev]"`.
 The api extra supplies psycopg. Ingestion alone does not include it. Dependency
 consolidation is proposed in [ADR 006](decisions/ADR-006-dependency-and-action-review.md).
-No new exact package pins are introduced. The existing psycopg lower bound is
+Project dependency declarations retain their existing bounds. The existing psycopg lower bound is
 available on [PyPI](https://pypi.org/project/psycopg/3.2.0/).
 
 Set KROGER_CLIENT_ID, KROGER_CLIENT_SECRET and DATABASE_URL through environment

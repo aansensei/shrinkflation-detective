@@ -10,7 +10,8 @@
   Attribution grouping checks signed additivity against an injected explanation.
   The synthetic Parquet training entry uses LightGBM, Optuna and local MLflow.
   The optional explanation and drift adapters use LightGBM and Evidently respectively.
-  Fixture tests exercise the contracts. Native ML runs and registry use are unverified.
+  Fixture tests exercise the contracts. A native synthetic run verifies training,
+  local model logging, TreeSHAP and Evidently. Registry use remains unverified.
   The baseline LAG detector is active as the benchmark. No production model is fitted.
 
 ## Real data feasibility
@@ -56,24 +57,51 @@ interval endpoints do not identify individual tail probabilities or a drop-proba
 
 ## Native evaluation status
 
-Native synthetic LightGBM, TreeSHAP and Evidently numbers are unavailable. The
-local ml extra install failed during build environment setup with Windows DNS
-error `[Errno 11001] getaddrinfo failed` for `/simple/setuptools/`, followed by
-`No matching distribution found for setuptools>=69.0`. The bridge reached its
-Parquet writer and reported `No module named 'pyarrow'`. The [local run commands](OPERATIONS.md#local-synthetic-model-evaluation)
-produce synthetic diagnostics and a rolling last-value comparison on a compatible
-machine. Fixture results are not reported as native model results.
+The December 3, 2026 native run completed on fictional seed 240, with 30 simulated
+SKUs over 240 days. The normalized USD/g cohort contains 3528 rows from 18 SKUs:
+2520 tuning rows, 252 calibration rows and 252 holdout rows. Tuning uses three
+Optuna trials and three purged folds. The following numbers are measured synthetic
+results from native-run.json, backtest.json and health.json, not fixture outputs.
 
-The December 3 follow-up found Python 3.14.3 and no native ML modules. A binary-only
-resolution of pyarrow>=17,<19 returned No matching distribution found. The Python
-launcher reports no installed interpreter. The documented native environment uses
-Python 3.11 and the existing api and ml extras; preview artifact validation imports
-API types. Dependency declarations remain unchanged.
+| Synthetic holdout metric | LightGBM | Last known unit price |
+| --- | --- | --- |
+| Evaluated observations | 252 | 252 |
+| Calibrated interval coverage | 200/252, 0.79365079 | 207/252, 0.82142857 |
+| Raw P10 pinball loss, simulated USD/g | 0.000319668785 | 0.000139973510 |
+| Raw P50 pinball loss, simulated USD/g | 0.000416904808 | 0.000194284840 |
+| Raw P90 pinball loss, simulated USD/g | 0.000925323946 | 0.000248596171 |
+| Mean raw pinball loss, simulated USD/g | 0.000553965846 | 0.000194284840 |
 
-The native runner checks its dependencies before training. When native drift runs,
-its measured result is carried into the synthetic health artifact consumed by the
-API as well as native-run.json. Regression fixtures verify detected and unavailable
-drift without measuring actual Evidently output. No native numbers are substituted.
+The baseline predicts the last known unit price for all three raw quantiles. Its
+interval radius is calibrated separately using the same calibration cohort.
+LightGBM does not beat this baseline on any raw pinball loss in this run, and has
+lower interval coverage. This is pipeline verification, not evidence supporting
+model selection or deployment. Eight rolling windows use seven distinct origins.
+
+The LightGBM coverage Wilson 95 percent interval is [0.73945774, 0.83902551]. Its
+upper bound exceeds 0.80, so the configured coverage alert is false. Dependent
+forecast rows do not acquire an independent-sample coverage guarantee.
+The CQR adjustment is 0.00002060877745 simulated USD/g. Selected parameters are
+learning_rate 0.02757359293934948, num_leaves 46 and n_estimators 157.
+
+Native TreeSHAP grouped additivity error is 2.0816681711721685e-17. Evidently
+reports no dataset-level drift but flags rolling_vol_30d and weight_delta_pct
+individually. The native summary and API-readable synthetic health report agree
+on model identity, observation count, coverage, drift result and flagged features.
+
+The tested Windows stack is Python 3.12.13, LightGBM 4.6.0, NumPy 2.5.5,
+PyArrow 18.1.0, MLflow 2.22.5 and Evidently 0.7.23. The same first fold produced
+an access violation while setting labels with LightGBM 4.7.0. Selecting 4.6.0
+inside the existing dependency range allowed the complete run on this host.
+The exact native cause and behavior on other stacks remain unverified.
+Project dependency declarations are unchanged. See the
+[reproduction commands](OPERATIONS.md#local-synthetic-model-evaluation).
+
+Seventeen validated forecast files retain the simulation target of August 28,
+2026. Health is evaluated on that date and expires seven days later. These
+historical previews are expired under the current clock and correctly return
+not_ready. Their timestamps are not shifted to imply a current forecast. Local
+models are logged, but no real-data or production model is deployed.
 
 ## Limitations
 

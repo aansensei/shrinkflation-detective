@@ -1,13 +1,16 @@
 "use client";
 
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useI18n } from "@/i18n/context";
+import { stripLocalePrefix } from "@/i18n/routes";
 import { Icon, type IconName } from "@/components/Icon";
 import { withBasePath } from "@/lib/basePath";
 
 const REPO_URL = "https://github.com/aansensei/shrinkflation-detective";
 
 const EXPLORE_LINKS = [
+  { href: "/shop", label: "nav.realPrices" },
   { href: "/", label: "nav.story" },
   { href: "/#shelf", label: "footer.link.shelf" },
   { href: "/wall", label: "footer.link.wall" },
@@ -45,6 +48,7 @@ const PROFILE_LINKS: Array<{ label: string; href: string; icon: IconName }> = [
 
 export function Footer() {
   const { t, href } = useI18n();
+  const path = stripLocalePrefix(usePathname());
   return (
     <footer className="mt-16 border-t border-[var(--hairline)] bg-[var(--surface)] text-sm text-[var(--muted)]">
       <div className="mx-auto max-w-7xl px-4 py-12">
@@ -78,7 +82,7 @@ export function Footer() {
                 className="h-2 w-2 rounded-full bg-[var(--aqua-deep)]"
                 aria-hidden="true"
               />
-              <span>{t("brand.previewPill")}</span>
+              <span>{t(path === "/shop" ? "shop.footerPill" : "brand.previewPill")}</span>
             </p>
             <div className="mt-4 flex items-center gap-2">
               {PROFILE_LINKS.map((item) => (

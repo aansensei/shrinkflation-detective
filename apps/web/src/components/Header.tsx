@@ -14,7 +14,7 @@ import { DEFAULT_CASE_ORDER } from "@/mocks/sampleData";
 const nav = [
   { href: "/", path: "/", hash: "", label: "nav.story" },
   { href: "/#shelf", path: "/", hash: "#shelf", label: "nav.shelf" },
-  { href: "/wall", path: "/wall", hash: "", label: "nav.wall" },
+  { href: "/shop", path: "/shop", hash: "", label: "nav.realPrices" },
   { href: `/products/${DEFAULT_CASE_ORDER[0].id}`, path: "/products", hash: "", label: "nav.cases" },
   { href: "/play#receipt", path: "/play", hash: "", label: "nav.receipt" },
   { href: "/about", path: "/about", hash: "", label: "nav.about" },

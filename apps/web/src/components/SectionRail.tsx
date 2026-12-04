@@ -11,6 +11,8 @@ import { activeSection } from "@/lib/sectionPosition";
 type Section = { id: string; label: string };
 
 const sectionsByPage: Record<string, Section[]> = {
+  "/shop": [{ id: "shop-compare", label: "Compare" }, { id: "real-prices", label: "Real prices" },
+    { id: "shop-source", label: "Data source" }],
   "/": [{ id: "story", label: "Story" }, { id: "shelf", label: "Lens shelf" }],
   "/wall": [{ id: "wall", label: "Evidence ledger" }, { id: "top-case", label: "Top case" }],
   "/products": [
@@ -92,6 +94,8 @@ export function SectionRail() {
 
   if (present.length < 2) return null;
   const translations: Record<string, string> = {
+    "shop-compare": t("shop.compareTitle"), "real-prices": t("shop.catalogTitle"),
+    "shop-source": t("shop.sourceTitle"),
     story: t("contents.home.story"), shelf: t("contents.home.shelf"),
     wall: t("contents.wall.filters"), "top-case": t("contents.wall.next"),
     "case-overview": locale === "vi" ? "Tổng quan" : "Case overview",

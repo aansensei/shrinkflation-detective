@@ -5,13 +5,14 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { BottomSheet } from "@/components/BottomSheet";
 import { useI18n } from "@/i18n/context";
+import { stripLocalePrefix } from "@/i18n/routes";
 import { Icon } from "@/components/Icon";
 
 export function SampleBanner({ visible }: { visible: boolean }) {
-  const pathname = usePathname();
+  const pathname = stripLocalePrefix(usePathname());
   const { t, href } = useI18n();
   const [open, setOpen] = useState(false);
-  if (!visible || /^\/(?:vi\/)?history\/?$/.test(pathname)) return null;
+  if (!visible || pathname === "/history" || pathname === "/shop") return null;
 
   return <>
     <button className="sample-badge btn-flat" type="button" aria-haspopup="dialog" aria-expanded={open}
