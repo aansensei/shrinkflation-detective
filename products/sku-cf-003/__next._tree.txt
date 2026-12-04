@@ -1,6 +1,9 @@
-:HL["/shrinkflation-detective/_next/static/css/dd6577fbc4b79e06.css","style"]
+:HL["/shrinkflation-detective/_next/static/chunks/1wtkal0_25fbu.css","style"]
+:HL["/shrinkflation-detective/_next/static/media/fraunces-s.p.052h07uf191q5.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
+:HL["/shrinkflation-detective/_next/static/media/inter-s.p.0ddp_yirr7tjr.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
+:HL["/shrinkflation-detective/_next/static/media/jetbrainsmono-s.p.2ah7crrf5u9k_.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
 4:[["children",{"s":"__PAGE__","h":160}]]
 3:[["children",{"s":{"n":"id","t":"d","k":"sku-cf-003","s":[]},"h":96,"c":"$Q4"}]]
 2:[["children",{"s":"products","h":96,"c":"$Q3"}]]
 1:[["children",{"s":"(en)","h":116,"c":"$Q2"}]]
-0:{"b":"SbUn78axf8lzgcYPD9fU_","t":{"t":{"s":"","h":88,"c":"$Q1"}}}
+0:{"b":"RVs9uL2AQpcHjAyR_B4Zi","t":{"t":{"s":"","h":88,"c":"$Q1"}}}

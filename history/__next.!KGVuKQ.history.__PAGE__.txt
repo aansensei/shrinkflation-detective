@@ -1,61 +1,65 @@
 1:"$Sreact.fragment"
-2:I[57121,[],""]
-3:I[74581,[],""]
-8:"LoadingBoundaryProvider"
-9:I[57121,[],"$8"]
-a:"static/chunks/3997-f72bf7d995e61101.js"
-b:"static/chunks/1419-9d3ed38bd91c1440.js"
-c:"static/chunks/app/(en)/loading-756b23a8e3565d2e.js"
-d:I[84793,["3997","$a","1419","$b","7900","$c"],"DataStatePanel"]
-e:"static/chunks/7500-0c67e75b41a96cde.js"
-f:"static/chunks/6074-b7f2b70f9b43ba47.js"
-10:"static/chunks/2677-40328de0c11ba588.js"
-11:"static/chunks/app/(en)/layout-eee5e1f6073590d1.js"
-12:I[84207,["3997","$a","7500","$e","1419","$b","6074","$f","2677","$10","90","$11"],"I18nProvider"]
-13:I[32246,["3997","$a","7500","$e","1419","$b","6074","$f","2677","$10","90","$11"],"SampleBanner"]
-14:I[40513,["3997","$a","7500","$e","1419","$b","6074","$f","2677","$10","90","$11"],"Header"]
-15:I[13532,["3997","$a","7500","$e","1419","$b","6074","$f","2677","$10","90","$11"],"SectionRail"]
-16:"static/chunks/app/(en)/error-b109563ffe13b786.js"
-17:I[50270,["3997","$a","1419","$b","394","$16"],"default"]
-18:"$Sreact.view_transition"
-19:"static/chunks/app/(en)/not-found-179610a61ed6ebd3.js"
-1a:I[8680,["3997","$a","7500","$e","1419","$b","6074","$f","1840","$19"],"default"]
-1b:I[72539,["3997","$a","7500","$e","1419","$b","6074","$f","2677","$10","90","$11"],"Footer"]
-20:"static/chunks/app/(en)/history/page-a37c8ec4cae89ccf.js"
-21:I[98500,["3997","$a","1419","$b","6938","$20"],""]
-26:"ViewportBoundary"
-27:I[90484,[],"$26"]
-28:"MetadataBoundary"
-29:I[90484,[],"$28"]
-2a:"$Sreact.suspense"
-:HL["/shrinkflation-detective/_next/static/css/dd6577fbc4b79e06.css","style"]
-5:X
-5:C
+2:"/shrinkflation-detective/_next/static/chunks/3qfy96eoyh-ek.js"
+3:I[39756,["$2"],"default"]
+4:I[37457,["$2"],"default"]
+9:"LoadingBoundaryProvider"
+a:I[39756,["$2"],"$9"]
+b:"/shrinkflation-detective/_next/static/chunks/2i_5hnsobrfhh.js"
+c:"/shrinkflation-detective/_next/static/chunks/3e6flcv__ghe2.js"
+d:"/shrinkflation-detective/_next/static/chunks/3azxikvsc9j5m.js"
+e:"/shrinkflation-detective/_next/static/chunks/1wny5en0z3-ns.js"
+f:I[73089,["$b","$c","$d","$e"],"DataStatePanel"]
+10:I[77527,["$b","$c","$d"],"I18nProvider"]
+11:I[11426,["$b","$c","$d"],"SampleBanner"]
+12:I[2971,["$b","$c","$d"],"Header"]
+13:I[35564,["$b","$c","$d"],"SectionRail"]
+14:"/shrinkflation-detective/_next/static/chunks/3jzsq-y-83ge9.js"
+15:I[62148,["$b","$c","$d","$14"],"default"]
+16:"$Sreact.view_transition"
+17:"/shrinkflation-detective/_next/static/chunks/08kbpdyy6rz91.js"
+18:I[20701,["$b","$c","$d","$17"],"default"]
+19:I[13642,["$b","$c","$d"],"Footer"]
+1e:"/shrinkflation-detective/_next/static/chunks/0ja1lhb-443y3.js"
+1f:I[22016,["$b","$c","$d","$1e"],""]
+29:"ViewportBoundary"
+2a:I[97367,["$2"],"$29"]
+2b:"MetadataBoundary"
+2c:I[97367,["$2"],"$2b"]
+2d:"$Sreact.suspense"
+:HL["/shrinkflation-detective/_next/static/chunks/1wtkal0_25fbu.css","style"]
 6:X
-1f:[["children",{"s":"__PAGE__","h":160,"d":{"r":["$","$1","c",{"children":[["$","div",null,{"className":"space-y-6","children":[["$","header",null,{"className":"border-b border-[var(--hairline)] pb-6","children":[["$","nav",null,{"aria-label":"Breadcrumb","className":"flex flex-wrap items-center gap-1.5 text-xs text-[var(--muted)]","children":[["$","$L21",null,{"href":"/","className":"inline-flex min-h-[44px] -my-3 items-center px-1 text-[var(--aqua-deep)] underline-offset-4 hover:underline","children":"Story"}],["$","span",null,{"aria-hidden":"true","children":"/"}],["$","span",null,{"className":"text-[var(--ink)]","children":"Price History"}]]}],["$","h1",null,{"className":"font-serif mt-3 text-2xl font-semibold leading-tight text-[var(--ink)] sm:text-3xl","children":"What has the collection pipeline saved so far?"}],["$","p",null,{"className":"mt-3 max-w-[68ch] text-sm leading-6 text-[var(--muted)] sm:text-base","children":"Saved catalog products, shelf price observations, scrape days, and raw batches from the collection database when a live backend API is connected."}]]}],"$L22","$L23"]}],null,"$L24"]}],"p":"$@25","v":null,"s":"$6"}}]]
-1d:[["children",{"s":"history","h":96,"d":{"r":["$","$1","c",{"children":[null,["$","$L2",null,{"parallelRouterKey":"children","template":["$","$L3",null,{}]}]]}],"p":"$@1e","v":"$5","s":"$6"},"c":"$Q1f"}]]
-7:[["children",{"s":"(en)","h":116,"d":{"r":["$","$L9",null,{"loading":[["$","$Ld","l",{"state":"loading","title":"Calibrating specimen view","description":"Loading unit price snapshots, conformal intervals, and macro series."}],[],null],"children":["$","$1","c",{"children":[[["$","link","0",{"rel":"stylesheet","href":"/shrinkflation-detective/_next/static/css/dd6577fbc4b79e06.css","precedence":"next"}]],["$","html",null,{"lang":"en","data-theme":"light","suppressHydrationWarning":true,"className":"__variable_793ef2 __variable_142083 __variable_b814cd","children":[["$","head",null,{"children":["$","script",null,{"dangerouslySetInnerHTML":{"__html":"(function(){var m=\"light\";try{var s=localStorage.getItem(\"sd-theme\");if(s===\"dark\"||s===\"light\"){m=s;}else if(s===\"system\"&&window.matchMedia(\"(prefers-color-scheme: dark)\").matches){m=\"dark\";}}catch(e){}document.documentElement.setAttribute(\"data-theme\",m);var c=document.querySelector('meta[name=\"theme-color\"]');if(c)c.content=m===\"dark\"?\"#070B0C\":\"#F7FCFA\";})();"}}]}],["$","body",null,{"className":"flex min-h-dvh flex-col bg-[var(--bg)] text-[var(--ink)]","children":["$","$L12",null,{"locale":"en","children":[["$","a",null,{"href":"#main-content","className":"skip-link","children":"Skip to content"}],["$","div",null,{"className":"paper-grain","aria-hidden":"true"}],["$","$L13",null,{"visible":true}],["$","$L14",null,{}],["$","main",null,{"id":"main-content","className":"with-section-rail mx-auto w-full max-w-7xl flex-1 px-4 py-8","children":[["$","$L15",null,{}],["$","div",null,{"className":"min-w-0","children":["$","$L2",null,{"parallelRouterKey":"children","error":"$17","errorStyles":[],"errorScripts":null,"template":["$","$18",null,{"enter":{"default":"screen-fade","case-previous":"case-previous","case-next":"case-next"},"exit":"$7:0:1:d:r:props:children:props:children:1:props:children:1:props:children:props:children:4:props:children:1:props:children:props:template:props:enter","default":"none","children":["$","div",null,{"className":"min-w-0","children":["$","$L3",null,{}]}]}],"templateStyles":[],"templateScripts":null,"notFound":[["$","$L1a",null,{}],[]]}]}]]}],["$","$L1b",null,{}]]}]}]]}]]}]}],"p":"$@1c","v":null,"s":"$6"},"c":"$Q1d"}]]
-0:{"t":{"t":{"s":"","h":88,"d":{"r":["$","$1","c",{"children":[null,["$","$L2",null,{"parallelRouterKey":"children","template":["$","$L3",null,{}],"notFound":[[["$","title",null,{"children":"404: This page could not be found."}],["$","div",null,{"style":{"fontFamily":"system-ui,\"Segoe UI\",Roboto,Helvetica,Arial,sans-serif,\"Apple Color Emoji\",\"Segoe UI Emoji\"","height":"100vh","textAlign":"center","display":"flex","flexDirection":"column","alignItems":"center","justifyContent":"center"},"children":["$","div",null,{"children":[["$","style",null,{"dangerouslySetInnerHTML":{"__html":"body{color:#000;background:#fff;margin:0}.next-error-h1{border-right:1px solid rgba(0,0,0,.3)}@media (prefers-color-scheme:dark){body{color:#fff;background:#000}.next-error-h1{border-right:1px solid rgba(255,255,255,.3)}}"}}],["$","h1",null,{"className":"next-error-h1","style":{"display":"inline-block","margin":"0 20px 0 0","padding":"0 23px 0 0","fontSize":24,"fontWeight":500,"verticalAlign":"top","lineHeight":"49px"},"children":404}],["$","div",null,{"style":{"display":"inline-block"},"children":["$","h2",null,{"style":{"fontSize":14,"fontWeight":400,"lineHeight":"49px","margin":0},"children":"This page could not be found."}]}]]}]}]],[]]}]]}],"p":"$@4","v":"$5","s":"$6"},"c":"$Q7"},"h":{"r":["$","$1","h",{"children":[null,["$","$L27",null,{"children":[["$","meta","0",{"charSet":"utf-8"}],["$","meta","1",{"name":"viewport","content":"width=device-width, initial-scale=1, viewport-fit=cover"}],["$","meta","2",{"name":"theme-color","content":"#F7FCFA"}],["$","meta","3",{"name":"color-scheme","content":"light dark"}]]}],["$","$L29",null,{"children":[["$","div",null,{"hidden":true,"children":["$","$2a",null,{"name":"Next.Metadata","children":[["$","title","0",{"children":"Price History | Shrinkflation Detective"}],["$","meta","1",{"name":"description","content":"Collection database counts and latest scrape freshness for the Shrinkflation Detective pipeline."}],["$","link","2",{"rel":"manifest","href":"/shrinkflation-detective/manifest.webmanifest"}],["$","meta","3",{"name":"robots","content":"noindex, nofollow"}],["$","meta","4",{"name":"msapplication-config","content":"/shrinkflation-detective/browserconfig.xml"}],["$","meta","5",{"name":"msapplication-TileColor","content":"#F7FCFA"}],["$","link","6",{"rel":"canonical","href":"https://aansensei.github.io/shrinkflation-detective/history/"}],["$","link","7",{"rel":"alternate","hrefLang":"en","href":"https://aansensei.github.io/shrinkflation-detective/history/"}],["$","link","8",{"rel":"alternate","hrefLang":"vi","href":"https://aansensei.github.io/shrinkflation-detective/vi/history/"}],["$","link","9",{"rel":"alternate","hrefLang":"x-default","href":"https://aansensei.github.io/shrinkflation-detective/history/"}],["$","meta","10",{"property":"og:title","content":"Shrinkflation Detective"}],["$","meta","11",{"property":"og:description","content":"Compare grocery prices and package sizes, and explore how price forecasts are evaluated."}],["$","meta","12",{"property":"og:image","content":"https://aansensei.github.io/shrinkflation-detective/brand/og-image.png"}],["$","meta","13",{"property":"og:image:width","content":"1200"}],["$","meta","14",{"property":"og:image:height","content":"630"}],["$","meta","15",{"property":"og:image:alt","content":"Shrinkflation Detective logo with a tilted hat"}],["$","meta","16",{"name":"twitter:card","content":"summary_large_image"}],["$","meta","17",{"name":"twitter:title","content":"Shrinkflation Detective"}],["$","meta","18",{"name":"twitter:description","content":"Compare grocery prices and package sizes, and explore how price forecasts are evaluated."}],["$","meta","19",{"name":"twitter:image","content":"https://aansensei.github.io/shrinkflation-detective/brand/og-image.png"}],["$","meta","20",{"name":"twitter:image:alt","content":"Shrinkflation Detective logo with a tilted hat"}],["$","meta","21",{"name":"twitter:image:width","content":"1200"}],["$","meta","22",{"name":"twitter:image:height","content":"630"}],["$","link","23",{"rel":"icon","href":"/shrinkflation-detective/brand/favicon-16x16.png","sizes":"16x16","type":"image/png"}],["$","link","24",{"rel":"icon","href":"/shrinkflation-detective/brand/favicon-32x32.png","sizes":"32x32","type":"image/png"}],["$","link","25",{"rel":"icon","href":"/shrinkflation-detective/brand/favicon-48x48.png","sizes":"48x48","type":"image/png"}],"$L2b","$L2c","$L2d","$L2e","$L2f"]}]}],null]}],null]}],"p":"$@30","v":null,"s":"$6"}},"a":"$@31","u":"$@32","b":"SbUn78axf8lzgcYPD9fU_"}
-33:"PriceHistoryStatus"
-34:I[60069,["3997","$a","1419","$b","6938","$20"],"$33"]
-35:I[67333,["3997","$a","1419","$b","6938","$20"],"Icon"]
-36:I[90484,[],"OutletBoundary"]
-38:I[86869,[],"IconMark"]
-22:["$","$L34",null,{}]
-23:["$","nav",null,{"aria-label":"Next step","className":"flex flex-wrap items-center gap-3 border-t border-[var(--hairline)] pt-6","children":[["$","$L21",null,{"href":"/about","className":"btn-flat btn-accent","children":[["$","span",null,{"children":"Read the method"}],["$","$L35",null,{"name":"arrowRight","size":16}]]}],["$","$L21",null,{"href":"/macro-health","className":"btn-flat","children":[["$","span",null,{"children":"Check macro health"}],["$","$L35",null,{"name":"arrowRight","size":16}]]}]]}]
-24:["$","$L36",null,{"children":["$","$2a",null,{"name":"Next.MetadataOutlet","children":"$@37"}]}]
-2b:["$","link","26",{"rel":"icon","href":"/shrinkflation-detective/brand/favicon-96x96.png","sizes":"96x96","type":"image/png"}]
-2c:["$","link","27",{"rel":"icon","href":"/shrinkflation-detective/brand/icon.svg","type":"image/svg+xml"}]
-2d:["$","link","28",{"rel":"apple-touch-icon","href":"/shrinkflation-detective/brand/apple-touch-icon.png","sizes":"180x180","type":"image/png"}]
-2e:["$","link","29",{"rel":"mask-icon","href":"/shrinkflation-detective/brand/safari-pinned-tab.svg","color":"#0A6F63"}]
-2f:["$","$L38","30",{}]
-6:300
-37:null
-32:true
 6:C
-31:0
-1e:"$undefined"
+7:X
+1d:[["children",{"s":"__PAGE__","h":160,"d":{"r":["$","$1","c",{"children":[["$","div",null,{"className":"space-y-6","children":[["$","header",null,{"className":"border-b border-[var(--hairline)] pb-6","children":[["$","nav",null,{"aria-label":"Breadcrumb","className":"flex flex-wrap items-center gap-1.5 text-xs text-[var(--muted)]","children":[["$","$L1f",null,{"href":"/","className":"inline-flex min-h-[44px] -my-3 items-center px-1 text-[var(--aqua-deep)] underline-offset-4 hover:underline","children":"Story"}],"$L20","$L21"]}],"$L22","$L23"]}],"$L24","$L25"]}],["$L26"],"$L27"]}],"p":"$@28","v":null,"s":"$7"}}]]
+1b:[["children",{"s":"history","h":96,"d":{"r":["$","$1","c",{"children":[null,["$","$L3",null,{"parallelRouterKey":"children","template":["$","$L4",null,{}]}]]}],"p":"$@1c","v":"$6","s":"$7"},"c":"$Q1d"}]]
+8:[["children",{"s":"(en)","h":116,"d":{"r":["$","$La",null,{"loading":[["$","$Lf","l",{"state":"loading","title":"Calibrating specimen view","description":"Loading unit price snapshots, conformal intervals, and macro series."}],[],[["$","script","script-0",{"src":"/shrinkflation-detective/_next/static/chunks/1wny5en0z3-ns.js","async":true}]]],"children":["$","$1","c",{"children":[[["$","link","0",{"rel":"stylesheet","href":"/shrinkflation-detective/_next/static/chunks/1wtkal0_25fbu.css","precedence":"next"}],["$","script","script-0",{"src":"/shrinkflation-detective/_next/static/chunks/2i_5hnsobrfhh.js","async":true}],["$","script","script-1",{"src":"/shrinkflation-detective/_next/static/chunks/3e6flcv__ghe2.js","async":true}],["$","script","script-2",{"src":"/shrinkflation-detective/_next/static/chunks/3azxikvsc9j5m.js","async":true}]],["$","html",null,{"lang":"en","data-theme":"light","suppressHydrationWarning":true,"className":"NTkJXW_variable greuUG_variable mR9_gG_variable","children":[["$","head",null,{"children":["$","script",null,{"dangerouslySetInnerHTML":{"__html":"(function(){var m=\"light\";try{var s=localStorage.getItem(\"sd-theme\");if(s===\"dark\"||s===\"light\"){m=s;}else if(s===\"system\"&&window.matchMedia(\"(prefers-color-scheme: dark)\").matches){m=\"dark\";}}catch(e){}document.documentElement.setAttribute(\"data-theme\",m);var c=document.querySelector('meta[name=\"theme-color\"]');if(c)c.content=m===\"dark\"?\"#070B0C\":\"#F7FCFA\";})();"}}]}],["$","body",null,{"className":"flex min-h-dvh flex-col bg-[var(--bg)] text-[var(--ink)]","children":["$","$L10",null,{"locale":"en","children":[["$","a",null,{"href":"#main-content","className":"skip-link","children":"Skip to content"}],["$","div",null,{"className":"paper-grain","aria-hidden":"true"}],["$","$L11",null,{"visible":true}],["$","$L12",null,{}],["$","main",null,{"id":"main-content","className":"with-section-rail mx-auto w-full max-w-7xl flex-1 px-4 py-8","children":[["$","$L13",null,{}],["$","div",null,{"className":"min-w-0","children":["$","$L3",null,{"parallelRouterKey":"children","error":"$15","errorStyles":[],"errorScripts":[["$","script","script-0",{"src":"/shrinkflation-detective/_next/static/chunks/3jzsq-y-83ge9.js","async":true}]],"template":["$","$16",null,{"enter":{"default":"screen-fade","case-previous":"case-previous","case-next":"case-next"},"exit":"$8:0:1:d:r:props:children:props:children:1:props:children:1:props:children:props:children:4:props:children:1:props:children:props:template:props:enter","default":"none","children":["$","div",null,{"className":"min-w-0","children":["$","$L4",null,{}]}]}],"templateStyles":[],"templateScripts":null,"notFound":[["$","$L18",null,{}],[]]}]}]]}],["$","$L19",null,{}]]}]}]]}]]}]}],"p":"$@1a","v":null,"s":"$7"},"c":"$Q1b"}]]
+0:{"t":{"t":{"s":"","h":88,"d":{"r":["$","$1","c",{"children":[null,["$","$L3",null,{"parallelRouterKey":"children","template":["$","$L4",null,{}],"notFound":[[["$","title",null,{"children":"404: This page could not be found."}],["$","div",null,{"style":{"fontFamily":"system-ui,\"Segoe UI\",Roboto,Helvetica,Arial,sans-serif,\"Apple Color Emoji\",\"Segoe UI Emoji\"","height":"100vh","textAlign":"center","display":"flex","flexDirection":"column","alignItems":"center","justifyContent":"center"},"children":["$","div",null,{"children":[["$","style",null,{"dangerouslySetInnerHTML":{"__html":"body{color:#000;background:#fff;margin:0}.next-error-h1{border-right:1px solid rgba(0,0,0,.3)}@media (prefers-color-scheme:dark){body{color:#fff;background:#000}.next-error-h1{border-right:1px solid rgba(255,255,255,.3)}}"}}],["$","h1",null,{"className":"next-error-h1","style":{"display":"inline-block","margin":"0 20px 0 0","padding":"0 23px 0 0","fontSize":24,"fontWeight":500,"verticalAlign":"top","lineHeight":"49px"},"children":404}],["$","div",null,{"style":{"display":"inline-block"},"children":["$","h2",null,{"style":{"fontSize":14,"fontWeight":400,"lineHeight":"49px","margin":0},"children":"This page could not be found."}]}]]}]}]],[]]}]]}],"p":"$@5","v":"$6","s":"$7"},"c":"$Q8"},"h":{"r":["$","$1","h",{"children":[null,["$","$L2a",null,{"children":[["$","meta","0",{"charSet":"utf-8"}],["$","meta","1",{"name":"viewport","content":"width=device-width, initial-scale=1, viewport-fit=cover"}],["$","meta","2",{"name":"theme-color","content":"#F7FCFA"}],["$","meta","3",{"name":"color-scheme","content":"light dark"}]]}],["$","$L2c",null,{"children":[["$","div",null,{"hidden":true,"children":["$","$2d",null,{"name":"Next.Metadata","children":[["$","title","0",{"children":"Price History | Shrinkflation Detective"}],["$","meta","1",{"name":"description","content":"Collection database counts and latest scrape freshness for the Shrinkflation Detective pipeline."}],["$","link","2",{"rel":"manifest","href":"/shrinkflation-detective/manifest.webmanifest"}],["$","meta","3",{"name":"robots","content":"noindex, nofollow"}],["$","meta","4",{"name":"msapplication-config","content":"/shrinkflation-detective/browserconfig.xml"}],["$","meta","5",{"name":"msapplication-TileColor","content":"#F7FCFA"}],["$","link","6",{"rel":"canonical","href":"https://aansensei.github.io/shrinkflation-detective/history/"}],["$","link","7",{"rel":"alternate","hrefLang":"en","href":"https://aansensei.github.io/shrinkflation-detective/history/"}],["$","link","8",{"rel":"alternate","hrefLang":"vi","href":"https://aansensei.github.io/shrinkflation-detective/vi/history/"}],["$","link","9",{"rel":"alternate","hrefLang":"x-default","href":"https://aansensei.github.io/shrinkflation-detective/history/"}],["$","meta","10",{"property":"og:title","content":"Shrinkflation Detective"}],["$","meta","11",{"property":"og:description","content":"Compare grocery prices and package sizes, and explore how price forecasts are evaluated."}],["$","meta","12",{"property":"og:image","content":"https://aansensei.github.io/shrinkflation-detective/brand/og-image.png"}],["$","meta","13",{"property":"og:image:width","content":"1200"}],["$","meta","14",{"property":"og:image:height","content":"630"}],["$","meta","15",{"property":"og:image:alt","content":"Shrinkflation Detective logo with a tilted hat"}],["$","meta","16",{"name":"twitter:card","content":"summary_large_image"}],["$","meta","17",{"name":"twitter:title","content":"Shrinkflation Detective"}],["$","meta","18",{"name":"twitter:description","content":"Compare grocery prices and package sizes, and explore how price forecasts are evaluated."}],["$","meta","19",{"name":"twitter:image","content":"https://aansensei.github.io/shrinkflation-detective/brand/og-image.png"}],["$","meta","20",{"name":"twitter:image:alt","content":"Shrinkflation Detective logo with a tilted hat"}],["$","meta","21",{"name":"twitter:image:width","content":"1200"}],["$","meta","22",{"name":"twitter:image:height","content":"630"}],["$","link","23",{"rel":"icon","href":"/shrinkflation-detective/brand/favicon-16x16.png","sizes":"16x16","type":"image/png"}],["$","link","24",{"rel":"icon","href":"/shrinkflation-detective/brand/favicon-32x32.png","sizes":"32x32","type":"image/png"}],["$","link","25",{"rel":"icon","href":"/shrinkflation-detective/brand/favicon-48x48.png","sizes":"48x48","type":"image/png"}],"$L2e","$L2f","$L30","$L31","$L32"]}]}],null]}],"$L33"]}],"p":"$@34","v":null,"s":"$7"}},"a":"$@35","u":"$@36","b":"RVs9uL2AQpcHjAyR_B4Zi"}
+37:"PriceHistoryStatus"
+38:I[85723,["$b","$c","$d","$1e"],"$37"]
+39:I[51514,["$b","$c","$d","$1e"],"Icon"]
+3a:I[97367,["$2"],"OutletBoundary"]
+3c:I[27201,["$2"],"IconMark"]
+20:["$","span",null,{"aria-hidden":"true","children":"/"}]
+21:["$","span",null,{"className":"text-[var(--ink)]","children":"Price History"}]
+22:["$","h1",null,{"className":"font-serif mt-3 text-2xl font-semibold leading-tight text-[var(--ink)] sm:text-3xl","children":"What has the collection pipeline saved so far?"}]
+23:["$","p",null,{"className":"mt-3 max-w-[68ch] text-sm leading-6 text-[var(--muted)] sm:text-base","children":"Saved catalog products, shelf price observations, scrape days, and raw batches from the collection database when a live backend API is connected."}]
+24:["$","$L38",null,{}]
+25:["$","nav",null,{"aria-label":"Next step","className":"flex flex-wrap items-center gap-3 border-t border-[var(--hairline)] pt-6","children":[["$","$L1f",null,{"href":"/about","className":"btn-flat btn-accent","children":[["$","span",null,{"children":"Read the method"}],["$","$L39",null,{"name":"arrowRight","size":16}]]}],["$","$L1f",null,{"href":"/macro-health","className":"btn-flat","children":[["$","span",null,{"children":"Check macro health"}],["$","$L39",null,{"name":"arrowRight","size":16}]]}]]}]
+26:["$","script","script-0",{"src":"/shrinkflation-detective/_next/static/chunks/0ja1lhb-443y3.js","async":true}]
+27:["$","$L3a",null,{"children":["$","$2d",null,{"name":"Next.MetadataOutlet","children":"$@3b"}]}]
+2e:["$","link","26",{"rel":"icon","href":"/shrinkflation-detective/brand/favicon-96x96.png","sizes":"96x96","type":"image/png"}]
+2f:["$","link","27",{"rel":"icon","href":"/shrinkflation-detective/brand/icon.svg","type":"image/svg+xml"}]
+30:["$","link","28",{"rel":"apple-touch-icon","href":"/shrinkflation-detective/brand/apple-touch-icon.png","sizes":"180x180","type":"image/png"}]
+31:["$","link","29",{"rel":"mask-icon","href":"/shrinkflation-detective/brand/safari-pinned-tab.svg","color":"#0A6F63"}]
+32:["$","$L3c","30",{}]
+33:["$","meta",null,{"name":"next-size-adjust","content":""}]
+7:300
+3b:null
+36:true
+7:C
+35:0
 1c:"$undefined"
-4:"$undefined"
-30:"$undefined"
-25:"$undefined"
+1a:"$undefined"
+5:"$undefined"
+34:"$undefined"
+28:"$undefined"
