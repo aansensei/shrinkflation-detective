@@ -13,7 +13,7 @@ from services.ingestion.web_catalog import build_catalog, write_catalog
 NOW = datetime(2026, 12, 4, tzinfo=UTC)
 
 
-def state(tmp_path, *, defective=False):
+def state(tmp_path, *, defective=False, label=None):
     path = tmp_path / "state.sqlite3"
     ledger = OpenPricesLedger(path)
     records = {
@@ -40,6 +40,10 @@ def state(tmp_path, *, defective=False):
             {**valid, "id": 6, "duplicate_of": 2},
             {**valid, "id": 7, "currency": "usd"},
         ])
+    if label:
+        kind, field, text = label
+        # the price override targets the single French observation, the others target the first row
+        records[kind][2 if kind == "prices" else 0][field] = text
     for kind, rows in records.items():
         export = tmp_path / f"{kind}.jsonl.gz"
         export.write_bytes(gzip.compress(b"\n".join(json.dumps(row).encode() for row in rows)))
@@ -89,6 +93,19 @@ def test_quality_and_availability_exclusions_are_preserved(tmp_path):
     assert {row.id for row in catalog.observations} == {1, 2, 3}
     earlier = build_catalog(source, datetime(2026, 12, 3, tzinfo=UTC))
     assert not earlier.observations and earlier.eligible_observations == 0
+
+
+@pytest.mark.parametrize("kind,field", [
+    ("prices", "product_name"), ("products", "brands"),
+    ("locations", "osm_name"), ("locations", "osm_address_city"),
+])
+def test_observations_with_an_email_address_in_a_label_are_not_published(tmp_path, kind, field):
+    address = "shopper" + "@" + "example.com"
+    catalog = build_catalog(state(tmp_path, label=(kind, field, f"Oats {address}")), NOW)
+    assert address not in catalog.model_dump_json()
+    expected = {"prices": {1, 2}, "products": set(), "locations": {3}}[kind]
+    assert {row.id for row in catalog.observations} == expected
+    assert catalog.eligible_observations == len(expected)
 
 
 def test_export_rejects_overwriting_its_input_archive(tmp_path):

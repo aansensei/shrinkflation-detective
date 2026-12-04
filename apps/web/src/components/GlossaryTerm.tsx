@@ -11,7 +11,7 @@ const GLOSSARY: Record<string, string> = {
   TreeSHAP: "Exact game theoretic attribution for tree ensembles, splitting unit price movement into macro, shrinkage, and repricing drivers.",
   SCD2: "Slowly Changing Dimension Type 2: stores versioned package sizes with valid_from and valid_to windows in PostgreSQL.",
   SFI: "Shrinkflation Index: share of evaluated SKU pairs in a category and month with a weight drop above 1 percent and non falling shelf price.",
-  ODbL: "Open Database License: share alike license used by Open Food Facts and Open Prices. Live ODbL records are not shown in this sample preview.",
+  ODbL: "Open Database License: share-alike license used by Open Food Facts and Open Prices. The real-price workspace provides a dated snapshot with source attribution.",
 };
 
 interface GlossaryTermProps {

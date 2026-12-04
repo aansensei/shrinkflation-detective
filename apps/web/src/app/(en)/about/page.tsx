@@ -116,13 +116,13 @@ export default function AboutPage() {
                 Open Prices (<GlossaryTerm term="ODbL" />)
               </h3>
               <span className="num rounded-[2px] border border-[var(--hairline)] bg-[var(--surface-2)] px-2 py-0.5 text-xs text-[var(--aqua-deep)]">
-                Not shown in preview
+                On Real prices
               </span>
             </div>
             <p className="mt-2 text-sm leading-6 text-[var(--muted)]">
-              Target open dataset for crowdsourced shelf tags and receipts under the Open Database
-              License (ODbL). No live Open Prices records are displayed in this static fictional
-              preview.
+              Crowdsourced shelf tags and receipts under the Open Database License (ODbL). The Real
+              prices page shows a dated, limited snapshot of recorded observations. The Lens Shelf,
+              Wall of Shame and Case Files do not use it.
             </p>
           </div>
           <div className="p-5">
@@ -131,12 +131,12 @@ export default function AboutPage() {
                 Open Food Facts (<GlossaryTerm term="ODbL" />)
               </h3>
               <span className="num rounded-[2px] border border-[var(--hairline)] bg-[var(--surface-2)] px-2 py-0.5 text-xs text-[var(--aqua-deep)]">
-                Not shown in preview
+                On Real prices
               </span>
             </div>
             <p className="mt-2 text-sm leading-6 text-[var(--muted)]">
-              Target reference source for product net weight metadata under ODbL. Live ODbL entries
-              are omitted while running in sample seed mode.
+              Product names and brands in the real price snapshot come from catalog metadata under
+              ODbL. Package net weight is never filled in from it.
             </p>
           </div>
           <div className="p-5">
@@ -166,8 +166,8 @@ export default function AboutPage() {
             when deployed as a static preview without the FastAPI backend.
           </li>
           <li>
-            Automated Open Prices and Open Food Facts ODbL attribution export for live catalog
-            snapshots.
+            Automatic refresh and publication of the real price snapshot, which is still exported by
+            hand.
           </li>
           <li>
             Scheduled multi retailer LightGBM quantile retraining and online Wilson coverage
@@ -186,11 +186,12 @@ export default function AboutPage() {
         <div className="panel-tint border-[var(--hairline-strong)] p-5 text-sm leading-6 text-[var(--ink)]">
           <p>
             Shrinkflation Detective is an independent educational and research project. Products,
-            brands, retailers and figures on this preview are fictional sample data, apart from the
-            clearly labeled opening story. Nothing here is financial, legal or purchasing advice, or
-            an allegation about any real company. Forecasts are illustrative and may be wrong. Check
-            real prices and package labels yourself. Not affiliated with or endorsed by any
-            retailer, manufacturer or data provider.
+            brands, retailers and figures in the sample catalog are fictional. The clearly labeled
+            opening story describes a real observation. Real-price and collection-history pages
+            report saved observations and collection statistics. Nothing here is financial, legal or
+            purchasing advice, or an allegation about any real company. Forecasts are illustrative
+            and may be wrong. Check real prices and package labels yourself. Not affiliated with or
+            endorsed by any retailer, manufacturer or data provider.
           </p>
         </div>
       </section>

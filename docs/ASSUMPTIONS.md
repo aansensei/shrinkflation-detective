@@ -255,5 +255,8 @@ The shopper can compare compatible offers immediately through unit arithmetic.
 Only an observation's explicit basis permits automatic normalization. Package
 quantity must be entered by the shopper, not borrowed from current product metadata.
 Provider display labels are normalized to remove pictographs and punctuation
-dashes without changing recorded price facts. No ML purchase recommendation is
+dashes without changing recorded price facts. An observation whose published
+name, brand, store or city contains an email address is withheld whole, because
+the text left after redaction is not a reliable label. Eligible counts describe
+observations that can be published. No ML purchase recommendation is
 served until a real-data model passes its readiness and baseline gates.

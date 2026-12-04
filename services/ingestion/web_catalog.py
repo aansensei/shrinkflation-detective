@@ -23,6 +23,7 @@ from services.ingestion.open_prices_silver import normalize_price
 from services.ml.macro_bridge.interface import ensure_utc
 
 _PICTOGRAPH = re.compile(r"[\U0001F000-\U0001FAFF\u2600-\u27BF\ufe0f\u20e3\u200d]")
+_EMAIL = re.compile(r"[\w.+-]+@[\w-]+\.\w+")
 
 
 class PublicPrice(BaseModel):
@@ -146,6 +147,10 @@ def build_catalog(
                 base_unit=row.base_unit, unit_price=row.unit_price,
                 discounted=row.price_is_discounted, snapshot_sha256=snapshot,
             )
+            # Crowdsourced labels can carry someone's address, so the whole observation is withheld.
+            if any(label and _EMAIL.search(label)
+                   for label in (public.name, public.brand, public.store, public.city)):
+                continue
             counts[country] += 1
             entry = (row.price_date.isoformat(), row.provider_id, public)
             heap = pools[country]
