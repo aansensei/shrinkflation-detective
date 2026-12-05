@@ -11,8 +11,36 @@ from services.ml.baseline_detector import (
     compute_monthly_sfi,
     detect_shrinkflation_pairs,
 )
+from services.streaming.unit_normalizer import normalize
 
 OUTPUTS_DIR = Path(__file__).parent / "fixtures" / "outputs"
+
+
+def test_hidden_ounce_shrinkage_preserves_raw_labels_and_increases_unit_cost():
+    earlier = normalize("10 oz", 4.99)
+    later = normalize("8.5 oz", 4.99)
+    assert earlier.raw_text == "10 oz" and later.raw_text == "8.5 oz"
+    assert earlier.base_unit == later.base_unit == "g"
+    assert earlier.weight_normalized is not None and later.weight_normalized is not None
+    rows = [
+        PriceSnapshot(
+            snapshot_id=index,
+            product_id=101,
+            name="Northvale sample oats",
+            brand="Northvale",
+            category="snacks",
+            snapshot_date=date(2026, 4, index),
+            weight_normalized=weight,
+            price=4.99,
+            price_per_unit=4.99 / weight,
+        )
+        for index, weight in enumerate([earlier.weight_normalized, later.weight_normalized], 1)
+    ]
+    result = detect_shrinkflation_pairs(rows)[0]
+    assert result.price_change_pct == 0
+    assert result.weight_change_pct == -15
+    assert result.unit_price_change_pct == 17.65
+    assert result.is_shrinkflation is True
 
 
 def test_flags_weight_drop_with_held_price() -> None:

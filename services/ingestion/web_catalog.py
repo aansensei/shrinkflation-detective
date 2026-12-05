@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 import argparse
+import gzip
+import hashlib
 import heapq
 import json
 import re
@@ -14,11 +16,18 @@ from datetime import UTC, date, datetime
 from decimal import Decimal
 from pathlib import Path
 from tempfile import NamedTemporaryFile
-from typing import Literal
+from typing import Any, Literal
+from urllib.parse import urlsplit
 
+import httpx
 from pydantic import BaseModel, ConfigDict
 
-from services.ingestion.open_prices import BASE_URL, LICENSE_URL
+from services.ingestion.open_prices import (
+    BASE_URL,
+    LICENSE_URL,
+    download_export,
+    enforce_export_request,
+)
 from services.ingestion.open_prices_silver import normalize_price
 from services.ingestion.web_history import PublicHistory, PublicReadiness, build_histories
 from services.ml.forecast_feasibility import audit_observations
@@ -34,6 +43,8 @@ class PublicPrice(BaseModel):
     id: int
     barcode: str
     name: str
+    image_url: str | None = None
+    catalog_quantity: str | None = None
     brand: str | None
     location_id: int
     store: str | None
@@ -73,7 +84,8 @@ class PublicCatalog(BaseModel):
         "Newest eligible named product observations per country, with country-balanced caps"
     )
     label_time_basis: str = (
-        "Product and store labels reflect source catalog metadata, not historical quantity"
+        "Labels, photos and package text reflect catalog metadata, "
+        "never historical quantity evidence"
     )
     countries: list[CountryCoverage]
     observations: list[PublicPrice]
@@ -92,10 +104,81 @@ def _label(value: object) -> str | None:
     return " ".join(text.split())[:200] or None
 
 
+def _image_url(value: object) -> str | None:
+    if not isinstance(value, str):
+        return None
+    try:
+        url = urlsplit(value)
+        hosts = {
+            f"images.open{project}facts.org"
+            for project in ("food", "beauty", "petfood", "products")
+        }
+        if (
+            url.scheme == "https"
+            and url.hostname in hosts
+            and url.username is None
+            and url.password is None
+            and url.port is None
+            and not url.query
+            and not url.fragment
+            and url.path.startswith("/images/products/")
+        ):
+            return value
+    except ValueError:
+        pass
+    return None
+
+
+def _cached_product_images(
+    db: sqlite3.Connection,
+    cutoff: datetime,
+    photo_metadata: dict[str, Any] | None = None,
+) -> dict[str, tuple[str, str]]:
+    """Read images from a verified cached export when an older projection omits them.
+
+    The caller may provide a separately fetched public product export. This helper
+    never modifies the ledger or downloads data. Photos are not historical packaging.
+    """
+    snapshots = [
+        json.loads(row[0])
+        for row in db.execute("SELECT metadata FROM source_snapshots WHERE kind='products'")
+    ]
+    if photo_metadata is not None:
+        snapshots.insert(0, photo_metadata)
+    snapshots.sort(key=lambda row: row.get("downloaded_at", ""), reverse=True)
+    for metadata in snapshots:
+        if (
+            metadata.get("url") != BASE_URL + "/products.jsonl.gz"
+            or metadata.get("license") != "ODbL-1.0"
+        ):
+            continue
+        if ensure_utc(datetime.fromisoformat(metadata["downloaded_at"])) > cutoff:
+            continue
+        path = Path(metadata.get("path", ""))
+        if not path.is_file() or hashlib.sha256(path.read_bytes()).hexdigest() != metadata.get(
+            "sha256"
+        ):
+            continue
+        images = {}
+        with gzip.open(path, "rt", encoding="utf-8") as source:
+            for line in source:
+                product = json.loads(line)
+                image = _image_url(product.get("image_url"))
+                if image:
+                    images[str(product["id"])] = (str(product.get("code", "")), image)
+        return images
+    return {}
+
+
 def build_catalog(
-    state: Path, as_of: datetime, *, per_country: int = 200, limit: int = 5000,
+    state: Path,
+    as_of: datetime,
+    *,
+    per_country: int = 200,
+    limit: int = 5000,
+    photo_metadata: dict[str, Any] | None = None,
 ) -> PublicCatalog:
-    """Use silver eligibility and explicit price bases. Never join package quantities.
+    """Use silver eligibility and explicit price bases without inferring historical quantities.
 
     Selection is bounded by country before a round-robin global cap. Counts describe
     the full eligible input, while the public list is a disclosed, nonrandom subset.
@@ -111,12 +194,24 @@ def build_catalog(
     audit_rows = []
     with closing(sqlite3.connect(state.resolve().as_uri() + "?mode=ro", uri=True)) as db:
         db.execute("BEGIN")
-        products = {key: json.loads(payload) for key, payload in db.execute(
-            "SELECT record_key,payload FROM current_records WHERE kind='products' AND active=1"
-        )}
-        locations = {key: json.loads(payload) for key, payload in db.execute(
-            "SELECT record_key,payload FROM current_records WHERE kind='locations' AND active=1"
-        )}
+        products = {
+            key: json.loads(payload)
+            for key, payload in db.execute(
+                "SELECT record_key,payload FROM current_records WHERE kind='products' AND active=1"
+            )
+        }
+        cached_images = (
+            _cached_product_images(db, cutoff, photo_metadata)
+            if photo_metadata is not None
+            or not any(product.get("image_url") for product in products.values())
+            else {}
+        )
+        locations = {
+            key: json.loads(payload)
+            for key, payload in db.execute(
+                "SELECT record_key,payload FROM current_records WHERE kind='locations' AND active=1"
+            )
+        }
         query = (
             "SELECT c.payload,c.snapshot,s.metadata FROM current_records c "
             "LEFT JOIN source_snapshots s ON s.kind=c.kind AND s.sha256=c.snapshot "
@@ -128,7 +223,10 @@ def build_catalog(
             if record.get("type") != "PRODUCT":
                 continue
             row = normalize_price(
-                record, snapshot, json.loads(metadata) if metadata else {}, cutoff,
+                record,
+                snapshot,
+                json.loads(metadata) if metadata else {},
+                cutoff,
             )
             audit_rows.append(row)
             if not row.eligible_for_price_history or row.license != "ODbL-1.0":
@@ -137,26 +235,54 @@ def build_catalog(
             location = locations.get(str(row.location_id), {})
             name = _label(record.get("product_name")) or _label(product.get("product_name"))
             country = location.get("osm_address_country_code")
-            if (not name or not isinstance(country, str)
-                    or not re.fullmatch(r"[A-Za-z]{2}", country)):
+            if (
+                not name
+                or not isinstance(country, str)
+                or not re.fullmatch(r"[A-Za-z]{2}", country)
+            ):
                 continue
             country = country.upper()
             assert row.price is not None and row.product_code is not None
             assert row.location_id is not None and row.currency is not None
             assert row.price_date is not None and row.available_at is not None
             public = PublicPrice(
-                id=row.provider_id, barcode=row.product_code, name=name,
-                brand=_label(product.get("brands")), location_id=row.location_id,
+                id=row.provider_id,
+                barcode=row.product_code,
+                name=name,
+                catalog_quantity=_label(product.get("quantity")),
+                image_url=(
+                    cached_images[str(row.product_id)][1]
+                    if str(row.product_id) in cached_images
+                    and cached_images[str(row.product_id)][0] == row.product_code
+                    else None
+                )
+                or _image_url(product.get("image_url")),
+                brand=_label(product.get("brands")),
+                location_id=row.location_id,
                 store=_label(location.get("osm_name")) or _label(location.get("osm_brand")),
-                city=_label(location.get("osm_address_city")), country=country,
-                currency=row.currency, price=row.price, observed_at=row.price_date,
-                available_at=row.available_at, price_basis=row.price_basis,
-                base_unit=row.base_unit, unit_price=row.unit_price,
-                discounted=row.price_is_discounted, snapshot_sha256=snapshot,
+                city=_label(location.get("osm_address_city")),
+                country=country,
+                currency=row.currency,
+                price=row.price,
+                observed_at=row.price_date,
+                available_at=row.available_at,
+                price_basis=row.price_basis,
+                base_unit=row.base_unit,
+                unit_price=row.unit_price,
+                discounted=row.price_is_discounted,
+                snapshot_sha256=snapshot,
             )
             # Crowdsourced labels can carry someone's address, so the whole observation is withheld.
-            if any(label and _EMAIL.search(label)
-                   for label in (public.name, public.brand, public.store, public.city)):
+            if any(
+                label and _EMAIL.search(label)
+                for label in (
+                    public.name,
+                    public.brand,
+                    public.store,
+                    public.city,
+                    public.catalog_quantity,
+                )
+            ):
                 continue
             counts[country] += 1
             history_rows.append(public)
@@ -179,7 +305,8 @@ def build_catalog(
     audit = audit_observations(audit_rows)
     readiness = PublicReadiness(
         decision=audit["real_training_gate"]["decision"],
-        reasons=audit["real_training_gate"]["reasons"], series=audit["series"],
+        reasons=audit["real_training_gate"]["reasons"],
+        series=audit["series"],
         unambiguous_series_dates=audit["unambiguous_series_dates"],
         conflicting_series_dates=audit["conflicting_series_dates"],
         complete_normalized_windows=audit["real_training_gate"]["complete_normalized_windows"],
@@ -187,22 +314,36 @@ def build_catalog(
         snapshot_availability_days=audit["snapshot_availability_days"],
     )
     return PublicCatalog(
-        generated_at=cutoff, source_observations=source_count,
-        eligible_observations=sum(counts.values()), per_country_limit=per_country,
+        generated_at=cutoff,
+        source_observations=source_count,
+        eligible_observations=sum(counts.values()),
+        per_country_limit=per_country,
         total_limit=limit,
-        countries=[CountryCoverage(code=code, eligible=count, published=published[code])
-                   for code, count in sorted(counts.items())], observations=selected,
-        history=build_histories(history_rows), readiness=readiness,
+        countries=[
+            CountryCoverage(code=code, eligible=count, published=published[code])
+            for code, count in sorted(counts.items())
+        ],
+        observations=selected,
+        history=build_histories(history_rows),
+        readiness=readiness,
     )
 
 
 def write_catalog(
-    state: Path, output: Path, as_of: datetime, *, per_country: int = 200, limit: int = 5000,
+    state: Path,
+    output: Path,
+    as_of: datetime,
+    *,
+    per_country: int = 200,
+    limit: int = 5000,
+    photo_metadata: dict[str, Any] | None = None,
 ) -> PublicCatalog:
     """Atomically replace the derived snapshot while leaving source state unchanged."""
     if state.resolve() == output.resolve():
         raise ValueError("Public output must differ from the source archive")
-    catalog = build_catalog(state, as_of, per_country=per_country, limit=limit)
+    catalog = build_catalog(
+        state, as_of, per_country=per_country, limit=limit, photo_metadata=photo_metadata
+    )
     document = catalog.model_dump_json() + "\n"
     if len(document.encode("utf-8")) > 8 * 1024 * 1024:
         raise ValueError("Public snapshot exceeds the 8 MiB transfer budget")
@@ -220,13 +361,37 @@ def write_catalog(
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--state", type=Path, default=Path("data/open_prices/state.sqlite3"))
-    parser.add_argument("--output", type=Path,
-                        default=Path("apps/web/public/data/open-prices.json"))
+    parser.add_argument(
+        "--output", type=Path, default=Path("apps/web/public/data/open-prices.json")
+    )
     parser.add_argument("--per-country", type=int, default=200)
     parser.add_argument("--limit", type=int, default=5000)
+    parser.add_argument(
+        "--refresh-photos",
+        action="store_true",
+        help="GET public product-photo metadata without changing the archive",
+    )
     args = parser.parse_args()
-    catalog = write_catalog(args.state, args.output, datetime.now(UTC),
-                            per_country=args.per_country, limit=args.limit)
+    now = datetime.now(UTC)
+    photo_metadata = None
+    if args.refresh_photos:
+        with httpx.Client(
+            timeout=60,
+            follow_redirects=False,
+            event_hooks={"request": [enforce_export_request]},
+            headers={"User-Agent": "shrinkflation-detective/0.1 (open data research)"},
+        ) as client:
+            photo_metadata = download_export(
+                client, "products", Path("raw_data/open_data/photo_exports"), now
+            )
+    catalog = write_catalog(
+        args.state,
+        args.output,
+        now,
+        per_country=args.per_country,
+        limit=args.limit,
+        photo_metadata=photo_metadata,
+    )
     print(f"Real observations: {len(catalog.observations)}. Output: {args.output.as_posix()}")
     return 0
 

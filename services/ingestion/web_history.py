@@ -32,6 +32,8 @@ class PublicPriceSeries(BaseModel):
     id: str
     barcode: str
     name: str
+    image_url: str | None = None
+    catalog_quantity: str | None = None
     brand: str | None
     location_id: int
     store: str | None
@@ -127,6 +129,8 @@ def build_histories(
                 id=f"history-{identifier}",
                 barcode=latest.barcode,
                 name=latest.name,
+                image_url=latest.image_url,
+                catalog_quantity=latest.catalog_quantity,
                 brand=latest.brand,
                 location_id=latest.location_id,
                 store=latest.store,

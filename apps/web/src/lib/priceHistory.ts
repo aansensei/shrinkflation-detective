@@ -12,6 +12,8 @@ export interface PriceSeries {
   id: string;
   barcode: string;
   name: string;
+  image_url?: string | null;
+  catalog_quantity?: string | null;
   brand: string | null;
   location_id: number;
   store: string | null;
@@ -90,6 +92,9 @@ export function isHistoryCatalog(value: unknown): value is HistoryCatalog {
         !/^[A-Z]{3}$/.test(series.currency) || !/^[A-Z]{2}$/.test(series.country) ||
         !Number.isInteger(series.location_id) || series.location_id < 1 ||
         !["package", "kg", "l", "unit"].includes(series.price_basis) ||
+        (series.image_url != null && (typeof series.image_url !== "string" ||
+          !/^https:\/\/images\.open(?:food|beauty|petfood|products)facts\.org\/images\/products\/[^?#]+$/.test(series.image_url))) ||
+        (series.catalog_quantity != null && typeof series.catalog_quantity !== "string") ||
         !amount(series.previous_price) || !amount(series.latest_price) ||
         typeof series.price_change_pct !== "string" || !Number.isFinite(Number(series.price_change_pct)) ||
         series.shrinkflation_status !== "not_ready" || series.forecast_status !== "not_ready" ||
@@ -143,4 +148,32 @@ export function annualSpendingChange(oldPrice: number, newPrice: number, perWeek
       oldPrice <= 0 || newPrice <= 0 || perWeek < 0) return null;
   const change = (newPrice - oldPrice) * perWeek * 52;
   return Number.isFinite(change) ? change : null;
+}
+
+export interface DetectiveCase {
+  series: PriceSeries;
+  comparison: Extract<ReturnType<typeof compareHistoryPoints>, { status: "ready" }>;
+}
+
+export function detectiveCases(series: readonly PriceSeries[]): DetectiveCase[] {
+  const seen = new Set<string>();
+  const cases: DetectiveCase[] = [];
+  // Prefer available catalog photos without replacing missing data with invented products.
+  for (const row of [...series].sort((a, b) => Number(Boolean(b.image_url)) - Number(Boolean(a.image_url)))) {
+    if (seen.has(row.barcode) || row.points.length < 2) continue;
+    const comparison = compareHistoryPoints(row, row.points[row.points.length - 2].id,
+      row.points[row.points.length - 1].id);
+    if (comparison.status !== "ready") continue;
+    seen.add(row.barcode);
+    cases.push({ series: row, comparison });
+    if (cases.length === 6) break;
+  }
+  return cases;
+}
+
+export function clampDetectiveLoupe(x: number, y: number, width: number, height: number,
+  diameter: number): { x: number; y: number } {
+  const padX = Math.min(diameter / 2, width / 2), padY = Math.min(diameter / 2, height / 2);
+  return { x: Math.max(padX, Math.min(width - padX, x)),
+    y: Math.max(padY, Math.min(height - padY, y)) };
 }

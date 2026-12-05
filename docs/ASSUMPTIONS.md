@@ -303,3 +303,17 @@ production quantile forecasts and their explanations remain unavailable without
 their required evidence. Model-readiness counts come from the existing real-data
 feasibility audit, not fictional performance values. Annual spending differences
 are explicitly user-controlled scenarios based on two recorded prices.
+
+## 25. Preserve the Overview story and investigate hidden package loss
+
+The opening noodle observation and its interactive timeline belong on Overview.
+The following magnifying-glass shelf uses real products, source photos and dated
+price records. Fictional specimens remain in the labeled examples section.
+Current catalog photos and quantity labels are not historical package evidence.
+
+Shrinkflation includes a smaller package at the same shelf price. Preserve raw
+labels such as oz and fl oz while normalizing compatible dimensions for comparison.
+A regression covers 10 oz becoming 8.5 oz at the same price: 15 percent less product
+and about 17.65 percent higher unit cost. Dated old and new quantities are required
+before labeling a real case as package shrinkage. Reduced ingredients or quality
+require their own evidence and cannot be established from price records alone.

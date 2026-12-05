@@ -140,8 +140,23 @@ The publish_web.yml workflow runs after successful Daily Open Data Collection ru
 on main, relevant main source pushes and manual requests. It builds main source,
 downloads the newest successful main collection's open-prices-state artifact and
 uses the read-only public exporter. The export includes bounded raw observations,
-same-identity old/new histories and real model-feasibility counts. It needs no database secret and performs no
-additional collection. Its summary links to the exact source collection run.
+same-identity old/new histories and real model-feasibility counts. It needs no
+database secret and does not recollect prices or write to the database. Its summary
+links to the exact source collection run.
+
+For real product photos, publication uses --refresh-photos to GET the public product
+export once through the existing redirect and 128 MiB download controls. Only safe
+Open Food Facts and sister-project image CDN URLs are published. The downloaded
+metadata does not replace price evidence or package quantity labels in SQLite.
+Ordinary local export performs no network request and can recover photos from a
+digest-verified cached product export. Future daily collection also retains image_url.
+
+Photos and package text are labeled as current catalog information, not old package
+evidence. Keep the original oz, fl oz, g, ml or count label. Real shrinkage needs
+quantities independently verified for both dates, including unchanged-price cases.
+The loupe uses the same source photo for both price layers, without resizing a real
+product to imply unverified shrinkage. Photo credits and the source reuse-policy
+link appear beside the shelf.
 
 Only apps/web/out is uploaded for Pages deployment. The private SQLite archive
 stays outside that directory. Before upload, the verifier rejects an empty or

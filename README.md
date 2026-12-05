@@ -18,10 +18,13 @@ history and a local streaming stack. Forecasting has fixture tests and a native
 synthetic evaluation. No model is fitted on real data or deployed.
 
 The [website](https://aansensei.dev/shrinkflation-detective/) publishes real Open
-Prices observations and manual package comparison. The working tree connects the
-primary overview, change ledger, history inspector and readiness page to real
-histories. This extension is pending release. Fictional editorial illustrations
-remain labeled under /examples.
+Prices observations and manual package comparison. Main b8bbbec published real
+histories across the primary overview, change ledger, history inspector and
+readiness page. The current correction restores the opening noodle story and
+timeline on Overview, followed by a magnifying-glass shelf of real products.
+That correction is pending release. Fictional examples remain labeled under
+/examples. Package loss includes oz, fl oz, grams, millilitres and item counts;
+unchanged shelf prices can still mean higher unit prices after a size reduction.
 
 ## Current status
 
@@ -32,15 +35,15 @@ remain labeled under /examples.
 | Phase 2: streaming | Kafka to Spark, locked Postgres SCD2, Cassandra observations, Redis features, Count-Min Sketch and MinHash/LSH candidates | Available unit tests pass; real datasketch tests and the live stack remain pending |
 | Baseline and normalization | Package-size normalization, consecutive-snapshot shrink detection and monthly SFI logic | Covered by unit tests |
 | Macro bridge | Point-in-time interfaces and existing adapters | Existing leakage checks are retained |
-| API and web | Typed forecast and model health endpoints with readiness reasons. Primary EN/VI pages connect to real comparisons, evidence and audit counts in the working tree. | Tests cover identity, conflicts, source facts, bounded publication and arithmetic. The real-history extension is pending release. |
+| API and web | Typed forecast and model health endpoints with readiness reasons. Primary EN/VI pages use real comparisons, evidence and audit counts. | Main b8bbbec passed CI and Pages publication. The restored Overview story and real loupe shelf are pending release. |
 | Practical shopping workspace | EN/VI real-price search, two-package comparison and a bounded read-only Open Prices snapshot export | Main 109dfc6 published 5,000 real observations through GitHub Pages. Collection-to-publication automation is enabled. |
 | Silver data and readiness | Read-only quality-flagged observations from the local Open Prices state, with an explicit go or no go for real training | NO GO: 261,540 series and no complete 45-day window |
 | Forecasting core | Point-in-time features, expanding window validation, split conformal calibration, attribution grouping, price guidance, a hash chained ledger and Wilson monitoring | Fixture tests and native synthetic evaluation pass; no real-data model exists |
 | Native synthetic evaluation | LightGBM, Optuna, TreeSHAP, Evidently and local MLflow on fictional data | Measured coverage 79.37 percent on 252 rows; last-value baseline coverage 82.14 percent and lower pinball loss. See the model card. Historical artifacts are expired, not live forecasts. |
 
-Latest local real-history verification (December 5, 2026): **246 passed, 3 skipped**
+Latest local real-history verification (December 5, 2026): **258 passed, 3 skipped**
 with one existing HTTP TestClient check deselected after it stalled in this
-environment. Ten Node tests, TypeScript, Ruff, Mypy and the pictograph check pass.
+environment. Twelve Node tests, TypeScript, Ruff, Mypy and the pictograph check pass.
 Final build and browser verification are limited by local filesystem and socket
 permissions. GitHub Actions uses Python 3.11 and performs a release build before
 deployment. Docker, Spark, real Cassandra and Redis writes and the end-to-end

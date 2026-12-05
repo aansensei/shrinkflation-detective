@@ -46,6 +46,7 @@ FIELDS = {
         "source",
         "source_last_synced",
         "product_name",
+        "image_url",
         "product_quantity",
         "product_quantity_unit",
         "quantity",

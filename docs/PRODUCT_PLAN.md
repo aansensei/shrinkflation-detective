@@ -7,9 +7,10 @@ and compare actual package offers using explicit quantities. The application mus
 be useful before an ML forecast is approved for real use.
 
 The EN/VI overview, /wall ledger, /history inspector and /macro-health readiness
-page consume real histories from the public export. The /shop workspace provides
-the bounded observation browser and manual package arithmetic. Editorial examples
-live under /examples with explicit sample labels. Real routes do not substitute
+page consume real histories from the public export. Overview keeps the original
+noodle story and its interactive timeline, followed by a real-product loupe shelf.
+The /shop workspace provides the bounded observation browser and manual package
+arithmetic. Fictional product examples live under /examples with explicit sample labels. Real routes do not substitute
 fictional prices when their dataset is missing or has no search match.
 
 The owner prioritizes real historical comparisons across the primary routes.
@@ -41,6 +42,7 @@ shopper before unit comparison. Prices are never converted between currencies.
 | Bounded real snapshot | Selects recent named product observations with explicit total and per-country caps. Exports coverage and selection criteria. Search results explicitly cover this published subset, not the complete source catalog. |
 | Real-price browser | Searches names, brands and barcodes. Filters by country, currency and recency. Shows recorded dates, reported price basis, store and attribution. Empty and unavailable states offer manual comparison. |
 | Real history inspector | Groups by barcode, store, currency and reported price basis. Excludes conflicting same-day prices. Shows selected old/new dates, price change, observed dots, source IDs and a labeled annual purchase scenario. |
+| Real detective shelf | Keeps the draggable original loupe on Overview with six distinct real products, current source photos, raw catalog quantity labels and dated old/new prices. Does not fabricate a package reduction from a price change. |
 | Real readiness | Applies the existing full-archive feasibility audit and publishes its counts and gate reasons. No fictional model-performance figures replace unavailable real results. |
 | Package comparison | Accepts two prices, package quantities, units and pack counts. Compares compatible mass, volume or item-count bases. Rejects incompatible dimensions and currencies. Shows unit prices and relative savings. |
 | Imported comparison | Explicit kg, liter and unit observations carry their recorded basis. Package observations require user-entered quantity. Imported source and date remain attached to the comparison slot. |

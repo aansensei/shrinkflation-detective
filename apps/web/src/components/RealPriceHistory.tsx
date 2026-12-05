@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { useI18n } from "@/i18n/context";
 import { withBasePath } from "@/lib/basePath";
+import { RealDetectiveShelf } from "@/components/lens/RealDetectiveShelf";
 import { annualSpendingChange, compareHistoryPoints, isHistoryCatalog,
   type HistoryCatalog, type PriceSeries } from "@/lib/priceHistory";
 
@@ -125,11 +126,17 @@ export function RealPriceHistory({ view = "overview" }: { view?: View }) {
   const active = filtered.find((s) => s.id === selected) ?? filtered[0];
   const money = (price: string, code: string) => new Intl.NumberFormat(locale === "vi" ? "vi-VN" : "en-US",
     { style: "currency", currency: code, maximumFractionDigits: 4 }).format(Number(price));
+  const Heading = view === "overview" ? "h2" : "h1";
 
   return <div className="space-y-8">
+    {view === "overview" && <RealDetectiveShelf series={catalog?.history.series ?? []} failed={failed}
+      onInspect={(series) => {
+        setQuery(""); setCountry(""); setCurrency(""); setSelected(series.id);
+        requestAnimationFrame(() => document.getElementById("price-evidence")?.scrollIntoView({ block: "start" }));
+      }} />}
     <header className="space-y-3 border-b border-[var(--hairline)] pb-6">
       <p className="text-xs font-semibold uppercase tracking-widest text-[var(--aqua-deep)]">{t("real.kicker")}</p>
-      <h1 className="font-serif text-3xl font-semibold sm:text-5xl">{t(`real.title.${view}`)}</h1>
+      <Heading className="font-serif text-3xl font-semibold sm:text-5xl">{t(`real.title.${view}`)}</Heading>
       <p className="max-w-[75ch] text-sm leading-6 text-[var(--muted)] sm:text-base">{t("real.intro")}</p>
       <div className="flex flex-wrap gap-2"><Link className="btn-flat btn-accent" href={href("/history")}>{t("real.browseHistory")}</Link>
         <Link className="btn-flat" href={href("/shop")}>{t("real.comparePackages")}</Link></div>

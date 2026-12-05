@@ -13,7 +13,8 @@ type Section = { id: string; label: string };
 const sectionsByPage: Record<string, Section[]> = {
   "/shop": [{ id: "shop-compare", label: "Compare" }, { id: "real-prices", label: "Real prices" },
     { id: "shop-source", label: "Data source" }],
-  "/": [{ id: "real-summary", label: "Collection" }, { id: "real-ledger", label: "Price changes" },
+  "/": [{ id: "story", label: "Story" }, { id: "shelf", label: "Real detective shelf" },
+    { id: "real-summary", label: "Collection" }, { id: "real-ledger", label: "Price changes" },
     { id: "price-evidence", label: "Evidence" }, { id: "real-readiness", label: "Readiness" }, { id: "real-source", label: "Source" }],
   "/wall": [{ id: "real-summary", label: "Collection" }, { id: "real-ledger", label: "Price changes" },
     { id: "price-evidence", label: "Evidence" }, { id: "real-readiness", label: "Readiness" }],

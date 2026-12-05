@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { isHistoryCatalog, compareHistoryPoints, annualSpendingChange } from "../apps/web/src/lib/priceHistory.ts";
+import { isHistoryCatalog, compareHistoryPoints, annualSpendingChange, detectiveCases,
+  clampDetectiveLoupe } from "../apps/web/src/lib/priceHistory.ts";
 
 const point = (id, observed_at, price, unit_price = null) => ({ id, observed_at, price,
   unit_price, available_at: "2026-12-05T00:00:00Z", discounted: null, snapshot_sha256: "a".repeat(64) });
@@ -56,4 +57,25 @@ test("annual cost is an explicit purchase-frequency scenario, including reductio
   for (const args of [[0, 5, 1], [4, 5, -1], [4, 5, Infinity], [4, NaN, 1]]) {
     assert.equal(annualSpendingChange(...args), null);
   }
+});
+
+test("detective shelf retains real identities and selects distinct products with actual photos", () => {
+  const photo = "https://images.openfoodfacts.org/images/products/00123/front.400.jpg";
+  const rows = [series, { ...series, id: "another-store", location_id: 21 },
+    ...Array.from({ length: 8 }, (_, index) => ({ ...series, id: `case-${index}`,
+      barcode: `000${index}`, image_url: photo }))];
+  const result = detectiveCases(rows);
+  assert.equal(result.length, 6);
+  assert.equal(new Set(result.map((entry) => entry.series.barcode)).size, 6);
+  assert.ok(result.every((entry) => rows.includes(entry.series)));
+  assert.ok(result.every((entry) => entry.series.image_url === photo));
+  assert.ok(result.every((entry) => entry.comparison.priceChangePct === 25));
+  assert.equal(detectiveCases([series, rows[1]]).length, 1);
+  assert.deepEqual(detectiveCases([]), []);
+});
+
+test("loupe stays within a resized mobile or desktop evidence board", () => {
+  assert.deepEqual(clampDetectiveLoupe(-100, 1000, 320, 600, 120), { x: 60, y: 540 });
+  assert.deepEqual(clampDetectiveLoupe(500, 200, 1000, 500, 180), { x: 500, y: 200 });
+  assert.deepEqual(clampDetectiveLoupe(20, 50, 80, 60, 120), { x: 40, y: 30 });
 });

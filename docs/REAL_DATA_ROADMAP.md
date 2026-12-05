@@ -7,10 +7,10 @@ currency and reported price basis fixed, exposes dates and report identifiers,
 and excludes ambiguous dates. Package shrinkage and forecasts require additional
 evidence beyond an observed shelf-price difference.
 
-The implementation in the working tree connects the overview, price-change ledger,
-history inspector and readiness page to the public export. It is pending source
-publication. Existing collection and snapshot publication are already configured;
-their cloud verification is recorded in the private journey log.
+Release b8bbbec connects the overview, price-change ledger, history inspector and
+readiness page to the public export. Its CI and Pages workflows completed successfully.
+The current correction restores the opening noodle story on Overview and adds the
+dragging loupe shelf with real products and photos. This correction is pending release.
 
 ## Phase status and remaining gates
 
@@ -20,7 +20,8 @@ their cloud verification is recorded in the private journey log.
 | Silver quality and unit normalization | Reject invalid, future and duplicate observations. Normalize only explicit kg, liter and item price bases. Preserve source availability clocks. | Independently dated package-size evidence remains unavailable for ordinary package-price histories. |
 | Old and new price comparison | Same-barcode, same-store, same-currency, same-basis histories. Conflicting same-day prices are excluded. Identical reports collapse deterministically. | Full catalog access beyond bounded static publication requires an approved public API host and refresh guarantees. |
 | Primary web routes | Overview, ledger, history and readiness use real export data. Inspector exposes chosen dates, point-only chart, source IDs, promotion reports and an explicit annual spending scenario. EN and VI share the same dataset. | Publish and verify the current source. Direct mobile and keyboard checks remain release observations, not assertions from typechecking. |
-| Package size and SCD2 | Versioned-size interfaces, unit rules and baseline detector exist in the project. | Connect independently dated real quantities before flagging shrinkage or computing a real SFI. Current metadata cannot establish old package contents. |
+| Opening story and detective shelf | The noodle story and timeline stay on Overview. The original glass loupe scans up to six distinct real products, showing actual old/new prices and opening source evidence. Photos use the source catalog without simulated size changes. | Publish the restoration and verify pointer, keyboard and mobile interactions. Missing photos remain labeled as unavailable. |
+| Package size and SCD2 | Versioned-size interfaces, unit rules and baseline detector exist. Original labels such as oz, fl oz, g, ml and counts remain available. Regression tests cover unchanged shelf price with 10 oz reduced to 8.5 oz and a 17.65 percent unit-cost increase. | Connect independently dated real quantities before flagging shrinkage or computing a real SFI. Current metadata cannot establish old package contents. |
 | Temporal features and baseline evaluation | Feature, feasibility, purge and baseline implementations have tests. The export publishes real feasibility counts. | Current normalized-price model gate is NO GO. Obtain sufficient observed daily windows and establish historical revision availability. Do not fill gaps merely to pass screening. |
 | Quantile LightGBM | Native synthetic execution has been measured. It remains research evidence rather than a production recommendation. | Train and evaluate on eligible real histories, with calibration and holdout separation, then beat the stronger baseline. |
 | CQR and TreeSHAP | Calibration and explanation code and typed artifact contracts exist. | Produce valid real-data intervals and explanations for a model that passes the prior gates. No invented Buy/Wait, P10/P50/P90 or attribution values appear on the real routes. |

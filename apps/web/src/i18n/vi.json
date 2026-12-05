@@ -766,5 +766,19 @@
   "real.nav.model": "Tiến độ mô hình",
   "real.nav.games": "Trò chơi với dữ liệu mẫu",
   "real.nav.cases": "Hồ sơ dùng dữ liệu mẫu",
-  "real.footerPill": "Giá ghi nhận thật và giới hạn bằng chứng"
+  "real.footerPill": "Giá ghi nhận thật và giới hạn bằng chứng",
+  "detective.realBadge": "Sản phẩm thật, giá có ghi nhận",
+  "detective.title": "Có gì ẩn sau nhãn giá?",
+  "detective.intro": "Kéo kính lúp qua sản phẩm, chạm vào thẻ hoặc dùng phím 1 đến 6. Soi mức giá được ghi nhận trước đó và mở bằng chứng có ngày cụ thể. Hai giá giữ nguyên mã vạch, cửa hàng, tiền tệ và cách tính giá.",
+  "detective.photoAlt": "Ảnh {name} trong danh mục nguồn hiện tại",
+  "detective.noPhoto": "Nguồn chưa có ảnh",
+  "detective.inspectAria": "Soi lịch sử giá thật của {name}",
+  "detective.loupeAria": "Kính lúp đang soi {name}. Kéo hoặc dùng phím mũi tên. Phím 1 đến 6 chọn sản phẩm. Enter mở bằng chứng nguồn.",
+  "detective.priceFinding": "Giá ghi nhận thay đổi {percent}%. Bản ghi nguồn #{old} và #{next}.",
+  "detective.catalogQuantity": "Nhãn lượng hàng trong danh mục hiện tại: {quantity}. Đây chưa phải kích cỡ bao bì cũ đã được xác minh.",
+  "detective.sizeFinding": "Hao hụt ngầm gồm giảm khối lượng, thể tích hoặc số lượng dù giá giữ nguyên. Cần lượng hàng theo từng thời điểm bằng oz, g, ml hoặc số món. Hồ sơ này chưa xác minh lượng hàng trong gói cũ.",
+  "detective.photoNotice": "Ảnh và nhãn lượng hàng lấy từ danh mục nguồn hiện tại. Kính lúp dùng cùng ảnh đó, không coi là ảnh bao bì cũ và không giả lập việc gói hàng bị thu nhỏ.",
+  "detective.photoCredit": "Ảnh: cộng đồng đóng góp của Open Food Facts và các dự án liên quan.",
+  "detective.photoSource": "Ảnh nguồn",
+  "detective.photoLicense": "Giấy phép sử dụng ảnh"
 }

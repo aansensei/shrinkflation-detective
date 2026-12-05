@@ -8,6 +8,7 @@ interface JewellersLoupeProps {
   diameter: number;
   containerRef?: RefObject<HTMLDivElement | null>;
   activeLabel: string;
+  ariaLabel?: string;
   interactive?: boolean;
   isDragging?: boolean;
   hidden?: boolean;
@@ -25,6 +26,7 @@ export function JewellersLoupe({
   diameter,
   containerRef,
   activeLabel,
+  ariaLabel,
   interactive = true,
   isDragging = false,
   hidden = false,
@@ -128,7 +130,7 @@ export function JewellersLoupe({
       tabIndex={interactive ? 0 : -1}
       aria-label={
         interactive
-          ? `Jeweller's loupe inspecting ${activeLabel}. Use arrow keys to move, keys 1 through 6 to jump between specimens, or Enter to open case file.`
+          ? ariaLabel ?? `Jeweller's loupe inspecting ${activeLabel}. Use arrow keys to move, keys 1 through 6 to jump between specimens, or Enter to open case file.`
           : undefined
       }
       aria-hidden={interactive ? undefined : true}

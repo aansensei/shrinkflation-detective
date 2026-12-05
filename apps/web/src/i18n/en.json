@@ -766,5 +766,19 @@
   "real.nav.model": "Model readiness",
   "real.nav.games": "Games with sample data",
   "real.nav.cases": "Cases with sample data",
-  "real.footerPill": "Real recorded prices and evidence limits"
+  "real.footerPill": "Real recorded prices and evidence limits",
+  "detective.realBadge": "Real products and recorded prices",
+  "detective.title": "What is hiding behind the price tag?",
+  "detective.intro": "Drag the loupe over a product, tap a card, or use keys 1 to 6. Reveal its earlier reported price and open the actual dated evidence. Both prices keep the same barcode, store, currency and price basis.",
+  "detective.photoAlt": "Current source-catalog photo of {name}",
+  "detective.noPhoto": "Source photo unavailable",
+  "detective.inspectAria": "Inspect real price history for {name}",
+  "detective.loupeAria": "Loupe inspecting {name}. Drag or use arrow keys. Keys 1 to 6 select products. Enter opens the source evidence.",
+  "detective.priceFinding": "Recorded price change: {percent}%. Source records #{old} and #{next}.",
+  "detective.catalogQuantity": "Current catalog label: {quantity}. This is not a verified historical package size.",
+  "detective.sizeFinding": "Hidden shrinkage includes less weight, volume or item count at an unchanged price. It requires dated quantities in oz, g, ml or counts. Earlier package quantity is not verified for this case.",
+  "detective.photoNotice": "Photos and quantity labels come from the current source catalog. The same photo is used under the loupe; it does not represent an older package or simulate a size reduction.",
+  "detective.photoCredit": "Photos: Open Food Facts and sister-project contributors.",
+  "detective.photoSource": "Source photo",
+  "detective.photoLicense": "Photo reuse license"
 }
