@@ -5,7 +5,7 @@ import { useI18n } from "@/i18n/context";
 import { Icon } from "@/components/Icon";
 import { JewellersLoupe } from "@/components/lens/JewellersLoupe";
 import { VerifiedPackageIllustration } from "@/components/lens/VerifiedPackageIllustration";
-import { VERIFIED_SHRINK_CASES, shrinkFinding, type VerifiedShrinkCase } from "@/lib/verifiedShrinkCases";
+import { VERIFIED_SHRINK_CASES, shrinkFinding, caseUnitPrices, type VerifiedShrinkCase } from "@/lib/verifiedShrinkCases";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
 import { clampDetectiveLoupe } from "@/lib/priceHistory";
 
@@ -14,9 +14,17 @@ function quantity(entry: VerifiedShrinkCase, amount: number, locale: string) {
   return `${amount} ${unit}`;
 }
 
-function ProductFace({ entry, revealed }: { entry: VerifiedShrinkCase; revealed: boolean }) {
+function money(value: number, entry: VerifiedShrinkCase, locale: string, decimals = 2) {
+  return new Intl.NumberFormat(locale === "vi" ? "vi-VN" : "en-GB", {
+    style: "currency", currency: entry.prices.currency, minimumFractionDigits: decimals, maximumFractionDigits: decimals,
+  }).format(value);
+}
+
+export function ProductFace({ entry, revealed }: { entry: VerifiedShrinkCase; revealed: boolean }) {
   const { t, locale, formatNumber } = useI18n();
   const finding = shrinkFinding(entry);
+  const units = caseUnitPrices(entry);
+  const basis = entry.unit === "count" ? (locale === "vi" ? "đơn vị" : "item") : `${units.basis === 100 ? "100 " : ""}${entry.unit}`;
   const size = quantity(entry, revealed ? entry.newQuantity : entry.oldQuantity, locale);
   return <div className="flex h-full min-w-0 flex-col">
     <div className="flex justify-between gap-2 text-[10px] text-[var(--muted)] sm:text-xs">
@@ -28,7 +36,9 @@ function ProductFace({ entry, revealed }: { entry: VerifiedShrinkCase; revealed:
     </div>
     <div className="border-t border-[var(--hairline)] pt-2">
       <p className="text-[10px] uppercase tracking-wider text-[var(--muted)]">{t(revealed ? "verified.after" : "verified.before")}</p>
-      <p className="num text-xl font-semibold">{size}</p>
+      <p className="num text-xl font-semibold">{money(revealed ? entry.prices.next : entry.prices.old, entry, locale)}</p>
+      <p className="num mt-1 text-sm font-semibold">{size}</p>
+      <p className="num mt-1 text-xs text-[var(--muted)]">{money(revealed ? units.next : units.old, entry, locale, 4)} / {basis}</p>
       <p className="mt-1 text-xs text-[var(--aqua-deep)]">{revealed
         ? t("verified.loss", { percent: formatNumber(-finding.quantityChangePct, { maximumFractionDigits: 2 }) })
         : t("verified.sourced")}</p>
@@ -96,7 +106,7 @@ export function RealDetectiveShelf() {
     if (index >= 0) setSelected(index);
   }
   const grid = "grid grid-cols-2 gap-2 sm:gap-4 lg:grid-cols-3";
-  const card = "h-[290px] min-w-0 rounded-[4px] border p-3 text-left sm:h-[335px] sm:p-4";
+  const card = "h-[340px] min-w-0 rounded-[4px] border p-3 text-left sm:h-[370px] sm:p-4";
 
   return <section id="shelf" aria-labelledby="real-shelf-heading" className="scroll-mt-20 space-y-4 border-t border-[var(--hairline)] pt-8">
     <div className="flex flex-wrap items-end justify-between gap-4">
@@ -139,9 +149,12 @@ export function RealDetectiveShelf() {
         <h3 className="font-semibold">{active.name}</h3>
         <p className="num">{quantity(active, active.oldQuantity, locale)} → {quantity(active, active.newQuantity, locale)}</p>
         <p>{t("verified.loss", { percent: formatNumber(-shrinkFinding(active).quantityChangePct, { maximumFractionDigits: 2 }) })}</p>
-        {active.prices ? <p className="text-sm">{active.prices.store}: £{active.prices.old.toFixed(2)} → £{active.prices.next.toFixed(2)}.
-          {" "}{t("verified.unitRise", { percent: formatNumber(shrinkFinding(active).unitPriceChangePct!, { maximumFractionDigits: 2 }) })}</p>
-          : <p className="text-sm text-[var(--muted)]">{t("verified.noPrice")}</p>}
+        <p className="num font-semibold">{money(active.prices.old, active, locale)} → {money(active.prices.next, active, locale)}</p>
+        <p className="text-sm text-[var(--muted)]">{active.prices.store || t("verified.reportedPair")}</p>
+        <div className="flex flex-wrap gap-3 text-sm">
+          <span>{t("verified.priceChange", { percent: formatNumber(shrinkFinding(active).priceChangePct, { maximumFractionDigits: 2 }) })}</span>
+          <span>{t("verified.unitRise", { percent: formatNumber(shrinkFinding(active).unitPriceChangePct, { maximumFractionDigits: 2 }) })}</span>
+        </div>
         <p className="text-xs text-[var(--muted)]">{t("verified.publication")}: {active.source.published}. {active.source.name}. {active.source.locator}</p>
         <a className="btn-flat" href={active.source.url} target="_blank" rel="noreferrer">{t("verified.readSource")}<Icon name="externalLink" size={16} /></a>
       </div>

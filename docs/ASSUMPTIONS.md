@@ -342,3 +342,13 @@ dates and these editorial facts separate from Open Prices and the training archi
 Only the tea case has an exact source price pair in this collection. The remaining
 cases show verified reported package reductions without invented shelf prices.
 The underlying live price inspector remains available below the shelf.
+
+## 28. Featured cases need price and quantity together
+
+The owner requires the original demo's full comparison: price, contents and the
+unit-cost effect. Source-reviewed quantity alone does not qualify a featured case.
+Replace incomplete cases with six exact source price pairs and quantities from
+Which? and IPLC. Each card exposes both sides plus per 100 g, per 100 ml or per item.
+Calculate shelf-price change and contents loss separately from unit-cost change.
+Reject missing or invalid prices, and round only the displayed result. The source
+reports historical comparisons; their publication dates are not invented snapshots.

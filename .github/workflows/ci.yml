@@ -56,7 +56,7 @@ jobs:
         run: npm install
       - name: Check real price arithmetic and history contracts
         working-directory: .
-        run: node --experimental-strip-types --test tests/web_shopping.test.mjs tests/web_history.test.mjs tests/web_illustration.test.mjs tests/web_verified_cases.test.mjs tests/web_verified_illustration.test.mjs
+        run: node --experimental-strip-types --test tests/web_shopping.test.mjs tests/web_history.test.mjs tests/web_illustration.test.mjs tests/web_verified_cases.test.mjs tests/web_verified_illustration.test.mjs tests/web_verified_cards.test.mjs
       - name: Typecheck
         run: npm run typecheck
       - name: Production build

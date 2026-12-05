@@ -1,31 +1,41 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { VERIFIED_SHRINK_CASES, shrinkFinding } from "../apps/web/src/lib/verifiedShrinkCases.ts";
+import { VERIFIED_SHRINK_CASES, shrinkFinding, caseUnitPrices } from "../apps/web/src/lib/verifiedShrinkCases.ts";
 
-test("featured shrink cases have distinct source-reviewed identities and compatible quantities", () => {
+test("all six featured cases require both source prices and quantities", () => {
   assert.equal(VERIFIED_SHRINK_CASES.length, 6);
   assert.equal(new Set(VERIFIED_SHRINK_CASES.map(c => c.id)).size, 6);
-  assert.deepEqual(new Set(VERIFIED_SHRINK_CASES.map(c => c.unit)), new Set(["oz", "g", "ml", "count"]));
-  for (const entry of VERIFIED_SHRINK_CASES) {
-    assert.ok(entry.oldQuantity > entry.newQuantity && entry.newQuantity > 0);
-    assert.ok(["www.which.co.uk", "economics.yale.edu"].includes(new URL(entry.source.url).hostname));
-    assert.ok(entry.source.locator && entry.source.published);
-    assert.ok(shrinkFinding(entry).quantityChangePct < 0);
+  for (const c of VERIFIED_SHRINK_CASES) {
+    assert.ok(["www.which.co.uk", "www.iplc-europe.com"].includes(new URL(c.source.url).hostname));
+    assert.ok(c.prices.old > 0 && c.prices.next > 0 && c.oldQuantity > c.newQuantity);
+    assert.ok(c.source.published && c.source.locator);
   }
 });
 
-test("ounce loss and reported tea prices yield different quantity and unit-cost changes", () => {
-  const doritos = shrinkFinding(VERIFIED_SHRINK_CASES.find(c => c.id === "doritos-2021"));
-  assert.ok(Math.abs(doritos.quantityChangePct + 5.1282051282) < 1e-8);
-  assert.equal(doritos.unitPriceChangePct, null);
-  const tea = shrinkFinding(VERIFIED_SHRINK_CASES.find(c => c.id === "pgtips-2024"));
-  assert.ok(Math.abs(tea.quantityChangePct + 22.2222222222) < 1e-8);
-  assert.ok(Math.abs(tea.unitPriceChangePct - 63.6071428571) < 1e-8);
-  for (const entry of VERIFIED_SHRINK_CASES.filter(c => !c.prices)) {
-    assert.equal(shrinkFinding(entry).unitPriceChangePct, null);
+test("shelf price, quantity and unit-cost effects stay separate, including lower prices", () => {
+  for (const [id, loss, priceChange, unitChange] of [
+    ["doritos-2019", -10, 0, 100 / 9],
+    ["pgtips-2024", -200 / 9, 27.25, 63.60714285714286],
+    ["sunpat-2024", -25, -12, 17.33333333333334],
+    ["mcvities-2019", -20, -100 / 11, 150 / 11],
+    ["morrisons-2024", -6.25, 30, 38.66666666666667],
+    ["ecover-2019", -5, 25 / 6, 9.64912280701755],
+  ]) {
+    const c = VERIFIED_SHRINK_CASES.find(c => c.id === id);
+    const f = shrinkFinding(c);
+    for (const [value, expected] of [[f.quantityChangePct, loss], [f.priceChangePct, priceChange], [f.unitPriceChangePct, unitChange]]) {
+      assert.ok(Math.abs(value - expected) < 1e-8, `${id}: ${value} vs ${expected}`);
+    }
+    const units = caseUnitPrices(c);
+    assert.equal(units.basis, c.unit === "count" ? 1 : 100);
+    assert.ok(Math.abs((units.next / units.old - 1) * 100 - unitChange) < 1e-8);
   }
-  assert.throws(() => shrinkFinding({ oldQuantity: 10, newQuantity: 11 }));
-  assert.throws(() => shrinkFinding({ oldQuantity: 10, newQuantity: 0 }));
-  assert.throws(() => shrinkFinding({ oldQuantity: Infinity, newQuantity: 5 }));
-  assert.throws(() => shrinkFinding({ oldQuantity: 10, newQuantity: 5, prices: { old: 0, next: 1 } }));
+  const fixture = { oldQuantity: 10, newQuantity: 8.5, unit: "oz", prices: { old: 4.99, next: 4.99 } };
+  assert.equal(caseUnitPrices(fixture).basis, 1);
+  assert.ok(Math.abs(shrinkFinding(fixture).unitPriceChangePct - 17.6470588235294) < 1e-8);
+  for (const bad of [ { oldQuantity: Infinity, newQuantity: 5 }, { oldQuantity: 10, newQuantity: 11 },
+    { oldQuantity: 10, newQuantity: 5, prices: null },
+    { oldQuantity: 10, newQuantity: 5, prices: { old: 0, next: 1 } } ]) {
+    assert.throws(() => shrinkFinding(bad));
+  }
 });

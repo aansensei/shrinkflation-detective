@@ -28,7 +28,7 @@ test("six reviewed products have six distinct drawings without external images",
     const html = render(entry, false);
     const paths = [...html.matchAll(/ d="([^"]+)"/g)].map(m => m[1]).join("|");
     signatures.add(paths);
-    assert.ok(html.includes(entry.brand.toUpperCase()));
+    assert.ok(html.includes(entry.brand.toUpperCase().replaceAll("'", "&#x27;")));
     assert.ok(html.includes(`${entry.oldQuantity} ${entry.unit}`));
     assert.ok(!html.includes("<image"));
     assert.ok(!html.includes('fill="url(#loss-'));

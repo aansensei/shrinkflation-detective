@@ -792,5 +792,7 @@
   "verified.unitRise": "Giá mỗi đơn vị tăng {percent}%.",
   "verified.publication": "Nguồn công bố",
   "verified.readSource": "Đọc bằng chứng",
-  "verified.notice": "Các ca lịch sử đã được công bố, không phải giá bán hiện tại hay bản ghi Open Prices tại địa phương. Ngày công bố nguồn không phải ngày quan sát bao bì. Hình vẽ minh họa tỷ lệ hao hụt, không mô phỏng kích thước bao bì đo thực tế. Giá thiếu được để trống."
+  "verified.notice": "Các so sánh lịch sử đã đối chiếu nguồn, không phải giá đang bán. Mỗi ca có đủ giá và định lượng trước/sau. Giá mỗi đơn vị được tính từ các số liệu đó. Ngày công bố không phải ngày quan sát. Hình vẽ biểu diễn hao hụt lượng hàng, không phải kích thước bao bì đo thực tế.",
+  "verified.priceChange": "Giá bán thay đổi: {percent}%.",
+  "verified.reportedPair": "Cặp giá tại Anh do Which? ghi nhận; không nêu riêng cửa hàng."
 }

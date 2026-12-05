@@ -1,34 +1,38 @@
-# Reviewed historical shrink cases
+# Reviewed historical price and quantity cases
 
-Reviewed against the linked primary publications on December 5, 2026. The six
-featured cases are editorial reference cases, not live retail offers, Madison
-observations or records from the Open Prices collection. The review establishes
-reported quantity changes. It does not independently audit the original packages.
+Reviewed December 5, 2026. Featured cases require both source-reported prices and
+compatible before and after quantities. These are historical comparisons, not
+current offers or records from the daily Open Prices feed.
 
-| Case | Before | After | Source |
-| --- | --- | --- | --- |
-| Doritos Nacho Cheese | 9.75 oz | 9.25 oz | [Lila Alloula, Yale Economics senior essay, 2025, abstract and Figure 3](https://economics.yale.edu/sites/default/files/2025-05/LILA%20ALLOU_%20Shrinkflation%20in%20the%20Snack%20Aisle_%20Evidence%20from%20Doritos%E2%80%99%202021%20Downsizing.pdf#page=11) |
-| PG Tips Tasty Decaf Pyramid | 180 bags | 140 bags | Which?, January 20, 2024 |
-| Bisto Best Chicken Gravy | 250 g | 230 g | Which?, January 20, 2024 |
-| Colgate Triple Action | 100 ml | 75 ml | Which?, January 20, 2024 |
-| Andrex Classic Clean Washlets | 40 wipes | 36 wipes | Which?, January 20, 2024 |
-| Listerine Fresh Burst | 600 ml | 500 ml | Which?, January 20, 2024 |
+| Case | Quantity before and after | GBP before and after | Retailer | Source |
+| --- | --- | --- | --- | --- |
+| Doritos | 200 g to 180 g | 1.00 to 1.00 | Asda | Which?, February 23, 2019 |
+| PG Tips Tasty Decaf Pyramid | 180 to 140 bags | 4.00 to 5.09 | Ocado | Which?, January 20, 2024 |
+| Sun Pat Peanut Butter | 400 g to 300 g | 2.50 to 2.20 | Tesco | IPLC 2024, pages 26 and 27 |
+| McVitie's Digestives | 500 g to 400 g | 1.10 to 1.00 | Tesco | Which?, February 23, 2019 |
+| Morrisons Baby Wipes | 64 to 60 wipes | 0.50 to 0.65 | Morrisons | IPLC 2024, pages 26 and 27 |
+| Ecover Washing-up Liquid | 1000 ml to 950 ml | 2.40 to 2.50 | Not specified | Which?, February 23, 2019 |
 
-The [Which? investigation](https://www.which.co.uk/news/article/honey-they-shrunk-the-groceries-which-reveals-more-victims-of-shrinkflation-and-skimpflation-azOV07Q5FC5r)
-reports the tea price at Ocado as GBP 4.00 then GBP 5.09. Combined with the recorded
-bag counts, the computed unit-cost increase is about 63.61 percent. No exact price
-pair is entered for the other five cases. Rounded price percentages or a price
-increment alone are insufficient to reconstruct an exact shelf-price pair.
+Sources:
 
-Publication dates are source dates, not fabricated observation timestamps. The
-Doritos paper studies the 2021 change and is a senior essay, not a peer-reviewed
-journal article. No research sales estimates are reproduced or used as predictions.
+* [Which? 2019 investigation](https://www.which.co.uk/news/article/shrinking-products-are-we-paying-more-for-less-a0Px52J4CFU1).
+* [Which? 2024 investigation](https://www.which.co.uk/news/article/honey-they-shrunk-the-groceries-which-reveals-more-victims-of-shrinkflation-and-skimpflation-azOV07Q5FC5r).
+* [IPLC Research Report 2024](https://www.iplc-europe.com/wp-content/uploads/2024/05/INLINE-4030-IPLC-Research-Report-2024-web.pdf#page=26). The paired table compares 2021 with 2024; its row order joins the two pages.
 
-The shelf uses six distinct original SVG drawings: a snack bag with chips, a
-folded tea carton with leaves, a gravy jar with a spoon, a toothpaste tube, a
-wipes packet with a lid, and a mouthwash bottle. Plain brand text and schematic
-quantity loss connect each illustration to its reported case. The loss hatch represents the percentage reduction in contents; it does not
-claim the physical package height changed by that percentage. These reviewed facts
-are not inserted into the training archive, the real daily feed or the SFI index.
-Price and unit-cost effects remain separate from quantity loss. Missing prices
-remain null. The rest of the website still uses the collected real price histories.
+Ecover's earlier one litre is converted to 1000 ml. Its reported price pair is
+not assigned to a retailer that the source does not name. Source publication dates
+are not observation dates. Do not borrow an unrelated current price for a historic
+package. Exact price pairs are required for featured cards.
+
+Each card displays shelf price, quantity and calculated unit price both outside
+and inside the loupe. Use per 100 g, per 100 ml or per item consistently for a case.
+Quantity change is (new quantity / old quantity - 1) * 100. Shelf-price change is
+(new price / old price - 1) * 100. Unit-cost change is
+((new price / new quantity) / (old price / old quantity) - 1) * 100.
+Calculations use unrounded inputs; rounding occurs only for display. A lower shelf
+price can still mean higher unit cost. The ounce regression remains covered with
+10 oz to 8.5 oz at the same price, separately from the six featured UK cases.
+
+Six original illustrations depict chips, tea, peanut butter, biscuits, baby wipes
+and dishwashing liquid. The hatched region encodes contents loss, not measured
+exterior package dimensions. These facts do not enter model training or the SFI.

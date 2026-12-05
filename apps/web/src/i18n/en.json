@@ -792,5 +792,7 @@
   "verified.unitRise": "Unit cost increased {percent}%.",
   "verified.publication": "Source publication",
   "verified.readSource": "Read the evidence",
-  "verified.notice": "Historical reported cases, not current store offers or local Open Prices observations. Source publication dates are not package observation dates. Illustrations show quantity loss schematically, not measured package dimensions. Missing prices stay unavailable."
+  "verified.notice": "Historical source-reviewed comparisons, not current offers. Every featured case has both reported prices and quantities. Per-unit prices are calculated from those inputs. Source publication dates are not observation dates. Drawings encode contents loss, not measured exterior dimensions.",
+  "verified.priceChange": "Shelf price change: {percent}%.",
+  "verified.reportedPair": "UK price pair reported by Which?; retailer not specified."
 }
