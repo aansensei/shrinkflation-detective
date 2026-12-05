@@ -252,9 +252,12 @@ The initial local export contains 5000 observations from 119 countries, includin
 100 US observations, and occupies about 2.23 MB. All selected prices are per
 package. This is a dated, nonrepresentative subset, not a live store price feed.
 
-The snapshot is ignored by Git. A static release must include it in the web build
-output. Pushing source alone does not publish or refresh the real data. Automated
-refresh and deployment wiring remain proposed in [the product plan](docs/PRODUCT_PLAN.md).
+The snapshot is ignored by Git. The publication workflow restores the newest
+successful main collection artifact, exports real observations, builds both
+languages and checks the snapshot bytes before GitHub Pages deployment. It runs
+after successful daily collection, relevant source pushes and manual requests.
+The existing Pages site needs one owner activation before using this workflow.
+See [publication setup and verification](docs/OPEN_DATA_COLLECTION.md#website-publication).
 The public snapshot credits Open Prices and Open Food Facts under ODbL-1.0 and
 can be downloaded from the workspace.
 

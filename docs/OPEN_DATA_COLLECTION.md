@@ -129,3 +129,43 @@ as an Actions secret. The helper does not push code, merge branches or enable an
 older collector. A successful manual run must be inspected before claiming the
 scheduled collection works. Changes remain local until Git operations are
 separately approved.
+
+## Website publication
+
+Collection writes to Neon and Actions artifacts. It does not update the website
+or create source commits. The separate Publish Real Price Website workflow connects
+the successful collection archive to the static EN/VI shopping workspace.
+
+The publish_web.yml workflow runs after successful Daily Open Data Collection runs
+on main, relevant main source pushes and manual requests. It builds main source,
+downloads the newest successful main collection's open-prices-state artifact and
+uses the read-only public exporter. It needs no database secret and performs no
+additional collection. Its summary links to the exact source collection run.
+
+Only apps/web/out is uploaded for Pages deployment. The private SQLite archive
+stays outside that directory. Before upload, the verifier rejects an empty or
+sample catalog, missing shopping routes or a data file whose bytes differ from
+the exporter output. A failed collection or publication leaves the existing site
+in place. No generated data is committed and no bot contribution is required.
+
+After the reviewed source is committed and pushed to main, the owner enables
+GitHub Pages workflow publishing and requests the first release:
+
+```powershell
+& ./scripts/activate_web_publication.ps1
+```
+
+This script requires the existing authenticated GitHub CLI. It verifies that the
+remote workflow matches the local file and saves the previous Pages source setting
+in ignored raw_data/web_publication_setup.json. It changes only build_type to
+workflow and dispatches the publisher. It does not commit, push, change the site's
+domain or upload any credentials. If the dispatch fails after activation, retry
+the manual request shown in the error. To return to branch publication, use the
+saved source branch and path in Settings, Pages.
+
+Verify the Publish Real Price Website deployment, not just the collection result.
+Then open /vi/shop/ and /shop/, inspect the snapshot date and recorded dates, search
+for a published barcode and import it into a comparison slot. The downloadable
+/data/open-prices.json must have is_sample false and the same observation count as
+the publication summary. These remain reported historical prices rather than
+live shelf prices. Existing editorial demonstrations retain their sample labels.

@@ -1,0 +1,97 @@
+name: Publish Real Price Website
+
+on:
+  workflow_run:
+    workflows: [Daily Open Data Collection]
+    branches: [main]
+    types: [completed]
+  push:
+    branches: [main]
+    paths:
+      - apps/web/**
+      - services/ingestion/web_catalog.py
+      - services/ingestion/web_publication.py
+      - .github/workflows/publish_web.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: real-price-pages
+  cancel-in-progress: false
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  build:
+    if: >-
+      github.ref == 'refs/heads/main' &&
+      (github.event_name != 'workflow_run' ||
+       (github.event.workflow_run.conclusion == 'success' &&
+        github.event.workflow_run.head_repository.full_name == github.repository))
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: apps/web/package-lock.json
+      - name: Restore the newest successful main collection
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          run_id=$(gh run list --repo "$GITHUB_REPOSITORY" --workflow daily_crawl.yml --branch main --status success --limit 20 --json databaseId,event --jq '[.[] | select(.event == "schedule" or .event == "workflow_dispatch")] | .[0].databaseId // empty')
+          if [ -z "$run_id" ]; then
+            echo "::error::No successful main collection is available. The current site is retained."
+            exit 1
+          fi
+          gh run download "$run_id" --repo "$GITHUB_REPOSITORY" --name open-prices-state --dir data/open_prices
+          echo "Collection evidence: https://github.com/$GITHUB_REPOSITORY/actions/runs/$run_id" >> "$GITHUB_STEP_SUMMARY"
+      - name: Install snapshot exporter
+        run: pip install -e .
+      - name: Export bounded real observations without database access
+        run: python -m services.ingestion.web_catalog
+      - name: Install web dependencies
+        run: npm --prefix apps/web ci
+      - name: Check price comparison and text policy
+        run: |
+          node --experimental-strip-types --test tests/web_shopping.test.mjs
+          node scripts/check_no_emoji.mjs
+      - name: Build the static website with the real snapshot
+        env:
+          GITHUB_PAGES: "true"
+          NEXT_PUBLIC_USE_MOCK_DATA: "true"
+        run: npm --prefix apps/web run build -- --webpack
+      - name: Verify the actual release data and language routes
+        run: python -m services.ingestion.web_publication | tee -a "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: apps/web/out
+          retention-days: 1
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Publish the verified static website
+        id: deployment
+        uses: actions/deploy-pages@v4

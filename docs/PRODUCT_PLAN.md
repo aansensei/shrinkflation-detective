@@ -59,13 +59,18 @@ Retain Next.js and the current static hosting. Generate an ignored JSON snapshot
 into the web public data directory from the existing licensed local archive.
 The web fetches this versioned document and works without a public database URL or
 a new API service. Generated data must be included in the web build output, not
-committed as application source. No new workflow or deployment is applied here.
+committed as application source. The publish_web.yml workflow derives this file
+from the newest successful main collection artifact and deploys the verified static
+output through GitHub Pages. Owner activation is required before this path runs.
 
 The existing Neon bronze archive and daily ingestion remain the durable collection
 path. The local SQLite file is the current export input, not a second production
-database. Snapshot refresh is explicit and recorded. Automatic publishing of each
-daily snapshot requires review of the existing deployment workflow and artifact
-restoration before a later release. A frozen snapshot is never labeled live.
+database. Snapshot refresh records its source collection run in the publication
+summary. The publication job runs after successful default-branch collection and
+on relevant source pushes or manual dispatch. Missing or expired collection state,
+empty data, substituted output or a missing shopping route blocks deployment.
+Activation and release verification are described in the collection guide.
+A frozen snapshot is never labeled live.
 
 ## Subsequent increments for review
 

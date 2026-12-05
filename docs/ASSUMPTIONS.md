@@ -260,3 +260,25 @@ name, brand, store or city contains an email address is withheld whole, because
 the text left after redaction is not a reliable label. Eligible counts describe
 observations that can be published. No ML purchase recommendation is
 served until a real-data model passes its readiness and baseline gates.
+
+## 23. Collection to website publication
+
+The current owner request includes connecting collected real data to the website.
+The publication workflow builds trusted main source after a successful main daily
+collection, a relevant source push or a manual request. It restores only the newest
+successful scheduled or manually dispatched main collection, not a failed outbox
+or a branch artifact. An absent or expired archive fails publication and retains
+the deployed site rather than substituting sample prices or an older archive.
+
+The existing read-only exporter applies the same quantity, license and label rules.
+The static output must contain a nonempty real catalog identical to the exported
+bytes and both language routes before deployment. This adds no public database
+access, database writes, model recommendation or data commits. Existing fictional
+editorial pages retain sample labels. Collection success and website deployment
+are separate outcomes with separate workflow records.
+
+The chosen hosting path is GitHub Pages artifact deployment rather than generated
+commits on gh-pages. Activation switches the existing Pages build type to workflow,
+preserving its domain and HTTPS settings. The owner activation script saves the
+previous source setting in ignored local data. Git operations still require owner
+approval, and remote execution is unverified until a deployment completes.
