@@ -4,12 +4,13 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useI18n } from "@/i18n/context";
 import { Icon } from "@/components/Icon";
 import { JewellersLoupe } from "@/components/lens/JewellersLoupe";
+import { PackageSpecimenSvg } from "@/components/lens/PackageSpecimenSvg";
+import { packageShape } from "@/lib/packageIllustration";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
 import { clampDetectiveLoupe, detectiveCases, type DetectiveCase, type PriceSeries } from "@/lib/priceHistory";
 
 function ProductFace({ entry, revealed }: { entry: DetectiveCase; revealed: boolean }) {
   const { t, locale, formatDate, formatNumber } = useI18n();
-  const [failedImage, setFailedImage] = useState(false);
   const { series, comparison } = entry;
   const point = revealed ? comparison.old : comparison.new;
   const price = new Intl.NumberFormat(locale === "vi" ? "vi-VN" : "en-US",
@@ -20,17 +21,17 @@ function ProductFace({ entry, revealed }: { entry: DetectiveCase; revealed: bool
       <span className="max-w-[55%] truncate rounded border border-[var(--hairline)] bg-[var(--surface-2)] px-1.5 py-0.5">{series.store ?? t("shop.unknownStore")}</span>
     </div>
     <h3 className="mt-2 line-clamp-2 h-10 text-xs font-semibold leading-5 sm:text-sm">{series.name}</h3>
-    <div className="my-2 flex h-[100px] min-w-0 flex-1 items-center justify-center sm:h-[130px]">
-      {series.image_url && !failedImage ? <img src={series.image_url} alt={t("detective.photoAlt", { name: series.name })}
-        width={160} height={130} loading="lazy" decoding="async" referrerPolicy="no-referrer"
-        className="h-full max-h-[130px] w-full object-contain" onError={() => setFailedImage(true)} /> :
-        <div className="flex h-24 w-24 flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-[var(--hairline-strong)] text-[var(--muted)]">
-          <Icon name="search" size={24} /><span className="px-1 text-center text-[10px]">{t("detective.noPhoto")}</span>
-        </div>}
+    <div className="my-2 flex h-[126px] min-w-0 flex-1 items-center justify-center sm:h-[146px]">
+      <PackageSpecimenSvg productId={series.barcode} shape={packageShape(series.name)}
+        brand={series.brand ?? series.name} sizeLabel={series.catalog_quantity ?? ""}
+        weightDeltaPct={null} revealed={revealed}
+        revealBadge={t("detective.priceBadge", { percent: `${comparison.priceChangePct > 0 ? "+" : ""}${formatNumber(comparison.priceChangePct, { maximumFractionDigits: 1 })}` })}
+        className="mx-auto block h-full max-h-[146px] w-full max-w-[210px]" />
     </div>
     <div className="border-t border-[var(--hairline)] pt-2">
       <p className="text-[10px] uppercase tracking-wider text-[var(--muted)]">{t(revealed ? "real.oldDate" : "real.newDate")}</p>
       <p className="num break-words text-base font-semibold sm:text-xl">{price}</p>
+      <div className="mt-1 flex items-center gap-1 text-[10px] text-[var(--muted)]"><Icon name="ruler" size={14} />{t("detective.quantityUnverified")}</div>
       <div className="mt-1 flex flex-wrap justify-between gap-1 text-[10px] sm:text-xs">
         <span className="text-[var(--muted)]">{formatDate(point.observed_at)}</span>
         {revealed && <span className="num font-semibold text-[var(--aqua-deep)]">{comparison.priceChangePct > 0 ? "+" : ""}{formatNumber(comparison.priceChangePct, { maximumFractionDigits: 2 })}%</span>}
@@ -63,7 +64,7 @@ export function RealDetectiveShelf({ series, failed = false, onInspect }: {
     const rect = card.getBoundingClientRect(), bounds = area.getBoundingClientRect();
     setSelected(index); setAll(false);
     setPosition(clampDetectiveLoupe(rect.left - bounds.left + rect.width / 2,
-      rect.top - bounds.top + rect.height * 0.76, bounds.width, bounds.height, diameter));
+      rect.top - bounds.top + rect.height * 0.47, bounds.width, bounds.height, diameter));
   }
 
   useEffect(() => {
@@ -77,7 +78,7 @@ export function RealDetectiveShelf({ series, failed = false, onInspect }: {
       if (card) {
         setSelected(0);
         setPosition(clampDetectiveLoupe(card.left - bounds.left + card.width / 2,
-          card.top - bounds.top + card.height * 0.76, bounds.width, bounds.height, size));
+          card.top - bounds.top + card.height * 0.47, bounds.width, bounds.height, size));
       }
     });
     observer.observe(area);
@@ -98,7 +99,7 @@ export function RealDetectiveShelf({ series, failed = false, onInspect }: {
     if (index >= 0) setSelected(index);
   }
   const grid = "grid grid-cols-2 gap-2 sm:gap-4 lg:grid-cols-3";
-  const card = "h-[270px] min-w-0 rounded-[4px] border p-3 text-left sm:h-[315px] sm:p-4";
+  const card = "h-[290px] min-w-0 rounded-[4px] border p-3 text-left sm:h-[335px] sm:p-4";
 
   return <section id="shelf" aria-labelledby="real-shelf-heading" className="scroll-mt-20 space-y-4 border-t border-[var(--hairline)] pt-8">
     <div className="flex flex-wrap items-end justify-between gap-4">
@@ -153,11 +154,7 @@ export function RealDetectiveShelf({ series, failed = false, onInspect }: {
         <button type="button" className="btn-flat shrink-0" onClick={() => onInspect(active.series)}>{t("shelf.openCaseFile")}<Icon name="arrowRight" size={16} /></button>
       </div>
       <p className="text-xs leading-5 text-[var(--muted)]">{t("detective.photoNotice")}</p>
-      <div className="flex flex-wrap gap-4 text-xs text-[var(--muted)]">
-        <span>{t("detective.photoCredit")}</span>
-        {active.series.image_url && <a className="underline" href={active.series.image_url} target="_blank" rel="noreferrer">{t("detective.photoSource")}</a>}
-        <a className="underline" href="https://openfoodfacts.github.io/documentation/docs/Product-Opener/api/tutorials/license-be-on-the-legal-side/" target="_blank" rel="noreferrer">{t("detective.photoLicense")}</a>
-      </div>
+
     </>}
   </section>;
 }

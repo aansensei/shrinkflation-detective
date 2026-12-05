@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 import { Footer } from "@/components/Footer";
+import { BackToTop } from "@/components/BackToTop";
 import { Header } from "@/components/Header";
 import { SectionRail } from "@/components/SectionRail";
 import { SampleBanner } from "@/components/SampleBanner";
@@ -115,11 +116,12 @@ export function SiteLayout({
         <div className="paper-grain" aria-hidden="true" />
         <SampleBanner visible />
         <Header />
-        <main id="main-content" className="with-section-rail mx-auto w-full max-w-7xl flex-1 px-4 py-8">
+        <main id="main-content" tabIndex={-1} className="with-section-rail mx-auto w-full max-w-7xl flex-1 px-4 py-8">
           <SectionRail />
           <div className="min-w-0">{children}</div>
         </main>
         <Footer />
+        <BackToTop />
         </I18nProvider>
       </body>
     </html>

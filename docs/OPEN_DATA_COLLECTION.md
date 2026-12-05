@@ -144,7 +144,7 @@ same-identity old/new histories and real model-feasibility counts. It needs no
 database secret and does not recollect prices or write to the database. Its summary
 links to the exact source collection run.
 
-For real product photos, publication uses --refresh-photos to GET the public product
+The optional --refresh-photos flag can GET the public product
 export once through the existing redirect and 128 MiB download controls. Only safe
 Open Food Facts and sister-project image CDN URLs are published. The downloaded
 metadata does not replace price evidence or package quantity labels in SQLite.
@@ -154,9 +154,11 @@ digest-verified cached product export. Future daily collection also retains imag
 Photos and package text are labeled as current catalog information, not old package
 evidence. Keep the original oz, fl oz, g, ml or count label. Real shrinkage needs
 quantities independently verified for both dates, including unchanged-price cases.
-The loupe uses the same source photo for both price layers, without resizing a real
-product to imply unverified shrinkage. Photo credits and the source reuse-policy
-link appear beside the shelf.
+The Overview loupe uses the original demo SVG drawing style with schematic package
+silhouettes and plain brand text. It does not load source photos or reproduce logos.
+Publication does not request a separate photo refresh. A price badge reveals the
+recorded price change; absent historical quantities remain explicitly unverified.
+The sample demo retains its labeled fictional loss hatch.
 
 Only apps/web/out is uploaded for Pages deployment. The private SQLite archive
 stays outside that directory. Before upload, the verifier rejects an empty or

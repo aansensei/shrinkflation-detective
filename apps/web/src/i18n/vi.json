@@ -777,7 +777,10 @@
   "detective.priceFinding": "Giá ghi nhận thay đổi {percent}%. Bản ghi nguồn #{old} và #{next}.",
   "detective.catalogQuantity": "Nhãn lượng hàng trong danh mục hiện tại: {quantity}. Đây chưa phải kích cỡ bao bì cũ đã được xác minh.",
   "detective.sizeFinding": "Hao hụt ngầm gồm giảm khối lượng, thể tích hoặc số lượng dù giá giữ nguyên. Cần lượng hàng theo từng thời điểm bằng oz, g, ml hoặc số món. Hồ sơ này chưa xác minh lượng hàng trong gói cũ.",
-  "detective.photoNotice": "Ảnh và nhãn lượng hàng lấy từ danh mục nguồn hiện tại. Kính lúp dùng cùng ảnh đó, không coi là ảnh bao bì cũ và không giả lập việc gói hàng bị thu nhỏ.",
+  "detective.photoNotice": "Minh họa sơ đồ dùng nét vẽ của demo, không dùng ảnh cửa hàng hay sao chép logo. Kính lúp hiện mức thay đổi giá đã ghi nhận. Cần lượng hàng theo từng thời điểm để đo hao hụt bao bì; chỉ nhãn danh mục hiện tại chưa đủ để kết luận.",
+  "detective.priceBadge": "Giá {percent}%",
+  "detective.quantityUnverified": "Hao hụt: chưa xác minh",
+  "navigation.backToTop": "Về đầu trang",
   "detective.photoCredit": "Ảnh: cộng đồng đóng góp của Open Food Facts và các dự án liên quan.",
   "detective.photoSource": "Ảnh nguồn",
   "detective.photoLicense": "Giấy phép sử dụng ảnh"

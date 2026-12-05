@@ -67,7 +67,7 @@ jobs:
       - name: Install snapshot exporter
         run: pip install -e .
       - name: Export bounded real observations without database access
-        run: python -m services.ingestion.web_catalog --refresh-photos
+        run: python -m services.ingestion.web_catalog
       - name: Install web dependencies
         run: npm --prefix apps/web ci
       - name: Check price comparison and text policy

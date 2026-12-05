@@ -382,6 +382,31 @@ html.theme-switching *::after {
 }
 
 .touch-only { display: none; }
+.back-to-top {
+  position: fixed;
+  z-index: 32;
+  right: max(1rem, env(safe-area-inset-right));
+  bottom: calc(108px + env(safe-area-inset-bottom));
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  border: 1px solid var(--hairline-strong);
+  border-radius: 50%;
+  color: var(--aqua-deep);
+  background: var(--surface);
+  box-shadow: 0 6px 24px rgb(11 31 28 / 16%);
+  cursor: pointer;
+  transition: transform 160ms ease, box-shadow 160ms ease;
+}
+.back-to-top:hover { transform: translateY(-3px); box-shadow: 0 9px 28px rgb(11 31 28 / 22%); }
+.back-to-top:focus-visible { outline: 2px solid var(--aqua-deep); outline-offset: 4px; }
+@media (min-width: 1024px) { .back-to-top { bottom: 76px; } }
+@media (min-width: 1180px) { .back-to-top { bottom: 24px; } }
+@media (prefers-reduced-motion: reduce) {
+  .back-to-top { transition: none; }
+  .back-to-top:hover { transform: none; }
+}
 @media (hover: none), (pointer: coarse) {
   .touch-only { display: inline; }
   .keyboard-only { display: none; }

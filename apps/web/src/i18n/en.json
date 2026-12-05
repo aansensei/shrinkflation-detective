@@ -777,7 +777,10 @@
   "detective.priceFinding": "Recorded price change: {percent}%. Source records #{old} and #{next}.",
   "detective.catalogQuantity": "Current catalog label: {quantity}. This is not a verified historical package size.",
   "detective.sizeFinding": "Hidden shrinkage includes less weight, volume or item count at an unchanged price. It requires dated quantities in oz, g, ml or counts. Earlier package quantity is not verified for this case.",
-  "detective.photoNotice": "Photos and quantity labels come from the current source catalog. The same photo is used under the loupe; it does not represent an older package or simulate a size reduction.",
+  "detective.photoNotice": "Original schematic drawings use the demo's illustration style, without retailer photos or reproduced logos. The loupe reveals the recorded price change. Package shrinkage cannot be measured until dated quantities are available; current catalog labels alone cannot establish it.",
+  "detective.priceBadge": "Price {percent}%",
+  "detective.quantityUnverified": "Package loss: unverified",
+  "navigation.backToTop": "Return to top",
   "detective.photoCredit": "Photos: Open Food Facts and sister-project contributors.",
   "detective.photoSource": "Source photo",
   "detective.photoLicense": "Photo reuse license"

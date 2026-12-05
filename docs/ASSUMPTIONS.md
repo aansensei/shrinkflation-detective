@@ -317,3 +317,18 @@ A regression covers 10 oz becoming 8.5 oz at the same price: 15 percent less pro
 and about 17.65 percent higher unit cost. Dated old and new quantities are required
 before labeling a real case as package shrinkage. Reduced ingredients or quality
 require their own evidence and cannot be established from price records alone.
+
+## 26. Illustrated real shelf and return to top
+
+The owner prefers the demo's schematic package drawings over source photographs.
+Reuse the existing SVG renderer for both sample and real shelves, with an explicit
+unknown quantity mode that does not shrink the silhouette or draw a loss hatch.
+Real cards use original line art, plain brand names and actual recorded prices.
+Price change percentages must not be presented as measured package loss. The
+current source does not establish old and new quantities for these six cases.
+Illustrations are schematics and do not reproduce retailer photos or brand logos.
+No claim is made that using an illustration guarantees freedom from rights claims.
+
+A circular arrow button appears after scrolling 320 pixels on every EN and VI
+page. It sits above mobile navigation and the contents control, respects reduced
+motion and returns keyboard focus to the main content when the scroll completes.
