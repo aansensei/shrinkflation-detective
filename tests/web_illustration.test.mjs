@@ -59,3 +59,12 @@ test("unchanged or larger packages do not receive a shrinkage hatch", () => {
     assert.ok(!html.includes('stroke-dasharray="4 3"'));
   }
 });
+
+test("loss badges remain inside the SVG viewport for wide and narrow packages", () => {
+  for (const shape of ["pouch", "box", "jar", "tissue", "bottle", "tray", "tub", "carton"]) {
+    const html = render({ shape, weightDeltaPct: -25, revealed: true });
+    const badge = html.match(/transform="translate\((\d+) (\d+)\)"/);
+    assert.ok(badge);
+    assert.ok(Number(badge[1]) + 38 <= 160);
+  }
+});

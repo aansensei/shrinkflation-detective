@@ -1,62 +1,60 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useI18n } from "@/i18n/context";
 import { Icon } from "@/components/Icon";
 import { JewellersLoupe } from "@/components/lens/JewellersLoupe";
-import { PackageSpecimenSvg } from "@/components/lens/PackageSpecimenSvg";
-import { packageShape } from "@/lib/packageIllustration";
+import { VerifiedPackageIllustration } from "@/components/lens/VerifiedPackageIllustration";
+import { VERIFIED_SHRINK_CASES, shrinkFinding, type VerifiedShrinkCase } from "@/lib/verifiedShrinkCases";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
-import { clampDetectiveLoupe, detectiveCases, type DetectiveCase, type PriceSeries } from "@/lib/priceHistory";
+import { clampDetectiveLoupe } from "@/lib/priceHistory";
 
-function ProductFace({ entry, revealed }: { entry: DetectiveCase; revealed: boolean }) {
-  const { t, locale, formatDate, formatNumber } = useI18n();
-  const { series, comparison } = entry;
-  const point = revealed ? comparison.old : comparison.new;
-  const price = new Intl.NumberFormat(locale === "vi" ? "vi-VN" : "en-US",
-    { style: "currency", currency: series.currency, maximumFractionDigits: 4 }).format(Number(point.price));
+function quantity(entry: VerifiedShrinkCase, amount: number, locale: string) {
+  const unit = entry.unit === "count" ? (locale === "vi" ? "đơn vị" : "items") : entry.unit;
+  return `${amount} ${unit}`;
+}
+
+function ProductFace({ entry, revealed }: { entry: VerifiedShrinkCase; revealed: boolean }) {
+  const { t, locale, formatNumber } = useI18n();
+  const finding = shrinkFinding(entry);
+  const size = quantity(entry, revealed ? entry.newQuantity : entry.oldQuantity, locale);
   return <div className="flex h-full min-w-0 flex-col">
-    <div className="flex min-w-0 items-center justify-between gap-2 text-[10px] text-[var(--muted)] sm:text-xs">
-      <span className="truncate">{series.brand ?? series.country}</span>
-      <span className="max-w-[55%] truncate rounded border border-[var(--hairline)] bg-[var(--surface-2)] px-1.5 py-0.5">{series.store ?? t("shop.unknownStore")}</span>
+    <div className="flex justify-between gap-2 text-[10px] text-[var(--muted)] sm:text-xs">
+      <span>{entry.brand}</span><span>{entry.country}</span>
     </div>
-    <h3 className="mt-2 line-clamp-2 h-10 text-xs font-semibold leading-5 sm:text-sm">{series.name}</h3>
+    <h3 className="mt-2 line-clamp-2 h-10 text-xs font-semibold leading-5 sm:text-sm">{entry.name}</h3>
     <div className="my-2 flex h-[126px] min-w-0 flex-1 items-center justify-center sm:h-[146px]">
-      <PackageSpecimenSvg productId={series.barcode} shape={packageShape(series.name)}
-        brand={series.brand ?? series.name} sizeLabel={series.catalog_quantity ?? ""}
-        weightDeltaPct={null} revealed={revealed}
-        revealBadge={t("detective.priceBadge", { percent: `${comparison.priceChangePct > 0 ? "+" : ""}${formatNumber(comparison.priceChangePct, { maximumFractionDigits: 1 })}` })}
-        className="mx-auto block h-full max-h-[146px] w-full max-w-[210px]" />
+      <VerifiedPackageIllustration entry={entry} revealed={revealed} />
     </div>
     <div className="border-t border-[var(--hairline)] pt-2">
-      <p className="text-[10px] uppercase tracking-wider text-[var(--muted)]">{t(revealed ? "real.oldDate" : "real.newDate")}</p>
-      <p className="num break-words text-base font-semibold sm:text-xl">{price}</p>
-      <div className="mt-1 flex items-center gap-1 text-[10px] text-[var(--muted)]"><Icon name="ruler" size={14} />{t("detective.quantityUnverified")}</div>
-      <div className="mt-1 flex flex-wrap justify-between gap-1 text-[10px] sm:text-xs">
-        <span className="text-[var(--muted)]">{formatDate(point.observed_at)}</span>
-        {revealed && <span className="num font-semibold text-[var(--aqua-deep)]">{comparison.priceChangePct > 0 ? "+" : ""}{formatNumber(comparison.priceChangePct, { maximumFractionDigits: 2 })}%</span>}
-      </div>
+      <p className="text-[10px] uppercase tracking-wider text-[var(--muted)]">{t(revealed ? "verified.after" : "verified.before")}</p>
+      <p className="num text-xl font-semibold">{size}</p>
+      <p className="mt-1 text-xs text-[var(--aqua-deep)]">{revealed
+        ? t("verified.loss", { percent: formatNumber(-finding.quantityChangePct, { maximumFractionDigits: 2 }) })
+        : t("verified.sourced")}</p>
     </div>
   </div>;
 }
 
-export function RealDetectiveShelf({ series, failed = false, onInspect }: {
-  series: PriceSeries[]; failed?: boolean; onInspect: (series: PriceSeries) => void;
-}) {
-  const { t, locale, formatNumber, formatDate } = useI18n();
+export function RealDetectiveShelf() {
+  const { t, locale, formatNumber } = useI18n();
   const reduced = useReducedMotion();
-  const cases = useMemo(() => detectiveCases(series), [series]);
+  const cases = VERIFIED_SHRINK_CASES;
+  const showEvidence = () => {
+    const panel = document.getElementById("verified-case-evidence");
+    panel?.focus({ preventScroll: true });
+    panel?.scrollIntoView({ block: "center", behavior: reduced ? "instant" : "smooth" });
+  };
   const board = useRef<HTMLDivElement>(null);
   const cards = useRef<(HTMLButtonElement | null)[]>([]);
   const [position, setPosition] = useState({ x: 90, y: 150 });
   const [diameter, setDiameter] = useState(148);
   const [selected, setSelected] = useState(0);
+  const selectedRef = useRef(selected);
+  selectedRef.current = selected;
   const [all, setAll] = useState(false);
   const [dragging, setDragging] = useState(false);
   const active = cases[selected] ?? cases[0];
-  const money = (value: string, currency: string) => new Intl.NumberFormat(
-    locale === "vi" ? "vi-VN" : "en-US", { style: "currency", currency, maximumFractionDigits: 4 },
-  ).format(Number(value));
 
   function snap(index: number) {
     const card = cards.current[index], area = board.current;
@@ -74,9 +72,8 @@ export function RealDetectiveShelf({ series, failed = false, onInspect }: {
       const bounds = area.getBoundingClientRect();
       const size = bounds.width < 500 ? 124 : 180;
       setDiameter(size);
-      const card = cards.current[0]?.getBoundingClientRect();
+      const card = cards.current[selectedRef.current]?.getBoundingClientRect();
       if (card) {
-        setSelected(0);
         setPosition(clampDetectiveLoupe(card.left - bounds.left + card.width / 2,
           card.top - bounds.top + card.height * 0.47, bounds.width, bounds.height, size));
       }
@@ -114,47 +111,41 @@ export function RealDetectiveShelf({ series, failed = false, onInspect }: {
         <Icon name="eye" size={16} />{t(all ? "shelf.toggleUseLoupe" : "shelf.toggleInspectAll")}
       </button>}
     </div>
-    {!cases.length && <p role="status" className="rounded-xl border border-[var(--hairline)] p-5">{t(failed ? "real.unavailable" : "shop.loading")}</p>}
     {!!cases.length && <>
       <div className="flex flex-wrap gap-2" role="group" aria-label={t("shelf.jumpGroupAria")}>
-        {cases.map((entry, index) => <button key={entry.series.id} type="button" aria-pressed={index === selected}
-          className="btn-flat max-w-full text-xs" onClick={() => snap(index)}><span className="num">{index + 1}.</span><span className="max-w-[160px] truncate">{entry.series.brand ?? entry.series.name}</span></button>)}
+        {cases.map((entry, index) => <button key={entry.id} type="button" aria-pressed={index === selected}
+          className="btn-flat max-w-full text-xs" onClick={() => snap(index)}><span className="num">{index + 1}.</span><span className="max-w-[160px] truncate">{entry.brand}</span></button>)}
       </div>
       <div ref={board} className="relative">
-        <div className={grid}>{cases.map((entry, index) => <button key={entry.series.id}
+        <div className={grid}>{cases.map((entry, index) => <button key={entry.id}
           ref={(node) => { cards.current[index] = node; }} type="button" onClick={() => snap(index)}
-          aria-label={t("detective.inspectAria", { name: entry.series.name })}
+          aria-pressed={index === selected}
+          aria-label={t("detective.inspectAria", { name: entry.name })}
           className={`${card} border-[var(--hairline)] bg-[var(--surface)] hover:border-[var(--aqua-deep)]`}>
           <ProductFace entry={entry} revealed={false} />
         </button>)}</div>
         <div aria-hidden="true" className={`pointer-events-none absolute inset-0 z-10 ${grid}`}
           style={{ clipPath: all ? "none" : `circle(${diameter / 2}px at ${position.x}px ${position.y}px)` }}>
-          {cases.map((entry) => <div key={entry.series.id} className={`${card} border-[var(--aqua-deep)] bg-[var(--surface-2)]`}><ProductFace entry={entry} revealed /></div>)}
+          {cases.map((entry) => <div key={entry.id} className={`${card} border-[var(--aqua-deep)] bg-[var(--surface-2)]`}><ProductFace entry={entry} revealed /></div>)}
         </div>
         <JewellersLoupe x={position.x} y={position.y} diameter={diameter} containerRef={board}
-          activeLabel={active.series.name} ariaLabel={t("detective.loupeAria", { name: active.series.name })}
+          activeLabel={active.name} ariaLabel={t("detective.loupeAria", { name: active.name })}
           hidden={all} isDragging={dragging} onMove={move} onDragStateChange={setDragging}
           onStepKey={(dx, dy) => move(position.x + dx, position.y + dy)} onSelectIndex={snap}
-          onActivateSelected={() => onInspect(active.series)} transitionMs={reduced ? 0 : 180} />
+          onActivateSelected={showEvidence} transitionMs={reduced ? 0 : 180} />
       </div>
-      <div className="panel-tint flex flex-col justify-between gap-4 p-4 sm:flex-row sm:items-center" aria-live="polite">
-        <div className="min-w-0 space-y-1">
-          <p className="text-xs font-semibold uppercase tracking-wider text-[var(--aqua-deep)]">{t("contents.home.underLens")}</p>
-          <p className="break-words font-semibold">{active.series.name}</p>
-          <p className="num text-sm">{money(active.comparison.old.price, active.series.currency)} → {money(active.comparison.new.price, active.series.currency)}</p>
-          <p className="text-xs text-[var(--muted)]">{formatDate(active.comparison.old.observed_at)} → {formatDate(active.comparison.new.observed_at)}</p>
-          <p className="text-sm">{t("detective.priceFinding", { percent: formatNumber(active.comparison.priceChangePct, { maximumFractionDigits: 2 }),
-            old: active.comparison.old.id, next: active.comparison.new.id })}</p>
-          {active.comparison.unitPriceChangePct !== null && <p className="text-xs">{t("real.unitChange", {
-            percent: formatNumber(active.comparison.unitPriceChangePct, { maximumFractionDigits: 2 }),
-          })}</p>}
-          {active.series.catalog_quantity && <p className="text-xs">{t("detective.catalogQuantity", { quantity: active.series.catalog_quantity })}</p>}
-          <p className="max-w-[75ch] text-xs leading-5 text-[var(--muted)]">{t("detective.sizeFinding")}</p>
-        </div>
-        <button type="button" className="btn-flat shrink-0" onClick={() => onInspect(active.series)}>{t("shelf.openCaseFile")}<Icon name="arrowRight" size={16} /></button>
+      <div id="verified-case-evidence" tabIndex={-1} className="panel-tint scroll-mt-24 space-y-3 p-4" aria-live="polite">
+        <p className="text-xs font-semibold uppercase tracking-wider text-[var(--aqua-deep)]">{t("contents.home.underLens")}</p>
+        <h3 className="font-semibold">{active.name}</h3>
+        <p className="num">{quantity(active, active.oldQuantity, locale)} → {quantity(active, active.newQuantity, locale)}</p>
+        <p>{t("verified.loss", { percent: formatNumber(-shrinkFinding(active).quantityChangePct, { maximumFractionDigits: 2 }) })}</p>
+        {active.prices ? <p className="text-sm">{active.prices.store}: £{active.prices.old.toFixed(2)} → £{active.prices.next.toFixed(2)}.
+          {" "}{t("verified.unitRise", { percent: formatNumber(shrinkFinding(active).unitPriceChangePct!, { maximumFractionDigits: 2 }) })}</p>
+          : <p className="text-sm text-[var(--muted)]">{t("verified.noPrice")}</p>}
+        <p className="text-xs text-[var(--muted)]">{t("verified.publication")}: {active.source.published}. {active.source.name}. {active.source.locator}</p>
+        <a className="btn-flat" href={active.source.url} target="_blank" rel="noreferrer">{t("verified.readSource")}<Icon name="externalLink" size={16} /></a>
       </div>
-      <p className="text-xs leading-5 text-[var(--muted)]">{t("detective.photoNotice")}</p>
-
+      <p className="text-xs leading-5 text-[var(--muted)]">{t("verified.notice")}</p>
     </>}
   </section>;
 }

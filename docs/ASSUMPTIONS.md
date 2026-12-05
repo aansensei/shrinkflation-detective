@@ -332,3 +332,13 @@ No claim is made that using an illustration guarantees freedom from rights claim
 A circular arrow button appears after scrolling 320 pixels on every EN and VI
 page. It sits above mobile navigation and the contents control, respects reduced
 motion and returns keyboard focus to the main content when the scroll completes.
+
+## 27. Prefer reviewed shrink cases for the illustrated shelf
+
+The owner requests cases with established quantity changes so the loupe can show
+actual loss. Feature six historical reports checked against Which? and a Yale
+Economics senior essay. Keep source publication dates separate from observation
+dates and these editorial facts separate from Open Prices and the training archive.
+Only the tea case has an exact source price pair in this collection. The remaining
+cases show verified reported package reductions without invented shelf prices.
+The underlying live price inspector remains available below the shelf.

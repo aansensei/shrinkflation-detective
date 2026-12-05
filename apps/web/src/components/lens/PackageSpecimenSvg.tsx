@@ -426,7 +426,7 @@ export function PackageSpecimenSvg({
               strokeWidth="1.25"
             />
           )}
-          <g transform={`translate(${geo.x + geo.w + 4} ${geo.y + 12})`}>
+          <g transform={`translate(${Math.min(geo.x + geo.w + 4, 118)} ${geo.y + 12})`}>
             <rect
               x="0"
               y="-10"

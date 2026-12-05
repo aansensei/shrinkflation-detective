@@ -129,11 +129,7 @@ export function RealPriceHistory({ view = "overview" }: { view?: View }) {
   const Heading = view === "overview" ? "h2" : "h1";
 
   return <div className="space-y-8">
-    {view === "overview" && <RealDetectiveShelf series={catalog?.history.series ?? []} failed={failed}
-      onInspect={(series) => {
-        setQuery(""); setCountry(""); setCurrency(""); setSelected(series.id);
-        requestAnimationFrame(() => document.getElementById("price-evidence")?.scrollIntoView({ block: "start" }));
-      }} />}
+    {view === "overview" && <RealDetectiveShelf />}
     <header className="space-y-3 border-b border-[var(--hairline)] pb-6">
       <p className="text-xs font-semibold uppercase tracking-widest text-[var(--aqua-deep)]">{t("real.kicker")}</p>
       <Heading className="font-serif text-3xl font-semibold sm:text-5xl">{t(`real.title.${view}`)}</Heading>
