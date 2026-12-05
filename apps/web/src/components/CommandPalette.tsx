@@ -6,7 +6,6 @@ import { Command } from "cmdk";
 import { BottomSheet } from "@/components/BottomSheet";
 import { useI18n } from "@/i18n/context";
 import { Icon } from "@/components/Icon";
-import { FICTIONAL_PRODUCTS } from "@/mocks/sampleData";
 
 export const OPEN_PALETTE_EVENT = "sd-open-palette";
 
@@ -16,20 +15,19 @@ interface CommandPaletteProps {
 }
 
 const ROUTE_ITEMS = [
-  { label: "Real prices and package comparison", href: "/shop", pathLabel: "/shop" },
-  { label: "Story: Ho Chi Minh City Noodle Bowl", href: "/", pathLabel: "/" },
-  { label: "Shelf: Jeweller's Loupe Specimen Shelf", href: "/#shelf", pathLabel: "/#shelf" },
-  { label: "Wall of Shame: Sortable Shrinkflation Ledger", href: "/wall", pathLabel: "/wall" },
-  { label: "Spot the Shrink and Annual Receipt", href: "/play", pathLabel: "/play" },
-  { label: "Macro & MLOps Health", href: "/macro-health", pathLabel: "/macro-health" },
-  { label: "Collected Price History", href: "/history", pathLabel: "/history" },
-  { label: "About and method", href: "/about", pathLabel: "/about" },
-  { label: "Author", href: "/about#author", pathLabel: "/about#author" },
+  { label: "real.nav.home", href: "/" },
+  { label: "real.nav.ledger", href: "/wall" },
+  { label: "real.nav.history", href: "/history" },
+  { label: "nav.realPrices", href: "/shop" },
+  { label: "real.nav.model", href: "/macro-health" },
+  { label: "real.examples", href: "/examples" },
+  { label: "real.nav.games", href: "/play" },
+  { label: "nav.about", href: "/about" },
 ] as const;
 
 export function CommandPalette({ open, onOpenChange }: CommandPaletteProps) {
   const router = useRouter();
-  const { t, href: localizedHref, locale } = useI18n();
+  const { t, href: localizedHref } = useI18n();
 
   useEffect(() => {
     function onKeyDown(event: KeyboardEvent) {
@@ -88,35 +86,15 @@ export function CommandPalette({ open, onOpenChange }: CommandPaletteProps) {
               {ROUTE_ITEMS.map((item) => (
                 <Command.Item
                   key={item.href}
-                  value={`${item.label} ${item.pathLabel} ${item.href === "/shop" ? t("nav.realPrices") : ""}`}
+                  value={`${t(item.label)} ${item.href}`}
                   onSelect={() => navigate(item.href)}
                   className="flex min-h-[44px] cursor-pointer items-center justify-between gap-2 rounded-[2px] px-2.5 py-2 text-sm text-[var(--ink)] aria-selected:bg-[var(--surface-2)] aria-selected:text-[var(--aqua-deep)]"
                 >
-                  <span>{locale === "vi" ? ({ "/shop": t("nav.realPrices"), "/": t("palette.route.story"), "/#shelf": t("palette.route.shelf"), "/wall": t("palette.route.wall"), "/play": t("palette.route.play"), "/macro-health": t("palette.route.macro"), "/history": t("palette.route.history"), "/about": t("palette.route.about"), "/about#author": t("about.author.heading") } as Record<string, string>)[item.href] : item.label}</span>
+                  <span>{t(item.label)}</span>
                 </Command.Item>
               ))}
             </Command.Group>
-            <Command.Group
-              heading={t("palette.groupCases")}
-              className="mt-2 px-2 py-1 text-[11px] font-medium text-[var(--muted)]"
-            >
-              {FICTIONAL_PRODUCTS.map((item) => (
-                <Command.Item
-                  key={item.id}
-                  value={`${item.name} ${item.brand} ${item.retailer} ${item.category} ${item.id}`}
-                  onSelect={() => navigate(`/products/${item.id}`)}
-                  className="flex min-h-[44px] cursor-pointer items-center justify-between gap-2 rounded-[2px] px-2.5 py-2 text-sm text-[var(--ink)] aria-selected:bg-[var(--surface-2)] aria-selected:text-[var(--aqua-deep)]"
-                >
-                  <div className="min-w-0">
-                    <span className="font-medium">{item.name}</span>
-                    <span className="ml-2 text-xs text-[var(--muted)]">{item.retailer}</span>
-                  </div>
-                  <span className="num shrink-0 text-xs font-medium text-[var(--alert)]">
-                    +{item.unit_price_inflation_pct.toFixed(1)}%
-                  </span>
-                </Command.Item>
-              ))}
-            </Command.Group>
+
           </Command.List>
         </Command>
     </BottomSheet>

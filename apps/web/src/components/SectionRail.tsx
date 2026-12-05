@@ -13,8 +13,13 @@ type Section = { id: string; label: string };
 const sectionsByPage: Record<string, Section[]> = {
   "/shop": [{ id: "shop-compare", label: "Compare" }, { id: "real-prices", label: "Real prices" },
     { id: "shop-source", label: "Data source" }],
-  "/": [{ id: "story", label: "Story" }, { id: "shelf", label: "Lens shelf" }],
-  "/wall": [{ id: "wall", label: "Evidence ledger" }, { id: "top-case", label: "Top case" }],
+  "/": [{ id: "real-summary", label: "Collection" }, { id: "real-ledger", label: "Price changes" },
+    { id: "price-evidence", label: "Evidence" }, { id: "real-readiness", label: "Readiness" }, { id: "real-source", label: "Source" }],
+  "/wall": [{ id: "real-summary", label: "Collection" }, { id: "real-ledger", label: "Price changes" },
+    { id: "price-evidence", label: "Evidence" }, { id: "real-readiness", label: "Readiness" }],
+  "/history": [{ id: "real-summary", label: "Collection" }, { id: "real-ledger", label: "Price changes" },
+    { id: "price-evidence", label: "Evidence" }, { id: "real-readiness", label: "Readiness" }],
+  "/examples": [{ id: "story", label: "Story" }, { id: "shelf", label: "Lens shelf" }],
   "/products": [
     { id: "case-overview", label: "Case overview" },
     { id: "package-timeline", label: "Package timeline" },
@@ -33,9 +38,9 @@ const sectionsByPage: Record<string, Section[]> = {
     { id: "disclaimer", label: "Disclaimer" },
   ],
   "/macro-health": [
-    { id: "macro-overview", label: "Overview" },
-    { id: "macro-chart", label: "Price trends" },
-    { id: "measured-health", label: "Measured health" },
+    { id: "real-summary", label: "Collection" },
+    { id: "real-readiness", label: "Model readiness" },
+    { id: "real-source", label: "Source" },
   ],
 };
 
@@ -51,7 +56,7 @@ export function SectionRail() {
   useEffect(() => {
     setOpen(false);
     const candidates = sectionsByPage[route] ?? [];
-    const roots = candidates.flatMap((section) => {
+    let roots = candidates.flatMap((section) => {
       const target = document.getElementById(section.id);
       return target ? [{ section, target }] : [];
     });
@@ -68,11 +73,25 @@ export function SectionRail() {
     function schedule() {
       if (!frame) frame = requestAnimationFrame(update);
     }
+    const observer = new MutationObserver(() => {
+      const next = candidates.flatMap((section) => {
+        const target = document.getElementById(section.id);
+        return target ? [{ section, target }] : [];
+      });
+      if (next.map(({ section }) => section.id).join() !== roots.map(({ section }) => section.id).join()) {
+        setPresent(next.map(({ section }) => section));
+      }
+      roots = next;
+      schedule();
+    });
+    const main = document.querySelector("main");
+    if (main) observer.observe(main, { childList: true, subtree: true });
     schedule();
     window.addEventListener("scroll", schedule, { passive: true });
     window.addEventListener("resize", schedule);
     return () => {
       cancelAnimationFrame(frame);
+      observer.disconnect();
       window.removeEventListener("scroll", schedule);
       window.removeEventListener("resize", schedule);
     };
@@ -94,6 +113,9 @@ export function SectionRail() {
 
   if (present.length < 2) return null;
   const translations: Record<string, string> = {
+    "real-summary": t("real.summary"), "real-ledger": t("real.ledger"),
+    "price-evidence": t("real.evidence"), "real-readiness": t("real.readiness"),
+    "real-source": t("shop.sourceTitle"),
     "shop-compare": t("shop.compareTitle"), "real-prices": t("shop.catalogTitle"),
     "shop-source": t("shop.sourceTitle"),
     story: t("contents.home.story"), shelf: t("contents.home.shelf"),

@@ -282,3 +282,24 @@ commits on gh-pages. Activation switches the existing Pages build type to workfl
 preserving its domain and HTTPS settings. The owner activation script saves the
 previous source setting in ignored local data. Git operations still require owner
 approval, and remote execution is unverified until a deployment completes.
+
+## 24. Real histories across the primary website
+
+The owner prioritizes observed old and new prices across the main pages before
+the personal price book. The book foundation is preserved in an ignored checkpoint,
+without adding an unused production feature. The real overview, price-change ledger,
+history inspector and model-readiness page use the same public archive export.
+Fictional editorial content remains explicitly labeled in the examples section.
+
+A comparable history keeps barcode, store, currency and reported price basis fixed.
+Different prices on one date make that date ambiguous and exclude it from comparison.
+Identical same-day prices collapse to one deterministic source record. Sparse dates
+are never filled. Publication caps the selected series and points, preserves the
+first and newest points, and discloses both caps and excluded conflicts.
+
+Price change and normalized unit-price change are separate from package shrinkage.
+Package quantities are not inferred from current product metadata. Shrinkage,
+production quantile forecasts and their explanations remain unavailable without
+their required evidence. Model-readiness counts come from the existing real-data
+feasibility audit, not fictional performance values. Annual spending differences
+are explicitly user-controlled scenarios based on two recorded prices.

@@ -11,14 +11,12 @@ const REPO_URL = "https://github.com/aansensei/shrinkflation-detective";
 
 const EXPLORE_LINKS = [
   { href: "/shop", label: "nav.realPrices" },
-  { href: "/", label: "nav.story" },
-  { href: "/#shelf", label: "footer.link.shelf" },
-  { href: "/wall", label: "footer.link.wall" },
-  { href: "/products/sku-nv-001", label: "footer.link.cases" },
-  { href: "/play", label: "footer.link.play" },
-  { href: "/play#receipt", label: "footer.link.receipt" },
-  { href: "/macro-health", label: "footer.link.macro" },
-  { href: "/history", label: "footer.link.history" },
+  { href: "/", label: "real.nav.home" },
+  { href: "/wall", label: "real.nav.ledger" },
+  { href: "/history", label: "real.nav.history" },
+  { href: "/macro-health", label: "real.nav.model" },
+  { href: "/examples", label: "real.examples" },
+  { href: "/play", label: "real.nav.games" },
   { href: "/about", label: "footer.link.about" },
 ] as const;
 
@@ -82,7 +80,7 @@ export function Footer() {
                 className="h-2 w-2 rounded-full bg-[var(--aqua-deep)]"
                 aria-hidden="true"
               />
-              <span>{t(path === "/shop" ? "shop.footerPill" : "brand.previewPill")}</span>
+              <span>{t(["/", "/wall", "/history", "/shop", "/macro-health", "/about"].includes(path) ? "real.footerPill" : "brand.previewPill")}</span>
             </p>
             <div className="mt-4 flex items-center gap-2">
               {PROFILE_LINKS.map((item) => (

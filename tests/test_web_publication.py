@@ -16,9 +16,10 @@ def publication(tmp_path):
     site = tmp_path / "site"
     (site / "data").mkdir(parents=True)
     (site / "data/open-prices.json").write_bytes(snapshot.read_bytes())
-    for route in ("shop", "vi/shop"):
+    for route in ("", "vi", "wall", "vi/wall", "history", "vi/history",
+                  "macro-health", "vi/macro-health", "shop", "vi/shop", "examples", "vi/examples"):
         page = site / route / "index.html"
-        page.parent.mkdir(parents=True)
+        page.parent.mkdir(parents=True, exist_ok=True)
         page.write_text("<!doctype html><title>Recorded prices</title>", encoding="utf-8")
     return snapshot, site, catalog
 
@@ -52,11 +53,12 @@ def test_release_rejects_an_empty_snapshot(publication):
         verify_web_export(snapshot, site)
 
 
-@pytest.mark.parametrize("route", ["shop", "vi/shop"])
+@pytest.mark.parametrize("route", ["", "vi", "wall", "vi/wall", "history", "vi/history",
+                                  "macro-health", "vi/macro-health", "shop", "vi/shop"])
 def test_release_requires_both_language_routes(publication, route):
     snapshot, site, _ = publication
     (site / route / "index.html").unlink()
-    with pytest.raises(ValueError, match="shopping route"):
+    with pytest.raises(ValueError, match="public route"):
         verify_web_export(snapshot, site)
 
 
@@ -67,4 +69,14 @@ def test_release_rejects_a_sample_catalog(publication):
     snapshot.write_text(json.dumps(document), encoding="utf-8")
     (site / "data/open-prices.json").write_bytes(snapshot.read_bytes())
     with pytest.raises(ValueError):
+        verify_web_export(snapshot, site)
+
+
+def test_release_rejects_a_catalog_without_comparable_histories(publication):
+    snapshot, site, catalog = publication
+    history = catalog.history.model_copy(update={"series": []})
+    empty = catalog.model_copy(update={"history": history}).model_dump_json()
+    snapshot.write_text(empty, encoding="utf-8")
+    (site / "data/open-prices.json").write_text(empty, encoding="utf-8")
+    with pytest.raises(ValueError, match="histories"):
         verify_web_export(snapshot, site)

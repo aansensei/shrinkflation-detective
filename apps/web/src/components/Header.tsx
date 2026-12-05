@@ -9,14 +9,13 @@ import { ThemeToggle } from "@/components/ThemeToggle";
 import { withBasePath } from "@/lib/basePath";
 import { LanguageSwitch, useI18n } from "@/i18n/context";
 import { stripLocalePrefix } from "@/i18n/routes";
-import { DEFAULT_CASE_ORDER } from "@/mocks/sampleData";
 
 const nav = [
-  { href: "/", path: "/", hash: "", label: "nav.story" },
-  { href: "/#shelf", path: "/", hash: "#shelf", label: "nav.shelf" },
+  { href: "/", path: "/", hash: "", label: "real.nav.home" },
+  { href: "/wall", path: "/wall", hash: "", label: "real.nav.ledger" },
+  { href: "/history", path: "/history", hash: "", label: "real.nav.history" },
   { href: "/shop", path: "/shop", hash: "", label: "nav.realPrices" },
-  { href: `/products/${DEFAULT_CASE_ORDER[0].id}`, path: "/products", hash: "", label: "nav.cases" },
-  { href: "/play#receipt", path: "/play", hash: "", label: "nav.receipt" },
+  { href: "/macro-health", path: "/macro-health", hash: "", label: "real.nav.model" },
   { href: "/about", path: "/about", hash: "", label: "nav.about" },
 ] as const;
 

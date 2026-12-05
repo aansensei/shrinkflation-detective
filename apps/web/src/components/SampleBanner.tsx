@@ -12,7 +12,7 @@ export function SampleBanner({ visible }: { visible: boolean }) {
   const pathname = stripLocalePrefix(usePathname());
   const { t, href } = useI18n();
   const [open, setOpen] = useState(false);
-  if (!visible || pathname === "/history" || pathname === "/shop") return null;
+  if (!visible || ["/", "/wall", "/history", "/shop", "/macro-health", "/about"].includes(pathname)) return null;
 
   return <>
     <button className="sample-badge btn-flat" type="button" aria-haspopup="dialog" aria-expanded={open}

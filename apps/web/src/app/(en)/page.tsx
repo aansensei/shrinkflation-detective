@@ -1,25 +1,14 @@
 import type { Metadata } from "next";
 import { buildLocaleAlternates } from "@/i18n/routes";
-import { LensShelf } from "@/components/lens/LensShelf";
-import { BowlStory } from "@/components/story/BowlStory";
-import { getWallOfShame } from "@/lib/apiClient";
-import { ShoppingEntry } from "@/components/ShoppingEntry";
+import { RealPriceHistory } from "@/components/RealPriceHistory";
+import messages from "@/i18n/en.json";
 
 export const metadata: Metadata = {
+  title: messages["real.title.overview"],
+  description: messages["real.intro"],
   alternates: buildLocaleAlternates("/", "en"),
-  title: "Story and Specimen Shelf",
-  description:
-    "Same craving, 27% more money, less in the bowl. Inspect unchanged-looking grocery packages with a draggable jeweller's loupe.",
 };
 
-export default async function HomePage() {
-  const data = await getWallOfShame();
-
-  return (
-    <div className="space-y-4">
-      <ShoppingEntry />
-      <BowlStory />
-      <LensShelf items={data.items} />
-    </div>
-  );
+export default function Page() {
+  return <RealPriceHistory view="overview" />;
 }

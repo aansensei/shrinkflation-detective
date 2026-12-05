@@ -17,29 +17,34 @@ The project combines store-aware collection, traceable raw observations, package
 history and a local streaming stack. Forecasting has fixture tests and a native
 synthetic evaluation. No model is fitted on real data or deployed.
 
-The [web preview](https://aansensei.dev/shrinkflation-detective/) shows fictional
-catalog data apart from the labeled opening story.
+The [website](https://aansensei.dev/shrinkflation-detective/) publishes real Open
+Prices observations and manual package comparison. The working tree connects the
+primary overview, change ledger, history inspector and readiness page to real
+histories. This extension is pending release. Fictional editorial illustrations
+remain labeled under /examples.
 
 ## Current status
 
 | Area | Implementation | Verification |
 | --- | --- | --- |
-| Phase 0: daily collection | Global Open Prices exports, analytical changes, retryable Neon bronze delivery and a daily Actions workflow | 352,622 prices, 153,185 products and 8,092 locations; all 516 bronze batches of a manual GitHub run verified in Neon; first scheduled run pending |
+| Phase 0: daily collection | Global Open Prices exports, analytical changes, retryable Neon bronze delivery and a daily Actions workflow | Scheduled collection on December 4 completed successfully. Its report records 352,965 prices, three delivered database batches and no pending batches. |
 | Phase 1: synthetic data | Seeded fictional observations, event ground truth, source payloads and baseline diagnostics | Repeatability, event visibility and size parsing tests pass |
 | Phase 2: streaming | Kafka to Spark, locked Postgres SCD2, Cassandra observations, Redis features, Count-Min Sketch and MinHash/LSH candidates | Available unit tests pass; real datasketch tests and the live stack remain pending |
 | Baseline and normalization | Package-size normalization, consecutive-snapshot shrink detection and monthly SFI logic | Covered by unit tests |
 | Macro bridge | Point-in-time interfaces and existing adapters | Existing leakage checks are retained |
-| API and web | Typed forecast and model health endpoints with readiness reasons, FastAPI sample pages, a read-only price-history status page and the redesigned Next.js front end | Typed response tests pass; missing artifacts return no numbers; the live database connection remains unverified |
-| Practical shopping workspace | EN/VI real-price search, two-package comparison and a bounded read-only Open Prices snapshot export | 33 related Python and 6 Node tests pass, with typecheck. Final builds need verification outside sandbox output-directory restrictions. No publication yet. |
+| API and web | Typed forecast and model health endpoints with readiness reasons. Primary EN/VI pages connect to real comparisons, evidence and audit counts in the working tree. | Tests cover identity, conflicts, source facts, bounded publication and arithmetic. The real-history extension is pending release. |
+| Practical shopping workspace | EN/VI real-price search, two-package comparison and a bounded read-only Open Prices snapshot export | Main 109dfc6 published 5,000 real observations through GitHub Pages. Collection-to-publication automation is enabled. |
 | Silver data and readiness | Read-only quality-flagged observations from the local Open Prices state, with an explicit go or no go for real training | NO GO: 261,540 series and no complete 45-day window |
 | Forecasting core | Point-in-time features, expanding window validation, split conformal calibration, attribution grouping, price guidance, a hash chained ledger and Wilson monitoring | Fixture tests and native synthetic evaluation pass; no real-data model exists |
 | Native synthetic evaluation | LightGBM, Optuna, TreeSHAP, Evidently and local MLflow on fictional data | Measured coverage 79.37 percent on 252 rows; last-value baseline coverage 82.14 percent and lower pinball loss. See the model card. Historical artifacts are expired, not live forecasts. |
 
-Latest local verification (December 3, 2026): **214 passed, 1 skipped** in a fresh
-environment using the CI install commands on Python 3.14.3, with Ruff and the
-emoji check passing. The skipped test needs an explicit DATABASE_URL. GitHub
-Actions runs the suite on Python 3.11. Docker, Spark, real Cassandra and Redis
-writes and the end-to-end smoke check have not been run.
+Latest local real-history verification (December 5, 2026): **246 passed, 3 skipped**
+with one existing HTTP TestClient check deselected after it stalled in this
+environment. Ten Node tests, TypeScript, Ruff, Mypy and the pictograph check pass.
+Final build and browser verification are limited by local filesystem and socket
+permissions. GitHub Actions uses Python 3.11 and performs a release build before
+deployment. Docker, Spark, real Cassandra and Redis writes and the end-to-end
+streaming smoke check remain separate unverified checks.
 
 ## Python setup and checks
 
@@ -288,6 +293,7 @@ These are research questions, not established findings from the current dataset.
 
 | Document | Scope |
 | --- | --- |
+| [Real-data roadmap](docs/REAL_DATA_ROADMAP.md) | Primary real histories, remaining quantity evidence and ML gates |
 | [Open data collection](docs/OPEN_DATA_COLLECTION.md) | Daily global ETL, database delivery and recovery |
 | [Operations](docs/OPERATIONS.md) | Collection, bronze replay and synthetic data policy |
 | [Phase 2 operations](docs/PHASE2_OPERATIONS.md) | Local stack setup, failure semantics and verification limits |

@@ -10,7 +10,11 @@ on:
     paths:
       - apps/web/**
       - services/ingestion/web_catalog.py
+      - services/ingestion/web_history.py
+      - services/ingestion/open_prices_silver.py
+      - services/ml/forecast_feasibility.py
       - services/ingestion/web_publication.py
+      - scripts/check_web_snapshot.mjs
       - .github/workflows/publish_web.yml
   workflow_dispatch:
 
@@ -67,7 +71,8 @@ jobs:
         run: npm --prefix apps/web ci
       - name: Check price comparison and text policy
         run: |
-          node --experimental-strip-types --test tests/web_shopping.test.mjs
+          node --experimental-strip-types --test tests/web_shopping.test.mjs tests/web_history.test.mjs
+          node --experimental-strip-types scripts/check_web_snapshot.mjs
           node scripts/check_no_emoji.mjs
       - name: Build the static website with the real snapshot
         env:

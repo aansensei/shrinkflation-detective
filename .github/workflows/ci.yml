@@ -54,6 +54,9 @@ jobs:
         run: node scripts/check_no_emoji.mjs
       - name: Install web dependencies
         run: npm install
+      - name: Check real price arithmetic and history contracts
+        working-directory: .
+        run: node --experimental-strip-types --test tests/web_shopping.test.mjs tests/web_history.test.mjs
       - name: Typecheck
         run: npm run typecheck
       - name: Production build

@@ -139,12 +139,13 @@ the successful collection archive to the static EN/VI shopping workspace.
 The publish_web.yml workflow runs after successful Daily Open Data Collection runs
 on main, relevant main source pushes and manual requests. It builds main source,
 downloads the newest successful main collection's open-prices-state artifact and
-uses the read-only public exporter. It needs no database secret and performs no
+uses the read-only public exporter. The export includes bounded raw observations,
+same-identity old/new histories and real model-feasibility counts. It needs no database secret and performs no
 additional collection. Its summary links to the exact source collection run.
 
 Only apps/web/out is uploaded for Pages deployment. The private SQLite archive
 stays outside that directory. Before upload, the verifier rejects an empty or
-sample catalog, missing shopping routes or a data file whose bytes differ from
+sample catalog, missing comparable histories, missing real routes or a data file whose bytes differ from
 the exporter output. A failed collection or publication leaves the existing site
 in place. No generated data is committed and no bot contribution is required.
 
@@ -164,8 +165,10 @@ the manual request shown in the error. To return to branch publication, use the
 saved source branch and path in Settings, Pages.
 
 Verify the Publish Real Price Website deployment, not just the collection result.
-Then open /vi/shop/ and /shop/, inspect the snapshot date and recorded dates, search
-for a published barcode and import it into a comparison slot. The downloadable
+Then open both languages of the overview, /wall/, /history/, /macro-health/ and
+/shop/. Select two actual history dates, inspect their source IDs and check the
+price difference and annual spending scenario. Search for a published barcode
+in the observation browser and import it into a comparison slot. The downloadable
 /data/open-prices.json must have is_sample false and the same observation count as
 the publication summary. These remain reported historical prices rather than
 live shelf prices. Existing editorial demonstrations retain their sample labels.

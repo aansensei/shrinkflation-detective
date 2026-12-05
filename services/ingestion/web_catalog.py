@@ -20,6 +20,8 @@ from pydantic import BaseModel, ConfigDict
 
 from services.ingestion.open_prices import BASE_URL, LICENSE_URL
 from services.ingestion.open_prices_silver import normalize_price
+from services.ingestion.web_history import PublicHistory, PublicReadiness, build_histories
+from services.ml.forecast_feasibility import audit_observations
 from services.ml.macro_bridge.interface import ensure_utc
 
 _PICTOGRAPH = re.compile(r"[\U0001F000-\U0001FAFF\u2600-\u27BF\ufe0f\u20e3\u200d]")
@@ -75,6 +77,8 @@ class PublicCatalog(BaseModel):
     )
     countries: list[CountryCoverage]
     observations: list[PublicPrice]
+    history: PublicHistory
+    readiness: PublicReadiness
 
 
 def _label(value: object) -> str | None:
@@ -103,6 +107,8 @@ def build_catalog(
     pools: dict[str, list[tuple[str, int, PublicPrice]]] = defaultdict(list)
     counts: Counter[str] = Counter()
     source_count = 0
+    history_rows: list[PublicPrice] = []
+    audit_rows = []
     with closing(sqlite3.connect(state.resolve().as_uri() + "?mode=ro", uri=True)) as db:
         db.execute("BEGIN")
         products = {key: json.loads(payload) for key, payload in db.execute(
@@ -124,6 +130,7 @@ def build_catalog(
             row = normalize_price(
                 record, snapshot, json.loads(metadata) if metadata else {}, cutoff,
             )
+            audit_rows.append(row)
             if not row.eligible_for_price_history or row.license != "ODbL-1.0":
                 continue
             product = products.get(str(row.product_id), {})
@@ -152,6 +159,7 @@ def build_catalog(
                    for label in (public.name, public.brand, public.store, public.city)):
                 continue
             counts[country] += 1
+            history_rows.append(public)
             entry = (row.price_date.isoformat(), row.provider_id, public)
             heap = pools[country]
             if len(heap) < per_country:
@@ -168,12 +176,23 @@ def build_catalog(
             break
     selected.sort(key=lambda row: (row.observed_at, row.id), reverse=True)
     published = Counter(row.country for row in selected)
+    audit = audit_observations(audit_rows)
+    readiness = PublicReadiness(
+        decision=audit["real_training_gate"]["decision"],
+        reasons=audit["real_training_gate"]["reasons"], series=audit["series"],
+        unambiguous_series_dates=audit["unambiguous_series_dates"],
+        conflicting_series_dates=audit["conflicting_series_dates"],
+        complete_normalized_windows=audit["real_training_gate"]["complete_normalized_windows"],
+        series_with_130_day_run=audit["series_with_130_day_run"],
+        snapshot_availability_days=audit["snapshot_availability_days"],
+    )
     return PublicCatalog(
         generated_at=cutoff, source_observations=source_count,
         eligible_observations=sum(counts.values()), per_country_limit=per_country,
         total_limit=limit,
         countries=[CountryCoverage(code=code, eligible=count, published=published[code])
                    for code, count in sorted(counts.items())], observations=selected,
+        history=build_histories(history_rows), readiness=readiness,
     )
 
 

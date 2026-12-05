@@ -2,18 +2,22 @@
 
 ## Product outcome
 
-A shopper can compare two actual offers in less than 30 seconds, understand their
-unit prices, and inspect the date and source of any imported observation. The
-application must be useful before an ML forecast is approved for real use.
+A shopper can compare recorded old and new prices, inspect their source dates,
+and compare actual package offers using explicit quantities. The application must
+be useful before an ML forecast is approved for real use.
 
-The first implementation is an EN/VI workspace at /shop. Existing editorial and
-sample case pages remain available. The real workspace never substitutes fictional
-prices when its dataset is missing, stale or has no search match.
+The EN/VI overview, /wall ledger, /history inspector and /macro-health readiness
+page consume real histories from the public export. The /shop workspace provides
+the bounded observation browser and manual package arithmetic. Editorial examples
+live under /examples with explicit sample labels. Real routes do not substitute
+fictional prices when their dataset is missing or has no search match.
 
-The next proposed increment is the personal price book. It gives shoppers a reason
-to return and records their actual price and package quantity together. User entries
-remain labeled and separate from verified training data. Full hosted search and
-real forecasting follow only when their data and hosting gates are satisfied.
+The owner prioritizes real historical comparisons across the primary routes.
+The personal price book follows that release and records the shopper's own price
+and quantity together. User entries remain separate from verified training data.
+The complete [real-data roadmap](REAL_DATA_ROADMAP.md) tracks collection, streaming,
+quantity evidence, ML, calibration and explanations without treating synthetic
+execution as a real production connection.
 
 ## Verified starting point
 
@@ -36,6 +40,8 @@ shopper before unit comparison. Prices are never converted between currencies.
 | Read-only exporter | Uses the existing SQLite archive and silver quality rules. Excludes invalid, duplicate and future observations. Publishes only product labels, public store labels, country, price, date, currency and provenance. No contributors, proof images, credentials or raw database file. |
 | Bounded real snapshot | Selects recent named product observations with explicit total and per-country caps. Exports coverage and selection criteria. Search results explicitly cover this published subset, not the complete source catalog. |
 | Real-price browser | Searches names, brands and barcodes. Filters by country, currency and recency. Shows recorded dates, reported price basis, store and attribution. Empty and unavailable states offer manual comparison. |
+| Real history inspector | Groups by barcode, store, currency and reported price basis. Excludes conflicting same-day prices. Shows selected old/new dates, price change, observed dots, source IDs and a labeled annual purchase scenario. |
+| Real readiness | Applies the existing full-archive feasibility audit and publishes its counts and gate reasons. No fictional model-performance figures replace unavailable real results. |
 | Package comparison | Accepts two prices, package quantities, units and pack counts. Compares compatible mass, volume or item-count bases. Rejects incompatible dimensions and currencies. Shows unit prices and relative savings. |
 | Imported comparison | Explicit kg, liter and unit observations carry their recorded basis. Package observations require user-entered quantity. Imported source and date remain attached to the comparison slot. |
 | Language and layout | English and Vietnamese share the existing theme and locally bundled fonts. Narrow screens stack cards and form fields. Forms have labels and validation messages. |
