@@ -5,6 +5,7 @@ import { createRequire, Module } from "node:module";
 import { dirname, resolve } from "node:path";
 import * as shopping from "../apps/web/src/lib/shopping.ts";
 import * as basket from "../apps/web/src/lib/basket.ts";
+import * as checkoutOptimizer from "../apps/web/src/lib/checkoutOptimizer.ts";
 
 const web = createRequire(resolve("apps/web/package.json"));
 const { transformSync } = web("next/dist/build/swc");
@@ -67,7 +68,15 @@ const basketMod = compileComponent("apps/web/src/components/ConstantQuantityBask
   "@/lib/shopping": shopping,
 });
 
+const checkoutMod = compileComponent("apps/web/src/components/CheckoutPlanner.tsx", {
+  "@/components/Icon": { Icon: () => null },
+  "@/i18n/context": { useI18n: i18nStub },
+  "@/lib/checkoutOptimizer": checkoutOptimizer,
+  "@/lib/shopping": shopping,
+});
+
 const workspaceMod = compileComponent("apps/web/src/components/RealPriceWorkspace.tsx", {
+  "@/components/CheckoutPlanner": checkoutMod,
   "@/components/ConstantQuantityBasket": basketMod,
   "@/components/PersonalPriceBook": priceBookMod,
   "@/i18n/context": { useI18n: i18nStub },
@@ -102,6 +111,7 @@ test("PersonalPriceBook and RealPriceWorkspace render local privacy, user-entere
     assert.ok(html.includes('id="shop-compare"'));
     assert.ok(html.includes('id="price-book"'));
     assert.ok(html.includes('id="basket-analysis"'));
+    assert.ok(html.includes('id="checkout-planner"'));
     assert.ok(html.includes('id="real-prices"'));
     assert.ok(html.includes('id="shop-source"'));
 

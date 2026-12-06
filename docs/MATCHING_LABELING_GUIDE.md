@@ -42,3 +42,7 @@ Inspecting pilot test outcomes makes those outcomes development evidence for
 subsequent repairs; they cannot become a new untouched test by reshuffling.
 Reserve new products/families prospectively and document sampling, disagreements
 and timed reviewer effort before making deployment quality claims.
+See [matching review protocol](MATCHING_REVIEW_PROTOCOL.md) for the append-only
+review-event contract (`services/ml/matching/review_events.py`), operator vs
+independent adjudication boundary, active timing/idle rules, and prospective
+exclusion manifest (`services/ml/matching/prospective_eval.py`).

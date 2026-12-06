@@ -809,3 +809,157 @@ def test_constant_quantity_basket_flow_persistence_and_mobile(
         assert page_errors == []
     finally:
         _close_context(context)
+
+
+@pytest.mark.parametrize("route", ["/macro-health/", "/vi/macro-health/"])
+def test_matching_review_workbench_states_and_mobile(
+    browser: Browser,
+    static_base_url: str,
+    route: str,
+) -> None:
+    """Verify unavailable default, local review persistence, storage denial, and 320px fit."""
+    # 1. Default static export keeps matching-queue.json unavailable and blocks new review writes.
+    context_unavail = _new_isolated_context(browser, width=1280, height=900)
+    try:
+        page = context_unavail.new_page()
+        console_errors, page_errors = _attach_error_collectors(page)
+        page.goto(f"{static_base_url}{route}", wait_until="networkidle")
+        wb = page.locator("#matching-review-workbench")
+        assert wb.is_visible()
+        assert wb.locator("form").count() == 0
+        assert console_errors == []
+        assert page_errors == []
+    finally:
+        _close_context(context_unavail)
+
+    # 2. Denied storage degrades cleanly without page errors.
+    context_denied = _new_isolated_context(browser, width=1280, height=900)
+    try:
+        page = context_denied.new_page()
+        errors: list[str] = []
+        page.on("pageerror", lambda error: errors.append(str(error)))
+        page.add_init_script(
+            "Storage.prototype.getItem = function() { throw new Error('Test denied storage'); };"
+        )
+        page.goto(f"{static_base_url}{route}", wait_until="networkidle")
+        assert page.locator("#matching-review-workbench").is_visible()
+        assert errors == []
+    finally:
+        _close_context(context_denied)
+
+    # 3. Ready intercepted artifact allows append-only review, reload persistence, and 320px fit.
+    artifact = json.loads(
+        (REPO_ROOT / "services/ml/matching/sample_queue_preview.v1.json").read_text("utf-8")
+    )
+    now = datetime.now(BROWSER_UTC)
+    artifact["generated_at"] = (now - timedelta(days=1)).isoformat()
+    artifact["expires_at"] = (now + timedelta(days=1)).isoformat()
+
+    context = _new_isolated_context(browser, width=1280, height=900)
+    try:
+        page = context.new_page()
+        console_errors, page_errors = _attach_error_collectors(page)
+        page.route(
+            "**/matching-queue.json",
+            lambda request: request.fulfill(
+                status=200,
+                content_type="application/json",
+                body=json.dumps(artifact),
+            ),
+        )
+        page.goto(f"{static_base_url}{route}", wait_until="networkidle")
+        wb = page.locator("#matching-review-workbench")
+        wb.locator("form").wait_for(state="visible")
+        successor = wb.locator("button[disabled][title]")
+        assert successor.count() == 1
+        assert successor.is_disabled()
+        assert wb.locator('a[href^="https://world.openfoodfacts.org/product/"]').count() == 2
+
+        # Record comparable_variant, reload, and verify sd-matching-review-v1 persistence.
+        wb.locator('input[maxlength="1000"]').fill("Matching flavor and brand in pilot preview.")
+        wb.locator('form button[type="submit"]').click()
+        wb.locator('form [role="status"]').wait_for(state="visible")
+
+        page.reload(wait_until="networkidle")
+        wb = page.locator("#matching-review-workbench")
+        wb.locator("form").wait_for(state="visible")
+        assert "Matching flavor and brand in pilot preview." in wb.inner_text()
+
+        # Record a superseding unknown correction (button 5) without mutating history.
+        wb.locator('fieldset button:has-text("5.")').click()
+        wb.locator('input[maxlength="1000"]').fill("Superseding as unknown until label check.")
+        wb.locator('form button[type="submit"]').click()
+        assert "Superseding as unknown until label check." in wb.inner_text()
+
+        page.set_viewport_size({"width": 320, "height": 760})
+        page.wait_for_timeout(150)
+        _assert_no_horizontal_overflow(page, f"{route}@review-320px")
+
+        assert console_errors == []
+        assert page_errors == []
+    finally:
+        _close_context(context)
+
+
+@pytest.mark.parametrize("route", ["/shop/", "/vi/shop/"])
+def test_checkout_planner_granularity_stores_and_mobile(
+    browser: Browser,
+    static_base_url: str,
+    route: str,
+) -> None:
+    """Verify whole-package checkout granularity trap, separate trip cost, and 320px fit."""
+    context = _new_isolated_context(browser, width=1280, height=900)
+    try:
+        page = context.new_page()
+        console_errors, page_errors = _attach_error_collectors(page)
+        page.goto(f"{static_base_url}{route}", wait_until="networkidle")
+
+        planner = page.locator("#checkout-planner")
+        planner.scroll_into_view_if_needed()
+        assert planner.is_visible()
+
+        is_vi = route.startswith("/vi")
+        add_demand_label = "Thêm món tự nhập" if is_vi else "Add custom item"
+        add_offer_label = "Thêm lựa chọn cửa hàng" if is_vi else "Add store offer"
+        run_label = "Tính kế hoạch mua sắm" if is_vi else "Calculate checkout plan"
+        rerun_label = "Tính lại kế hoạch" if is_vi else "Recalculate plan"
+
+        # 400 g demand + 300 g @ 2.20 -> fractional B1 2.93 vs bill 4.40 (600 g, 200 g surplus).
+        planner.get_by_role("button", name=add_demand_label).click()
+        planner.get_by_role("button", name=add_offer_label).click()
+        page.fill("#offer-store-0", "Corner Mart")
+        page.fill("#offer-price-0", "2.20")
+        page.fill("#offer-qty-0", "300")
+        page.select_option("#offer-unit-0", "g")
+
+        planner.get_by_role("button", name=run_label).click()
+        status = planner.locator('[role="status"]')
+        status.wait_for(state="visible")
+        status_text = status.inner_text()
+        assert re.search(r"4[.,]40", status_text)
+        assert re.search(r"2[.,]93", status_text)
+        assert "600" in status_text
+        assert "200" in status_text
+
+        # Add Side Store (100 g @ 1.00) and give Corner Mart a separate trip cost of 5.
+        planner.get_by_role("button", name=add_offer_label).click()
+        page.fill("#offer-store-1", "Side Store")
+        page.fill("#offer-price-1", "1.00")
+        page.fill("#offer-qty-1", "100")
+        page.select_option("#offer-unit-1", "g")
+        planner.get_by_label(re.compile("Corner Mart")).fill("5")
+
+        planner.get_by_role("button", name=rerun_label).click()
+        updated_text = status.inner_text()
+        # With Corner Mart trip cost 5, 4 x 1.00 = 4.00 at Side Store beats 3.20 + 5.00.
+        assert re.search(r"4[.,]00", updated_text)
+        assert "Side Store" in updated_text
+
+        page.set_viewport_size({"width": 320, "height": 760})
+        page.wait_for_timeout(150)
+        _assert_no_horizontal_overflow(page, f"{route}@checkout-320px")
+
+        assert console_errors == []
+        assert page_errors == []
+    finally:
+        _close_context(context)

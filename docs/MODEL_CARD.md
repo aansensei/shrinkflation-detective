@@ -131,5 +131,10 @@ establish deployment precision, calibration or independent label quality. The
 19/19 empirical high-priority precision has an unavailable population lower bound.
 Pilot Platt diagnostics are reported descriptively; the public UI exposes no
 calibrated probabilities. Promotion requires an independently adjudicated,
-prospectively reserved evaluation and a timed reviewer pilot. The ranked artifact
-is an offline preview. Public serving is explicitly unavailable until validated.
+prospectively reserved evaluation and a timed reviewer pilot. The append-only
+review-event contract (`services/ml/matching/review_events.py`), local review
+workbench (`ReviewWorkbench.tsx`), and prospective manifest/runner
+(`services/ml/matching/prospective_eval.py`) are implemented; prospective
+evaluation returns `blocked` until post-cutoff independent captures and
+adjudications are collected. The ranked artifact remains an offline preview, and
+public serving stays explicitly unavailable until validated.

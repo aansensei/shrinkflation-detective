@@ -224,8 +224,11 @@ infrastructure or remote release is completed by this document.
    contributions, explicit windows, exclusions and reference-expenditure coverage.
    Suggested weights are disclosed as a one-offer scenario, distinct from explicit
    user weights. maxGapDays bounds the interval between observations, not age
-   relative to a window end. Separate freshness limits and whole-package integer
-   optimization remain pending.
+   relative to a window end. Separate freshness limits (`maxAgeDays`) and bounded
+   exact integer whole-package checkout planning (`apps/web/src/lib/checkoutOptimizer.ts`,
+   `CheckoutPlanner.tsx`, verified against an exhaustive oracle over bounded small
+   instances) are now implemented under `/shop` and `/vi/shop`, keeping cash bills,
+   subjective store trip costs, and fractional B1 comparisons distinct.
 3. M1/M2 is an inspected offline pilot: 1,595 named/branded US beverage products,
    341 families, 264 single-pass metadata labels, 235 resolved and 29 unknown.
    Family-disjoint pilot splits contain 117 train/tune, 51 calibration and 67 test
@@ -236,14 +239,21 @@ infrastructure or remote release is completed by this document.
    calibration is unproven, so the queue exposes raw scores, not probabilities.
    Family-bootstrap estimates with observed errors are also descriptive of this
    selected pilot and do not establish deployment coverage.
-4. Matching remains shadow_only. Independent adjudication, a prospectively
-   reserved cohort, representative review sampling and timed operator evaluation
-   are pending. The inspected pilot cannot be made fresh by reshuffling labels.
-   The checked-in preview is offline. The public /matching-queue.json endpoint
-   explicitly reports unavailable; model artifact publication is not integrated.
+4. Matching remains shadow_only. An append-only review-event contract
+   (`services/ml/matching/review_events.py`, `apps/web/src/lib/matchingReview.ts`),
+   local operator workbench (`ReviewWorkbench.tsx` on `/macro-health`), and
+   prospective evaluation manifest/runner (`services/ml/matching/prospective_eval.py`)
+   are implemented and enforce strict exclusion of inspected pilot products and
+   families plus `quantity_evidence` gating for `confirmed_successor`. Prospective
+   evaluation remains explicitly `blocked` pending post-cutoff captures,
+   independent second-human adjudication, representative blind blocking audit, and
+   executed timed clerical review comparison. The inspected pilot cannot be made
+   fresh by reshuffling labels. The checked-in preview is offline; the public
+   `/matching-queue.json` endpoint explicitly reports unavailable until a validated
+   serving artifact and publication check exist.
 5. Offline replay and fault injection cover sink repair and identity conflicts.
    Exact replay is checked before current-package transitions. Live PostgreSQL
    locking and Kafka/Spark/Cassandra/Redis integration remain unverified.
 6. The 14-day forecasting NO GO gate is unchanged. Macro Bridge ablations,
-   change-point detection, integer checkout optimization and MLOps promotion each
+   change-point detection, live streaming integration and MLOps promotion each
    retain their own evidence gates and remain incomplete.

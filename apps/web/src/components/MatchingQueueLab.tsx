@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { Icon } from "@/components/Icon";
+import { ReviewWorkbench } from "@/components/matching/ReviewWorkbench";
 import { useI18n } from "@/i18n/context";
 import { withBasePath } from "@/lib/basePath";
 import {
@@ -14,9 +15,21 @@ import {
 const fieldClass =
   "min-h-[44px] w-full min-w-0 rounded-xl border border-[var(--hairline-strong)] bg-[var(--surface)] px-3 py-2 text-base text-[var(--ink)]";
 
+async function sha256HexFromText(text: string): Promise<string | null> {
+  if (typeof crypto === "undefined" || !crypto.subtle) return null;
+  try {
+    const bytes = new TextEncoder().encode(text);
+    const digest = await crypto.subtle.digest("SHA-256", bytes);
+    return Array.from(new Uint8Array(digest), (b) => b.toString(16).padStart(2, "0")).join("");
+  } catch {
+    return null;
+  }
+}
+
 export function MatchingQueueLab() {
   const { t, formatNumber, formatDate } = useI18n();
   const [artifact, setArtifact] = useState<MatchingQueueArtifact | null>(null);
+  const [artifactSha256, setArtifactSha256] = useState<string | null>(null);
   const [loadState, setLoadState] = useState<"loading" | "ready" | "expired" | "unavailable">("loading");
   const [filterState, setFilterState] = useState<"all" | MatchingDecisionState>("all");
   const [visible, setVisible] = useState(12);
@@ -24,21 +37,24 @@ export function MatchingQueueLab() {
   useEffect(() => {
     const controller = new AbortController();
     fetch(withBasePath("/matching-queue.json"), { signal: controller.signal })
-      .then((response) => {
+      .then(async (response) => {
         if (!response.ok) throw new Error("Queue unavailable");
-        return response.json() as Promise<unknown>;
-      })
-      .then((value) => {
+        const rawText = await response.text();
+        const value = JSON.parse(rawText) as unknown;
         if (!isMatchingQueueArtifact(value)) {
           throw new Error("Invalid queue artifact");
         }
-        if (controller.signal.aborted) return;
         const state = matchingQueueLoadState(value);
+        const hash = state === "ready" ? await sha256HexFromText(rawText) : null;
+        if (controller.signal.aborted) return;
         setArtifact(state === "ready" ? value : null);
+        setArtifactSha256(state === "ready" ? hash : null);
         setLoadState(state);
       })
       .catch(() => {
         if (!controller.signal.aborted) {
+          setArtifact(null);
+          setArtifactSha256(null);
           setLoadState("unavailable");
         }
       });
@@ -52,11 +68,12 @@ export function MatchingQueueLab() {
   }, [artifact, filterState]);
 
   return (
-    <section
-      id="matching-queue-lab"
-      className="space-y-4 rounded-2xl border border-[var(--hairline-strong)] bg-[var(--surface)] p-4 sm:p-6"
-      aria-labelledby="matching-queue-title"
-    >
+    <>
+      <section
+        id="matching-queue-lab"
+        className="space-y-4 rounded-2xl border border-[var(--hairline-strong)] bg-[var(--surface)] p-4 sm:p-6"
+        aria-labelledby="matching-queue-title"
+      >
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0 space-y-2">
           <div className="flex flex-wrap items-center gap-2">
@@ -261,6 +278,21 @@ export function MatchingQueueLab() {
           )}
         </div>
       )}
-    </section>
+      </section>
+
+      <ReviewWorkbench
+        queueItems={artifact?.items ?? []}
+        artifactSha256={artifactSha256}
+        sourceStateSha256={artifact?.source_state_sha256 ?? null}
+        cohort={artifact?.cohort ?? "US:en:beverages"}
+        unavailableReason={
+          loadState === "ready"
+            ? null
+            : loadState === "loading"
+              ? t("matchingLab.loading")
+              : t(loadState === "expired" ? "matchingLab.expiredTitle" : "matchingLab.unavailableTitle")
+        }
+      />
+    </>
   );
 }

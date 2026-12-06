@@ -16,6 +16,14 @@ from services.ml.matching.cohort import (
 )
 from services.ml.matching.experiment import run_matching_experiment, write_experiment_outputs
 from services.ml.matching.labeling import load_labeled_pairs, summarize_labels
+from services.ml.matching.prospective_eval import (
+    DEFAULT_PILOT_LABELS_PATH,
+    build_prospective_manifest,
+    load_prospective_manifest,
+    run_prospective_evaluation,
+    save_prospective_manifest,
+)
+from services.ml.matching.review_events import load_review_log_jsonl
 
 
 def main() -> int:
@@ -52,6 +60,32 @@ def main() -> int:
     )
     p_eval.add_argument("--queue", type=Path, default=DEFAULT_COHORT_DIR / "matching-queue.json")
     p_eval.add_argument("--web-queue", type=Path, default=None)
+
+    p_freeze = sub.add_parser(
+        "freeze-prospective-manifest",
+        help="Freeze prospective evaluation exclusions and thresholds before inspection",
+    )
+    p_freeze.add_argument("--manifest-id", required=True)
+    p_freeze.add_argument("--state-sha256", required=True)
+    p_freeze.add_argument("--model-version", required=True)
+    p_freeze.add_argument("--threshold", type=float, required=True)
+    p_freeze.add_argument("--label-version", required=True)
+    p_freeze.add_argument("--pilot-labels", type=Path, default=DEFAULT_PILOT_LABELS_PATH)
+    p_freeze.add_argument(
+        "--out", type=Path, default=DEFAULT_COHORT_DIR / "prospective_manifest.json"
+    )
+
+    p_prosp = sub.add_parser(
+        "evaluate-prospective",
+        help="Run prospective matching evaluation or return a clear blocked result",
+    )
+    p_prosp.add_argument(
+        "--manifest", type=Path, default=DEFAULT_COHORT_DIR / "prospective_manifest.json"
+    )
+    p_prosp.add_argument("--cohort", type=Path, default=None)
+    p_prosp.add_argument("--events", type=Path, default=None)
+    p_prosp.add_argument("--state-sha256", default=None)
+    p_prosp.add_argument("--out", type=Path, default=None)
 
     args = parser.parse_args()
 
@@ -97,6 +131,47 @@ def main() -> int:
             f"{output.report.baseline_test.average_precision}, "
             f"gate={output.report.gate_status}."
         )
+        return 0
+
+    if args.command == "freeze-prospective-manifest":
+        manifest = build_prospective_manifest(
+            manifest_id=args.manifest_id,
+            source_state_sha256=args.state_sha256,
+            model_version=args.model_version,
+            frozen_threshold=args.threshold,
+            label_version=args.label_version,
+            pilot_labels_path=args.pilot_labels,
+        )
+        save_prospective_manifest(args.out, manifest)
+        print(
+            f"Frozen prospective manifest {manifest.manifest_id} "
+            f"(sha256={manifest.manifest_sha256()[:12]}, "
+            f"excluded_products={len(manifest.inspected_product_ids)}, "
+            f"excluded_families={len(manifest.inspected_family_ids)})."
+        )
+        return 0
+
+    if args.command == "evaluate-prospective":
+        manifest = load_prospective_manifest(args.manifest)
+        products = (
+            load_cohort_products(args.cohort) if args.cohort and args.cohort.is_file() else []
+        )
+        events = (
+            load_review_log_jsonl(args.events).events
+            if args.events and args.events.is_file()
+            else ()
+        )
+        result = run_prospective_evaluation(
+            manifest,
+            post_cutoff_products=products,
+            post_cutoff_events=events,
+            prospective_state_sha256=args.state_sha256,
+        )
+        payload = result.model_dump_json(indent=2)
+        if args.out is not None:
+            args.out.parent.mkdir(parents=True, exist_ok=True)
+            args.out.write_text(payload + "\n", encoding="utf-8")
+        print(payload)
         return 0
 
     return 1

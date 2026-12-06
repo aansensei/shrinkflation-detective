@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import { CheckoutPlanner } from "@/components/CheckoutPlanner";
 import { ConstantQuantityBasket } from "@/components/ConstantQuantityBasket";
 import { PersonalPriceBook } from "@/components/PersonalPriceBook";
 import { useI18n } from "@/i18n/context";
@@ -209,6 +210,12 @@ export function RealPriceWorkspace() {
     />
 
     <ConstantQuantityBasket entries={priceBookEntries} formatMoney={money} />
+
+    <CheckoutPlanner
+      priceBookEntries={priceBookEntries}
+      publicObservations={catalog?.observations ?? []}
+      formatMoney={money}
+    />
 
     <section id="real-prices" className="space-y-4" aria-labelledby="real-prices-title">
       <h2 id="real-prices-title" className="font-serif text-2xl font-semibold">{t("shop.catalogTitle")}</h2>
