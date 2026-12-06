@@ -1,0 +1,84 @@
+name: ML Readiness Assessment
+
+on:
+  workflow_dispatch:
+    inputs:
+      collection_run_id:
+        description: Optional successful main collection run ID (defaults to newest)
+        required: false
+        default: ""
+        type: string
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: ml-readiness-assessment
+  cancel-in-progress: true
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  assess:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: pyproject.toml
+      - name: Install base readiness dependencies
+        run: pip install -e .
+      - name: Restore main collection state
+        id: collection
+        env:
+          GH_TOKEN: ${{ github.token }}
+          INPUT_COLLECTION_RUN_ID: ${{ inputs.collection_run_id }}
+        run: |
+          if [ -n "$INPUT_COLLECTION_RUN_ID" ]; then
+            if [[ ! "$INPUT_COLLECTION_RUN_ID" =~ ^[0-9]+$ ]]; then
+              echo "::error::collection_run_id must be numeric."
+              exit 1
+            fi
+            run_id=$(gh run view "$INPUT_COLLECTION_RUN_ID" --repo "$GITHUB_REPOSITORY" --json databaseId,workflowName,headBranch,status,conclusion,event --jq 'select(.workflowName == "Daily Open Data Collection" and .headBranch == "main" and .status == "completed" and .conclusion == "success" and (.event == "schedule" or .event == "workflow_dispatch")) | .databaseId // empty')
+          else
+            run_id=$(gh run list --repo "$GITHUB_REPOSITORY" --workflow daily_crawl.yml --branch main --status success --limit 20 --json databaseId,event --jq '[.[] | select(.event == "schedule" or .event == "workflow_dispatch")] | .[0].databaseId // empty')
+          fi
+          if [ -z "$run_id" ]; then
+            echo "::error::No successful main collection state is available."
+            exit 1
+          fi
+          gh run download "$run_id" --repo "$GITHUB_REPOSITORY" --name open-prices-state --dir data/open_prices
+          state_sha256=$(sha256sum data/open_prices/state.sqlite3 | awk '{print $1}')
+          {
+            echo "run_id=$run_id"
+            echo "state_sha256=$state_sha256"
+          } >> "$GITHUB_OUTPUT"
+      - name: Run read-only ML readiness audit
+        run: |
+          python -m services.ml.readiness \
+            --state data/open_prices/state.sqlite3 \
+            --output data/open_prices/silver/readiness.json \
+            --report data/open_prices/silver/readiness.md
+          {
+            echo "Collection run: https://github.com/$GITHUB_REPOSITORY/actions/runs/${{ steps.collection.outputs.run_id }}"
+            echo "State SHA-256: ${{ steps.collection.outputs.state_sha256 }}"
+            echo ""
+            cat data/open_prices/silver/readiness.md
+          } >> "$GITHUB_STEP_SUMMARY"
+      - name: Upload readiness report artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: ml-readiness-report-${{ github.run_id }}
+          retention-days: 30
+          if-no-files-found: error
+          path: |
+            data/open_prices/silver/readiness.json
+            data/open_prices/silver/readiness.md

@@ -1,11 +1,20 @@
-"""A release must contain the actual exported prices and both shopping routes."""
+"""A release must contain exported prices, EN/VI basePath routes and traceable provenance."""
 
+import hashlib
 import json
+import sys
 
 import pytest
 
 from services.ingestion.web_catalog import write_catalog
-from services.ingestion.web_publication import verify_web_export
+from services.ingestion.web_publication import (
+    PUBLIC_ROUTES,
+    ReleaseManifest,
+    build_release_manifest,
+    main,
+    verify_web_export,
+    write_release_manifest,
+)
 from tests.test_web_catalog import NOW, state
 
 
@@ -16,18 +25,31 @@ def publication(tmp_path):
     site = tmp_path / "site"
     (site / "data").mkdir(parents=True)
     (site / "data/open-prices.json").write_bytes(snapshot.read_bytes())
-    for route in ("", "vi", "wall", "vi/wall", "history", "vi/history",
-                  "macro-health", "vi/macro-health", "shop", "vi/shop", "examples", "vi/examples"):
+    (site / "_next/static/chunks/app/(en)/products/[id]").mkdir(parents=True)
+    (site / "_next/static/chunks/app/(en)/products/[id]/page-abc.js").write_text(
+        "// chunk", encoding="utf-8"
+    )
+    (site / "_next/static/css").mkdir(parents=True)
+    (site / "_next/static/css/app.css").write_text("body{}", encoding="utf-8")
+    for route in PUBLIC_ROUTES:
         page = site / route / "index.html"
         page.parent.mkdir(parents=True, exist_ok=True)
-        page.write_text("<!doctype html><title>Recorded prices</title>", encoding="utf-8")
+        page.write_text(
+            "<!doctype html>"
+            '<link rel="stylesheet" href="/shrinkflation-detective/_next/static/css/app.css">'
+            '<script src="/shrinkflation-detective/_next/static/chunks/'
+            'app/(en)/products/%5Bid%5D/page-abc.js"></script>'
+            '<a href="/shrinkflation-detective/vi/shop/">VI Shop</a>'
+            "<title>Recorded prices</title>",
+            encoding="utf-8",
+        )
     return snapshot, site, catalog
 
 
 def test_release_preserves_exported_observations_and_source_bytes(publication):
     snapshot, site, catalog = publication
     before = snapshot.read_bytes()
-    assert verify_web_export(snapshot, site) == catalog
+    assert verify_web_export(snapshot, site, base_path="/shrinkflation-detective") == catalog
     assert snapshot.read_bytes() == before
 
 
@@ -53,9 +75,8 @@ def test_release_rejects_an_empty_snapshot(publication):
         verify_web_export(snapshot, site)
 
 
-@pytest.mark.parametrize("route", ["", "vi", "wall", "vi/wall", "history", "vi/history",
-                                  "macro-health", "vi/macro-health", "shop", "vi/shop"])
-def test_release_requires_both_language_routes(publication, route):
+@pytest.mark.parametrize("route", PUBLIC_ROUTES)
+def test_release_requires_all_english_and_vietnamese_routes(publication, route):
     snapshot, site, _ = publication
     (site / route / "index.html").unlink()
     with pytest.raises(ValueError, match="public route"):
@@ -80,3 +101,139 @@ def test_release_rejects_a_catalog_without_comparable_histories(publication):
     (site / "data/open-prices.json").write_text(empty, encoding="utf-8")
     with pytest.raises(ValueError, match="histories"):
         verify_web_export(snapshot, site)
+
+
+def test_base_path_verification_rejects_unprefixed_missing_or_escaping_refs(publication):
+    snapshot, site, _ = publication
+    shop_page = site / "shop/index.html"
+    original_html = shop_page.read_text(encoding="utf-8")
+
+    shop_page.write_text('<script src="/_next/static/app.js"></script>', encoding="utf-8")
+    with pytest.raises(ValueError, match="without basePath"):
+        verify_web_export(snapshot, site, base_path="/shrinkflation-detective")
+
+    shop_page.write_text(
+        '<script src="/shrinkflation-detective/_next/static/missing.js"></script>',
+        encoding="utf-8",
+    )
+    with pytest.raises(ValueError, match="missing static target"):
+        verify_web_export(snapshot, site, base_path="/shrinkflation-detective")
+
+    shop_page.write_text(
+        '<a href="/shrinkflation-detective/../../etc/passwd">bad</a>',
+        encoding="utf-8",
+    )
+    with pytest.raises(ValueError, match="escapes site root"):
+        verify_web_export(snapshot, site, base_path="/shrinkflation-detective")
+
+    shop_page.write_text(original_html, encoding="utf-8")
+    verify_web_export(snapshot, site, base_path="/shrinkflation-detective")
+
+
+def test_release_manifest_binds_source_collection_and_snapshot_bytes(publication, tmp_path):
+    snapshot, site, catalog = publication
+    manifest_path = site / "data/release-manifest.json"
+    expected_sha = hashlib.sha256(snapshot.read_bytes()).hexdigest()
+    state_sha = "b" * 64
+    artifact_digest = "sha256:" + ("c" * 64)
+
+    manifest = build_release_manifest(
+        snapshot,
+        site,
+        source_sha="fc41e650fe80209349e531894822edbe36b63100",
+        source_ref="main",
+        repository="aansensei/shrinkflation-detective",
+        publication_run_id="47567194942",
+        publication_event="workflow_run",
+        collection_run_id="47567065332",
+        collection_run_sha="fc41e650fe80209349e531894822edbe36b63100",
+        collection_artifact_id="15952955222",
+        collection_artifact_digest=artifact_digest,
+        collection_state_sha256=state_sha,
+        base_path="/shrinkflation-detective",
+        require_traceability=True,
+        published_at=NOW,
+    )
+    write_release_manifest(manifest_path, manifest, site)
+
+    loaded = ReleaseManifest.model_validate_json(manifest_path.read_text(encoding="utf-8"))
+    assert loaded.source_sha == "fc41e650fe80209349e531894822edbe36b63100"
+    assert loaded.collection.run_id == "47567065332"
+    assert loaded.collection.artifact_digest == artifact_digest
+    assert loaded.collection.state_sha256 == state_sha
+    assert loaded.snapshot.sha256 == expected_sha
+    assert loaded.snapshot.published_observations == len(catalog.observations)
+    assert loaded.snapshot.history_series == len(catalog.history.series)
+
+    # Mutating deployed snapshot bytes after manifest generation must fail write check.
+    (site / "data/open-prices.json").write_text("{}", encoding="utf-8")
+    with pytest.raises(ValueError, match="does not match deployed bytes"):
+        write_release_manifest(manifest_path, manifest, site)
+
+
+def test_release_manifest_requires_traceability_fields(publication):
+    snapshot, site, _ = publication
+    with pytest.raises(ValueError, match="source_sha"):
+        build_release_manifest(
+            snapshot,
+            site,
+            source_sha="not-a-sha",
+            collection_run_id="47567065332",
+            collection_state_sha256="a" * 64,
+            require_traceability=True,
+        )
+    with pytest.raises(ValueError, match="collection_run_id"):
+        build_release_manifest(
+            snapshot,
+            site,
+            source_sha="fc41e65",
+            collection_run_id="bad-id",
+            collection_state_sha256="a" * 64,
+            require_traceability=True,
+        )
+    with pytest.raises(ValueError, match="collection_artifact_digest"):
+        build_release_manifest(
+            snapshot,
+            site,
+            source_sha="fc41e65",
+            collection_run_id="47567065332",
+            require_traceability=True,
+        )
+
+
+def test_cli_writes_traceable_manifest_into_site(publication, monkeypatch):
+    snapshot, site, _ = publication
+    manifest_path = site / "data/release-manifest.json"
+    monkeypatch.setattr(
+        sys,
+        "argv",
+        [
+            "web_publication",
+            "--snapshot",
+            str(snapshot),
+            "--site",
+            str(site),
+            "--base-path",
+            "/shrinkflation-detective",
+            "--manifest",
+            str(manifest_path),
+            "--source-sha",
+            "fc41e650fe80209349e531894822edbe36b63100",
+            "--repository",
+            "aansensei/shrinkflation-detective",
+            "--collection-run-id",
+            "47567065332",
+            "--collection-state-sha256",
+            "d" * 64,
+            "--require-traceability",
+        ],
+    )
+    assert main() == 0
+    assert manifest_path.is_file()
+
+
+def test_bare_root_link_fails_base_path_verification(publication):
+    snapshot, site, _ = publication
+    (site / "index.html").write_text('<html><a href="/">Home</a></html>', encoding="utf-8")
+    with pytest.raises(ValueError, match="without basePath"):
+        verify_web_export(snapshot, site, base_path="/shrinkflation-detective")

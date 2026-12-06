@@ -24,6 +24,8 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
+          cache: pip
+          cache-dependency-path: pyproject.toml
       - name: Install ingestion dependencies
         run: pip install -e ".[ingestion,api]"
       - name: Restore catalog and pending delivery from the newest saved state
@@ -31,12 +33,21 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           mkdir -p data/open_prices
-          # Runs on every branch archive into one database, so the newest saved state serves them all.
-          runs=$(gh run list --repo "$GITHUB_REPOSITORY" --workflow daily_crawl.yml --status completed --limit 20 --json databaseId,conclusion,event --jq 'map(select(.conclusion != "cancelled" and (.event == "schedule" or .event == "workflow_dispatch"))) | .[].databaseId')
-          for run in $runs; do
-            if gh run download "$run" --repo "$GITHUB_REPOSITORY" --name open-prices-state --dir data/open_prices; then
-              exit 0
-            fi
+          # Main scheduled runs trust only main artifacts so unreviewed branches cannot poison production state.
+          # Non-cancelled failed runs remain eligible so pending outbox batches are preserved and retried.
+          if [ "$GITHUB_REF" = "refs/heads/main" ]; then
+            branches=("main")
+          else
+            branches=("${GITHUB_REF_NAME:-main}" "main")
+          fi
+          for branch in "${branches[@]}"; do
+            runs=$(gh run list --repo "$GITHUB_REPOSITORY" --workflow daily_crawl.yml --branch "$branch" --status completed --limit 20 --json databaseId,conclusion,event --jq 'map(select(.conclusion != "cancelled" and .conclusion != "skipped" and (.event == "schedule" or .event == "workflow_dispatch"))) | .[].databaseId')
+            for run in $runs; do
+              if gh run download "$run" --repo "$GITHUB_REPOSITORY" --name open-prices-state --dir data/open_prices; then
+                echo "Restored open-prices-state from branch $branch run $run"
+                exit 0
+              fi
+            done
           done
           echo "::warning::No saved state found. Rebuilding from public exports."
       - name: Prepare optional database archive

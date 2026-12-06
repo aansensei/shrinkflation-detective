@@ -254,7 +254,7 @@ export function LensShelf({ items }: LensShelfProps) {
       </div>
 
       <div ref={shelfRef} className="relative mt-5 select-none">
-        <div className="grid grid-cols-2 gap-2 sm:gap-4 lg:grid-cols-3">
+        <div aria-hidden={inspectAll} className="grid grid-cols-2 gap-2 sm:gap-4 lg:grid-cols-3">
           {displayProducts.map((product, idx) => (
             <div
               key={product.id}
@@ -264,18 +264,18 @@ export function LensShelf({ items }: LensShelfProps) {
               onClick={() => {
                 if (!inspectAll) snapToCard(idx);
               }}
-              className={`panel flex flex-col justify-between p-4 transition-colors ${
+              className={`panel flex min-w-0 flex-col justify-between overflow-hidden p-2.5 sm:p-4 transition-colors ${
                 !inspectAll ? "cursor-pointer hover:border-[var(--aqua-deep)]" : ""
               }`}
             >
-              <div className="flex items-center justify-between gap-2 text-xs text-[var(--muted)]">
-                <span className="truncate font-medium">{product.brand}</span>
+              <div className="flex flex-wrap items-center justify-between gap-1 text-xs text-[var(--muted)]">
+                <span className="min-w-0 truncate font-medium">{product.brand}</span>
                 <span className="shrink-0 rounded-[2px] border border-[var(--hairline)] bg-[var(--surface-2)] px-2 py-0.5 text-[11px]">
                   {product.retailer}
                 </span>
               </div>
 
-              <h3 className="mt-2 min-h-[44px] text-sm font-medium leading-[22px] text-[var(--ink)]">
+              <h3 className="mt-2 min-h-[44px] break-words text-sm font-medium leading-[22px] text-[var(--ink)]">
                 {product.name}
               </h3>
 
@@ -289,13 +289,13 @@ export function LensShelf({ items }: LensShelfProps) {
                 />
               </div>
 
-              <div className="flex min-h-[54px] items-center justify-between gap-2 border-t border-[var(--hairline)] pt-3">
-                <div>
+              <div className="flex min-h-[54px] flex-wrap items-center justify-between gap-x-2 gap-y-1 border-t border-[var(--hairline)] pt-3">
+                <div className="min-w-0">
                   <span className="block text-[11px] uppercase tracking-wider text-[var(--muted)]">
                     {translate("shelf.shelfTag")}
                   </span>
-                  <span className="num text-lg font-semibold text-[var(--ink)]">
-                    ${product.shelf_price.toFixed(2)}
+                  <span className="num text-base font-semibold text-[var(--ink)] sm:text-lg">
+                    {formatUsd(product.shelf_price)}
                   </span>
                 </div>
                 <span className="text-xs text-[var(--muted)]">
@@ -319,10 +319,10 @@ export function LensShelf({ items }: LensShelfProps) {
           {displayProducts.map((product) => (
             <div
               key={`${product.id}-xray`}
-              className="flex flex-col justify-between rounded-[4px] border border-[var(--aqua-deep)] bg-[var(--surface-2)] p-4"
+              className="flex min-w-0 flex-col justify-between overflow-hidden rounded-[4px] border border-[var(--aqua-deep)] bg-[var(--surface-2)] p-2.5 sm:p-4"
             >
-              <div className="flex items-center justify-between gap-2 text-xs">
-                <span className="truncate font-semibold text-[var(--aqua-deep)]">
+              <div className="flex flex-wrap items-center justify-between gap-1 text-xs">
+                <span className="min-w-0 truncate font-semibold text-[var(--aqua-deep)]">
                   {product.brand}
                 </span>
                 <span className="num shrink-0 rounded-[2px] border border-[var(--alert)] bg-[var(--surface)] px-2 py-0.5 text-[11px] font-semibold text-[var(--alert)]">
@@ -330,7 +330,7 @@ export function LensShelf({ items }: LensShelfProps) {
                 </span>
               </div>
 
-              <h3 className="mt-2 min-h-[44px] text-sm font-medium leading-[22px] text-[var(--ink)]">
+              <h3 className="mt-2 min-h-[44px] break-words text-sm font-medium leading-[22px] text-[var(--ink)]">
                 {product.name}
               </h3>
 
@@ -339,25 +339,25 @@ export function LensShelf({ items }: LensShelfProps) {
                   <PackageSpecimenSvg
                     productId={product.id}
                     brand={product.brand}
-                    sizeLabel={`${product.old_size} to ${product.new_size}`}
+                    sizeLabel={translate("shelf.sizeTransition", { oldSize: product.old_size, newSize: product.new_size })}
                     weightDeltaPct={product.weight_delta_pct}
                     revealed={true}
                   />
                 </div>
               </div>
 
-              <div className="flex min-h-[54px] items-center justify-between gap-2 border-t border-[var(--hairline-strong)] pt-3">
-                <div>
+              <div className="flex min-h-[54px] flex-wrap items-center justify-between gap-x-2 gap-y-1 border-t border-[var(--hairline-strong)] pt-3">
+                <div className="min-w-0">
                   <span className="block text-[11px] uppercase tracking-wider text-[var(--aqua-deep)]">
                     {translate("shelf.trueUnitCost")}
                   </span>
                   <div className="flex items-baseline gap-2">
-                    <span className="num text-base font-semibold text-[var(--ink)]">
+                    <span className="num break-words text-sm font-semibold text-[var(--ink)] sm:text-base">
                       {formatUnitPrice(product.unit_price_display, product.unit_label, locale)}
                     </span>
                   </div>
                 </div>
-                <div className="text-right">
+                <div className="min-w-0 sm:text-right">
                   <span className="num block text-sm font-semibold text-[var(--alert)]">
                     +{product.unit_price_inflation_pct.toFixed(2)}%
                   </span>
@@ -369,8 +369,8 @@ export function LensShelf({ items }: LensShelfProps) {
                       {translate("shelf.caseFileLink")}
                     </Link>
                   ) : (
-                    <span className="num text-[11px] text-[var(--muted)]">
-                      {product.old_size} to {product.new_size}
+                    <span className="num block break-words text-[11px] text-[var(--muted)]">
+                      {translate("shelf.sizeTransition", { oldSize: product.old_size, newSize: product.new_size })}
                     </span>
                   )}
                 </div>

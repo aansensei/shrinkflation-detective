@@ -1,19 +1,35 @@
 "use client";
 
 import { useId } from "react";
+import { useI18n } from "@/i18n/context";
 import { shrinkFinding, type VerifiedShrinkCase } from "@/lib/verifiedShrinkCases";
 
 // The height encoding represents contents, not measured exterior package dimensions.
 export function VerifiedPackageIllustration({ entry, revealed }: {
   entry: VerifiedShrinkCase; revealed: boolean;
 }) {
+  const { locale, formatNumber } = useI18n();
   const uid = useId().replace(/:/g, "");
-  const loss = -shrinkFinding(entry).quantityChangePct / 100;
-  const height = 110;
-  const cut = revealed ? height * loss : 0;
-  const label = `${revealed ? entry.newQuantity : entry.oldQuantity} ${entry.unit}`;
-  const ink = "var(--ink)";
+  const finding = shrinkFinding(entry);
+  const loss = -finding.quantityChangePct / 100;
   const specimen = entry.illustration;
+  const bounds = {
+    chips: { x: 43, y: 18, width: 94, bottom: 130.5 },
+    tea: { x: 48, y: 18, width: 85, bottom: 126 },
+    spread: { x: 51, y: 19, width: 78, bottom: 127 },
+    biscuits: { x: 38, y: 43.5, width: 104, bottom: 117 },
+    wipes: { x: 37, y: 45, width: 106, bottom: 118 },
+    detergent: { x: 52, y: 17, width: 76, bottom: 126.5 },
+  }[specimen];
+  const height = bounds.bottom - bounds.y;
+  const cut = revealed ? height * loss : 0;
+  const productTransform = `translate(0 ${bounds.bottom}) scale(1 ${1 - cut / height}) translate(0 ${-bounds.bottom})`;
+  const badgeX = Math.min(121, bounds.x + bounds.width - 25);
+  const badgeY = Math.max(4, bounds.y - 14);
+  const unitLabel = entry.unit === "count" ? (locale === "vi" ? "đơn vị" : "items") : entry.unit;
+  const label = `${revealed ? entry.newQuantity : entry.oldQuantity} ${unitLabel}`;
+  const badgeText = `${formatNumber(finding.quantityChangePct, { maximumFractionDigits: 2 })}%`;
+  const ink = "var(--ink)";
   return <svg viewBox="0 0 180 150" aria-hidden="true" className="mx-auto h-full max-h-[146px] w-full max-w-[210px]">
     <defs>
       <pattern id={`loss-${uid}`} width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
@@ -23,10 +39,10 @@ export function VerifiedPackageIllustration({ entry, revealed }: {
     </defs>
     <ellipse cx="90" cy="137" rx="49" ry="4" fill={ink} opacity="0.09" />
     {revealed && <>
-      <rect x="37" y="18" width="106" height="110" rx="3" fill="none" stroke="var(--aqua-deep)" strokeDasharray="4 3" opacity="0.65" />
-      <rect x="37" y="18" width="106" height={cut} fill={`url(#loss-${uid})`} stroke="#D65B57" />
+      <rect x={bounds.x} y={bounds.y} width={bounds.width} height={height} rx="3" fill="none" stroke="var(--aqua-deep)" strokeDasharray="4 3" opacity="0.65" />
+      <rect x={bounds.x} y={bounds.y} width={bounds.width} height={cut} fill={`url(#loss-${uid})`} stroke="#D65B57" />
     </>}
-    <g transform={`translate(0 128) scale(1 ${1 - cut / height}) translate(0 -128)`}
+    <g transform={productTransform}
       stroke={ink} strokeWidth="1.4" strokeLinejoin="round">
       {specimen === "chips" && <g>
         <path d="M51 18 L130 18 L137 127 Q90 134 43 127 Z" fill="#F5DECE" />
@@ -80,14 +96,14 @@ export function VerifiedPackageIllustration({ entry, revealed }: {
       </g>}
     </g>
     <text x="90" y={specimen === "wipes" ? 77 : specimen === "spread" ? 66 : specimen === "detergent" ? 76 : specimen === "biscuits" ? 67 : 52}
-      transform={`translate(0 128) scale(1 ${1 - cut / height}) translate(0 -128)`}
+      transform={productTransform}
       textAnchor="middle" fill={specimen === "spread" || specimen === "biscuits" ? "#FFF8EF" : ink}
       fontSize="8.5" fontWeight="600" fontFamily="var(--font-mono), monospace">{entry.brand.toUpperCase()}</text>
     <text x="90" y="147" textAnchor="middle" fontSize="8" fill="var(--muted)" fontFamily="var(--font-mono), monospace">{label}</text>
     {revealed && <g>
-      <rect x="121" y="4" width="51" height="18" rx="3" fill="var(--surface)" stroke="#D65B57" />
-      <text x="146.5" y="16" textAnchor="middle" fill="#BD4E46" fontSize="9" fontWeight="600"
-        fontFamily="var(--font-mono), monospace">{(-loss * 100).toFixed(1)}%</text>
+      <rect x={badgeX} y={badgeY} width="51" height="18" rx="3" fill="var(--surface)" stroke="#D65B57" />
+      <text x={badgeX + 25.5} y={badgeY + 12} textAnchor="middle" fill="#BD4E46" fontSize="9" fontWeight="600"
+        fontFamily="var(--font-mono), monospace">{badgeText}</text>
     </g>}
   </svg>;
 }

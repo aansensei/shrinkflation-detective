@@ -6,18 +6,28 @@ on:
   pull_request:
     branches: [main]
 
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
 jobs:
   python:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
-      - name: Install Python dependencies
-        run: pip install -e ".[api,dev,reference-data]"
-      - name: Install entity resolution test dependency
-        run: pip install -r services/streaming/requirements-test.txt
+          cache: pip
+          cache-dependency-path: |
+            pyproject.toml
+            services/streaming/requirements-test.txt
+      - name: Install Python and entity resolution dependencies
+        run: pip install -e ".[api,dev,reference-data]" -r services/streaming/requirements-test.txt
       - name: Compile check
         run: python -m compileall -q services tests
       - name: Lint with ruff
@@ -29,6 +39,7 @@ jobs:
 
   compose:
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     steps:
       - uses: actions/checkout@v4
       - name: Validate docker compose profiles
@@ -41,6 +52,7 @@ jobs:
 
   web:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     defaults:
       run:
         working-directory: apps/web
@@ -49,17 +61,61 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
+          cache: npm
+          cache-dependency-path: apps/web/package-lock.json
       - name: Check no emoji policy
         working-directory: .
         run: node scripts/check_no_emoji.mjs
       - name: Install web dependencies
-        run: npm install
-      - name: Check real price arithmetic and history contracts
+        run: npm ci
+      - name: Check real price arithmetic, shelf rendering and history contracts
         working-directory: .
-        run: node --experimental-strip-types --test tests/web_shopping.test.mjs tests/web_history.test.mjs tests/web_illustration.test.mjs tests/web_verified_cases.test.mjs tests/web_verified_illustration.test.mjs tests/web_verified_cards.test.mjs
+        run: node --experimental-strip-types --test tests/web_*.test.mjs
       - name: Typecheck
         run: npm run typecheck
       - name: Production build
+        if: github.event_name == 'pull_request'
         env:
           NEXT_PUBLIC_USE_MOCK_DATA: "true"
         run: npm run build
+      - name: Static Pages webpack build
+        env:
+          GITHUB_PAGES: "true"
+          NEXT_PUBLIC_USE_MOCK_DATA: "true"
+        run: |
+          rm -rf .next out
+          npm run build -- --webpack
+      - name: Verify EN/VI static routes and basePath resolution
+        working-directory: .
+        run: |
+          node -e '
+          const fs = require("node:fs");
+          const path = require("node:path");
+          const out = path.resolve("apps/web/out");
+          const base = "/shrinkflation-detective";
+          const routes = [
+            "", "vi", "wall", "vi/wall", "history", "vi/history",
+            "macro-health", "vi/macro-health", "shop", "vi/shop",
+            "examples", "vi/examples", "about", "vi/about", "play", "vi/play"
+          ];
+          const attrRe = /(?:href|src)=["\x27](\/(?!\/)[^"\x27#?]*)["\x27]/g;
+          for (const route of routes) {
+            const file = path.join(out, route, "index.html");
+            if (!fs.existsSync(file)) throw new Error("Missing route: " + (route || "/"));
+            const html = fs.readFileSync(file, "utf8");
+            for (const m of html.matchAll(attrRe)) {
+              const ref = m[1];
+              if (ref !== base && !ref.startsWith(base + "/")) {
+                throw new Error(`Missing basePath on ${route || "/"}: ${ref}`);
+              }
+              const sub = decodeURIComponent(ref.slice(base.length)).replace(/^\/+/, "");
+              const target = path.resolve(out, sub);
+              if (target !== out && !target.startsWith(out + path.sep)) {
+                throw new Error(`Escaping ref on ${route || "/"}: ${ref}`);
+              }
+              const ok = fs.existsSync(target) && (fs.statSync(target).isFile() || fs.existsSync(path.join(target, "index.html")));
+              if (!ok) throw new Error(`Broken static target on ${route || "/"}: ${ref}`);
+            }
+          }
+          console.log(`Verified ${routes.length} EN/VI routes and basePath assets in apps/web/out.`);
+          '

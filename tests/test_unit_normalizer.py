@@ -5,10 +5,14 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
+import pytest
+
 from services.streaming.unit_normalizer import (
+    _SINGLE_RE,
     GRAMS_PER_OZ,
     ML_PER_FL_OZ,
     convert_to_standard,
+    derive_display_unit_price,
     normalize,
     parse_weight,
 )
@@ -112,3 +116,76 @@ def test_legacy_kroger_raw_fixtures_high_parse_rate() -> None:
 
     assert total_with_size > 100
     assert (parsed_ok / total_with_size) >= 0.95
+
+
+@pytest.mark.parametrize(
+    "raw_weight",
+    [
+        "-5 oz",
+        "- 5 oz",
+        "-1.5 oz",
+        "-1/2 gal",
+        "12 x -1.5 oz",
+        "12 x - 1.5 oz",
+        "-12 x 1.5 oz",
+        "- 12 x 1.5 oz",
+        "4 ct / -12 fl oz",
+        "4 ct / - 12 fl oz",
+        "-4 ct / 12 fl oz",
+        "13.5 fl oz (pack of -2)",
+        "pack of -3, 8 fl oz",
+        "pack of - 3, 8 fl oz",
+        "pack of 3, -8 fl oz",
+        "pack of 3, - 8 fl oz",
+        "1/0 gal",
+        "1e5 oz",
+        "1e+5 oz",
+        "1e-5 oz",
+    ],
+)
+def test_negative_weights_and_multipacks_are_rejected(raw_weight: str) -> None:
+    assert _SINGLE_RE.search("-5 oz") is None
+    assert _SINGLE_RE.search("1e5 oz") is None
+    assert parse_weight(raw_weight) == (None, None)
+    measurement = normalize(raw_weight, 4.00)
+    assert measurement.parsed_amount is None
+    assert measurement.weight_normalized is None
+    assert measurement.base_unit is None
+    assert measurement.price_per_100_base is None
+    assert measurement.display_unit_price is None
+    assert measurement.display_unit_label is None
+
+
+def test_unrounded_intermediate_precision_in_normalize() -> None:
+    """Display rounding of parsed amount and normalized weight must not shift unit prices."""
+    res = normalize("1/3 oz", 3.00)
+    assert res.display_unit_label == "$/oz"
+    assert res.display_unit_price == 9.0
+
+    tiny = normalize("0.00001 g", 4.00)
+    assert tiny.base_unit == "g"
+    assert tiny.price_per_100_base == 40000000.0
+
+
+def test_pack_of_prefix_with_space_hyphen_separator_still_parses() -> None:
+    assert parse_weight("Pack of 3 - 8 fl. oz") == (24.0, "fl. oz")
+
+
+@pytest.mark.parametrize(
+    "bad_price",
+    [0.0, -5.0, float("nan"), float("inf"), float("-inf")],
+)
+def test_non_positive_and_non_finite_prices_are_rejected(bad_price: float) -> None:
+    assert derive_display_unit_price(bad_price, 100.0, "g") == (None, None)
+    measurement = normalize("16 oz", bad_price)
+    assert measurement.weight_normalized == round(16 * GRAMS_PER_OZ, 4)
+    assert measurement.base_unit == "g"
+    assert measurement.price_per_100_base is None
+    assert measurement.display_unit_price is None
+    assert measurement.display_unit_label is None
+
+
+@pytest.mark.parametrize("bad_amount", [0.0, -5.0, float("nan"), float("inf")])
+def test_non_positive_and_non_finite_amounts_rejected_in_conversion(bad_amount: float) -> None:
+    assert convert_to_standard(bad_amount, "oz") == (None, None)
+    assert derive_display_unit_price(4.0, bad_amount, "g") == (None, None)

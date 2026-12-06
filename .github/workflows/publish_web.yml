@@ -14,10 +14,19 @@ on:
       - services/ingestion/web_history.py
       - services/ingestion/open_prices_silver.py
       - services/ml/forecast_feasibility.py
+      - services/ml/macro_bridge/**
       - services/ingestion/web_publication.py
       - scripts/check_web_snapshot.mjs
+      - scripts/check_no_emoji.mjs
+      - tests/web_*.test.mjs
       - .github/workflows/publish_web.yml
   workflow_dispatch:
+    inputs:
+      collection_run_id:
+        description: Optional successful main collection run ID (defaults to newest)
+        required: false
+        default: ""
+        type: string
 
 permissions:
   contents: read
@@ -33,55 +42,118 @@ defaults:
 
 jobs:
   build:
+    outputs:
+      source_sha: ${{ steps.source.outputs.sha }}
     if: >-
       github.ref == 'refs/heads/main' &&
       (github.event_name != 'workflow_run' ||
        (github.event.workflow_run.conclusion == 'success' &&
+        github.event.workflow_run.head_branch == 'main' &&
         github.event.workflow_run.head_repository.full_name == github.repository))
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: main
+          ref: ${{ github.event_name == 'push' && github.sha || 'main' }}
           persist-credentials: false
+      - name: Record the checked-out source
+        id: source
+        run: echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
+          cache: pip
+          cache-dependency-path: pyproject.toml
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
           cache: npm
           cache-dependency-path: apps/web/package-lock.json
       - name: Restore the newest successful main collection
+        id: collection
         env:
           GH_TOKEN: ${{ github.token }}
+          INPUT_COLLECTION_RUN_ID: ${{ inputs.collection_run_id }}
         run: |
-          run_id=$(gh run list --repo "$GITHUB_REPOSITORY" --workflow daily_crawl.yml --branch main --status success --limit 20 --json databaseId,event --jq '[.[] | select(.event == "schedule" or .event == "workflow_dispatch")] | .[0].databaseId // empty')
+          if [ "${{ github.event_name }}" = "workflow_run" ]; then
+            run_id="${{ github.event.workflow_run.id }}"
+          elif [ -n "$INPUT_COLLECTION_RUN_ID" ]; then
+            if [[ ! "$INPUT_COLLECTION_RUN_ID" =~ ^[0-9]+$ ]]; then
+              echo "::error::collection_run_id must be numeric."
+              exit 1
+            fi
+            valid_id=$(gh run view "$INPUT_COLLECTION_RUN_ID" --repo "$GITHUB_REPOSITORY" --json databaseId,workflowName,headBranch,status,conclusion,event --jq 'select(.workflowName == "Daily Open Data Collection" and .headBranch == "main" and .status == "completed" and .conclusion == "success" and (.event == "schedule" or .event == "workflow_dispatch")) | .databaseId // empty')
+            if [ -z "$valid_id" ]; then
+              echo "::error::Requested collection_run_id is not a successful main collection run."
+              exit 1
+            fi
+            run_id="$valid_id"
+          else
+            run_id=$(gh run list --repo "$GITHUB_REPOSITORY" --workflow daily_crawl.yml --branch main --status success --limit 20 --json databaseId,event --jq '[.[] | select(.event == "schedule" or .event == "workflow_dispatch")] | .[0].databaseId // empty')
+          fi
           if [ -z "$run_id" ]; then
             echo "::error::No successful main collection is available. The current site is retained."
             exit 1
           fi
+          run_sha=$(gh run view "$run_id" --repo "$GITHUB_REPOSITORY" --json headSha --jq '.headSha')
+          read -r artifact_id artifact_digest < <(
+            gh api "repos/$GITHUB_REPOSITORY/actions/runs/$run_id/artifacts" \
+              --jq '[.artifacts[] | select(.name == "open-prices-state")][0] | "\(.id // "") \(.digest // "")"'
+          )
+          if [ -z "$artifact_id" ]; then
+            echo "::error::Collection run $run_id does not have an open-prices-state artifact."
+            exit 1
+          fi
           gh run download "$run_id" --repo "$GITHUB_REPOSITORY" --name open-prices-state --dir data/open_prices
-          echo "Collection evidence: https://github.com/$GITHUB_REPOSITORY/actions/runs/$run_id" >> "$GITHUB_STEP_SUMMARY"
+          state_sha256=$(sha256sum data/open_prices/state.sqlite3 | awk '{print $1}')
+          {
+            echo "run_id=$run_id"
+            echo "run_sha=$run_sha"
+            echo "artifact_id=$artifact_id"
+            echo "artifact_digest=$artifact_digest"
+            echo "state_sha256=$state_sha256"
+          } >> "$GITHUB_OUTPUT"
+          {
+            echo "Collection evidence: https://github.com/$GITHUB_REPOSITORY/actions/runs/$run_id"
+            echo "Collection artifact: $artifact_id ($artifact_digest)"
+            echo "State SHA-256: $state_sha256"
+          } >> "$GITHUB_STEP_SUMMARY"
       - name: Install snapshot exporter
         run: pip install -e .
       - name: Export bounded real observations without database access
         run: python -m services.ingestion.web_catalog
       - name: Install web dependencies
         run: npm --prefix apps/web ci
-      - name: Check price comparison and text policy
+      - name: Check price comparison, shelf rendering and text policy
         run: |
-          node --experimental-strip-types --test tests/web_shopping.test.mjs tests/web_history.test.mjs
-          node --experimental-strip-types scripts/check_web_snapshot.mjs
+          node --experimental-strip-types --test tests/web_*.test.mjs
+          node --experimental-strip-types scripts/check_web_snapshot.mjs apps/web/public/data/open-prices.json
           node scripts/check_no_emoji.mjs
       - name: Build the static website with the real snapshot
         env:
           GITHUB_PAGES: "true"
           NEXT_PUBLIC_USE_MOCK_DATA: "true"
         run: npm --prefix apps/web run build -- --webpack
-      - name: Verify the actual release data and language routes
-        run: python -m services.ingestion.web_publication | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Verify release snapshot bytes, routes, basePath and manifest
+        run: |
+          node --experimental-strip-types scripts/check_web_snapshot.mjs apps/web/public/data/open-prices.json apps/web/out/data/open-prices.json
+          python -m services.ingestion.web_publication \
+            --snapshot apps/web/public/data/open-prices.json \
+            --site apps/web/out \
+            --base-path /shrinkflation-detective \
+            --manifest apps/web/out/data/release-manifest.json \
+            --source-sha "$(git rev-parse HEAD)" \
+            --source-ref main \
+            --repository "$GITHUB_REPOSITORY" \
+            --publication-run-id "$GITHUB_RUN_ID" \
+            --publication-event "$GITHUB_EVENT_NAME" \
+            --collection-run-id "${{ steps.collection.outputs.run_id }}" \
+            --collection-run-sha "${{ steps.collection.outputs.run_sha }}" \
+            --collection-artifact-id "${{ steps.collection.outputs.artifact_id }}" \
+            --collection-artifact-digest "${{ steps.collection.outputs.artifact_digest }}" \
+            --collection-state-sha256 "${{ steps.collection.outputs.state_sha256 }}" \
+            --require-traceability | tee -a "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-pages-artifact@v4
         with:
           path: apps/web/out
@@ -92,12 +164,27 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
+      contents: read
       pages: write
       id-token: write
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
+      - name: Skip source superseded on main
+        id: current
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EXPECTED_SHA: ${{ needs.build.outputs.source_sha }}
+        run: |
+          latest_sha=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq '.object.sha')
+          if [ "$latest_sha" = "$EXPECTED_SHA" ]; then
+            echo "deploy=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "deploy=false" >> "$GITHUB_OUTPUT"
+            echo "Skipped superseded source $EXPECTED_SHA. Current main is $latest_sha." >> "$GITHUB_STEP_SUMMARY"
+          fi
       - name: Publish the verified static website
+        if: steps.current.outputs.deploy == 'true'
         id: deployment
         uses: actions/deploy-pages@v4

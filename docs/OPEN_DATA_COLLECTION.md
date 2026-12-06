@@ -78,9 +78,11 @@ The daily_crawl.yml workflow runs the open-data collector at 12:23 UTC and
 supports manual dispatch. Scheduled runs use the repository's default branch.
 GitHub may delay a scheduled job; the schedule is not a precise-time guarantee.
 
-Each run restores the newest saved state artifact of this workflow, from any
-branch, because every run archives into the same database. If state is missing or
-expired, the full current public catalog is rebuilt and archived again.
+Each `main` run restores the newest saved state artifact from `main` (while manual
+dispatches on other branches check their own branch first and fall back to
+`main`), preserving retryable pending database batches from non-cancelled,
+non-skipped runs. If state is missing or expired, the full current public catalog
+is rebuilt and archived again.
 The state artifact lasts seven days. Analytical changes, changed-price CSV and
 quality report have a 90-day artifact retention setting. The compressed state
 and artifact sizes should be monitored against the account's storage allowance.
@@ -162,12 +164,12 @@ The sample demo retains its labeled fictional loss hatch.
 
 Only apps/web/out is uploaded for Pages deployment. The private SQLite archive
 stays outside that directory. Before upload, the verifier rejects an empty or
-sample catalog, missing comparable histories, missing real routes or a data file whose bytes differ from
-the exporter output. A failed collection or publication leaves the existing site
+sample catalog, missing comparable histories, missing real routes, unresolved base-path references, or a data file whose bytes differ from
+the exporter output, and writes a traceable `data/release-manifest.json` inside `apps/web/out`. A failed collection or publication leaves the existing site
 in place. No generated data is committed and no bot contribution is required.
 
-After the reviewed source is committed and pushed to main, the owner enables
-GitHub Pages workflow publishing and requests the first release:
+GitHub Pages workflow deployment is active on `main` (`fc41e65` deployed via scheduled collection run `47567065332` and Pages run `47567194942`). If a new owner setup or re-activation is ever needed:
+
 
 ```powershell
 & ./scripts/activate_web_publication.ps1

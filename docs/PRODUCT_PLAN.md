@@ -13,10 +13,12 @@ The /shop workspace provides the bounded observation browser and manual package
 arithmetic. Fictional product examples live under /examples with explicit sample labels. Real routes do not substitute
 fictional prices when their dataset is missing or has no search match.
 
-The owner prioritizes real historical comparisons across the primary routes.
-The personal price book follows that release and records the shopper's own price
-and quantity together. User entries remain separate from verified training data.
-The complete [real-data roadmap](REAL_DATA_ROADMAP.md) tracks collection, streaming,
+The owner prioritized real historical comparisons across the primary routes,
+deployed at `fc41e65`. Uncommitted local work adds the first browser-only
+Personal Price Book on `/shop` and `/vi/shop`, recording the shopper's own
+purchase price, store, date, and quantity together while keeping user entries
+strictly separate from verified public data and ML training rows. The complete
+[real-data roadmap](REAL_DATA_ROADMAP.md) tracks collection, streaming,
 quantity evidence, ML, calibration and explanations without treating synthetic
 execution as a real production connection.
 
@@ -74,9 +76,10 @@ output through GitHub Pages. Owner activation is required before this path runs.
 The existing Neon bronze archive and daily ingestion remain the durable collection
 path. The local SQLite file is the current export input, not a second production
 database. Snapshot refresh records its source collection run in the publication
-summary. The publication job runs after successful default-branch collection and
-on relevant source pushes or manual dispatch. Missing or expired collection state,
-empty data, substituted output or a missing shopping route blocks deployment.
+summary and manifest. The publication job runs after successful default-branch
+collection, on relevant source pushes, or on manual dispatch (active on Pages
+since `fc41e65` run `47567194942`). Missing or expired collection state, empty
+data, substituted output or a missing shopping route blocks deployment.
 Activation and release verification are described in the collection guide.
 A frozen snapshot is never labeled live.
 
@@ -84,7 +87,7 @@ A frozen snapshot is never labeled live.
 
 | Increment | Deliverable | Gate |
 | --- | --- | --- |
-| Personal price book | Save actual purchases and watched barcodes in browser storage, preserving date, store and user-entered quantity. Export/import the user's entries. | Review storage/privacy copy and mobile form flow. No account or server writes in the first version. |
+| Personal price book | Implemented locally on `/shop` and `/vi/shop`: save purchases in browser storage (`sd-price-book-v1`), edit/delete with confirmation, export/import schema v1 JSON, and handle unavailable or corrupted storage. | Local unit, SSR, EN/VI, and Chromium narrow-screen checks pass; awaiting commit and Pages release. No account or server writes. |
 | Complete catalog access | Read-only paginated search and product history backed by approved silver storage. Keep the snapshot contract for static hosting. | Choose and approve public API hosting, cost and refresh guarantees. Never expose Neon credentials. |
 | Price history evidence | Compare observations within one product, store, currency and verified basis. Display gaps and conflicting reports. | Preserve source evidence. No interpolation presented as observed data. |
 | Real forecasting | Continue one model family: quantile LightGBM with CQR and TreeSHAP. Evaluate against last-value and simple seasonal baselines. | Adequate point-in-time data, temporal evaluation and baseline outperformance. Current real-data gate is NO GO. |

@@ -1,6 +1,28 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { compareOffers, filterPrices, isRealCatalog, observationQuantity } from "../apps/web/src/lib/shopping.ts";
+import {
+  compareOffers,
+  deletePriceBookEntry,
+  editPriceBookEntry,
+  entryUnitPrice,
+  filterPriceBookEntries,
+  filterPrices,
+  isRealCatalog,
+  localTodayIso,
+  mergeImportBook,
+  mergePriceBooks,
+  observationQuantity,
+  parsePriceBook,
+  PRICE_BOOK_FILE_LIMIT,
+  PRICE_BOOK_KEY,
+  PriceBookError,
+  readPriceBookState,
+  recoverPriceBookEntries,
+  replacePriceBook,
+  serializePriceBook,
+  updatePriceBook,
+  validatePriceBookDraft,
+} from "../apps/web/src/lib/shopping.ts";
 
 const offer = (price, quantity, unit = "g", packs = 1, currency = "VND") =>
   ({ price, quantity, unit, packs, currency });
@@ -61,4 +83,247 @@ test("accepts the published contract and rejects cap, currency and price defects
   assert.equal(isRealCatalog({ ...catalog, observations: [{ ...row, currency: "usd" }] }), false);
   assert.equal(isRealCatalog({ ...catalog, observations: [{ ...row, price: "NaN" }] }), false);
   assert.equal(isRealCatalog({ ...catalog, countries: [{ code: "US", eligible: 0, published: 1 }] }), false);
+});
+
+const today = "2026-12-05";
+const purchase = (patch = {}) => ({
+  id: "purchase-1",
+  source: "user",
+  name: "Northvale Oats",
+  barcode: "00123",
+  store: "Pinecrest Market",
+  purchased_on: "2026-12-04",
+  price: 5.5,
+  quantity: 500,
+  unit: "g",
+  packs: 1,
+  currency: "USD",
+  ...patch,
+});
+const bookDoc = (entries) => ({ schema_version: 1, entries });
+const parseBook = (entries) => parsePriceBook(JSON.stringify(bookDoc(entries)), today);
+
+test("price book preserves purchase evidence, round-trips JSON, and exports only user fields", () => {
+  const result = parseBook([
+    purchase({
+      name: " Northvale Oats ",
+      is_sample: false,
+      contributor: "excluded",
+      forecast: 0.8,
+    }),
+  ]);
+  assert.equal(result.entries[0].barcode, "00123");
+  assert.equal(result.entries[0].name, "Northvale Oats");
+  assert.equal(result.entries[0].source, "user");
+  assert.deepEqual(Object.keys(result.entries[0]).sort(), Object.keys(purchase()).sort());
+  const exported = serializePriceBook(result);
+  assert.deepEqual(parsePriceBook(exported, today), result);
+  assert.equal(compareOffers(result.entries[0], offer(6, 500, "g", 1, "USD")).cheaper, 0);
+  const unitInfo = entryUnitPrice(result.entries[0]);
+  assert.equal(unitInfo?.dimension, "g");
+  assert.equal(unitInfo?.per, 100);
+  assert.ok(Math.abs((unitInfo?.unitPrice ?? 0) - 1.1) < 1e-12);
+});
+
+test("price book rejects invalid dates, amounts, dimensions, prototype units, and unverified sources", () => {
+  for (const patch of [
+    { purchased_on: "2026-02-30" },
+    { purchased_on: "2026-12-06" },
+    { purchased_on: "1899-12-31" },
+    { name: " " },
+    { price: 0 },
+    { price: -3 },
+    { price: "5.5" },
+    { quantity: 0 },
+    { unit: "unknown" },
+    { unit: "toString" },
+    { packs: 1.5 },
+    { currency: "usd" },
+    { currency: "US" },
+    { source: "verified" },
+    { barcode: "12e3" },
+    { unit: "ct", quantity: 1.5 },
+    { unit: "sheet", quantity: 2.5 },
+    { unit: "roll", quantity: 1.2 },
+    { name: "x".repeat(121) },
+    { store: "x\nother" },
+  ]) {
+    assert.throws(() => parseBook([purchase(patch)]), PriceBookError);
+  }
+  assert.equal(parseBook([purchase({ purchased_on: "2024-02-29" })]).entries.length, 1);
+  assert.throws(() => parseBook([purchase({ purchased_on: "2025-02-29" })]));
+  assert.throws(() => parsePriceBook('{"schema_version":2,"entries":[]}', today));
+  assert.throws(() => parsePriceBook("[]", today));
+  assert.throws(() => parsePriceBook("not json", today));
+  assert.throws(() => parseBook([purchase(), purchase()]));
+  assert.throws(() => parsePriceBook(" ".repeat(PRICE_BOOK_FILE_LIMIT + 1), today));
+  // Multi-byte UTF-8 string that fits in character count but exceeds 1 MiB byte bound.
+  const multiBytePadding = "₫".repeat(Math.floor(PRICE_BOOK_FILE_LIMIT / 3) + 10);
+  assert.throws(() => parsePriceBook(multiBytePadding, today), { code: "file_too_large" });
+});
+
+test("imports merge without duplicates (same ID or identical content) and reject conflicts and oversized books", () => {
+  const first = parseBook([purchase()]);
+  const second = parseBook([purchase(), purchase({ id: "purchase-2", price: 6 })]);
+  const merged = mergePriceBooks(first, second);
+  assert.equal(merged.entries.length, 2);
+  assert.deepEqual(mergePriceBooks(merged, second), merged);
+
+  // Different identifier with identical purchase content must not silently multiply records on import.
+  const copyDifferentId = parseBook([purchase({ id: "purchase-reexported-copy" })]);
+  const stats = mergeImportBook(first, copyDifferentId);
+  assert.equal(stats.added, 0);
+  assert.equal(stats.skippedDuplicates, 1);
+  assert.equal(stats.book.entries.length, 1);
+
+  const distinctImport = parseBook([purchase({ id: "purchase-distinct", price: 7.25 })]);
+  const stats2 = mergeImportBook(first, distinctImport);
+  assert.equal(stats2.added, 1);
+  assert.equal(stats2.skippedDuplicates, 0);
+  assert.equal(stats2.book.entries.length, 2);
+
+  assert.throws(() => mergePriceBooks(first, parseBook([purchase({ price: 10 })])), {
+    code: "conflict",
+  });
+  const full = parseBook(Array.from({ length: 500 }, (_, id) => purchase({ id: `entry-${id}` })));
+  assert.throws(() => mergePriceBooks(full, first), { code: "book_full" });
+  assert.throws(() => parseBook(Array.from({ length: 501 }, (_, id) => purchase({ id: `entry-${id}` }))), {
+    code: "row_limit",
+  });
+});
+
+test("editing, deleting, filtering, and draft validation enforce explicit user inputs", () => {
+  const draftOk = validatePriceBookDraft(
+    {
+      name: "  Sữa yến mạch  ",
+      barcode: " 00893001 ",
+      store: "  Cửa hàng An Bình ",
+      purchased_on: "2026-12-05",
+      price: "42000",
+      quantity: "1",
+      unit: "l",
+      packs: "2",
+      currency: "vnd",
+    },
+    today,
+    "pb-1",
+  );
+  assert.equal(draftOk.ok, true);
+  if (draftOk.ok) {
+    assert.equal(draftOk.entry.source, "user");
+    assert.equal(draftOk.entry.barcode, "00893001");
+    assert.equal(draftOk.entry.currency, "VND");
+    assert.equal(draftOk.entry.name, "Sữa yến mạch");
+  }
+
+  const draftBad = validatePriceBookDraft(
+    {
+      name: " ",
+      barcode: "abc",
+      store: "a\tb",
+      purchased_on: "2026-12-06",
+      price: "0",
+      quantity: "1.5",
+      unit: "ct",
+      packs: "1.5",
+      currency: "US",
+    },
+    today,
+    "pb-2",
+  );
+  assert.equal(draftBad.ok, false);
+  if (!draftBad.ok) {
+    assert.equal(draftBad.errors.name, "required_name");
+    assert.equal(draftBad.errors.barcode, "invalid_barcode");
+    assert.equal(draftBad.errors.store, "invalid_text");
+    assert.equal(draftBad.errors.purchased_on, "invalid_date");
+    assert.equal(draftBad.errors.price, "invalid_price");
+    assert.equal(draftBad.errors.quantity, "invalid_quantity");
+    assert.equal(draftBad.errors.packs, "invalid_packs");
+    assert.equal(draftBad.errors.currency, "invalid_currency");
+  }
+
+  const book = parseBook([purchase({ id: "a", purchased_on: "2026-12-01" }), purchase({ id: "b", name: "Cà phê rang", purchased_on: "2026-12-04" })]);
+  const edited = editPriceBookEntry(book, purchase({ id: "a", purchased_on: "2026-12-01", price: 6.25 }));
+  assert.equal(edited.entries.find((e) => e.id === "a")?.price, 6.25);
+  assert.throws(() => editPriceBookEntry(book, purchase({ id: "missing" })), { code: "not_found" });
+
+  const afterDelete = deletePriceBookEntry(edited, "a");
+  assert.equal(afterDelete.entries.length, 1);
+  assert.throws(() => deletePriceBookEntry(afterDelete, "a"), { code: "not_found" });
+
+  const filtered = filterPriceBookEntries(book.entries, "ca phe");
+  assert.equal(filtered.length, 1);
+  assert.equal(filtered[0].id, "b");
+  assert.match(localTodayIso(new Date("2026-12-05T12:00:00")), /^\d{4}-\d{2}-\d{2}$/);
+});
+
+test("browser mutations preserve other saved entries and never overwrite unreadable storage", () => {
+  let stored = JSON.stringify(bookDoc([purchase({ id: "other-tab" })]));
+  let writes = 0;
+  const storage = {
+    getItem: (key) => {
+      assert.equal(key, PRICE_BOOK_KEY);
+      return stored;
+    },
+    setItem: (key, raw) => {
+      assert.equal(key, PRICE_BOOK_KEY);
+      writes++;
+      stored = raw;
+    },
+  };
+  const updated = updatePriceBook(storage, today, (book) => mergePriceBooks(book, parseBook([purchase()])));
+  assert.deepEqual(new Set(updated.entries.map((row) => row.id)), new Set(["other-tab", "purchase-1"]));
+  assert.equal(writes, 1);
+
+  stored = '{"schema_version":2,"entries":[]}';
+  assert.throws(() => updatePriceBook(storage, today, () => bookDoc([])));
+  assert.equal(writes, 1);
+  assert.equal(JSON.parse(stored).schema_version, 2);
+
+  // Corrupted storage recovery extracts salvageable valid entries without modifying stored string.
+  stored = JSON.stringify({ schema_version: 1, entries: [purchase(), { bad: true }] });
+  const corruptedState = readPriceBookState(storage, today);
+  assert.equal(corruptedState.status, "corrupted");
+  if (corruptedState.status === "corrupted") {
+    assert.equal(corruptedState.recovered.length, 1);
+    assert.equal(corruptedState.skippedCount, 1);
+    assert.equal(corruptedState.raw, stored);
+  }
+  const recovered = recoverPriceBookEntries("not json", today);
+  assert.deepEqual(recovered, { entries: [], skippedCount: 0 });
+
+  // Explicit user-confirmed replacement resets corrupted storage cleanly.
+  const replaced = replacePriceBook(storage, today, bookDoc([purchase()]));
+  assert.equal(replaced.entries.length, 1);
+  assert.equal(readPriceBookState(storage, today).status, "ready");
+});
+
+test("unavailable storage, validation failure, and write errors never report optimistic success", () => {
+  assert.equal(readPriceBookState(null, today).status, "unavailable");
+  assert.equal(
+    readPriceBookState({
+      getItem: () => {
+        throw new Error("blocked");
+      },
+    }, today).status,
+    "unavailable",
+  );
+
+  let raw = null;
+  const storage = {
+    getItem: () => raw,
+    setItem: (_, value) => {
+      raw = value;
+    },
+  };
+  assert.throws(() => updatePriceBook(storage, today, () => bookDoc([purchase({ quantity: 0 })])));
+  assert.equal(raw, null);
+  assert.equal(updatePriceBook(storage, today, () => bookDoc([purchase()])).entries.length, 1);
+  const before = raw;
+  storage.setItem = () => {
+    throw new Error("quota");
+  };
+  assert.throws(() => updatePriceBook(storage, today, () => bookDoc([])), /quota/);
+  assert.equal(raw, before);
 });

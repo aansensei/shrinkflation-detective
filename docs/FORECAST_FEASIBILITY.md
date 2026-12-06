@@ -81,12 +81,17 @@ No model was fitted and no predictive accuracy or coverage is claimed here.
 ## Reproduction
 
 ```powershell
+python -m services.ml.readiness
+python scripts/assess_readiness.py
 .venv/Scripts/python.exe -m services.ml.forecast_feasibility
 ```
 
-The command reads SQLite with mode=ro and writes this report plus the complete
-computed histogram to data/open_prices/silver/feasibility.json. It also writes
-feasibility-series.csv next to the JSON. Each barcode/store/currency/basis row
-gives the historical best deficit and the days required to extend the latest
-streak from its last observed date without a further gap. None of these outputs
-triggers collection, training, remote database writes or workflow changes.
+The readiness CLI (`services/ml/readiness.py`) opens SQLite with `mode=ro` using
+base dependencies only, verifies schema and payloads, writes `readiness.json`
+and `readiness.md` under ignored `data/open_prices/silver/`, exits 0 for valid
+`NO GO` / `not_ready` decisions without invoking training, and exits 1 on
+missing or corrupt input. Re-running against `data/open_prices/state.sqlite3`
+on December 6, 2026 UTC (`state_sha256` `a8caa09b...`) produced identical counts
+and `NO GO`. `services.ml.forecast_feasibility` also writes `feasibility.json`,
+`feasibility-series.csv`, and this report. None of these commands triggers
+collection, training, remote database writes or workflow changes.

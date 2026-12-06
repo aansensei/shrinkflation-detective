@@ -1,10 +1,11 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import { PersonalPriceBook } from "@/components/PersonalPriceBook";
 import { useI18n } from "@/i18n/context";
 import { withBasePath } from "@/lib/basePath";
 import { compareOffers, filterPrices, isRealCatalog, observationQuantity, SHOPPING_UNITS,
-  type RealCatalog, type RealPrice, type ShoppingUnit } from "@/lib/shopping";
+  type PriceBookEntry, type RealCatalog, type RealPrice, type ShoppingUnit } from "@/lib/shopping";
 
 interface Entry {
   price: string;
@@ -13,11 +14,12 @@ interface Entry {
   unit: ShoppingUnit;
   currency: string;
   source: RealPrice | null;
+  personalSource: { name: string; purchasedOn: string; store: string } | null;
   edited: boolean;
 }
 
 const emptyEntry = (): Entry => ({ price: "", quantity: "", packs: "1", unit: "g",
-  currency: "USD", source: null, edited: false });
+  currency: "USD", source: null, personalSource: null, edited: false });
 const fieldClass = "min-h-[44px] w-full min-w-0 rounded-xl border border-[var(--hairline-strong)] bg-[var(--surface)] px-3 py-2 text-base text-[var(--ink)]";
 
 function OfferEditor({ entry, slot, onChange, onClear }: {
@@ -27,7 +29,7 @@ function OfferEditor({ entry, slot, onChange, onClear }: {
   return <fieldset className="min-w-0 rounded-2xl border border-[var(--hairline)] bg-[var(--surface)] p-4 sm:p-5">
     <legend className="px-2 font-semibold">{t("shop.offer", { slot })}</legend>
     <div className="mb-4 flex items-start justify-between gap-3">
-      <p className="min-w-0 break-words text-sm font-medium">{entry.source?.name ?? t("shop.manual")}</p>
+      <p className="min-w-0 break-words text-sm font-medium">{entry.source?.name ?? entry.personalSource?.name ?? t("shop.manual")}</p>
       <button className="btn-flat shrink-0" type="button" onClick={onClear}>{t("shop.clear")}</button>
     </div>
     <div className="grid grid-cols-2 gap-3">
@@ -59,6 +61,11 @@ function OfferEditor({ entry, slot, onChange, onClear }: {
         date: formatDate(entry.source.observed_at),
       })}
       {entry.source.price_basis === "package" && <> {t("shop.needQuantity")}</>}
+    </p>}
+    {!entry.source && entry.personalSource && <p className="mt-3 text-xs leading-5 text-[var(--muted)]">
+      {t("priceBook.loadedInCompare", {
+        date: formatDate(entry.personalSource.purchasedOn),
+      })}
     </p>}
   </fieldset>;
 }
@@ -102,10 +109,16 @@ export function RealPriceWorkspace() {
   const comparison = compareOffers(...entries.map((e) => ({ price: Number(e.price),
     quantity: Number(e.quantity), packs: Number(e.packs), unit: e.unit, currency: e.currency,
   })) as [Parameters<typeof compareOffers>[0], Parameters<typeof compareOffers>[1]]);
-  const money = (amount: number, code: string) => new Intl.NumberFormat(
-    locale === "vi" ? "vi-VN" : "en-US", { style: "currency", currency: code,
-      maximumFractionDigits: 4 },
-  ).format(amount);
+  const money = (amount: number, code: string) => {
+    try {
+      return new Intl.NumberFormat(
+        locale === "vi" ? "vi-VN" : "en-US", { style: "currency", currency: code,
+          maximumFractionDigits: 4 },
+      ).format(amount);
+    } catch {
+      return `${formatNumber(amount, { maximumFractionDigits: 4 })} ${code}`;
+    }
+  };
 
   function edit(index: 0 | 1, patch: Partial<Entry>) {
     setEntries((previous) => {
@@ -120,7 +133,29 @@ export function RealPriceWorkspace() {
     setEntries((previous) => {
       const next: [Entry, Entry] = [...previous];
       next[index] = { price: row.price, currency: row.currency, quantity, unit, packs: "1",
-        source: row, edited: false };
+        source: row, personalSource: null, edited: false };
+      return next;
+    });
+    document.getElementById("shop-compare")?.scrollIntoView({ block: "start" });
+  }
+
+  function usePersonalEntry(row: PriceBookEntry, index: 0 | 1) {
+    setEntries((previous) => {
+      const next: [Entry, Entry] = [...previous];
+      next[index] = {
+        price: String(row.price),
+        currency: row.currency,
+        quantity: String(row.quantity),
+        unit: row.unit,
+        packs: String(row.packs),
+        source: null,
+        personalSource: {
+          name: row.name,
+          purchasedOn: row.purchased_on,
+          store: row.store,
+        },
+        edited: false,
+      };
       return next;
     });
     document.getElementById("shop-compare")?.scrollIntoView({ block: "start" });
@@ -131,7 +166,10 @@ export function RealPriceWorkspace() {
       <p className="text-xs font-semibold uppercase tracking-widest text-[var(--aqua-deep)]">{t("shop.eyebrow")}</p>
       <h1 className="font-serif text-3xl font-semibold sm:text-5xl">{t("shop.title")}</h1>
       <p className="max-w-[70ch] text-sm leading-6 text-[var(--muted)] sm:text-base">{t("shop.intro")}</p>
-      <a className="btn-flat btn-accent inline-flex" href="#real-prices">{t("shop.browse")}</a>
+      <div className="flex flex-wrap gap-3">
+        <a className="btn-flat btn-accent inline-flex" href="#real-prices">{t("shop.browse")}</a>
+        <a className="btn-flat inline-flex" href="#price-book">{t("priceBook.jump")}</a>
+      </div>
     </header>
 
     <section id="shop-compare" className="space-y-4" aria-labelledby="compare-title">
@@ -160,6 +198,8 @@ export function RealPriceWorkspace() {
         <p className="mt-3 text-xs leading-5 text-[var(--muted)]">{t("shop.equivalence")}</p>
       </div>
     </section>
+
+    <PersonalPriceBook onUseEntry={usePersonalEntry} formatMoney={money} />
 
     <section id="real-prices" className="space-y-4" aria-labelledby="real-prices-title">
       <h2 id="real-prices-title" className="font-serif text-2xl font-semibold">{t("shop.catalogTitle")}</h2>

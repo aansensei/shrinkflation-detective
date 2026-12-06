@@ -33,7 +33,7 @@ export type Comparison = {
 
 export function compareOffers(a: PackageOffer, b: PackageOffer): Comparison {
   const offers = [a, b];
-  if (offers.some((offer) => !UNITS[offer.unit] ||
+  if (offers.some((offer) => !Object.hasOwn(UNITS, offer.unit) ||
     ![offer.price, offer.quantity, offer.packs].every((value) => Number.isFinite(value) && value > 0) ||
     !Number.isInteger(offer.packs) || !/^[A-Z]{3}$/.test(offer.currency) ||
     (["ct", "sheet", "roll"].includes(offer.unit) && !Number.isInteger(offer.quantity)))) {
@@ -130,4 +130,461 @@ export function filterPrices(rows: RealPrice[], query: string, country: string, 
     (!currency || row.currency === currency) &&
     (!days || Date.parse(row.observed_at) >= asOf - days * 86_400_000) &&
     (!needle || fold(`${row.name} ${row.brand ?? ""} ${row.barcode}`).includes(needle)));
+}
+
+export const PRICE_BOOK_KEY = "sd-price-book-v1";
+export const PRICE_BOOK_LIMIT = 500;
+export const PRICE_BOOK_FILE_LIMIT = 1_048_576;
+
+export interface PriceBookEntry extends PackageOffer {
+  id: string;
+  source: "user";
+  name: string;
+  barcode: string;
+  store: string;
+  purchased_on: string;
+}
+
+export interface PriceBook {
+  schema_version: 1;
+  entries: PriceBookEntry[];
+}
+
+export type PriceBookErrorCode =
+  | "file_too_large"
+  | "invalid_json"
+  | "invalid_schema"
+  | "row_limit"
+  | "invalid_entry"
+  | "invalid_date"
+  | "duplicate_id"
+  | "conflict"
+  | "book_full"
+  | "not_found";
+
+export class PriceBookError extends Error {
+  readonly code: PriceBookErrorCode;
+
+  constructor(code: PriceBookErrorCode, message: string) {
+    super(message);
+    this.name = "PriceBookError";
+    this.code = code;
+  }
+}
+
+export function localTodayIso(now = new Date()): string {
+  const year = String(now.getFullYear()).padStart(4, "0");
+  const month = String(now.getMonth() + 1).padStart(2, "0");
+  const day = String(now.getDate()).padStart(2, "0");
+  return `${year}-${month}-${day}`;
+}
+
+export function isValidPurchaseDate(value: string, today: string): boolean {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value) || value > today) return false;
+  const date = new Date(`${value}T00:00:00Z`);
+  return Number.isFinite(date.getTime()) &&
+    date.getUTCFullYear() >= 1900 &&
+    date.toISOString().slice(0, 10) === value;
+}
+
+function isSafeText(value: unknown, required = false): value is string {
+  return typeof value === "string" &&
+    value.length <= 120 &&
+    (!required || value.trim().length > 0) &&
+    !/[\u0000-\u001f\u007f]/.test(value);
+}
+
+function parseSingleEntry(rawRow: unknown, today: string, seenIds: Set<string>): PriceBookEntry {
+  if (!rawRow || typeof rawRow !== "object" || Array.isArray(rawRow)) {
+    throw new PriceBookError("invalid_entry", "Invalid purchase entry");
+  }
+  const row = rawRow as Record<string, unknown>;
+  if (row.source !== "user" ||
+    typeof row.id !== "string" || !/^[A-Za-z0-9_-]{1,80}$/.test(row.id) ||
+    !isSafeText(row.name, true) || !isSafeText(row.store, false) ||
+    typeof row.barcode !== "string" || !/^\d{0,32}$/.test(row.barcode) ||
+    typeof row.purchased_on !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(row.purchased_on) ||
+    typeof row.price !== "number" || typeof row.quantity !== "number" ||
+    typeof row.packs !== "number" || typeof row.currency !== "string" ||
+    typeof row.unit !== "string") {
+    throw new PriceBookError("invalid_entry", "Invalid purchase entry");
+  }
+  if (seenIds.has(row.id)) {
+    throw new PriceBookError("duplicate_id", "Duplicate purchase identifier");
+  }
+  if (!isValidPurchaseDate(row.purchased_on, today)) {
+    throw new PriceBookError("invalid_date", "Invalid purchase date");
+  }
+  const candidate: PackageOffer = {
+    price: row.price,
+    quantity: row.quantity,
+    packs: row.packs,
+    unit: row.unit as ShoppingUnit,
+    currency: row.currency,
+  };
+  if (compareOffers(candidate, candidate).status !== "ready") {
+    throw new PriceBookError("invalid_entry", "Invalid purchase entry");
+  }
+  seenIds.add(row.id);
+  // Only user-entered purchase facts cross the backup boundary.
+  return {
+    id: row.id,
+    source: "user",
+    name: row.name.trim(),
+    barcode: row.barcode,
+    store: row.store.trim(),
+    purchased_on: row.purchased_on,
+    price: candidate.price,
+    quantity: candidate.quantity,
+    unit: candidate.unit,
+    packs: candidate.packs,
+    currency: candidate.currency,
+  };
+}
+
+export function parsePriceBook(raw: string, today: string): PriceBook {
+  if (raw.length > PRICE_BOOK_FILE_LIMIT ||
+    new TextEncoder().encode(raw).byteLength > PRICE_BOOK_FILE_LIMIT) {
+    throw new PriceBookError("file_too_large", "Price book exceeds the 1 MiB limit");
+  }
+  let value: unknown;
+  try {
+    value = JSON.parse(raw);
+  } catch {
+    throw new PriceBookError("invalid_json", "Invalid price book JSON");
+  }
+  if (!value || typeof value !== "object" || Array.isArray(value)) {
+    throw new PriceBookError("invalid_schema", "Invalid price book");
+  }
+  const book = value as Record<string, unknown>;
+  if (book.schema_version !== 1 || !Array.isArray(book.entries)) {
+    throw new PriceBookError("invalid_schema", "Invalid price book");
+  }
+  if (book.entries.length > PRICE_BOOK_LIMIT) {
+    throw new PriceBookError("row_limit", "Price book exceeds entry limit");
+  }
+  const ids = new Set<string>();
+  const entries = book.entries.map((row) => parseSingleEntry(row, today, ids));
+  return { schema_version: 1, entries };
+}
+
+function entryFingerprint(row: PriceBookEntry): string {
+  return JSON.stringify([
+    row.name.trim().toLowerCase(),
+    row.barcode,
+    row.store.trim().toLowerCase(),
+    row.purchased_on,
+    row.price,
+    row.quantity,
+    row.unit,
+    row.packs,
+    row.currency,
+  ]);
+}
+
+export interface MergePriceBooksResult {
+  book: PriceBook;
+  added: number;
+  skippedDuplicates: number;
+}
+
+export function mergePriceBooks(current: PriceBook, incoming: PriceBook): PriceBook {
+  const entries = new Map(current.entries.map((row) => [row.id, row]));
+  for (const row of incoming.entries) {
+    const saved = entries.get(row.id);
+    if (saved && JSON.stringify(saved) !== JSON.stringify(row)) {
+      throw new PriceBookError("conflict", "A saved purchase has conflicting values");
+    }
+    entries.set(row.id, row);
+  }
+  if (entries.size > PRICE_BOOK_LIMIT) {
+    throw new PriceBookError("book_full", "Price book is full");
+  }
+  return { schema_version: 1, entries: [...entries.values()] };
+}
+
+export function mergeImportBook(current: PriceBook, incoming: PriceBook): MergePriceBooksResult {
+  const entries = new Map(current.entries.map((row) => [row.id, row]));
+  const fingerprints = new Set(current.entries.map(entryFingerprint));
+  let added = 0;
+  let skippedDuplicates = 0;
+
+  for (const row of incoming.entries) {
+    const saved = entries.get(row.id);
+    if (saved) {
+      if (JSON.stringify(saved) !== JSON.stringify(row)) {
+        throw new PriceBookError("conflict", "A saved purchase has conflicting values");
+      }
+      skippedDuplicates += 1;
+      continue;
+    }
+    const fingerprint = entryFingerprint(row);
+    if (fingerprints.has(fingerprint)) {
+      skippedDuplicates += 1;
+      continue;
+    }
+    entries.set(row.id, row);
+    fingerprints.add(fingerprint);
+    added += 1;
+  }
+
+  if (entries.size > PRICE_BOOK_LIMIT) {
+    throw new PriceBookError("book_full", "Price book is full");
+  }
+  return {
+    book: { schema_version: 1, entries: [...entries.values()] },
+    added,
+    skippedDuplicates,
+  };
+}
+
+export function editPriceBookEntry(book: PriceBook, updated: PriceBookEntry): PriceBook {
+  const index = book.entries.findIndex((row) => row.id === updated.id);
+  if (index < 0) {
+    throw new PriceBookError("not_found", "Purchase entry not found");
+  }
+  const entries = [...book.entries];
+  entries[index] = updated;
+  return { schema_version: 1, entries };
+}
+
+export function deletePriceBookEntry(book: PriceBook, id: string): PriceBook {
+  const entries = book.entries.filter((row) => row.id !== id);
+  if (entries.length === book.entries.length) {
+    throw new PriceBookError("not_found", "Purchase entry not found");
+  }
+  return { schema_version: 1, entries };
+}
+
+export function updatePriceBook(
+  storage: Pick<Storage, "getItem" | "setItem">,
+  today: string,
+  change: (current: PriceBook) => PriceBook,
+): PriceBook {
+  // Read at the time of the action so a stale component does not discard another tab's entries.
+  const current = parsePriceBook(storage.getItem(PRICE_BOOK_KEY) ??
+    '{"schema_version":1,"entries":[]}', today);
+  const next = parsePriceBook(JSON.stringify(change(current)), today);
+  storage.setItem(PRICE_BOOK_KEY, JSON.stringify(next));
+  return next;
+}
+
+export function replacePriceBook(
+  storage: Pick<Storage, "setItem">,
+  today: string,
+  nextBook: PriceBook,
+): PriceBook {
+  const validated = parsePriceBook(JSON.stringify(nextBook), today);
+  storage.setItem(PRICE_BOOK_KEY, JSON.stringify(validated));
+  return validated;
+}
+
+export function recoverPriceBookEntries(raw: string, today: string): {
+  entries: PriceBookEntry[];
+  skippedCount: number;
+} {
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(raw);
+  } catch {
+    return { entries: [], skippedCount: 0 };
+  }
+  const rawList = Array.isArray(parsed)
+    ? parsed
+    : (parsed && typeof parsed === "object" && Array.isArray((parsed as Record<string, unknown>).entries))
+      ? ((parsed as Record<string, unknown>).entries as unknown[])
+      : null;
+  if (!rawList) return { entries: [], skippedCount: 0 };
+
+  const seenIds = new Set<string>();
+  const entries: PriceBookEntry[] = [];
+  let skippedCount = 0;
+  for (const item of rawList) {
+    if (entries.length >= PRICE_BOOK_LIMIT) {
+      skippedCount += 1;
+      continue;
+    }
+    try {
+      entries.push(parseSingleEntry(item, today, seenIds));
+    } catch {
+      skippedCount += 1;
+    }
+  }
+  return { entries, skippedCount };
+}
+
+export type PriceBookStorageState =
+  | { status: "ready"; book: PriceBook }
+  | { status: "unavailable" }
+  | { status: "corrupted"; raw: string; recovered: PriceBookEntry[]; skippedCount: number };
+
+export function readPriceBookState(
+  storage: Pick<Storage, "getItem"> | null | undefined,
+  today: string,
+): PriceBookStorageState {
+  if (!storage) return { status: "unavailable" };
+  let raw: string | null = null;
+  try {
+    raw = storage.getItem(PRICE_BOOK_KEY);
+  } catch {
+    return { status: "unavailable" };
+  }
+  if (raw === null) {
+    return { status: "ready", book: { schema_version: 1, entries: [] } };
+  }
+  try {
+    return { status: "ready", book: parsePriceBook(raw, today) };
+  } catch {
+    const recovered = recoverPriceBookEntries(raw, today);
+    return {
+      status: "corrupted",
+      raw,
+      recovered: recovered.entries,
+      skippedCount: recovered.skippedCount,
+    };
+  }
+}
+
+export function serializePriceBook(book: PriceBook): string {
+  return JSON.stringify(book, null, 2);
+}
+
+export interface PriceBookDraft {
+  name: string;
+  barcode: string;
+  store: string;
+  purchased_on: string;
+  price: string;
+  quantity: string;
+  unit: ShoppingUnit;
+  packs: string;
+  currency: string;
+}
+
+export type PriceBookDraftFieldError =
+  | "required_name"
+  | "invalid_text"
+  | "invalid_barcode"
+  | "invalid_date"
+  | "invalid_price"
+  | "invalid_quantity"
+  | "invalid_unit"
+  | "invalid_packs"
+  | "invalid_currency";
+
+export type PriceBookDraftValidation =
+  | { ok: true; entry: PriceBookEntry }
+  | { ok: false; errors: Partial<Record<keyof PriceBookDraft, PriceBookDraftFieldError>> };
+
+export function validatePriceBookDraft(
+  draft: PriceBookDraft,
+  today: string,
+  id: string,
+): PriceBookDraftValidation {
+  const errors: Partial<Record<keyof PriceBookDraft, PriceBookDraftFieldError>> = {};
+
+  if (!isSafeText(draft.name, false)) {
+    errors.name = "invalid_text";
+  } else if (draft.name.trim().length === 0) {
+    errors.name = "required_name";
+  }
+
+  if (!isSafeText(draft.store, false)) {
+    errors.store = "invalid_text";
+  }
+
+  const barcode = draft.barcode.trim();
+  if (!/^\d{0,32}$/.test(barcode)) {
+    errors.barcode = "invalid_barcode";
+  }
+
+  if (!isValidPurchaseDate(draft.purchased_on, today)) {
+    errors.purchased_on = "invalid_date";
+  }
+
+  const priceRaw = draft.price.trim();
+  const price = priceRaw.length > 0 ? Number(priceRaw) : Number.NaN;
+  if (!Number.isFinite(price) || price <= 0) {
+    errors.price = "invalid_price";
+  }
+
+  const unitValid = Object.hasOwn(UNITS, draft.unit);
+  if (!unitValid) {
+    errors.unit = "invalid_unit";
+  }
+
+  const quantityRaw = draft.quantity.trim();
+  const quantity = quantityRaw.length > 0 ? Number(quantityRaw) : Number.NaN;
+  const requiresWhole = unitValid && ["ct", "sheet", "roll"].includes(draft.unit);
+  if (!Number.isFinite(quantity) || quantity <= 0 || (requiresWhole && !Number.isInteger(quantity))) {
+    errors.quantity = "invalid_quantity";
+  }
+
+  const packsRaw = draft.packs.trim();
+  const packs = packsRaw.length > 0 ? Number(packsRaw) : Number.NaN;
+  if (!Number.isFinite(packs) || packs <= 0 || !Number.isInteger(packs)) {
+    errors.packs = "invalid_packs";
+  }
+
+  const currency = draft.currency.trim().toUpperCase();
+  if (!/^[A-Z]{3}$/.test(currency)) {
+    errors.currency = "invalid_currency";
+  }
+
+  if (Object.keys(errors).length > 0) {
+    return { ok: false, errors };
+  }
+
+  const entry: PriceBookEntry = {
+    id,
+    source: "user",
+    name: draft.name.trim(),
+    barcode,
+    store: draft.store.trim(),
+    purchased_on: draft.purchased_on,
+    price,
+    quantity,
+    unit: draft.unit,
+    packs,
+    currency,
+  };
+
+  if (compareOffers(entry, entry).status !== "ready") {
+    return { ok: false, errors: { price: "invalid_price" } };
+  }
+
+  return { ok: true, entry };
+}
+
+export function entryUnitPrice(entry: PriceBookEntry): {
+  dimension: Dimension;
+  per: number;
+  unitPrice: number;
+} | null {
+  const result = compareOffers(entry, entry);
+  if (result.status !== "ready") return null;
+  return {
+    dimension: result.dimension,
+    per: result.per,
+    unitPrice: result.unitPrices[0],
+  };
+}
+
+export function filterPriceBookEntries(entries: PriceBookEntry[], query: string): PriceBookEntry[] {
+  const fold = (value: string) => value.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+  const needle = fold(query.trim());
+  const sorted = [...entries].sort((a, b) => {
+    if (a.purchased_on !== b.purchased_on) return b.purchased_on.localeCompare(a.purchased_on);
+    return a.name.localeCompare(b.name);
+  });
+  if (!needle) return sorted;
+  return sorted.filter((entry) =>
+    fold(`${entry.name} ${entry.store} ${entry.barcode}`).includes(needle));
+}
+
+export function generatePriceBookId(): string {
+  if (typeof crypto !== "undefined" && typeof crypto.randomUUID === "function") {
+    return `pb-${crypto.randomUUID()}`;
+  }
+  return `pb-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
 }

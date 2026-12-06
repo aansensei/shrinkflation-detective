@@ -352,3 +352,30 @@ Which? and IPLC. Each card exposes both sides plus per 100 g, per 100 ml or per 
 Calculate shelf-price change and contents loss separately from unit-cost change.
 Reject missing or invalid prices, and round only the displayed result. The source
 reports historical comparisons; their publication dates are not invented snapshots.
+
+## 29. Personal price book, readiness automation, and release manifest
+
+The browser-only Personal Price Book (`sd-price-book-v1` on `/shop` and `/vi/shop`)
+is integrated with explicit `user-entered` badges, inline confirmation before
+destructive edits, deletions, or conflicting full-book replacement, bounded
+schema-v1 JSON import/export (500 entries, 1 MiB UTF-8), and non-destructive
+error recovery when browser storage is unreadable or unavailable. User-entered
+entries never enter the public snapshot, SFI, or ML training tables.
+
+Automated ML readiness assessment (`services/ml/readiness.py` and
+`.github/workflows/ml_readiness.yml`) runs read-only (`?mode=ro`) with base
+dependencies only, distinguishing valid `not_ready` (`NO GO`, exit 0, zero
+training calls) from missing or corrupt state (exit 1, no output). Static Pages
+verification (`services/ingestion/web_publication.py`) emits `release-manifest.json`
+binding source commit, collection run provenance, and snapshot SHA-256 bytes,
+and enforces base-path resolution across all 16 EN and VI routes.
+
+## 29. Reviewed release gates
+
+Readiness report outputs must differ from the SQLite source and from each other.
+This is enforced before auditing or writing any files. The regular non-Pages build
+runs on pull requests; main retains the Pages build and the real-data publication
+build. Publication records the checked-out source SHA and checks it against main
+before deployment, skipping superseded source. The owner release command watches
+the existing push-triggered workflows instead of dispatching a duplicate deployment.
+Workflow changes still require a real GitHub run before remote acceptance is claimed.

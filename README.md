@@ -18,36 +18,41 @@ history and a local streaming stack. Forecasting has fixture tests and a native
 synthetic evaluation. No model is fitted on real data or deployed.
 
 The [website](https://aansensei.dev/shrinkflation-detective/) publishes real Open
-Prices observations and manual package comparison. Main b8bbbec published real
-histories across the primary overview, change ledger, history inspector and
-readiness page. The current correction restores the opening noodle story and
-timeline on Overview, followed by a magnifying-glass shelf of real products.
-That correction is pending release. Fictional examples remain labeled under
-/examples. Package loss includes oz, fl oz, grams, millilitres and item counts;
+Prices observations and manual package comparison. Main `fc41e65` deployed the
+opening noodle story, timeline, and magnifying-glass shelf of six source-reviewed
+historical shrink cases alongside the change ledger, history inspector, and
+readiness page (scheduled collection run `47567065332` and Pages deployment run
+`47567194942` on December 5, 2026). Fictional examples remain labeled under
+`/examples`. Package loss includes oz, fl oz, grams, millilitres and item counts;
 unchanged shelf prices can still mean higher unit prices after a size reduction.
+Uncommitted local workspace additions (Personal Price Book on `/shop`, automated
+read-only ML readiness entry point, CI/CD caching and release manifest gates,
+and browser/normalizer fixes) are verified locally and await review/commit.
 
 ## Current status
 
 | Area | Implementation | Verification |
 | --- | --- | --- |
-| Phase 0: daily collection | Global Open Prices exports, analytical changes, retryable Neon bronze delivery and a daily Actions workflow | Scheduled collection on December 4 completed successfully. Its report records 352,965 prices, three delivered database batches and no pending batches. |
+| Phase 0: daily collection | Global Open Prices exports, analytical changes, retryable Neon bronze delivery and a daily Actions workflow | Scheduled collection run `47567065332` on December 5, 2026 (`fc41e65`) completed in 80s with verified state artifact `open-prices-state`. |
 | Phase 1: synthetic data | Seeded fictional observations, event ground truth, source payloads and baseline diagnostics | Repeatability, event visibility and size parsing tests pass |
 | Phase 2: streaming | Kafka to Spark, locked Postgres SCD2, Cassandra observations, Redis features, Count-Min Sketch and MinHash/LSH candidates | Available unit tests pass; real datasketch tests and the live stack remain pending |
-| Baseline and normalization | Package-size normalization, consecutive-snapshot shrink detection and monthly SFI logic | Covered by unit tests |
+| Baseline and normalization | Package-size normalization, consecutive-snapshot shrink detection and monthly SFI logic | Covered by unit tests, including negative, zero, non-finite, and unrounded division guards |
 | Macro bridge | Point-in-time interfaces and existing adapters | Existing leakage checks are retained |
-| API and web | Typed forecast and model health endpoints with readiness reasons. Primary EN/VI pages use real comparisons, evidence and audit counts. | Main b8bbbec passed CI and Pages publication. The restored Overview story and real loupe shelf are pending release. |
-| Practical shopping workspace | EN/VI real-price search, two-package comparison and a bounded read-only Open Prices snapshot export | Main 109dfc6 published 5,000 real observations through GitHub Pages. Collection-to-publication automation is enabled. |
-| Silver data and readiness | Read-only quality-flagged observations from the local Open Prices state, with an explicit go or no go for real training | NO GO: 261,540 series and no complete 45-day window |
+| API and web | Typed forecast and model health endpoints with readiness reasons. Primary EN/VI pages use real comparisons, evidence and audit counts. | Main `fc41e65` passed CI (`47526370757`) and Pages deployment (`47567194942`). Uncommitted browser responsive/a11y fixes verified locally across 216 checks per server. |
+| Practical shopping workspace | EN/VI real-price search, two-package comparison, bounded read-only Open Prices snapshot export, and local-only Personal Price Book (uncommitted) | Main `fc41e65` deployed 5,000 real observations through GitHub Pages. Uncommitted Personal Price Book (`#price-book`, browser storage + JSON export/import) verified locally. |
+| Silver data and readiness | Read-only quality-flagged observations from the local Open Prices state, plus `python -m services.ml.readiness` (`scripts/assess_readiness.py`) | NO GO: 261,540 series, 331,935 eligible rows, 0 complete 45-day windows, 0 130-day runs (recomputed December 6, 2026 UTC) |
 | Forecasting core | Point-in-time features, expanding window validation, split conformal calibration, attribution grouping, price guidance, a hash chained ledger and Wilson monitoring | Fixture tests and native synthetic evaluation pass; no real-data model exists |
 | Native synthetic evaluation | LightGBM, Optuna, TreeSHAP, Evidently and local MLflow on fictional data | Measured coverage 79.37 percent on 252 rows; last-value baseline coverage 82.14 percent and lower pinball loss. See the model card. Historical artifacts are expired, not live forecasts. |
 
-Latest local real-history verification (December 5, 2026): **258 passed, 3 skipped**
-with one existing HTTP TestClient check deselected after it stalled in this
-environment. Twelve Node tests, TypeScript, Ruff, Mypy and the pictograph check pass.
-Final build and browser verification are limited by local filesystem and socket
-permissions. GitHub Actions uses Python 3.11 and performs a release build before
-deployment. Docker, Spark, real Cassandra and Redis writes and the end-to-end
-streaming smoke check remain separate unverified checks.
+Latest local verification (December 5, 2026): **312 passed, 3 skipped**
+in Python (`pytest`, with `test_minhash` and `test_scd2_integration` skipped for
+uninstalled `datasketch` and unset `DATABASE_URL`). All 32 Node web checks,
+TypeScript (`--incremental false`), Ruff, Mypy, `check_no_emoji.mjs`, static Pages
+webpack build, `web_publication` verifier, and Playwright browser checks (216 route/viewport/theme
+audits + 51 interactive flows on both Next.js and static export) pass locally.
+GitHub Actions uses Python 3.11 and performs a release build before deployment.
+Docker, Spark, real Cassandra and Redis writes and the end-to-end streaming
+smoke check remain separate unverified checks.
 
 ## Python setup and checks
 
@@ -87,8 +92,9 @@ commits are needed. Collection and retry state survive failed database writes.
 
 Verified manual GitHub run on December 3, 2026 (UTC): all 516 batches containing
 513,899 analytical records were committed and matched by database read-back. No
-batch was missing, mismatched or pending. A scheduled run has not yet been
-observed.
+batch was missing, mismatched or pending. Scheduled collection was subsequently
+observed on main (`47567065332` on December 5, 2026 UTC, triggering Pages deploy
+`47567194942`).
 
 The manual recovery run on December 3 at 16:40 UTC also succeeded with zero
 changed records, zero queued or pending batches and 516 of 516 batches verified.
@@ -157,12 +163,16 @@ defines the event rates, magnitude fields and output evidence.
 ## Forecast readiness and synthetic evaluation
 
 ```bash
+python -m services.ml.readiness
 python -m services.ml.forecast_feasibility
 python -m scripts.generate_synthetic --seed 240 --num-skus 30 --days 240
 ```
 
-The first command reads the local Open Prices state without collecting anything
-and writes the readiness decision. See
+The first command (`scripts/assess_readiness.py`) runs a bounded read-only
+readiness audit against the local Open Prices SQLite state using base
+dependencies only, writes `readiness.json` and `readiness.md` under ignored
+`data/open_prices/silver/`, exits 0 for valid `NO GO` / `not_ready` outcomes,
+and exits 1 on missing or corrupt inputs without invoking training. See
 [forecast feasibility](docs/FORECAST_FEASIBILITY.md). The
 [synthetic model evaluation commands](docs/OPERATIONS.md#local-synthetic-model-evaluation)
 turn the fictional corpus into a training table and run the optional native path.
@@ -262,9 +272,10 @@ package. This is a dated, nonrepresentative subset, not a live store price feed.
 
 The snapshot is ignored by Git. The publication workflow restores the newest
 successful main collection artifact, exports real observations, builds both
-languages and checks the snapshot bytes before GitHub Pages deployment. It runs
-after successful daily collection, relevant source pushes and manual requests.
-The existing Pages site needs one owner activation before using this workflow.
+languages, checks the snapshot bytes, and writes a traceable release manifest
+before GitHub Pages deployment. It runs after successful daily collection,
+relevant source pushes and manual requests. GitHub Pages workflow deployment
+is active (`fc41e65` deployed via run `47567194942`).
 See [publication setup and verification](docs/OPEN_DATA_COLLECTION.md#website-publication).
 The public snapshot credits Open Prices and Open Food Facts under ODbL-1.0 and
 can be downloaded from the workspace.
