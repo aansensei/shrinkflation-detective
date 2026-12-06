@@ -14,10 +14,14 @@ arithmetic. Fictional product examples live under /examples with explicit sample
 fictional prices when their dataset is missing or has no search match.
 
 The owner prioritized real historical comparisons across the primary routes,
-deployed at `fc41e65`. Uncommitted local work adds the first browser-only
-Personal Price Book on `/shop` and `/vi/shop`, recording the shopper's own
-purchase price, store, date, and quantity together while keeping user entries
-strictly separate from verified public data and ML training rows. The complete
+deployed at `fc41e65`. Baseline `40dd1d0` includes the browser-only Personal
+Price Book (`sd-price-book-v1`) on `/shop` and `/vi/shop`. This batch extends
+that same price book with personal purchase history and price/contents
+decomposition (shelf price, total normalized contents including pack counts, and
+unit cost) using strict identity grouping (nonempty barcode with leading zeros
+preserved, nonempty store, currency and compatible unit dimension), while
+keeping user entries strictly separate from verified public data and ML training
+rows. The complete
 [real-data roadmap](REAL_DATA_ROADMAP.md) tracks collection, streaming,
 quantity evidence, ML, calibration and explanations without treating synthetic
 execution as a real production connection.
@@ -87,7 +91,7 @@ A frozen snapshot is never labeled live.
 
 | Increment | Deliverable | Gate |
 | --- | --- | --- |
-| Personal price book | Implemented locally on `/shop` and `/vi/shop`: save purchases in browser storage (`sd-price-book-v1`), edit/delete with confirmation, export/import schema v1 JSON, and handle unavailable or corrupted storage. | Local unit, SSR, EN/VI, and Chromium narrow-screen checks pass; awaiting commit and Pages release. No account or server writes. |
+| Personal price book and history | Implemented on `/shop` and `/vi/shop` (`sd-price-book-v1`, no migration): save/edit/delete purchases with confirmation, schema v1 JSON export/import/dedup, corruption recovery, and personal purchase history decomposing shelf-price, total-contents and unit-cost changes across ordered dated entries while exposing same-day conflicts and missing identity. | Independent arithmetic and grouping unit tests added (`tests/web_purchase_history.test.mjs`) alongside repository-owned Playwright browser acceptance (`e2e/`). No account or server writes; remote deployment remains separate. |
 | Complete catalog access | Read-only paginated search and product history backed by approved silver storage. Keep the snapshot contract for static hosting. | Choose and approve public API hosting, cost and refresh guarantees. Never expose Neon credentials. |
 | Price history evidence | Compare observations within one product, store, currency and verified basis. Display gaps and conflicting reports. | Preserve source evidence. No interpolation presented as observed data. |
 | Real forecasting | Continue one model family: quantile LightGBM with CQR and TreeSHAP. Evaluate against last-value and simple seasonal baselines. | Adequate point-in-time data, temporal evaluation and baseline outperformance. Current real-data gate is NO GO. |

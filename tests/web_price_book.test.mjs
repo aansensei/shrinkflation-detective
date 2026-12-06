@@ -102,6 +102,9 @@ test("PersonalPriceBook and RealPriceWorkspace render local privacy, user-entere
     assert.ok(html.includes(dict["priceBook.localNoticeBody"]));
     assert.ok(html.includes(dict["priceBook.exportJson"]));
     assert.ok(html.includes(dict["priceBook.importJson"]));
+    assert.ok(html.includes('id="price-book-history"'));
+    assert.ok(html.includes(dict["priceBook.history.title"]));
+    assert.ok(html.includes(dict["priceBook.history.provenance"]));
 
     for (const fieldId of [
       "pb-name",

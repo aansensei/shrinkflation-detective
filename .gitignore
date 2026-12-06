@@ -44,3 +44,6 @@ handoff/
 
 # Derived public price snapshot, regenerated from the local archive.
 apps/web/public/data/open-prices.json
+
+# Browser verification artifacts
+e2e/artifacts/

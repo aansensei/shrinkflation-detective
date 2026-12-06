@@ -48,6 +48,9 @@ dev = [
     "mypy>=1.12,<2.0",
     "pillow>=11.0,<12.0",
 ]
+browser = [
+    "playwright>=1.49,<2.0",
+]
 
 [tool.ruff]
 line-length = 100

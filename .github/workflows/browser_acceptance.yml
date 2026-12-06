@@ -1,0 +1,77 @@
+name: Browser Acceptance (Opt-In)
+
+on:
+  workflow_dispatch:
+  pull_request:
+    branches: [main]
+    paths:
+      - apps/web/**
+      - e2e/**
+      - .github/workflows/browser_acceptance.yml
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: browser-acceptance-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  browser-acceptance:
+    if: github.event_name == 'workflow_dispatch' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: pyproject.toml
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: apps/web/package-lock.json
+      - name: Restore newest successful main collection snapshot input
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          run_id=$(gh run list --repo "$GITHUB_REPOSITORY" --workflow daily_crawl.yml --branch main --status success --limit 20 --json databaseId,event --jq '[.[] | select(.event == "schedule" or .event == "workflow_dispatch")] | .[0].databaseId // empty')
+          if [ -z "$run_id" ]; then
+            echo "::error::No successful main collection state is available for static snapshot export."
+            exit 1
+          fi
+          mkdir -p data/open_prices
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$run_id" > "$RUNNER_TEMP/selected-run.json"
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$run_id/artifacts" > "$RUNNER_TEMP/selected-artifacts.json"
+          python -m services.ingestion.workflow_gates --purpose publication \
+            --repository "$GITHUB_REPOSITORY" --run-file "$RUNNER_TEMP/selected-run.json" \
+            --artifacts-file "$RUNNER_TEMP/selected-artifacts.json"
+          gh run download "$run_id" --repo "$GITHUB_REPOSITORY" --name open-prices-state --dir data/open_prices
+      - name: Install Python browser acceptance and snapshot dependencies
+        run: |
+          pip install -e ".[dev,browser]"
+          python -m playwright install --with-deps chromium
+      - name: Export public snapshot from restored main state
+        run: python -m services.ingestion.web_catalog
+      - name: Install web dependencies
+        run: npm --prefix apps/web ci
+      - name: Build static Pages export
+        env:
+          GITHUB_PAGES: "true"
+          NEXT_PUBLIC_USE_MOCK_DATA: "true"
+        run: npm --prefix apps/web run build -- --webpack
+      - name: Run static-export browser acceptance suite
+        run: python -m pytest e2e/test_browser_acceptance.py -q
+      - name: Upload failure review artifacts
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: browser-acceptance-review-${{ github.run_id }}
+          retention-days: 7
+          if-no-files-found: ignore
+          path: e2e/artifacts/

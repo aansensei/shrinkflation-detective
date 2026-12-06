@@ -96,6 +96,11 @@ jobs:
             echo "::error::No successful main collection is available. The current site is retained."
             exit 1
           fi
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$run_id" > "$RUNNER_TEMP/collection-run.json"
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$run_id/artifacts" > "$RUNNER_TEMP/collection-artifacts.json"
+          python -m services.ingestion.workflow_gates --purpose publication \
+            --repository "$GITHUB_REPOSITORY" --run-file "$RUNNER_TEMP/collection-run.json" \
+            --artifacts-file "$RUNNER_TEMP/collection-artifacts.json"
           run_sha=$(gh run view "$run_id" --repo "$GITHUB_REPOSITORY" --json headSha --jq '.headSha')
           read -r artifact_id artifact_digest < <(
             gh api "repos/$GITHUB_REPOSITORY/actions/runs/$run_id/artifacts" \
@@ -171,6 +176,13 @@ jobs:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.build.outputs.source_sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
       - name: Skip source superseded on main
         id: current
         env:
@@ -178,12 +190,8 @@ jobs:
           EXPECTED_SHA: ${{ needs.build.outputs.source_sha }}
         run: |
           latest_sha=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq '.object.sha')
-          if [ "$latest_sha" = "$EXPECTED_SHA" ]; then
-            echo "deploy=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "deploy=false" >> "$GITHUB_OUTPUT"
-            echo "Skipped superseded source $EXPECTED_SHA. Current main is $latest_sha." >> "$GITHUB_STEP_SUMMARY"
-          fi
+          python -m services.ingestion.workflow_gates --purpose deploy \
+            --source-sha "$EXPECTED_SHA" --main-sha "$latest_sha" >> "$GITHUB_OUTPUT"
       - name: Publish the verified static website
         if: steps.current.outputs.deploy == 'true'
         id: deployment

@@ -11,10 +11,13 @@ Release `fc41e65` (Pages run `47567194942`, triggered by scheduled collection
 `47567065332` on December 5, 2026) connects the overview, price-change ledger,
 history inspector, readiness page, and shopping workspace to the public export,
 alongside the opening noodle story and draggable loupe shelf of six
-source-reviewed historical shrink cases. Uncommitted local work adds the
-browser-local Personal Price Book on `/shop`, automated read-only readiness
-assessment (`python -m services.ml.readiness`), CI/CD workflow caching and release
-manifest checks, and responsive/arithmetic fixes verified locally.
+source-reviewed historical shrink cases. Baseline `40dd1d0` includes the browser-local Personal Price Book on `/shop`,
+automated read-only readiness assessment (`python -m services.ml.readiness`), and
+release manifest gates. This batch adds personal purchase history with price and
+contents decomposition on `/shop` and `/vi/shop`, a repository-owned Playwright
+browser acceptance harness (`e2e/` and opt-in `browser_acceptance.yml`), and
+focused CI/CD recovery gate helpers and failure tests (`workflow_gates.py`,
+`verify_release_manifest_file`, `tests/test_ci_recovery_gates.py`).
 
 ## Phase status and remaining gates
 
@@ -31,7 +34,8 @@ manifest checks, and responsive/arithmetic fixes verified locally.
 | CQR and TreeSHAP | Calibration and explanation code and typed artifact contracts exist. | Produce valid real-data intervals and explanations for a model that passes the prior gates. No invented Buy/Wait, P10/P50/P90 or attribution values appear on the real routes. |
 | Streaming infrastructure | Kafka, Spark, Cassandra and Redis implementations and operational contracts remain available. | Verify the actual live stack separately. Static publication currently uses the licensed bulk collection archive. |
 | MLOps monitoring | Typed expiry, Wilson coverage and drift contracts distinguish missing evidence from zero. | Real coverage and drift measurements require an approved deployed real-data model and observed outcomes. |
-| Personal price book | Local-only `#price-book` workspace implemented on `/shop` and `/vi/shop` (`sd-price-book-v1`) with manual purchase entries, edit/delete confirmation, schema v1 JSON export/import, duplicate checks, and storage/corruption recovery. | Local unit, SSR, and Chromium checks pass; pending commit/deploy. User entries remain separate from verified public and training data. |
+| Personal price book and purchase history | Local-only `#price-book` and `#price-book-history` on `/shop` and `/vi/shop` (`sd-price-book-v1`, v1 compatible) with CRUD, JSON export/import/dedup, corruption recovery, strict-identity grouping, same-day conflict preservation, and unrounded price/contents/unit-cost decomposition. | User entries stay strictly separate from verified public data and ML training. Browser acceptance is repository-owned under `e2e/` (opt-in CI workflow). General historical package quantities, live streaming evidence, and real-data ML eligibility remain separate work outside this batch. |
+| Browser acceptance and CI/CD gates | Repository-owned Playwright static-export acceptance (`e2e/`), ephemeral localhost server, opt-in `browser_acceptance.yml`, and pure CI/CD recovery gate helpers (`services/ingestion/workflow_gates.py`, `verify_release_manifest_file`). | Execute Playwright suite against built static export in a Node 22 + Python 3.11 + Chromium environment; remote GitHub Actions runs remain unverified until reviewed and merged. |
 
 ## Publication acceptance
 

@@ -55,6 +55,11 @@ jobs:
             echo "::error::No successful main collection state is available."
             exit 1
           fi
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$run_id" > "$RUNNER_TEMP/selected-run.json"
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$run_id/artifacts" > "$RUNNER_TEMP/selected-artifacts.json"
+          python -m services.ingestion.workflow_gates --purpose publication \
+            --repository "$GITHUB_REPOSITORY" --run-file "$RUNNER_TEMP/selected-run.json" \
+            --artifacts-file "$RUNNER_TEMP/selected-artifacts.json"
           gh run download "$run_id" --repo "$GITHUB_REPOSITORY" --name open-prices-state --dir data/open_prices
           state_sha256=$(sha256sum data/open_prices/state.sqlite3 | awk '{print $1}')
           {

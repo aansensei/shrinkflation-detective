@@ -4,6 +4,8 @@ import { useCallback, useEffect, useMemo, useRef, useState, type ChangeEvent, ty
 import { Icon } from "@/components/Icon";
 import { useI18n } from "@/i18n/context";
 import {
+  buildPersonalPurchaseHistory,
+  comparePurchaseEntries,
   deletePriceBookEntry,
   editPriceBookEntry,
   entryUnitPrice,
@@ -32,6 +34,25 @@ import {
 
 const fieldClass =
   "min-h-[44px] w-full min-w-0 rounded-xl border border-[var(--hairline-strong)] bg-[var(--surface)] px-3 py-2 text-base text-[var(--ink)]";
+
+function formatSignedPercent(
+  value: number,
+  formatNumber: (n: number, options?: Intl.NumberFormatOptions) => string,
+): string {
+  const roundedZero = Math.abs(value) < 1e-9;
+  if (roundedZero) return "0%";
+  const formatted = formatNumber(Math.abs(value), { maximumFractionDigits: 2 });
+  return `${value > 0 ? "+" : "-"}${formatted}%`;
+}
+
+function formatRawPack(
+  entry: PriceBookEntry,
+  formatNumber: (n: number, options?: Intl.NumberFormatOptions) => string,
+): string {
+  const unitLabel = entry.unit === "fl_oz" ? "fl oz" : entry.unit;
+  const qty = formatNumber(entry.quantity, { maximumFractionDigits: 4 });
+  return entry.packs > 1 ? `${formatNumber(entry.packs)} x ${qty} ${unitLabel}` : `${qty} ${unitLabel}`;
+}
 
 function emptyDraft(locale: string, today: string): PriceBookDraft {
   return {
@@ -164,6 +185,47 @@ export function PersonalPriceBook({ onUseEntry, formatMoney }: PersonalPriceBook
     () => filterPriceBookEntries(activeEntries, filterQuery),
     [activeEntries, filterQuery],
   );
+
+  const history = useMemo(
+    () => buildPersonalPurchaseHistory(activeEntries),
+    [activeEntries],
+  );
+
+  const [selectedGroupKey, setSelectedGroupKey] = useState<string>("");
+  const [selectedBeforeId, setSelectedBeforeId] = useState<string>("");
+  const [selectedAfterId, setSelectedAfterId] = useState<string>("");
+
+  const activeGroup = useMemo(() => {
+    if (history.groups.length === 0) return null;
+    return history.groups.find((group) => group.key === selectedGroupKey) ?? history.groups[0];
+  }, [history.groups, selectedGroupKey]);
+
+  useEffect(() => {
+    if (!activeGroup) {
+      setSelectedGroupKey("");
+      setSelectedBeforeId("");
+      setSelectedAfterId("");
+      return;
+    }
+    if (selectedGroupKey !== activeGroup.key) {
+      setSelectedGroupKey(activeGroup.key);
+    }
+    const validIds = new Set(activeGroup.unambiguousPoints.map((point) => point.entry.id));
+    setSelectedBeforeId((prev) => (validIds.has(prev) ? prev : (activeGroup.defaultBeforeId ?? "")));
+    setSelectedAfterId((prev) => (validIds.has(prev) ? prev : (activeGroup.defaultAfterId ?? "")));
+  }, [activeGroup, selectedGroupKey]);
+
+  const activeComparison = useMemo(() => {
+    if (!activeGroup || activeGroup.unambiguousPoints.length < 2) return null;
+    const beforeEntry =
+      activeGroup.unambiguousPoints.find((point) => point.entry.id === selectedBeforeId)?.entry ??
+      activeGroup.unambiguousPoints.find((point) => point.entry.id === activeGroup.defaultBeforeId)?.entry;
+    const afterEntry =
+      activeGroup.unambiguousPoints.find((point) => point.entry.id === selectedAfterId)?.entry ??
+      activeGroup.unambiguousPoints.find((point) => point.entry.id === activeGroup.defaultAfterId)?.entry;
+    if (!beforeEntry || !afterEntry) return null;
+    return comparePurchaseEntries(beforeEntry, afterEntry);
+  }, [activeGroup, selectedBeforeId, selectedAfterId]);
 
   function updateDraftField<K extends keyof PriceBookDraft>(key: K, value: PriceBookDraft[K]) {
     setDraft((prev) => ({ ...prev, [key]: value }));
@@ -1140,6 +1202,302 @@ export function PersonalPriceBook({ onUseEntry, formatMoney }: PersonalPriceBook
           })}
         </div>
       )}
+
+      <div
+        id="price-book-history"
+        className="space-y-4 rounded-2xl border border-[var(--hairline)] bg-[var(--surface)] p-4 sm:p-5"
+        aria-labelledby="price-book-history-title"
+      >
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div className="min-w-0 space-y-1.5">
+            <div className="flex flex-wrap items-center gap-2">
+              <h3 id="price-book-history-title" className="font-serif text-lg font-semibold">
+                {t("priceBook.history.title")}
+              </h3>
+              <span className="rounded-full border border-[var(--hairline-strong)] bg-[var(--surface-2)] px-2.5 py-0.5 text-xs font-semibold text-[var(--aqua-deep)]">
+                {t("priceBook.userBadge")}
+              </span>
+            </div>
+            <p className="max-w-[70ch] text-xs leading-5 text-[var(--muted)]">
+              {t("priceBook.history.intro")}
+            </p>
+          </div>
+          {history.groups.length > 0 && (
+            <p className="num shrink-0 rounded-full border border-[var(--hairline)] bg-[var(--surface-2)] px-3 py-1 text-xs text-[var(--muted)]">
+              {t("priceBook.history.summaryGroups", {
+                ready: formatNumber(history.readyGroups.length),
+                total: formatNumber(history.groups.length),
+              })}
+            </p>
+          )}
+        </div>
+
+        <p className="rounded-xl border border-[var(--hairline)] bg-[var(--surface-2)] px-3 py-2 text-xs leading-5 text-[var(--muted)]">
+          {t("priceBook.history.provenance")}
+        </p>
+
+        {history.missingIdentityEntries.length > 0 && (
+          <p className="rounded-xl border border-[var(--hairline)] bg-[var(--surface-2)] px-3 py-2 text-xs leading-5 text-[var(--muted)]">
+            {t("priceBook.history.missingIdentityNotice", {
+              count: formatNumber(history.missingIdentityEntries.length),
+            })}
+          </p>
+        )}
+
+        {history.incompatibleDimensionBarcodes.length > 0 && (
+          <p className="rounded-xl border border-[var(--warn)]/40 bg-[var(--surface-2)] px-3 py-2 text-xs leading-5 text-[var(--ink)]">
+            {t("priceBook.history.incompatibleDimensionNotice", {
+              barcodes: history.incompatibleDimensionBarcodes.join(", "),
+            })}
+          </p>
+        )}
+
+        {history.groups.length === 0 || !activeGroup ? (
+          <div className="rounded-xl border border-[var(--hairline)] bg-[var(--surface-2)] p-4">
+            <p className="text-sm font-semibold text-[var(--ink)]">{t("priceBook.history.emptyTitle")}</p>
+            <p className="mt-1 text-xs leading-5 text-[var(--muted)]">{t("priceBook.history.emptyBody")}</p>
+          </div>
+        ) : (
+          <div className="space-y-4">
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+              <div className="min-w-0 sm:col-span-2 lg:col-span-1">
+                <label htmlFor="pb-history-group" className="block text-sm">
+                  {t("priceBook.history.groupLabel")}
+                </label>
+                <select
+                  id="pb-history-group"
+                  className={fieldClass}
+                  value={activeGroup.key}
+                  onChange={(e) => {
+                    const nextKey = e.target.value;
+                    setSelectedGroupKey(nextKey);
+                    const nextGroup = history.groups.find((group) => group.key === nextKey);
+                    setSelectedBeforeId(nextGroup?.defaultBeforeId ?? "");
+                    setSelectedAfterId(nextGroup?.defaultAfterId ?? "");
+                  }}
+                >
+                  {history.groups.map((group) => (
+                    <option key={group.key} value={group.key}>
+                      {group.name} ({group.store}, {group.barcode}, {group.currency}, {t(`shop.measure.${group.dimension}` as Parameters<typeof t>[0])})
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              {activeGroup.unambiguousPoints.length >= 2 && (
+                <>
+                  <div className="min-w-0">
+                    <label htmlFor="pb-history-before" className="block text-sm">
+                      {t("priceBook.history.beforeLabel")}
+                    </label>
+                    <select
+                      id="pb-history-before"
+                      className={fieldClass}
+                      value={selectedBeforeId}
+                      onChange={(e) => setSelectedBeforeId(e.target.value)}
+                    >
+                      {activeGroup.unambiguousPoints.map((point) => (
+                        <option key={point.entry.id} value={point.entry.id}>
+                          {formatDate(point.date)}: {formatMoney(point.entry.price, point.entry.currency)} ({formatRawPack(point.entry, formatNumber)})
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+
+                  <div className="min-w-0">
+                    <label htmlFor="pb-history-after" className="block text-sm">
+                      {t("priceBook.history.afterLabel")}
+                    </label>
+                    <select
+                      id="pb-history-after"
+                      className={fieldClass}
+                      value={selectedAfterId}
+                      onChange={(e) => setSelectedAfterId(e.target.value)}
+                    >
+                      {activeGroup.unambiguousPoints.map((point) => (
+                        <option key={point.entry.id} value={point.entry.id}>
+                          {formatDate(point.date)}: {formatMoney(point.entry.price, point.entry.currency)} ({formatRawPack(point.entry, formatNumber)})
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                </>
+              )}
+            </div>
+
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-[var(--muted)]">
+              <span className="font-semibold text-[var(--ink)] break-words">{activeGroup.name}</span>
+              <span className="break-words">{activeGroup.store}</span>
+              <span className="num break-all">{activeGroup.barcode}</span>
+              <span>{activeGroup.currency}</span>
+              <span>{t(`shop.measure.${activeGroup.dimension}` as Parameters<typeof t>[0])}</span>
+            </div>
+
+            {activeGroup.unambiguousPoints.length < 2 ? (
+              <div
+                role="status"
+                className="rounded-xl border border-[var(--hairline)] bg-[var(--surface-2)] p-4 text-xs leading-5 text-[var(--muted)]"
+              >
+                {activeGroup.status === "same_day_conflict"
+                  ? t("priceBook.history.statusSameDayOnly")
+                  : t("priceBook.history.statusInsufficient")}
+              </div>
+            ) : activeComparison && activeComparison.status === "not_ready" ? (
+              <div
+                role="alert"
+                className="rounded-xl border border-[var(--warn)]/50 bg-[var(--surface-2)] p-4 text-xs leading-5 text-[var(--ink)]"
+              >
+                {t(`priceBook.history.reason.${activeComparison.reason}` as Parameters<typeof t>[0])}
+              </div>
+            ) : activeComparison && activeComparison.status === "ready" ? (
+              <div className="space-y-4">
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                  {[
+                    {
+                      heading: t("priceBook.history.beforeHeading"),
+                      entry: activeComparison.before,
+                      totalNormalized: activeComparison.beforeTotalNormalized,
+                      unitPrice: activeComparison.beforeUnitPrice,
+                    },
+                    {
+                      heading: t("priceBook.history.afterHeading"),
+                      entry: activeComparison.after,
+                      totalNormalized: activeComparison.afterTotalNormalized,
+                      unitPrice: activeComparison.afterUnitPrice,
+                    },
+                  ].map((side) => (
+                    <div
+                      key={side.heading}
+                      className="min-w-0 space-y-1 rounded-xl border border-[var(--hairline)] bg-[var(--surface-2)] p-3"
+                    >
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <span className="text-xs font-semibold uppercase tracking-wider text-[var(--aqua-deep)]">
+                          {side.heading}
+                        </span>
+                        <span className="num text-xs text-[var(--muted)]">{formatDate(side.entry.purchased_on)}</span>
+                      </div>
+                      <p className="num text-lg font-semibold text-[var(--ink)]">
+                        {formatMoney(side.entry.price, side.entry.currency)}
+                      </p>
+                      <p className="num text-sm text-[var(--ink)]">
+                        {formatRawPack(side.entry, formatNumber)}
+                      </p>
+                      <p className="num text-xs text-[var(--muted)]">
+                        {t("priceBook.history.normalizedTotal", {
+                          amount: formatNumber(side.totalNormalized, { maximumFractionDigits: 4 }),
+                          unit: t(`shop.measure.${activeComparison.dimension}` as Parameters<typeof t>[0]),
+                        })}
+                      </p>
+                      <p className="num text-xs text-[var(--muted)]">
+                        {t("priceBook.history.unitCostPer", {
+                          price: formatMoney(side.unitPrice, side.entry.currency),
+                          per: formatNumber(activeComparison.per),
+                          unit: t(`shop.measure.${activeComparison.dimension}` as Parameters<typeof t>[0]),
+                        })}
+                      </p>
+                    </div>
+                  ))}
+                </div>
+
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+                  <div className="min-w-0 rounded-xl border border-[var(--hairline)] bg-[var(--surface-2)] p-3">
+                    <p className="text-xs text-[var(--muted)]">{t("priceBook.history.shelfPriceChange")}</p>
+                    <p className="num mt-1 text-lg font-semibold text-[var(--ink)]">
+                      {formatSignedPercent(activeComparison.shelfPriceChangePct, formatNumber)}
+                    </p>
+                  </div>
+                  <div className="min-w-0 rounded-xl border border-[var(--hairline)] bg-[var(--surface-2)] p-3">
+                    <p className="text-xs text-[var(--muted)]">{t("priceBook.history.quantityChange")}</p>
+                    <p className="num mt-1 text-lg font-semibold text-[var(--ink)]">
+                      {formatSignedPercent(activeComparison.quantityChangePct, formatNumber)}
+                    </p>
+                  </div>
+                  <div className="min-w-0 rounded-xl border border-[var(--hairline)] bg-[var(--surface-2)] p-3">
+                    <p className="text-xs text-[var(--muted)]">{t("priceBook.history.unitCostChange")}</p>
+                    <p className="num mt-1 text-lg font-semibold text-[var(--aqua-deep)]">
+                      {formatSignedPercent(activeComparison.unitCostChangePct, formatNumber)}
+                    </p>
+                  </div>
+                </div>
+
+                <p className="num text-xs text-[var(--muted)]">
+                  {t("priceBook.history.gapDays", { days: formatNumber(activeComparison.gapDays) })}
+                </p>
+
+                {activeComparison.unitCostChangePct > 0 &&
+                  activeComparison.quantityChangePct < 0 &&
+                  Math.abs(activeComparison.shelfPriceChangePct) < 1e-9 && (
+                    <p className="rounded-xl border border-[var(--aqua-deep)]/40 bg-[var(--surface-2)] px-3 py-2 text-xs leading-5 text-[var(--ink)]">
+                      {t("priceBook.history.shrinkNoteUnchangedPrice")}
+                    </p>
+                  )}
+
+                {activeComparison.unitCostChangePct > 0 &&
+                  activeComparison.quantityChangePct < 0 &&
+                  activeComparison.shelfPriceChangePct < -1e-9 && (
+                    <p className="rounded-xl border border-[var(--aqua-deep)]/40 bg-[var(--surface-2)] px-3 py-2 text-xs leading-5 text-[var(--ink)]">
+                      {t("priceBook.history.shrinkNoteLowerPrice")}
+                    </p>
+                  )}
+              </div>
+            ) : null}
+
+            {activeGroup.conflictingDates.length > 0 && (
+              <div
+                role="region"
+                aria-label={t("priceBook.history.sameDayTitle", {
+                  count: formatNumber(activeGroup.conflictingDates.length),
+                })}
+                className="space-y-2 rounded-xl border border-[var(--warn)]/50 bg-[var(--surface-2)] p-3"
+              >
+                <p className="text-xs font-semibold text-[var(--ink)]">
+                  {t("priceBook.history.sameDayTitle", {
+                    count: formatNumber(activeGroup.conflictingDates.length),
+                  })}
+                </p>
+                <p className="text-xs leading-5 text-[var(--muted)]">
+                  {t("priceBook.history.sameDayBody")}
+                </p>
+                <ul className="space-y-1 text-xs text-[var(--ink)]">
+                  {activeGroup.conflictingDates.map((conflict) => (
+                    <li key={conflict.date} className="break-words">
+                      <span className="num font-semibold">{formatDate(conflict.date)}</span>:{" "}
+                      {conflict.entries
+                        .map((item) => `${formatMoney(item.price, item.currency)} (${formatRawPack(item, formatNumber)})`)
+                        .join("; ")}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+
+            <div className="space-y-2">
+              <p className="text-xs font-semibold uppercase tracking-wider text-[var(--muted)]">
+                {t("priceBook.history.observedListTitle")}
+              </p>
+              <ul className="space-y-1.5 text-xs">
+                {activeGroup.points.map((point) => (
+                  <li
+                    key={point.date}
+                    className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[var(--hairline)] bg-[var(--surface-2)] px-3 py-2"
+                  >
+                    <span className="num font-semibold text-[var(--ink)]">{formatDate(point.date)}</span>
+                    {point.status === "conflict" ? (
+                      <span className="rounded-full border border-[var(--warn)]/50 px-2 py-0.5 text-[11px] font-semibold text-[var(--ink)]">
+                        {t("priceBook.history.conflictBadge")} ({formatNumber(point.entries.length)})
+                      </span>
+                    ) : (
+                      <span className="num text-[var(--muted)]">
+                        {formatMoney(point.entry.price, point.entry.currency)} ({formatRawPack(point.entry, formatNumber)})
+                      </span>
+                    )}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </div>
+        )}
+      </div>
     </section>
   );
 }

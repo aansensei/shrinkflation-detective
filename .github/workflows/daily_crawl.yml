@@ -43,6 +43,13 @@ jobs:
           for branch in "${branches[@]}"; do
             runs=$(gh run list --repo "$GITHUB_REPOSITORY" --workflow daily_crawl.yml --branch "$branch" --status completed --limit 20 --json databaseId,conclusion,event --jq 'map(select(.conclusion != "cancelled" and .conclusion != "skipped" and (.event == "schedule" or .event == "workflow_dispatch"))) | .[].databaseId')
             for run in $runs; do
+              gh api "repos/$GITHUB_REPOSITORY/actions/runs/$run" > "$RUNNER_TEMP/restore-run.json"
+              gh api "repos/$GITHUB_REPOSITORY/actions/runs/$run/artifacts" > "$RUNNER_TEMP/restore-artifacts.json"
+              if ! python -m services.ingestion.workflow_gates --purpose restore \
+                --repository "$GITHUB_REPOSITORY" --ref "$GITHUB_REF" --ref-name "$GITHUB_REF_NAME" \
+                --run-file "$RUNNER_TEMP/restore-run.json" --artifacts-file "$RUNNER_TEMP/restore-artifacts.json"; then
+                continue
+              fi
               if gh run download "$run" --repo "$GITHUB_REPOSITORY" --name open-prices-state --dir data/open_prices; then
                 echo "Restored open-prices-state from branch $branch run $run"
                 exit 0

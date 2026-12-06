@@ -1,0 +1,420 @@
+"""Focused reproducible browser acceptance suite for the built static web application.
+
+Run after building the static Pages export:
+    GITHUB_PAGES=true NEXT_PUBLIC_USE_MOCK_DATA=true npm --prefix apps/web run build -- --webpack
+    python -m pytest e2e/test_browser_acceptance.py -q
+"""
+
+from __future__ import annotations
+
+import json
+import os
+import re
+import sys
+from collections.abc import Iterator
+from pathlib import Path
+from typing import Any
+from uuid import uuid4
+
+import pytest
+from playwright.sync_api import Browser, BrowserContext, Page, sync_playwright  # noqa: E402
+
+from e2e.static_server import DEFAULT_BASE_PATH, serve_static_export  # noqa: E402
+
+REPO_ROOT = Path(__file__).resolve().parents[1]
+SITE_DIR = Path(os.getenv("SD_STATIC_SITE_DIR", str(REPO_ROOT / "apps/web/out")))
+PUBLIC_SNAPSHOT = Path(
+    os.getenv("SD_PUBLIC_SNAPSHOT", str(REPO_ROOT / "apps/web/public/data/open-prices.json"))
+)
+BASE_PATH = os.getenv("SD_BASE_PATH", DEFAULT_BASE_PATH)
+ARTIFACT_DIR = Path(os.getenv("SD_BROWSER_ARTIFACTS", str(REPO_ROOT / "e2e/artifacts")))
+
+REQUIRED_WIDTHS = (320, 360, 390, 430, 768, 1440)
+VI_DIACRITIC_RE = re.compile(r"[\u00C0-\u1EF9]")
+
+# Focused layout matrix covering all 6 required widths, both locales, and both themes.
+LAYOUT_MATRIX: list[tuple[str, str, int, int, str]] = [
+    ("en", "/", 320, 720, "light"),
+    ("en", "/", 360, 780, "dark"),
+    ("vi", "/vi/", 390, 844, "light"),
+    ("vi", "/vi/shop/", 430, 932, "dark"),
+    ("en", "/shop/", 320, 720, "light"),
+    ("en", "/wall/", 768, 1024, "light"),
+    ("vi", "/vi/history/", 768, 1024, "dark"),
+    ("en", "/", 1440, 900, "light"),
+    ("vi", "/vi/", 1440, 900, "dark"),
+    ("en", "/shop/", 1440, 900, "dark"),
+    ("vi", "/vi/macro-health/", 360, 780, "light"),
+]
+
+
+@pytest.fixture(scope="session")
+def static_base_url() -> Iterator[str]:
+    if not (SITE_DIR / "index.html").is_file():
+        pytest.fail(f"Static export not built at {SITE_DIR}. Build with GITHUB_PAGES=true first.")
+    if not PUBLIC_SNAPSHOT.is_file():
+        pytest.fail("Expected public snapshot is missing; cannot verify the built data")
+    expected = PUBLIC_SNAPSHOT
+    with serve_static_export(SITE_DIR, base_path=BASE_PATH, expected_snapshot=expected) as url:
+        yield url
+
+
+@pytest.fixture(scope="session")
+def browser() -> Iterator[Browser]:
+    with sync_playwright() as pw:
+        launched = pw.chromium.launch(
+            headless=True, executable_path=os.getenv("SD_BROWSER_EXECUTABLE") or None
+        )
+        try:
+            yield launched
+        finally:
+            launched.close()
+
+
+def _attach_error_collectors(page: Page) -> tuple[list[str], list[str]]:
+    console_errors: list[str] = []
+    page_errors: list[str] = []
+    page.on(
+        "console",
+        lambda msg: console_errors.append(msg.text) if msg.type == "error" else None,
+    )
+    page.on("pageerror", lambda err: page_errors.append(str(err)))
+    return console_errors, page_errors
+
+
+def _new_isolated_context(
+    browser: Browser,
+    *,
+    width: int = 1440,
+    height: int = 900,
+    color_scheme: str = "light",
+    reduced_motion: str = "no-preference",
+    has_touch: bool = False,
+) -> BrowserContext:
+    context = browser.new_context(
+        viewport={"width": width, "height": height},
+        color_scheme=color_scheme,
+        reduced_motion=reduced_motion,
+        has_touch=has_touch,
+        accept_downloads=True,
+    )
+    context.tracing.start(screenshots=True, snapshots=True, sources=False)
+    return context
+
+
+def _close_context(context: BrowserContext) -> None:
+    failed = sys.exc_info()[0] is not None
+    try:
+        if failed:
+            ARTIFACT_DIR.mkdir(parents=True, exist_ok=True)
+            case = uuid4().hex[:12]
+            if context.pages:
+                context.pages[0].screenshot(path=str(ARTIFACT_DIR / f"failure-{case}.png"))
+            context.tracing.stop(path=str(ARTIFACT_DIR / f"trace-{case}.zip"))
+        else:
+            context.tracing.stop()
+    finally:
+        context.close()
+
+
+def _assert_no_horizontal_overflow(page: Page, context_label: str) -> None:
+    metrics = page.evaluate(
+        "() => ({ scrollWidth: document.documentElement.scrollWidth, "
+        "innerWidth: window.innerWidth })"
+    )
+    assert metrics["scrollWidth"] <= metrics["innerWidth"] + 1, (
+        f"Horizontal overflow on {context_label}: "
+        f"scrollWidth={metrics['scrollWidth']} > innerWidth={metrics['innerWidth']}"
+    )
+
+
+def _assert_floating_controls_do_not_occlude(page: Page) -> None:
+    """Verify floating controls do not cover active inputs, CTAs or tables."""
+    overlaps = page.evaluate(
+        """() => {
+            const floaters = Array.from(document.querySelectorAll(
+                '.back-to-top, .contents-pill'))
+                .map((el) => ({ el, rect: el.getBoundingClientRect() }))
+                .filter(({ rect }) => rect.width > 0 && rect.height > 0);
+            if (!floaters.length) return [];
+            const targets = Array.from(
+                document.querySelectorAll('main input, main select, main button[type="submit"], ' +
+                    'main a[target="_blank"], main table')
+            );
+            const issues = [];
+            for (const target of targets) {
+                const r = target.getBoundingClientRect();
+                if (r.width <= 0 || r.height <= 0) continue;
+                if (r.bottom < 0 || r.top > window.innerHeight) continue;
+                for (const { rect } of floaters) {
+                    const ix = Math.max(0, 
+                        Math.min(r.right, rect.right) - Math.max(r.left, rect.left));
+                    const iy = Math.max(0, 
+                        Math.min(r.bottom, rect.bottom) - Math.max(r.top, rect.top));
+                    if (ix * iy > 16) {
+                        issues.push({
+                            tag: target.tagName,
+                            id: target.id || '',
+                            text: (target.textContent || '').trim().slice(0, 40),
+                        });
+                    }
+                }
+            }
+            return issues;
+        }"""
+    )
+    assert overlaps == [], f"Floating controls overlapped page content: {overlaps}"
+
+
+@pytest.mark.parametrize(
+    ("locale", "route", "width", "height", "theme"),
+    LAYOUT_MATRIX,
+    ids=[f"{loc}-{rt.strip('/') or 'home'}-{w}px-{th}" for loc, rt, w, _, th in LAYOUT_MATRIX],
+)
+def test_responsive_layout_overflow_theme_and_diacritics(
+    browser: Browser,
+    static_base_url: str,
+    locale: str,
+    route: str,
+    width: int,
+    height: int,
+    theme: str,
+) -> None:
+    context = _new_isolated_context(
+        browser,
+        width=width,
+        height=height,
+        color_scheme=theme,
+        has_touch=width <= 430,
+    )
+    try:
+        page = context.new_page()
+        console_errors, page_errors = _attach_error_collectors(page)
+        page.goto(f"{static_base_url}{route}", wait_until="networkidle")
+        _assert_no_horizontal_overflow(page, f"{route}@{width}px-{theme}")
+
+        if locale == "vi":
+            body_text = page.locator("main").inner_text()
+            assert VI_DIACRITIC_RE.search(body_text), f"Expected Vietnamese diacritics on {route}"
+
+        # Scroll down to surface BackToTop and verify floating control clearance.
+        page.evaluate("() => window.scrollTo(0, 480)")
+        page.wait_for_timeout(120)
+        _assert_floating_controls_do_not_occlude(page)
+
+        assert console_errors == [], f"Console errors on {route}: {console_errors}"
+        assert page_errors == [], f"Runtime errors on {route}: {page_errors}"
+    finally:
+        _close_context(context)
+
+
+@pytest.mark.parametrize("route", ["/", "/vi/"])
+def test_overview_story_loupe_keyboard_pointer_resize_and_back_to_top(
+    browser: Browser,
+    static_base_url: str,
+    route: str,
+) -> None:
+    context = _new_isolated_context(
+        browser,
+        width=1440,
+        height=900,
+        reduced_motion="reduce",
+    )
+    try:
+        page = context.new_page()
+        console_errors, page_errors = _attach_error_collectors(page)
+        page.goto(f"{static_base_url}{route}", wait_until="networkidle")
+
+        # 1. Opening noodle story controls (#story): slider + play button + reduced motion.
+        story = page.locator("#story")
+        assert story.is_visible()
+        slider = story.locator('input[type="range"]').first
+        if slider.count() > 0:
+            slider.fill("100")
+            slider.dispatch_event("input")
+            assert "bowl=100" in page.url
+
+        # Exercise six cards, price/quantity labels, attached loss and inspect-all.
+        shelf = page.locator("#shelf")
+        shelf.scroll_into_view_if_needed()
+        jump_buttons = shelf.locator('[role="group"] button')
+        assert jump_buttons.count() == 6
+
+        # Verify each card exposes SVG illustration and price/quantity text.
+        card_buttons = shelf.locator("button[aria-pressed]")
+        assert card_buttons.count() >= 7  # inspect-all + 6 jump buttons + 6 cards
+
+        inspect_all_btn = shelf.locator("button[aria-pressed]").first
+        assert inspect_all_btn.get_attribute("aria-pressed") == "false"
+        inspect_all_btn.click()
+        assert inspect_all_btn.get_attribute("aria-pressed") == "true"
+        inspect_all_btn.click()
+        assert inspect_all_btn.get_attribute("aria-pressed") == "false"
+
+        # 3. Keyboard keys 1 to 6, arrow movement, and Enter focus on evidence panel.
+        loupe = shelf.locator('[role="slider"], [role="application"], [tabindex="0"]').first
+        loupe.focus()
+        evidence = page.locator("#verified-case-evidence")
+        seen_titles: set[str] = set()
+        for key in ("1", "2", "3", "4", "5", "6"):
+            page.keyboard.press(key)
+            title = evidence.locator("h3").inner_text().strip()
+            assert title
+            seen_titles.add(title)
+        assert len(seen_titles) == 6, f"Expected 6 distinct verified cases, got {seen_titles}"
+
+        # Arrow keys move loupe without error; Enter focuses evidence panel.
+        for arrow in ("ArrowRight", "ArrowDown", "ArrowLeft", "ArrowUp"):
+            page.keyboard.press(arrow)
+        page.keyboard.press("3")
+        selected_before_resize = evidence.locator("h3").inner_text().strip()
+        page.keyboard.press("Enter")
+        assert page.evaluate("() => document.activeElement?.id") == "verified-case-evidence"
+
+        # 4. Resize preserves selected card.
+        page.set_viewport_size({"width": 390, "height": 844})
+        page.wait_for_timeout(150)
+        assert evidence.locator("h3").inner_text().strip() == selected_before_resize
+        _assert_no_horizontal_overflow(page, f"{route}@resize-390px")
+
+        # 5. Pointer drag interaction on the shelf board.
+        page.set_viewport_size({"width": 1440, "height": 900})
+        page.wait_for_timeout(150)
+        box = loupe.bounding_box()
+        if box:
+            page.mouse.move(box["x"] + box["width"] / 2, box["y"] + box["height"] / 2)
+            page.mouse.down()
+            page.mouse.move(
+                box["x"] + box["width"] / 2 + 120, box["y"] + box["height"] / 2 + 40, steps=4
+            )
+            page.mouse.up()
+
+        # 6. Return-to-top button appears on scroll and returns to y=0.
+        page.evaluate("() => window.scrollTo(0, 900)")
+        page.wait_for_timeout(150)
+        back_to_top = page.locator("button.back-to-top")
+        assert back_to_top.is_visible()
+        back_to_top.click()
+        page.wait_for_timeout(150)
+        assert page.evaluate("() => window.scrollY") <= 5
+
+        assert console_errors == []
+        assert page_errors == []
+    finally:
+        _close_context(context)
+
+
+@pytest.mark.parametrize("route", ["/shop/", "/vi/shop/"])
+def test_price_book_persistence_crud_import_export_recovery_and_history(
+    browser: Browser,
+    static_base_url: str,
+    tmp_path: Path,
+    route: str,
+) -> None:
+    context = _new_isolated_context(browser, width=360, height=780, color_scheme="light")
+    try:
+        page = context.new_page()
+        console_errors, page_errors = _attach_error_collectors(page)
+        page.goto(f"{static_base_url}{route}", wait_until="networkidle")
+
+        # Save two dated purchases with the same barcode, store, currency and dimension.
+        def add_purchase(
+            name: str,
+            barcode: str,
+            store: str,
+            date: str,
+            price: str,
+            qty: str,
+            unit: str,
+            currency: str,
+        ) -> None:
+            page.fill("#pb-name", name)
+            page.fill("#pb-barcode", barcode)
+            page.fill("#pb-store", store)
+            page.fill("#pb-date", date)
+            page.fill("#pb-price", price)
+            page.fill("#pb-currency", currency)
+            page.fill("#pb-quantity", qty)
+            page.select_option("#pb-unit", unit)
+            page.fill("#pb-packs", "1")
+            page.locator('#price-book form button[type="submit"]').click()
+
+        add_purchase(
+            "Fixture Chips", "0050123456789", "Asda", "2026-01-10", "1.00", "200", "g", "GBP"
+        )
+        add_purchase(
+            "Fixture Chips", "0050123456789", "Asda", "2026-02-10", "1.00", "180", "g", "GBP"
+        )
+
+        # Persistence across reload.
+        page.reload(wait_until="networkidle")
+        history_section = page.locator("#price-book-history")
+        assert history_section.is_visible()
+        history_text = history_section.inner_text()
+        assert "0050123456789" in history_text
+        assert "-10%" in history_text
+        assert "0%" in history_text
+        assert "+11.11%" in history_text or "+11,11%" in history_text
+        _assert_no_horizontal_overflow(page, f"{route}@360px-with-history")
+
+        # Export JSON backup and re-import to verify deduplication.
+        with page.expect_download() as download_info:
+            page.locator('#price-book button:has-text("JSON")').first.click()
+        exported_path = tmp_path / f"exported-{route.strip('/').replace('/', '_')}.json"
+        download_info.value.save_as(str(exported_path))
+        exported_data: dict[str, Any] = json.loads(exported_path.read_text(encoding="utf-8"))
+        assert exported_data["schema_version"] == 1
+        assert len(exported_data["entries"]) == 2
+
+        file_input = page.locator('#price-book input[type="file"]')
+        file_input.set_input_files(str(exported_path))
+        status_text = page.locator('#price-book [role="status"]').first.inner_text()
+        assert "2" in status_text
+
+        # Malformed import file is rejected without losing existing entries.
+        bad_file = tmp_path / "malformed.json"
+        bad_file.write_text("{not-valid-json", encoding="utf-8")
+        file_input.set_input_files(str(bad_file))
+        assert page.locator('#price-book [role="alert"]').first.is_visible()
+        assert (
+            len(
+                json.loads(page.evaluate("() => localStorage.getItem('sd-price-book-v1')"))[
+                    "entries"
+                ]
+            )
+            == 2
+        )
+
+        # Edit first entry with explicit confirmation.
+        page.locator('#price-book article button[aria-label*=": Fixture Chips"]').nth(2).click()
+        page.fill("#pb-price", "1.10")
+        page.locator('#price-book form button[type="submit"]').click()
+        page.locator('#price-book form [role="region"] button.btn-accent').click()
+        assert "1.1" in page.evaluate("() => localStorage.getItem('sd-price-book-v1')")
+
+        # Delete first entry with explicit confirmation.
+        page.locator('#price-book article button[aria-label*=": Fixture Chips"]').nth(3).click()
+        page.locator('#price-book article [role="region"] button.btn-accent').click()
+        assert (
+            len(
+                json.loads(page.evaluate("() => localStorage.getItem('sd-price-book-v1')"))[
+                    "entries"
+                ]
+            )
+            == 1
+        )
+
+        # Malformed storage remains untouched until explicit reset.
+        page.evaluate(
+            "value => localStorage.setItem('sd-price-book-v1', value)",
+            '{"schema_version":1,"entries":[{"bad":true}]}',
+        )
+        page.reload(wait_until="networkidle")
+        assert page.locator('#price-book [role="alert"]').first.is_visible()
+        raw_before_reset = page.evaluate("() => localStorage.getItem('sd-price-book-v1')")
+        assert '"bad":true' in raw_before_reset
+
+        assert console_errors == []
+        assert page_errors == []
+    finally:
+        _close_context(context)

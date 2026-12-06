@@ -25,9 +25,13 @@ readiness page (scheduled collection run `47567065332` and Pages deployment run
 `47567194942` on December 5, 2026). Fictional examples remain labeled under
 `/examples`. Package loss includes oz, fl oz, grams, millilitres and item counts;
 unchanged shelf prices can still mean higher unit prices after a size reduction.
-Uncommitted local workspace additions (Personal Price Book on `/shop`, automated
-read-only ML readiness entry point, CI/CD caching and release manifest gates,
-and browser/normalizer fixes) are verified locally and await review/commit.
+Baseline `40dd1d0` includes the Personal Price Book on `/shop`, automated
+read-only ML readiness (`services/ml/readiness.py`), and release manifest gates.
+This batch adds personal purchase history with price/contents decomposition
+(`#price-book-history`), a repository-owned Playwright browser acceptance
+harness (`e2e/README.md` and opt-in `.github/workflows/browser_acceptance.yml`),
+and focused CI/CD recovery gate helpers and failure tests
+(`services/ingestion/workflow_gates.py`, `tests/test_ci_recovery_gates.py`).
 
 ## Current status
 
@@ -38,18 +42,19 @@ and browser/normalizer fixes) are verified locally and await review/commit.
 | Phase 2: streaming | Kafka to Spark, locked Postgres SCD2, Cassandra observations, Redis features, Count-Min Sketch and MinHash/LSH candidates | Available unit tests pass; real datasketch tests and the live stack remain pending |
 | Baseline and normalization | Package-size normalization, consecutive-snapshot shrink detection and monthly SFI logic | Covered by unit tests, including negative, zero, non-finite, and unrounded division guards |
 | Macro bridge | Point-in-time interfaces and existing adapters | Existing leakage checks are retained |
-| API and web | Typed forecast and model health endpoints with readiness reasons. Primary EN/VI pages use real comparisons, evidence and audit counts. | Main `fc41e65` passed CI (`47526370757`) and Pages deployment (`47567194942`). Uncommitted browser responsive/a11y fixes verified locally across 216 checks per server. |
-| Practical shopping workspace | EN/VI real-price search, two-package comparison, bounded read-only Open Prices snapshot export, and local-only Personal Price Book (uncommitted) | Main `fc41e65` deployed 5,000 real observations through GitHub Pages. Uncommitted Personal Price Book (`#price-book`, browser storage + JSON export/import) verified locally. |
+| API and web | Typed forecast and model health endpoints with readiness reasons. Primary EN/VI pages use real comparisons, evidence and audit counts. | Historical verified deployment: `fc41e65`, CI `47526370757`, Pages `47567194942`. Current batch deployment is unverified. |
+| Practical shopping workspace | EN/VI real-price search, two-package comparison, bounded read-only Open Prices snapshot export, local Personal Price Book and personal purchase history | Baseline `40dd1d0` contains the price book. Current history arithmetic passes unit tests; acceptance against a fresh static export is pending. |
 | Silver data and readiness | Read-only quality-flagged observations from the local Open Prices state, plus `python -m services.ml.readiness` (`scripts/assess_readiness.py`) | NO GO: 261,540 series, 331,935 eligible rows, 0 complete 45-day windows, 0 130-day runs (recomputed December 6, 2026 UTC) |
 | Forecasting core | Point-in-time features, expanding window validation, split conformal calibration, attribution grouping, price guidance, a hash chained ledger and Wilson monitoring | Fixture tests and native synthetic evaluation pass; no real-data model exists |
 | Native synthetic evaluation | LightGBM, Optuna, TreeSHAP, Evidently and local MLflow on fictional data | Measured coverage 79.37 percent on 252 rows; last-value baseline coverage 82.14 percent and lower pinball loss. See the model card. Historical artifacts are expired, not live forecasts. |
 
-Latest local verification (December 5, 2026): **312 passed, 3 skipped**
-in Python (`pytest`, with `test_minhash` and `test_scd2_integration` skipped for
-uninstalled `datasketch` and unset `DATABASE_URL`). All 32 Node web checks,
-TypeScript (`--incremental false`), Ruff, Mypy, `check_no_emoji.mjs`, static Pages
-webpack build, `web_publication` verifier, and Playwright browser checks (216 route/viewport/theme
-audits + 51 interactive flows on both Next.js and static export) pass locally.
+Current integration verification (December 6, 2026 UTC): **329 passed, 3 skipped**
+in Python, all 39 Node web checks, TypeScript (`--incremental false`), Ruff,
+Mypy and `check_no_emoji.mjs` pass. Optional MinHash and live database checks
+remain skipped. The updated static export is blocked in the review environment
+by an EPERM directory creation error under `.next`. Fresh-build browser acceptance
+and deployment remain pending. Historical build/browser evidence applies only
+to the source tested at that time, not to this batch.
 GitHub Actions uses Python 3.11 and performs a release build before deployment.
 Docker, Spark, real Cassandra and Redis writes and the end-to-end streaming
 smoke check remain separate unverified checks.

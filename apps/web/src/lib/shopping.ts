@@ -1,6 +1,7 @@
 export const SHOPPING_UNITS = ["g", "kg", "oz", "lb", "ml", "l", "fl_oz", "ct", "sheet", "roll"] as const;
 export type ShoppingUnit = (typeof SHOPPING_UNITS)[number];
-type Dimension = "g" | "ml" | "ct" | "sheet" | "roll";
+export type ShoppingDimension = "g" | "ml" | "ct" | "sheet" | "roll";
+type Dimension = ShoppingDimension;
 
 const UNITS: Record<ShoppingUnit, { dimension: Dimension; factor: number }> = {
   g: { dimension: "g", factor: 1 }, kg: { dimension: "g", factor: 1000 },
@@ -587,4 +588,404 @@ export function generatePriceBookId(): string {
     return `pb-${crypto.randomUUID()}`;
   }
   return `pb-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
+}
+
+export type PurchaseComparisonReason =
+  | "invalid_input"
+  | "missing_identity"
+  | "different_identity"
+  | "different_currency"
+  | "different_dimension"
+  | "same_day_conflict"
+  | "chronological_reversal";
+
+export type PurchaseComparisonResult =
+  | {
+      status: "ready";
+      source: "user";
+      before: PriceBookEntry;
+      after: PriceBookEntry;
+      currency: string;
+      dimension: ShoppingDimension;
+      per: number;
+      beforeTotalNormalized: number;
+      afterTotalNormalized: number;
+      beforeUnitPrice: number;
+      afterUnitPrice: number;
+      shelfPriceChangePct: number;
+      quantityChangePct: number;
+      unitCostChangePct: number;
+      gapDays: number;
+    }
+  | {
+      status: "not_ready";
+      reason: PurchaseComparisonReason;
+    };
+
+export type PersonalHistoryDatePoint =
+  | {
+      date: string;
+      status: "unambiguous";
+      entry: PriceBookEntry;
+      entries: PriceBookEntry[];
+      totalNormalized: number;
+      unitPrice: number;
+    }
+  | {
+      date: string;
+      status: "conflict";
+      entries: PriceBookEntry[];
+    };
+
+export interface PersonalHistoryGroup {
+  key: string;
+  source: "user";
+  barcode: string;
+  store: string;
+  storeKey: string;
+  currency: string;
+  dimension: ShoppingDimension;
+  per: number;
+  name: string;
+  entries: PriceBookEntry[];
+  points: PersonalHistoryDatePoint[];
+  unambiguousPoints: Extract<PersonalHistoryDatePoint, { status: "unambiguous" }>[];
+  conflictingDates: Extract<PersonalHistoryDatePoint, { status: "conflict" }>[];
+  status: "ready" | "insufficient_history" | "same_day_conflict";
+  defaultBeforeId: string | null;
+  defaultAfterId: string | null;
+  defaultComparison: Extract<PurchaseComparisonResult, { status: "ready" }> | null;
+  incompatibleDimensions: ShoppingDimension[];
+}
+
+export interface PersonalPurchaseHistorySummary {
+  source: "user";
+  groups: PersonalHistoryGroup[];
+  readyGroups: PersonalHistoryGroup[];
+  missingIdentityEntries: PriceBookEntry[];
+  invalidEntries: PriceBookEntry[];
+  conflictingDayCount: number;
+  incompatibleDimensionBarcodes: string[];
+}
+
+function isValidCalendarDate(value: string): boolean {
+  if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  const date = new Date(`${value}T00:00:00Z`);
+  return Number.isFinite(date.getTime()) &&
+    date.getUTCFullYear() >= 1900 &&
+    date.toISOString().slice(0, 10) === value;
+}
+
+export function normalizeStoreKey(store: string): string {
+  return typeof store === "string" ? store.trim().replace(/\s+/g, " ").toLowerCase() : "";
+}
+
+export function entryNormalizedMetrics(offer: PackageOffer): {
+  dimension: ShoppingDimension;
+  factor: number;
+  per: number;
+  totalNormalized: number;
+  unitPrice: number;
+} | null {
+  if (!offer || typeof offer !== "object") return null;
+  if (!Object.hasOwn(UNITS, offer.unit)) return null;
+  if (![offer.price, offer.quantity, offer.packs].every((value) => Number.isFinite(value) && value > 0)) {
+    return null;
+  }
+  if (!Number.isInteger(offer.packs) || !/^[A-Z]{3}$/.test(offer.currency)) {
+    return null;
+  }
+  if (["ct", "sheet", "roll"].includes(offer.unit) && !Number.isInteger(offer.quantity)) {
+    return null;
+  }
+  const spec = UNITS[offer.unit];
+  const totalNormalized = offer.quantity * offer.packs * spec.factor;
+  const per = spec.dimension === "g" || spec.dimension === "ml" ? 100 : 1;
+  const unitPrice = (offer.price / totalNormalized) * per;
+  if (!Number.isFinite(totalNormalized) || totalNormalized <= 0 || !Number.isFinite(unitPrice) || unitPrice <= 0) {
+    return null;
+  }
+  return {
+    dimension: spec.dimension,
+    factor: spec.factor,
+    per,
+    totalNormalized,
+    unitPrice,
+  };
+}
+
+export function comparePurchaseEntries(
+  before: PriceBookEntry,
+  after: PriceBookEntry,
+  options: { requireIdentity?: boolean } = {},
+): PurchaseComparisonResult {
+  const requireIdentity = options.requireIdentity ?? true;
+  if (!before || !after || before.source !== "user" || after.source !== "user") {
+    return { status: "not_ready", reason: "invalid_input" };
+  }
+  if (!isValidCalendarDate(before.purchased_on) || !isValidCalendarDate(after.purchased_on)) {
+    return { status: "not_ready", reason: "invalid_input" };
+  }
+  const beforeMetrics = entryNormalizedMetrics(before);
+  const afterMetrics = entryNormalizedMetrics(after);
+  if (!beforeMetrics || !afterMetrics) {
+    return { status: "not_ready", reason: "invalid_input" };
+  }
+  if (before.currency !== after.currency) {
+    return { status: "not_ready", reason: "different_currency" };
+  }
+  if (beforeMetrics.dimension !== afterMetrics.dimension) {
+    return { status: "not_ready", reason: "different_dimension" };
+  }
+  if (requireIdentity) {
+    const beforeBarcode = typeof before.barcode === "string" ? before.barcode.trim() : "";
+    const afterBarcode = typeof after.barcode === "string" ? after.barcode.trim() : "";
+    const beforeStore = normalizeStoreKey(before.store);
+    const afterStore = normalizeStoreKey(after.store);
+    if (!beforeBarcode || !afterBarcode || !beforeStore || !afterStore) {
+      return { status: "not_ready", reason: "missing_identity" };
+    }
+    if (!/^\d{1,32}$/.test(beforeBarcode) || !/^\d{1,32}$/.test(afterBarcode)) {
+      return { status: "not_ready", reason: "invalid_input" };
+    }
+    if (beforeBarcode !== afterBarcode || beforeStore !== afterStore) {
+      return { status: "not_ready", reason: "different_identity" };
+    }
+  }
+  if (before.purchased_on === after.purchased_on) {
+    return { status: "not_ready", reason: "same_day_conflict" };
+  }
+  if (before.purchased_on > after.purchased_on) {
+    return { status: "not_ready", reason: "chronological_reversal" };
+  }
+
+  // Unrounded arithmetic: display formatting rounds only at presentation time.
+  const shelfPriceChangePct = (after.price / before.price - 1) * 100;
+  const quantityChangePct = (afterMetrics.totalNormalized / beforeMetrics.totalNormalized - 1) * 100;
+  const unitCostChangePct =
+    ((after.price / afterMetrics.totalNormalized) / (before.price / beforeMetrics.totalNormalized) - 1) * 100;
+  const gapDays = Math.round(
+    (Date.parse(`${after.purchased_on}T00:00:00Z`) - Date.parse(`${before.purchased_on}T00:00:00Z`)) / 86_400_000,
+  );
+  if (![shelfPriceChangePct, quantityChangePct, unitCostChangePct, gapDays].every(Number.isFinite)) {
+    return { status: "not_ready", reason: "invalid_input" };
+  }
+
+  return {
+    status: "ready",
+    source: "user",
+    before,
+    after,
+    currency: before.currency,
+    dimension: beforeMetrics.dimension,
+    per: beforeMetrics.per,
+    beforeTotalNormalized: beforeMetrics.totalNormalized,
+    afterTotalNormalized: afterMetrics.totalNormalized,
+    beforeUnitPrice: beforeMetrics.unitPrice,
+    afterUnitPrice: afterMetrics.unitPrice,
+    shelfPriceChangePct,
+    quantityChangePct,
+    unitCostChangePct,
+    gapDays,
+  };
+}
+
+function sameEconomicValues(
+  aPrice: number,
+  aTotal: number,
+  bPrice: number,
+  bTotal: number,
+): boolean {
+  const priceScale = Math.max(Math.abs(aPrice), Math.abs(bPrice), 1);
+  const totalScale = Math.max(Math.abs(aTotal), Math.abs(bTotal), 1);
+  return Math.abs(aPrice - bPrice) <= priceScale * 1e-12 &&
+    Math.abs(aTotal - bTotal) <= totalScale * 1e-12;
+}
+
+export function buildPersonalPurchaseHistory(
+  entries: readonly PriceBookEntry[],
+): PersonalPurchaseHistorySummary {
+  const missingIdentityEntries: PriceBookEntry[] = [];
+  const invalidEntries: PriceBookEntry[] = [];
+  const buckets = new Map<
+    string,
+    {
+      barcode: string;
+      storeKey: string;
+      currency: string;
+      dimension: ShoppingDimension;
+      per: number;
+      items: { entry: PriceBookEntry; totalNormalized: number; unitPrice: number }[];
+    }
+  >();
+  const dimsByIdentity = new Map<string, Set<ShoppingDimension>>();
+
+  for (const entry of entries) {
+    const metrics = entry && entry.source === "user" && isValidCalendarDate(entry.purchased_on)
+      ? entryNormalizedMetrics(entry)
+      : null;
+    if (!metrics) {
+      invalidEntries.push(entry);
+      continue;
+    }
+    const barcode = typeof entry.barcode === "string" ? entry.barcode.trim() : "";
+    const storeKey = normalizeStoreKey(entry.store);
+    if (!barcode || !storeKey) {
+      missingIdentityEntries.push(entry);
+      continue;
+    }
+    if (!/^\d{1,32}$/.test(barcode)) {
+      invalidEntries.push(entry);
+      continue;
+    }
+
+    const identityKey = JSON.stringify([barcode, storeKey, entry.currency]);
+    let dimSet = dimsByIdentity.get(identityKey);
+    if (!dimSet) {
+      dimSet = new Set<ShoppingDimension>();
+      dimsByIdentity.set(identityKey, dimSet);
+    }
+    dimSet.add(metrics.dimension);
+
+    const groupKey = JSON.stringify([barcode, storeKey, entry.currency, metrics.dimension]);
+    let bucket = buckets.get(groupKey);
+    if (!bucket) {
+      bucket = {
+        barcode,
+        storeKey,
+        currency: entry.currency,
+        dimension: metrics.dimension,
+        per: metrics.per,
+        items: [],
+      };
+      buckets.set(groupKey, bucket);
+    }
+    bucket.items.push({
+      entry,
+      totalNormalized: metrics.totalNormalized,
+      unitPrice: metrics.unitPrice,
+    });
+  }
+
+  const incompatibleBarcodes = new Set<string>();
+  for (const [identityKey, dimSet] of dimsByIdentity.entries()) {
+    if (dimSet.size > 1) {
+      const [barcode] = JSON.parse(identityKey) as [string, string, string];
+      incompatibleBarcodes.add(barcode);
+    }
+  }
+
+  const groups: PersonalHistoryGroup[] = [];
+  let conflictingDayCount = 0;
+
+  for (const [key, bucket] of buckets.entries()) {
+    const ordered = [...bucket.items].sort((a, b) => {
+      if (a.entry.purchased_on !== b.entry.purchased_on) {
+        return a.entry.purchased_on.localeCompare(b.entry.purchased_on);
+      }
+      return a.entry.id.localeCompare(b.entry.id);
+    });
+    const byDate = new Map<string, typeof ordered>();
+    for (const item of ordered) {
+      const list = byDate.get(item.entry.purchased_on);
+      if (list) list.push(item);
+      else byDate.set(item.entry.purchased_on, [item]);
+    }
+
+    const points: PersonalHistoryDatePoint[] = [];
+    const unambiguousPoints: Extract<PersonalHistoryDatePoint, { status: "unambiguous" }>[] = [];
+    const conflictingDates: Extract<PersonalHistoryDatePoint, { status: "conflict" }>[] = [];
+
+    for (const [date, dateItems] of byDate.entries()) {
+      const first = dateItems[0];
+      const hasConflict = dateItems.some(
+        (item) => !sameEconomicValues(first.entry.price, first.totalNormalized, item.entry.price, item.totalNormalized),
+      );
+      if (hasConflict) {
+        const conflictPoint: Extract<PersonalHistoryDatePoint, { status: "conflict" }> = {
+          date,
+          status: "conflict",
+          entries: dateItems.map((item) => item.entry),
+        };
+        points.push(conflictPoint);
+        conflictingDates.push(conflictPoint);
+        conflictingDayCount += 1;
+      } else {
+        const cleanPoint: Extract<PersonalHistoryDatePoint, { status: "unambiguous" }> = {
+          date,
+          status: "unambiguous",
+          entry: first.entry,
+          entries: dateItems.map((item) => item.entry),
+          totalNormalized: first.totalNormalized,
+          unitPrice: first.unitPrice,
+        };
+        points.push(cleanPoint);
+        unambiguousPoints.push(cleanPoint);
+      }
+    }
+
+    let status: PersonalHistoryGroup["status"] = "insufficient_history";
+    let defaultBeforeId: string | null = null;
+    let defaultAfterId: string | null = null;
+    let defaultComparison: Extract<PurchaseComparisonResult, { status: "ready" }> | null = null;
+
+    if (unambiguousPoints.length >= 2) {
+      const beforePoint = unambiguousPoints[unambiguousPoints.length - 2];
+      const afterPoint = unambiguousPoints[unambiguousPoints.length - 1];
+      const comparison = comparePurchaseEntries(beforePoint.entry, afterPoint.entry);
+      if (comparison.status === "ready") {
+        status = "ready";
+        defaultBeforeId = beforePoint.entry.id;
+        defaultAfterId = afterPoint.entry.id;
+        defaultComparison = comparison;
+      }
+    } else if (conflictingDates.length > 0) {
+      status = "same_day_conflict";
+    }
+
+    const latest = ordered[ordered.length - 1].entry;
+    const identityKey = JSON.stringify([bucket.barcode, bucket.storeKey, bucket.currency]);
+    const allDims = [...(dimsByIdentity.get(identityKey) ?? [])].filter((d) => d !== bucket.dimension);
+
+    groups.push({
+      key,
+      source: "user",
+      barcode: bucket.barcode,
+      store: latest.store,
+      storeKey: bucket.storeKey,
+      currency: bucket.currency,
+      dimension: bucket.dimension,
+      per: bucket.per,
+      name: latest.name,
+      entries: ordered.map((item) => item.entry),
+      points,
+      unambiguousPoints,
+      conflictingDates,
+      status,
+      defaultBeforeId,
+      defaultAfterId,
+      defaultComparison,
+      incompatibleDimensions: allDims,
+    });
+  }
+
+  groups.sort((a, b) => {
+    const aReady = a.status === "ready" ? 0 : 1;
+    const bReady = b.status === "ready" ? 0 : 1;
+    if (aReady !== bReady) return aReady - bReady;
+    const aLatest = a.entries[a.entries.length - 1]?.purchased_on ?? "";
+    const bLatest = b.entries[b.entries.length - 1]?.purchased_on ?? "";
+    if (aLatest !== bLatest) return bLatest.localeCompare(aLatest);
+    return a.name.localeCompare(b.name);
+  });
+
+  return {
+    source: "user",
+    groups,
+    readyGroups: groups.filter((group) => group.status === "ready"),
+    missingIdentityEntries,
+    invalidEntries,
+    conflictingDayCount,
+    incompatibleDimensionBarcodes: [...incompatibleBarcodes].sort(),
+  };
 }

@@ -114,9 +114,7 @@ def verify_base_path_routes(
                 )
             sub = ref[len(prefix) :]
             if not _resolve_site_target(site_root, sub):
-                raise ValueError(
-                    f"Route {route or '/'} references missing static target: {ref}"
-                )
+                raise ValueError(f"Route {route or '/'} references missing static target: {ref}")
 
 
 def verify_web_export(
@@ -188,9 +186,7 @@ def build_release_manifest(
             )
     if clean_state_sha and not _SHA256_RE.fullmatch(clean_state_sha):
         raise ValueError("collection_state_sha256 must be a 64-character hex SHA-256 digest")
-    if clean_artifact_digest and not re.fullmatch(
-        r"sha256:[0-9a-fA-F]{64}", clean_artifact_digest
-    ):
+    if clean_artifact_digest and not re.fullmatch(r"sha256:[0-9a-fA-F]{64}", clean_artifact_digest):
         raise ValueError("collection_artifact_digest must have format sha256:<64-hex>")
 
     clean_repo = (repository or "").strip() or None
@@ -247,6 +243,50 @@ def write_release_manifest(manifest_path: Path, manifest: ReleaseManifest, site:
     written = ReleaseManifest.model_validate_json(manifest_path.read_text(encoding="utf-8"))
     if written.snapshot.sha256 != deployed_sha:
         raise ValueError("Written release manifest failed read-back digest check")
+
+
+def verify_release_manifest_file(
+    manifest_path: Path,
+    site: Path,
+    *,
+    expected_source_sha: str | None = None,
+    require_traceability: bool = True,
+) -> ReleaseManifest:
+    """Validate a written release manifest against deployed snapshot bytes and source SHA."""
+    if not manifest_path.is_file():
+        raise ValueError(f"Release manifest not found: {manifest_path}")
+    manifest = ReleaseManifest.model_validate_json(manifest_path.read_text(encoding="utf-8"))
+    if manifest.snapshot.path != "data/open-prices.json":
+        raise ValueError("Release manifest snapshot path must be data/open-prices.json")
+    deployed_path = site / manifest.snapshot.path
+    if not deployed_path.is_file():
+        raise ValueError(f"Deployed snapshot missing for manifest: {manifest.snapshot.path}")
+    deployed_bytes = deployed_path.read_bytes()
+    deployed_sha = hashlib.sha256(deployed_bytes).hexdigest()
+    if manifest.snapshot.sha256 != deployed_sha:
+        raise ValueError("Release manifest snapshot sha256 does not match deployed bytes")
+    if manifest.snapshot.bytes != len(deployed_bytes):
+        raise ValueError("Release manifest snapshot byte length does not match deployed bytes")
+    if (
+        expected_source_sha is not None
+        and manifest.source_sha.strip().lower() != expected_source_sha.strip().lower()
+    ):
+        raise ValueError(
+            "Release manifest source_sha does not match expected checked-out source SHA"
+        )
+    if require_traceability:
+        if not _HEX_RE.fullmatch(manifest.source_sha.strip()):
+            raise ValueError("Release manifest requires a valid hex source_sha")
+        if not manifest.collection.run_id.strip().isdigit():
+            raise ValueError("Release manifest requires a numeric collection.run_id")
+        if not manifest.collection.artifact_digest and not manifest.collection.state_sha256:
+            raise ValueError(
+                "Release manifest requires collection.artifact_digest or collection.state_sha256"
+            )
+    expected_routes = {route or "/" for route in PUBLIC_ROUTES}
+    if not expected_routes.issubset(set(manifest.routes_verified)):
+        raise ValueError("Release manifest is missing required verified EN/VI public routes")
+    return manifest
 
 
 def main() -> int:
