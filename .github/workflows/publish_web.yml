@@ -16,6 +16,7 @@ on:
       - services/ml/forecast_feasibility.py
       - services/ml/macro_bridge/**
       - services/ingestion/web_publication.py
+      - services/ingestion/quantity_evidence.py
       - scripts/check_web_snapshot.mjs
       - scripts/check_no_emoji.mjs
       - tests/web_*.test.mjs
@@ -128,6 +129,12 @@ jobs:
         run: pip install -e .
       - name: Export bounded real observations without database access
         run: python -m services.ingestion.web_catalog
+      - name: Validate and export canonical quantity evidence without database access
+        run: >-
+          python -m services.ingestion.quantity_evidence
+          --registry apps/web/src/data/quantity_evidence.v1.json
+          --snapshot apps/web/public/data/open-prices.json
+          --output apps/web/public/data/quantity-evidence.json
       - name: Install web dependencies
         run: npm --prefix apps/web ci
       - name: Check price comparison, shelf rendering and text policy
@@ -158,6 +165,8 @@ jobs:
             --collection-artifact-id "${{ steps.collection.outputs.artifact_id }}" \
             --collection-artifact-digest "${{ steps.collection.outputs.artifact_digest }}" \
             --collection-state-sha256 "${{ steps.collection.outputs.state_sha256 }}" \
+            --evidence-registry apps/web/src/data/quantity_evidence.v1.json \
+            --evidence-output apps/web/public/data/quantity-evidence.json \
             --require-traceability | tee -a "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-pages-artifact@v4
         with:

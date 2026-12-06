@@ -25,13 +25,18 @@ readiness page (scheduled collection run `47567065332` and Pages deployment run
 `47567194942` on December 5, 2026). Fictional examples remain labeled under
 `/examples`. Package loss includes oz, fl oz, grams, millilitres and item counts;
 unchanged shelf prices can still mean higher unit prices after a size reduction.
-Baseline `40dd1d0` includes the Personal Price Book on `/shop`, automated
-read-only ML readiness (`services/ml/readiness.py`), and release manifest gates.
-This batch adds personal purchase history with price/contents decomposition
-(`#price-book-history`), a repository-owned Playwright browser acceptance
-harness (`e2e/README.md` and opt-in `.github/workflows/browser_acceptance.yml`),
-and focused CI/CD recovery gate helpers and failure tests
-(`services/ingestion/workflow_gates.py`, `tests/test_ci_recovery_gates.py`).
+Main `366b9f7` deployed the Personal Price Book, personal purchase history
+(`#price-book-history`), read-only ML readiness (`services/ml/readiness.py`),
+repository-owned Playwright browser acceptance (`e2e/`), and CI recovery gates
+(CI run `47610915052`, Pages run `47610915105`, verified public release manifest
+on `aansensei.dev/shrinkflation-detective/data/release-manifest.json`, and 15
+passing local browser acceptance tests). Uncommitted work in this batch adds the
+single canonical historical quantity-evidence contract
+(`apps/web/src/data/quantity_evidence.v1.json`,
+`services/ingestion/quantity_evidence.py`, `apps/web/src/lib/quantityEvidence.ts`,
+and `docs/QUANTITY_EVIDENCE_CONTRACT.md`), conservative public history matching,
+publication artifact verification, and stronger pointer/touch/geometry browser
+checks.
 
 ## Current status
 
@@ -42,14 +47,14 @@ and focused CI/CD recovery gate helpers and failure tests
 | Phase 2: streaming | Kafka to Spark, locked Postgres SCD2, Cassandra observations, Redis features, Count-Min Sketch and MinHash/LSH candidates | Available unit tests pass; real datasketch tests and the live stack remain pending |
 | Baseline and normalization | Package-size normalization, consecutive-snapshot shrink detection and monthly SFI logic | Covered by unit tests, including negative, zero, non-finite, and unrounded division guards |
 | Macro bridge | Point-in-time interfaces and existing adapters | Existing leakage checks are retained |
-| API and web | Typed forecast and model health endpoints with readiness reasons. Primary EN/VI pages use real comparisons, evidence and audit counts. | Historical verified deployment: `fc41e65`, CI `47526370757`, Pages `47567194942`. Current batch deployment is unverified. |
-| Practical shopping workspace | EN/VI real-price search, two-package comparison, bounded read-only Open Prices snapshot export, local Personal Price Book and personal purchase history | Baseline `40dd1d0` contains the price book. Current history arithmetic passes unit tests; acceptance against a fresh static export is pending. |
+| API and web | Typed forecast and model health endpoints with readiness reasons. Primary EN/VI pages use real comparisons, canonical quantity-evidence shelf provenance and audit counts. | Verified deployed baseline: `366b9f7` (CI `47610915052`, Pages `47610915105`, 15 local browser checks). Current quantity-evidence batch is uncommitted and unverified on remote CI/Pages. |
+| Practical shopping workspace | EN/VI real-price search, two-package comparison, bounded read-only Open Prices snapshot export, local Personal Price Book and personal purchase history | Deployed in `366b9f7` (`/shop/` and `/vi/shop/` return HTTP 200 with `#price-book-history`; 15 local browser checks passed). |
 | Silver data and readiness | Read-only quality-flagged observations from the local Open Prices state, plus `python -m services.ml.readiness` (`scripts/assess_readiness.py`) | NO GO: 261,540 series, 331,935 eligible rows, 0 complete 45-day windows, 0 130-day runs (recomputed December 6, 2026 UTC) |
 | Forecasting core | Point-in-time features, expanding window validation, split conformal calibration, attribution grouping, price guidance, a hash chained ledger and Wilson monitoring | Fixture tests and native synthetic evaluation pass; no real-data model exists |
 | Native synthetic evaluation | LightGBM, Optuna, TreeSHAP, Evidently and local MLflow on fictional data | Measured coverage 79.37 percent on 252 rows; last-value baseline coverage 82.14 percent and lower pinball loss. See the model card. Historical artifacts are expired, not live forecasts. |
 
-Current integration verification (December 6, 2026 UTC): **329 passed, 3 skipped**
-in Python, all 39 Node web checks, TypeScript (`--incremental false`), Ruff,
+Current integration verification (December 6, 2026 UTC): **348 passed, 3 skipped**
+in Python, all 46 Node web checks, TypeScript (`--incremental false`), Ruff,
 Mypy and `check_no_emoji.mjs` pass. Optional MinHash and live database checks
 remain skipped. The updated static export is blocked in the review environment
 by an EPERM directory creation error under `.next`. Fresh-build browser acceptance
@@ -319,6 +324,7 @@ These are research questions, not established findings from the current dataset.
 | [Architecture](docs/ARCHITECTURE.md) | Repository and storage overview |
 | [Data contract](docs/DATA_CONTRACT.md) | Shared event and storage schemas |
 | [Macro bridge](docs/MACRO_BRIDGE.md) | Point-in-time macro interfaces |
+| [Quantity evidence contract](docs/QUANTITY_EVIDENCE_CONTRACT.md) | Single canonical historical quantity-evidence schema, units, temporal precision and join gates |
 | [Web contract](docs/WEB_CONTRACT.md) | Forecast and model health responses and reason codes |
 | [Model card](docs/MODEL_CARD.md) | What is implemented, measured and unverified |
 | [Forecast feasibility](docs/FORECAST_FEASIBILITY.md) | What the real history can support |

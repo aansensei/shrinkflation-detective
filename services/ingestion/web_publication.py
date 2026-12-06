@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import json
 import os
 import re
 from collections.abc import Iterable
@@ -15,6 +16,10 @@ from urllib.parse import unquote
 
 from pydantic import BaseModel
 
+from services.ingestion.quantity_evidence import (
+    DEFAULT_REGISTRY_PATH,
+    verify_exported_quantity_evidence,
+)
 from services.ingestion.web_catalog import PublicCatalog
 
 PUBLIC_ROUTES: tuple[str, ...] = (
@@ -62,6 +67,15 @@ class SnapshotProvenance(BaseModel):
     history_series: int
 
 
+class QuantityEvidenceProvenance(BaseModel):
+    path: str = "data/quantity-evidence.json"
+    sha256: str
+    bytes: int
+    registry_sha256: str
+    case_count: int
+    matched_series_count: int
+
+
 class ReleaseManifest(BaseModel):
     schema_version: Literal[1] = 1
     repository: str | None = None
@@ -73,6 +87,7 @@ class ReleaseManifest(BaseModel):
     base_path: str | None = None
     collection: CollectionProvenance
     snapshot: SnapshotProvenance
+    quantity_evidence: QuantityEvidenceProvenance | None = None
     routes_verified: list[str]
 
 
@@ -161,6 +176,8 @@ def build_release_manifest(
     collection_artifact_digest: str | None = None,
     collection_state_sha256: str | None = None,
     base_path: str | None = None,
+    evidence_output: Path | None = None,
+    evidence_registry: Path = DEFAULT_REGISTRY_PATH,
     require_traceability: bool = False,
     published_at: datetime | None = None,
 ) -> ReleaseManifest:
@@ -195,6 +212,25 @@ def build_release_manifest(
         if clean_repo and clean_run_id.isdigit()
         else None
     )
+    evidence_provenance: QuantityEvidenceProvenance | None = None
+    if evidence_output is not None:
+        deployed_evidence = site / "data/quantity-evidence.json"
+        artifact = verify_exported_quantity_evidence(
+            evidence_output,
+            registry_path=evidence_registry,
+            deployed_path=deployed_evidence,
+            snapshot_path=snapshot,
+        )
+        ev_bytes = deployed_evidence.read_bytes()
+        matched_count = int((artifact.get("matching") or {}).get("matched_series_count", 0))
+        evidence_provenance = QuantityEvidenceProvenance(
+            sha256=hashlib.sha256(ev_bytes).hexdigest(),
+            bytes=len(ev_bytes),
+            registry_sha256=str(artifact["registry_sha256"]),
+            case_count=int(artifact["case_count"]),
+            matched_series_count=matched_count,
+        )
+
     return ReleaseManifest(
         repository=clean_repo,
         source_sha=clean_source_sha or "unknown",
@@ -220,15 +256,36 @@ def build_release_manifest(
             published_observations=len(catalog.observations),
             history_series=len(catalog.history.series),
         ),
+        quantity_evidence=evidence_provenance,
         routes_verified=[route or "/" for route in PUBLIC_ROUTES],
     )
 
 
 def write_release_manifest(manifest_path: Path, manifest: ReleaseManifest, site: Path) -> None:
     """Atomically write the release manifest and verify it matches deployed snapshot bytes."""
-    deployed_sha = hashlib.sha256((site / "data/open-prices.json").read_bytes()).hexdigest()
+    if manifest_path.suffix.lower() in {".db", ".sqlite", ".sqlite3"}:
+        raise ValueError("Release manifest must not overwrite a SQLite database")
+    if manifest_path.resolve() == DEFAULT_REGISTRY_PATH.resolve():
+        raise ValueError("Release manifest must not overwrite the quantity evidence registry")
+    deployed_snapshot = site / "data/open-prices.json"
+    if manifest_path.resolve() == deployed_snapshot.resolve():
+        raise ValueError("Release manifest path must differ from deployed snapshot")
+    deployed_sha = hashlib.sha256(deployed_snapshot.read_bytes()).hexdigest()
     if manifest.snapshot.sha256 != deployed_sha:
         raise ValueError("Release manifest snapshot digest does not match deployed bytes")
+    if manifest.quantity_evidence is not None:
+        if manifest.quantity_evidence.path != "data/quantity-evidence.json":
+            raise ValueError("Unexpected quantity evidence path")
+        deployed_ev = site / manifest.quantity_evidence.path
+        if manifest_path.resolve() == deployed_ev.resolve():
+            raise ValueError("Release manifest path must differ from deployed quantity evidence")
+        if not deployed_ev.is_file():
+            raise ValueError("Deployed quantity-evidence artifact missing for release manifest")
+        ev_sha = hashlib.sha256(deployed_ev.read_bytes()).hexdigest()
+        if manifest.quantity_evidence.sha256 != ev_sha:
+            raise ValueError(
+                "Release manifest quantity_evidence digest does not match deployed bytes"
+            )
     manifest_path.parent.mkdir(parents=True, exist_ok=True)
     content = manifest.model_dump_json(indent=2) + "\n"
     with NamedTemporaryFile(
@@ -283,6 +340,34 @@ def verify_release_manifest_file(
             raise ValueError(
                 "Release manifest requires collection.artifact_digest or collection.state_sha256"
             )
+    if manifest.quantity_evidence is not None:
+        if manifest.quantity_evidence.path != "data/quantity-evidence.json":
+            raise ValueError(
+                "Release manifest quantity_evidence path must be data/quantity-evidence.json"
+            )
+        deployed_ev = site / manifest.quantity_evidence.path
+        if not deployed_ev.is_file():
+            raise ValueError("Deployed quantity-evidence artifact missing for manifest")
+        ev_bytes = deployed_ev.read_bytes()
+        if hashlib.sha256(ev_bytes).hexdigest() != manifest.quantity_evidence.sha256:
+            raise ValueError(
+                "Release manifest quantity_evidence sha256 does not match deployed bytes"
+            )
+        if len(ev_bytes) != manifest.quantity_evidence.bytes:
+            raise ValueError(
+                "Release manifest quantity_evidence byte length does not match deployed bytes"
+            )
+        artifact = json.loads(ev_bytes)
+        if (
+            not isinstance(artifact, dict)
+            or artifact.get("is_synthetic") is not False
+            or artifact.get("registry_sha256") != manifest.quantity_evidence.registry_sha256
+            or artifact.get("snapshot_sha256") != manifest.snapshot.sha256
+            or artifact.get("case_count") != manifest.quantity_evidence.case_count
+            or (artifact.get("matching") or {}).get("matched_series_count")
+            != manifest.quantity_evidence.matched_series_count
+        ):
+            raise ValueError("Release manifest quantity evidence provenance is inconsistent")
     expected_routes = {route or "/" for route in PUBLIC_ROUTES}
     if not expected_routes.issubset(set(manifest.routes_verified)):
         raise ValueError("Release manifest is missing required verified EN/VI public routes")
@@ -309,10 +394,18 @@ def main() -> int:
     parser.add_argument("--collection-artifact-id", default="")
     parser.add_argument("--collection-artifact-digest", default="")
     parser.add_argument("--collection-state-sha256", default="")
+    parser.add_argument("--evidence-output", type=Path, default=None)
+    parser.add_argument("--evidence-registry", type=Path, default=DEFAULT_REGISTRY_PATH)
     parser.add_argument("--require-traceability", action="store_true")
     args = parser.parse_args()
+    if args.manifest is not None and args.manifest.resolve() in {
+        path.resolve()
+        for path in (args.snapshot, args.evidence_registry, args.evidence_output)
+        if path is not None
+    }:
+        raise ValueError("Release manifest output must differ from all source inputs")
 
-    if args.manifest is not None or args.require_traceability:
+    if args.manifest is not None or args.require_traceability or args.evidence_output is not None:
         manifest = build_release_manifest(
             args.snapshot,
             args.site,
@@ -327,6 +420,8 @@ def main() -> int:
             collection_artifact_digest=args.collection_artifact_digest,
             collection_state_sha256=args.collection_state_sha256,
             base_path=args.base_path,
+            evidence_output=args.evidence_output,
+            evidence_registry=args.evidence_registry,
             require_traceability=args.require_traceability,
         )
         if args.manifest is not None:

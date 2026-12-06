@@ -126,6 +126,9 @@ export function JewellersLoupe({
 
   return (
     <div
+      data-loupe-handle="true"
+      data-loupe-x={Math.round(x)}
+      data-loupe-y={Math.round(y)}
       role={interactive ? "application" : undefined}
       tabIndex={interactive ? 0 : -1}
       aria-label={

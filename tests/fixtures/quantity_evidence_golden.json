@@ -1,0 +1,267 @@
+{
+  "schema_version": 1,
+  "description": "Shared synthetic golden fixtures proving Python Decimal and TypeScript quantity-evidence parity.",
+  "is_synthetic": true,
+  "cases": [
+    {
+      "id": "fixture-oz-unchanged-price",
+      "product": {
+        "name": "Fixture Pantry Crackers",
+        "brand": "Northvale",
+        "variant": "Salted",
+        "market": "US",
+        "barcode": "0012345678905",
+        "barcode_confirmed": true,
+        "retailer": "Pinecrest Market",
+        "retailer_scope": "named_retailer",
+        "location_id": 101
+      },
+      "declared_order": "before_then_after",
+      "before": {
+        "raw_quantity_label": "10 oz",
+        "quantity": "10",
+        "unit": "oz",
+        "packs": 1,
+        "price": "4.99",
+        "currency": "USD",
+        "observed_period": {
+          "precision": "exact_date",
+          "value": "2026-01-15"
+        }
+      },
+      "after": {
+        "raw_quantity_label": "8.5 oz",
+        "quantity": "8.5",
+        "unit": "oz",
+        "packs": 1,
+        "price": "4.99",
+        "currency": "USD",
+        "observed_period": {
+          "precision": "exact_date",
+          "value": "2026-03-15"
+        }
+      },
+      "source": {
+        "publisher": "Fixture Audit Board",
+        "url": "https://example.org/fixtures/oz-unchanged-price",
+        "locator": "Fixture table row 1",
+        "published": {
+          "precision": "exact_date",
+          "value": "2026-04-01"
+        },
+        "available_at": "2026-04-01T12:00:00Z"
+      },
+      "review": {
+        "status": "structural_only",
+        "reviewed_on": "2026-12-06",
+        "verified_claims": [
+          "synthetic_golden_fixture"
+        ]
+      },
+      "expected": {
+        "historical_status": "ready",
+        "exact_join_status": "eligible",
+        "dimension": "g",
+        "shelf_price_change_pct": "0",
+        "quantity_change_pct": "-15",
+        "unit_cost_change_pct": "17.64705882352941"
+      }
+    },
+    {
+      "id": "fixture-price-falls-unit-rises",
+      "product": {
+        "name": "Fixture Nut Spread",
+        "brand": "Harborlight",
+        "variant": null,
+        "market": "UK",
+        "barcode": null,
+        "barcode_confirmed": false,
+        "retailer": "Lakeview Mart",
+        "retailer_scope": "named_retailer",
+        "location_id": 101
+      },
+      "declared_order": "before_then_after",
+      "before": {
+        "raw_quantity_label": "400 g",
+        "quantity": "400",
+        "unit": "g",
+        "packs": 1,
+        "price": "2.50",
+        "currency": "GBP",
+        "observed_period": {
+          "precision": "year",
+          "value": "2021"
+        }
+      },
+      "after": {
+        "raw_quantity_label": "300 g",
+        "quantity": "300",
+        "unit": "g",
+        "packs": 1,
+        "price": "2.20",
+        "currency": "GBP",
+        "observed_period": {
+          "precision": "year",
+          "value": "2024"
+        }
+      },
+      "source": {
+        "publisher": "Fixture Audit Board",
+        "url": "https://example.org/fixtures/price-falls",
+        "locator": "Fixture table row 2",
+        "published": {
+          "precision": "month",
+          "value": "2024-05"
+        },
+        "available_at": "2024-05-31T23:59:59Z"
+      },
+      "review": {
+        "status": "structural_only",
+        "reviewed_on": "2026-12-06",
+        "verified_claims": [
+          "synthetic_golden_fixture"
+        ]
+      },
+      "expected": {
+        "historical_status": "ready",
+        "exact_join_status": "blocked",
+        "exact_join_reasons": [
+          "unconfirmed_barcode",
+          "missing_exact_before_date",
+          "missing_exact_after_date"
+        ],
+        "dimension": "g",
+        "shelf_price_change_pct": "-12",
+        "quantity_change_pct": "-25",
+        "unit_cost_change_pct": "17.33333333333333"
+      }
+    },
+    {
+      "id": "fixture-mixed-units-multipack",
+      "product": {
+        "name": "Fixture Sparkling Water",
+        "brand": "Copperfield",
+        "variant": "Multipack",
+        "market": "US",
+        "barcode": "0009876543210",
+        "barcode_confirmed": true,
+        "retailer": "Pinecrest Market",
+        "retailer_scope": "named_retailer",
+        "location_id": 101
+      },
+      "declared_order": "before_then_after",
+      "before": {
+        "raw_quantity_label": "4 x 0.5 l",
+        "quantity": "0.5",
+        "unit": "l",
+        "packs": 4,
+        "price": "6.00",
+        "currency": "USD",
+        "observed_period": {
+          "precision": "exact_date",
+          "value": "2026-02-01"
+        }
+      },
+      "after": {
+        "raw_quantity_label": "3 x 500 ml",
+        "quantity": "500",
+        "unit": "ml",
+        "packs": 3,
+        "price": "5.40",
+        "currency": "USD",
+        "observed_period": {
+          "precision": "exact_date",
+          "value": "2026-04-01"
+        }
+      },
+      "source": {
+        "publisher": "Fixture Audit Board",
+        "url": "https://example.org/fixtures/mixed-multipack",
+        "locator": "Fixture table row 3",
+        "published": {
+          "precision": "exact_date",
+          "value": "2026-04-10"
+        },
+        "available_at": "2026-04-10T00:00:00Z"
+      },
+      "review": {
+        "status": "structural_only",
+        "reviewed_on": "2026-12-06",
+        "verified_claims": [
+          "synthetic_golden_fixture"
+        ]
+      },
+      "expected": {
+        "historical_status": "ready",
+        "exact_join_status": "eligible",
+        "dimension": "ml",
+        "shelf_price_change_pct": "-10",
+        "quantity_change_pct": "-25",
+        "unit_cost_change_pct": "20"
+      }
+    },
+    {
+      "id": "fixture-ambiguous-fl-oz",
+      "product": {
+        "name": "Fixture Citrus Soap",
+        "brand": "Copperfield",
+        "variant": null,
+        "market": "UK",
+        "barcode": null,
+        "barcode_confirmed": false,
+        "retailer": null,
+        "retailer_scope": "unknown_retailer",
+        "location_id": 101
+      },
+      "declared_order": "before_then_after",
+      "before": {
+        "raw_quantity_label": "16 fl oz (jurisdiction unspecified)",
+        "quantity": "16",
+        "unit": "ambiguous_fl_oz",
+        "packs": 1,
+        "price": "3.00",
+        "currency": "GBP",
+        "observed_period": {
+          "precision": "unknown",
+          "value": null
+        }
+      },
+      "after": {
+        "raw_quantity_label": "14 fl oz (jurisdiction unspecified)",
+        "quantity": "14",
+        "unit": "ambiguous_fl_oz",
+        "packs": 1,
+        "price": "3.00",
+        "currency": "GBP",
+        "observed_period": {
+          "precision": "unknown",
+          "value": null
+        }
+      },
+      "source": {
+        "publisher": "Fixture Audit Board",
+        "url": "https://example.org/fixtures/ambiguous-fl-oz",
+        "locator": "Fixture table row 4",
+        "published": {
+          "precision": "year",
+          "value": "2025"
+        },
+        "available_at": null
+      },
+      "review": {
+        "status": "structural_only",
+        "reviewed_on": "2026-12-06",
+        "verified_claims": [
+          "synthetic_golden_fixture"
+        ]
+      },
+      "expected": {
+        "historical_status": "not_ready",
+        "historical_reasons": [
+          "ambiguous_fluid_ounce"
+        ],
+        "exact_join_status": "blocked"
+      }
+    }
+  ]
+}

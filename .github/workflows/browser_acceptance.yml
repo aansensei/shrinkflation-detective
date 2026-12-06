@@ -7,6 +7,7 @@ on:
     paths:
       - apps/web/**
       - e2e/**
+      - services/ingestion/quantity_evidence.py
       - .github/workflows/browser_acceptance.yml
 
 permissions:
@@ -58,6 +59,12 @@ jobs:
           python -m playwright install --with-deps chromium
       - name: Export public snapshot from restored main state
         run: python -m services.ingestion.web_catalog
+      - name: Export validated canonical quantity evidence
+        run: >-
+          python -m services.ingestion.quantity_evidence
+          --registry apps/web/src/data/quantity_evidence.v1.json
+          --snapshot apps/web/public/data/open-prices.json
+          --output apps/web/public/data/quantity-evidence.json
       - name: Install web dependencies
         run: npm --prefix apps/web ci
       - name: Build static Pages export

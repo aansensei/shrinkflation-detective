@@ -39,8 +39,8 @@ export function VerifiedPackageIllustration({ entry, revealed }: {
     </defs>
     <ellipse cx="90" cy="137" rx="49" ry="4" fill={ink} opacity="0.09" />
     {revealed && <>
-      <rect x={bounds.x} y={bounds.y} width={bounds.width} height={height} rx="3" fill="none" stroke="var(--aqua-deep)" strokeDasharray="4 3" opacity="0.65" />
-      <rect x={bounds.x} y={bounds.y} width={bounds.width} height={cut} fill={`url(#loss-${uid})`} stroke="#D65B57" />
+      <rect data-contents-bounds="true" x={bounds.x} y={bounds.y} width={bounds.width} height={height} rx="3" fill="none" stroke="var(--aqua-deep)" strokeDasharray="4 3" opacity="0.65" />
+      <rect x={bounds.x} y={bounds.y} width={bounds.width} height={cut} fill={`url(#loss-${uid})`} stroke="#D65B57" data-loss-region="true" />
     </>}
     <g transform={productTransform}
       stroke={ink} strokeWidth="1.4" strokeLinejoin="round">

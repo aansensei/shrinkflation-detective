@@ -144,20 +144,50 @@ export function RealDetectiveShelf() {
           onStepKey={(dx, dy) => move(position.x + dx, position.y + dy)} onSelectIndex={snap}
           onActivateSelected={showEvidence} transitionMs={reduced ? 0 : 180} />
       </div>
-      <div id="verified-case-evidence" tabIndex={-1} className="panel-tint scroll-mt-24 space-y-3 p-4" aria-live="polite">
-        <p className="text-xs font-semibold uppercase tracking-wider text-[var(--aqua-deep)]">{t("contents.home.underLens")}</p>
-        <h3 className="font-semibold">{active.name}</h3>
-        <p className="num">{quantity(active, active.oldQuantity, locale)} → {quantity(active, active.newQuantity, locale)}</p>
-        <p>{t("verified.loss", { percent: formatNumber(-shrinkFinding(active).quantityChangePct, { maximumFractionDigits: 2 }) })}</p>
-        <p className="num font-semibold">{money(active.prices.old, active, locale)} → {money(active.prices.next, active, locale)}</p>
-        <p className="text-sm text-[var(--muted)]">{active.prices.store || t("verified.reportedPair")}</p>
-        <div className="flex flex-wrap gap-3 text-sm">
-          <span>{t("verified.priceChange", { percent: formatNumber(shrinkFinding(active).priceChangePct, { maximumFractionDigits: 2 }) })}</span>
-          <span>{t("verified.unitRise", { percent: formatNumber(shrinkFinding(active).unitPriceChangePct, { maximumFractionDigits: 2 }) })}</span>
-        </div>
-        <p className="text-xs text-[var(--muted)]">{t("verified.publication")}: {active.source.published}. {active.source.name}. {active.source.locator}</p>
-        <a className="btn-flat" href={active.source.url} target="_blank" rel="noreferrer">{t("verified.readSource")}<Icon name="externalLink" size={16} /></a>
-      </div>
+      {(() => {
+        const activeFinding = shrinkFinding(active);
+        const activeUnits = caseUnitPrices(active);
+        const activeBasis = active.unit === "count" ? (locale === "vi" ? "đơn vị" : "item") : `${activeUnits.basis === 100 ? "100 " : ""}${active.unit}`;
+        const ev = active.evidence;
+        const rawBefore = ev?.beforeRawLabel ?? quantity(active, active.oldQuantity, locale);
+        const rawAfter = ev?.afterRawLabel ?? quantity(active, active.newQuantity, locale);
+        const periodSummary = ev && ev.beforePeriod.value && ev.afterPeriod.value
+          ? t("verified.periodRange", {
+              before: ev.beforePeriod.value,
+              after: ev.afterPeriod.value,
+              precision: t(`verified.precision.${ev.beforePeriod.precision}` as Parameters<typeof t>[0]),
+            })
+          : t("verified.periodUnknown");
+        const reviewLine = ev
+          ? t(`verified.reviewStatus.${ev.reviewStatus}` as Parameters<typeof t>[0], { date: ev.reviewedOn })
+          : null;
+        return (
+          <div id="verified-case-evidence" tabIndex={-1} className="panel-tint scroll-mt-24 space-y-3 p-4" aria-live="polite">
+            <p className="text-xs font-semibold uppercase tracking-wider text-[var(--aqua-deep)]">{t("contents.home.underLens")}</p>
+            <h3 className="font-semibold">{active.name}</h3>
+            <p className="num">{rawBefore} → {rawAfter}</p>
+            <p>{t("verified.loss", { percent: formatNumber(-activeFinding.quantityChangePct, { maximumFractionDigits: 2 }) })}</p>
+            <p className="num font-semibold">{money(active.prices.old, active, locale)} → {money(active.prices.next, active, locale)}</p>
+            <p className="num text-xs text-[var(--muted)]">
+              {t("verified.unitBasis", {
+                before: money(activeUnits.old, active, locale, 4),
+                after: money(activeUnits.next, active, locale, 4),
+                basis: activeBasis,
+              })}
+            </p>
+            <p className="text-sm text-[var(--muted)]">{active.prices.store || t("verified.reportedPair")}</p>
+            <div className="flex flex-wrap gap-3 text-sm">
+              <span>{t("verified.priceChange", { percent: formatNumber(activeFinding.priceChangePct, { maximumFractionDigits: 2 }) })}</span>
+              <span>{t("verified.unitRise", { percent: formatNumber(activeFinding.unitPriceChangePct, { maximumFractionDigits: 2 }) })}</span>
+            </div>
+            <p className="text-xs text-[var(--muted)]">{t("verified.reportedPeriodLabel")}: {periodSummary}</p>
+            <p className="text-xs text-[var(--muted)]">{t("verified.publication")}: {active.source.published}. {active.source.name}. {active.source.locator}</p>
+            {reviewLine && <p className="text-xs text-[var(--muted)]">{reviewLine}</p>}
+            <p className="text-xs leading-5 text-[var(--muted)]">{t("verified.evidenceLimitation")}</p>
+            <a className="btn-flat" href={active.source.url} target="_blank" rel="noreferrer">{t("verified.readSource")}<Icon name="externalLink" size={16} /></a>
+          </div>
+        );
+      })()}
       <p className="text-xs leading-5 text-[var(--muted)]">{t("verified.notice")}</p>
     </>}
   </section>;

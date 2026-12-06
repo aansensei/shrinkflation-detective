@@ -277,17 +277,84 @@ def test_overview_story_loupe_keyboard_pointer_resize_and_back_to_top(
         assert evidence.locator("h3").inner_text().strip() == selected_before_resize
         _assert_no_horizontal_overflow(page, f"{route}@resize-390px")
 
-        # 5. Pointer drag interaction on the shelf board.
+        # 5. Evidence panel provenance and SVG loss-region attachment geometry check.
+        evidence_text = evidence.inner_text()
+        assert evidence.locator('a[href^="https://"]').is_visible()
+        assert len(evidence_text) > 80
+
+        inspect_all_btn.click()
+        assert inspect_all_btn.get_attribute("aria-pressed") == "true"
+        loss_checks = shelf.evaluate(
+            """(root) => {
+                const boundsEls = Array.from(root.querySelectorAll(
+                    'rect[data-contents-bounds="true"]'));
+                const lossEls = Array.from(root.querySelectorAll('rect[data-loss-region="true"]'));
+                return {
+                    boundsCount: boundsEls.length,
+                    lossCount: lossEls.length,
+                    pairs: boundsEls.map((b, i) => {
+                        const br = b.getBoundingClientRect();
+                        const lr = lossEls[i]?.getBoundingClientRect();
+                        return lr ? {
+                            bx: br.x, by: br.y, bw: br.width, bh: br.height,
+                            lx: lr.x, ly: lr.y, lw: lr.width, lh: lr.height
+                        } : null;
+                    }),
+                };
+            }"""
+        )
+        assert loss_checks["boundsCount"] == 6
+        assert loss_checks["lossCount"] == 6
+        for pair in loss_checks["pairs"]:
+            assert pair is not None
+            assert pair["lw"] > 0 and pair["lh"] > 0
+            assert pair["lh"] < pair["bh"]
+            assert abs(pair["lx"] - pair["bx"]) <= 2.5
+            assert abs(pair["ly"] - pair["by"]) <= 2.5
+            assert abs(pair["lw"] - pair["bw"]) <= 2.5
+        inspect_all_btn.click()
+        assert inspect_all_btn.get_attribute("aria-pressed") == "false"
+
+        # 6. Pointer drag interaction on the shelf board (never silently skipped).
         page.set_viewport_size({"width": 1440, "height": 900})
         page.wait_for_timeout(150)
-        box = loupe.bounding_box()
-        if box:
-            page.mouse.move(box["x"] + box["width"] / 2, box["y"] + box["height"] / 2)
-            page.mouse.down()
-            page.mouse.move(
-                box["x"] + box["width"] / 2 + 120, box["y"] + box["height"] / 2 + 40, steps=4
-            )
-            page.mouse.up()
+        loupe_handle = shelf.locator('[data-loupe-handle="true"]').first
+        loupe_box = loupe_handle.bounding_box()
+        assert loupe_box is not None, "Loupe handle bounding box must be present"
+        board_box = shelf.locator(".relative").first.bounding_box()
+        assert board_box is not None, "Shelf board bounding box must be present"
+
+        # Snap to card 1 first, then drag onto card 2 and verify movement + selection change.
+        jump_buttons.nth(0).click()
+        page.wait_for_timeout(100)
+        title_before_drag = evidence.locator("h3").inner_text().strip()
+        x_before = int(loupe_handle.get_attribute("data-loupe-x") or "0")
+        y_before = int(loupe_handle.get_attribute("data-loupe-y") or "0")
+
+        grid_cards = shelf.locator(".relative > .grid").first.locator("button[aria-pressed]")
+        assert grid_cards.count() == 6
+        target_card_box = grid_cards.nth(1).bounding_box()
+        assert target_card_box is not None, "Target card bounding box must be present"
+
+        loupe_box = loupe_handle.bounding_box()
+        assert loupe_box is not None
+        start_x = loupe_box["x"] + loupe_box["width"] / 2
+        start_y = loupe_box["y"] + loupe_box["height"] / 2
+        end_x = target_card_box["x"] + target_card_box["width"] / 2
+        end_y = target_card_box["y"] + target_card_box["height"] / 2
+
+        page.mouse.move(start_x, start_y)
+        page.mouse.down()
+        page.mouse.move(end_x, end_y, steps=8)
+        page.mouse.up()
+        page.wait_for_timeout(120)
+
+        x_after = int(loupe_handle.get_attribute("data-loupe-x") or "0")
+        y_after = int(loupe_handle.get_attribute("data-loupe-y") or "0")
+        assert (x_after, y_after) != (x_before, y_before), "Pointer drag did not move loupe"
+        assert 0 <= x_after <= board_box["width"] + 2
+        assert 0 <= y_after <= board_box["height"] + 2
+        assert evidence.locator("h3").inner_text().strip() != title_before_drag
 
         # 6. Return-to-top button appears on scroll and returns to y=0.
         page.evaluate("() => window.scrollTo(0, 900)")
@@ -413,6 +480,102 @@ def test_price_book_persistence_crud_import_export_recovery_and_history(
         assert page.locator('#price-book [role="alert"]').first.is_visible()
         raw_before_reset = page.evaluate("() => localStorage.getItem('sd-price-book-v1')")
         assert '"bad":true' in raw_before_reset
+
+        assert console_errors == []
+        assert page_errors == []
+    finally:
+        _close_context(context)
+
+
+@pytest.mark.parametrize("route", ["/", "/vi/"])
+def test_mobile_touch_drag_loupe_bounds_and_resize(
+    browser: Browser,
+    static_base_url: str,
+    route: str,
+) -> None:
+    context = _new_isolated_context(
+        browser,
+        width=390,
+        height=844,
+        color_scheme="light",
+        reduced_motion="reduce",
+        has_touch=True,
+    )
+    try:
+        page = context.new_page()
+        console_errors, page_errors = _attach_error_collectors(page)
+        page.goto(f"{static_base_url}{route}", wait_until="networkidle")
+
+        shelf = page.locator("#shelf")
+        shelf.scroll_into_view_if_needed()
+        evidence = page.locator("#verified-case-evidence")
+        jump_buttons = shelf.locator('[role="group"] button')
+        assert jump_buttons.count() == 6
+
+        jump_buttons.nth(0).click()
+        page.wait_for_timeout(100)
+        loupe_handle = shelf.locator('[data-loupe-handle="true"]').first
+        loupe_box = loupe_handle.bounding_box()
+        assert loupe_box is not None, "Mobile loupe handle bounding box missing"
+        grid_cards = shelf.locator(".relative > .grid").first.locator("button[aria-pressed]")
+        assert grid_cards.count() == 6
+        target_box = grid_cards.nth(1).bounding_box()
+        assert target_box is not None, "Mobile target card bounding box missing"
+
+        title_before = evidence.locator("h3").inner_text().strip()
+        x_before = int(loupe_handle.get_attribute("data-loupe-x") or "0")
+        y_before = int(loupe_handle.get_attribute("data-loupe-y") or "0")
+
+        # Chromium dispatches native touch input, including real pointer capture.
+        session = context.new_cdp_session(page)
+        start_x = loupe_box["x"] + loupe_box["width"] / 2
+        start_y = loupe_box["y"] + loupe_box["height"] / 2
+        end_x = target_box["x"] + target_box["width"] / 2
+        end_y = target_box["y"] + target_box["height"] / 2
+        session.send(
+            "Input.dispatchTouchEvent",
+            {
+                "type": "touchStart",
+                "touchPoints": [{"x": start_x, "y": start_y}],
+            },
+        )
+        for step in range(1, 9):
+            fraction = step / 8
+            session.send(
+                "Input.dispatchTouchEvent",
+                {
+                    "type": "touchMove",
+                    "touchPoints": [
+                        {
+                            "x": start_x + (end_x - start_x) * fraction,
+                            "y": start_y + (end_y - start_y) * fraction,
+                        }
+                    ],
+                },
+            )
+        session.send("Input.dispatchTouchEvent", {"type": "touchEnd", "touchPoints": []})
+        session.detach()
+        page.wait_for_timeout(150)
+
+        x_after = int(loupe_handle.get_attribute("data-loupe-x") or "0")
+        y_after = int(loupe_handle.get_attribute("data-loupe-y") or "0")
+        board_box = shelf.locator(".relative").first.bounding_box()
+        assert board_box is not None
+        assert (x_after, y_after) != (x_before, y_before), "Touch drag did not move loupe"
+        assert 0 <= x_after <= board_box["width"] + 2
+        assert 0 <= y_after <= board_box["height"] + 2
+        assert evidence.locator("h3").inner_text().strip() != title_before
+
+        # Resize narrower to 320px and verify loupe stays bounded with no horizontal overflow.
+        page.set_viewport_size({"width": 320, "height": 720})
+        page.wait_for_timeout(150)
+        board_320 = shelf.locator(".relative").first.bounding_box()
+        assert board_320 is not None
+        x_320 = int(loupe_handle.get_attribute("data-loupe-x") or "0")
+        y_320 = int(loupe_handle.get_attribute("data-loupe-y") or "0")
+        assert 0 <= x_320 <= board_320["width"] + 2
+        assert 0 <= y_320 <= board_320["height"] + 2
+        _assert_no_horizontal_overflow(page, f"{route}@mobile-touch-320px")
 
         assert console_errors == []
         assert page_errors == []

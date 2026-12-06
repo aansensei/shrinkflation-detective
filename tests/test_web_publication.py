@@ -6,12 +6,14 @@ import sys
 
 import pytest
 
+from services.ingestion.quantity_evidence import export_quantity_evidence
 from services.ingestion.web_catalog import write_catalog
 from services.ingestion.web_publication import (
     PUBLIC_ROUTES,
     ReleaseManifest,
     build_release_manifest,
     main,
+    verify_release_manifest_file,
     verify_web_export,
     write_release_manifest,
 )
@@ -51,6 +53,34 @@ def test_release_preserves_exported_observations_and_source_bytes(publication):
     before = snapshot.read_bytes()
     assert verify_web_export(snapshot, site, base_path="/shrinkflation-detective") == catalog
     assert snapshot.read_bytes() == before
+
+
+def test_release_quantity_evidence_is_bound_to_snapshot_and_unchanged_source(publication, tmp_path):
+    snapshot, site, _ = publication
+    evidence = tmp_path / "quantity-evidence.json"
+    artifact = export_quantity_evidence(output_path=evidence, snapshot_path=snapshot)
+    deployed = site / "data/quantity-evidence.json"
+    deployed.write_bytes(evidence.read_bytes())
+    kwargs = dict(source_sha="a" * 40, collection_run_id="123", evidence_output=evidence)
+    manifest = build_release_manifest(snapshot, site, **kwargs)
+    assert manifest.quantity_evidence is not None
+    assert manifest.quantity_evidence.registry_sha256 == artifact["registry_sha256"]
+    assert manifest.quantity_evidence.sha256 == hashlib.sha256(evidence.read_bytes()).hexdigest()
+    output = site / "data/release-manifest.json"
+    write_release_manifest(output, manifest, site)
+    verify_release_manifest_file(output, site, require_traceability=False)
+    inconsistent = manifest.model_copy(deep=True)
+    inconsistent.quantity_evidence.registry_sha256 = "0" * 64
+    write_release_manifest(output, inconsistent, site)
+    with pytest.raises(ValueError, match="provenance"):
+        verify_release_manifest_file(output, site, require_traceability=False)
+    with pytest.raises(ValueError, match="SQLite"):
+        write_release_manifest(tmp_path / "state.sqlite3", manifest, site)
+    artifact["cases"][0]["after"]["quantity"] = "99999"
+    evidence.write_text(json.dumps(artifact), encoding="utf-8")
+    deployed.write_bytes(evidence.read_bytes())
+    with pytest.raises(ValueError, match="differs"):
+        build_release_manifest(snapshot, site, **kwargs)
 
 
 def test_release_rejects_missing_or_substituted_prices(publication):

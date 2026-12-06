@@ -1,6 +1,6 @@
 # Reviewed historical price and quantity cases
 
-Reviewed December 5, 2026. Featured cases require both source-reported prices and
+Rechecked December 6, 2026 against the cited Which? articles and the paired IPLC report rows on pages 26 and 27. Featured cases require both source-reported prices and
 compatible before and after quantities. These are historical comparisons, not
 current offers or records from the daily Open Prices feed.
 
@@ -36,3 +36,9 @@ price can still mean higher unit cost. The ounce regression remains covered with
 Six original illustrations depict chips, tea, peanut butter, biscuits, baby wipes
 and dishwashing liquid. The hatched region encodes contents loss, not measured
 exterior package dimensions. These facts do not enter model training or the SFI.
+
+The canonical registry records this source check separately from historical
+observations. Source availability timestamps remain unknown; a publication day
+or month does not establish an exact midnight timestamp. The cases have no
+confirmed Open Prices location IDs or barcodes and cannot join ordinary price
+histories automatically.

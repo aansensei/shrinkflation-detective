@@ -1,76 +1,136 @@
 import type { PackageShape } from "./packageIllustration";
+import {
+  loadCanonicalQuantityEvidence,
+  type EvaluatedQuantityEvidenceCase,
+  type ReportedPeriod,
+  type RetailerScope,
+  type ReviewStatus,
+} from "./quantityEvidence.ts";
 
 export interface VerifiedShrinkCase {
   id: string;
   name: string;
   brand: string;
-  country: "UK" | "US";
+  country: string;
   shape: PackageShape;
   illustration: "chips" | "tea" | "spread" | "biscuits" | "wipes" | "detergent";
   oldQuantity: number;
   newQuantity: number;
-  unit: "g" | "ml" | "oz" | "count";
+  unit: "g" | "ml" | "oz" | "count" | "sheet" | "roll";
   source: { name: string; url: string; locator: string; published: string };
-  prices: { old: number; next: number; currency: "GBP"; store: string };
+  prices: { old: number; next: number; currency: string; store: string };
+  evidence?: {
+    beforeRawLabel: string;
+    afterRawLabel: string;
+    beforePacks: number;
+    afterPacks: number;
+    beforePeriod: ReportedPeriod;
+    afterPeriod: ReportedPeriod;
+    publishedPeriod: ReportedPeriod;
+    reviewStatus: ReviewStatus;
+    reviewedOn: string;
+    retailerScope: RetailerScope;
+    exactJoinStatus: "eligible" | "blocked";
+    exactJoinReasons: string[];
+  };
 }
 
-const which = {
-  name: "Which?", published: "2024-01-20",
-  url: "https://www.which.co.uk/news/article/honey-they-shrunk-the-groceries-which-reveals-more-victims-of-shrinkflation-and-skimpflation-azOV07Q5FC5r",
-  locator: "Which groceries have shrunk?",
-};
+export function toVerifiedShrinkCase(entry: EvaluatedQuantityEvidenceCase): VerifiedShrinkCase {
+  if (entry.eligibility.historicalComparison.status !== "ready") {
+    throw new Error(`Featured shelf case ${entry.id} is not ready for historical comparison`);
+  }
+  if (!entry.presentation) {
+    throw new Error(`Featured shelf case ${entry.id} is missing illustration metadata`);
+  }
+  if (entry.before.price === null || entry.after.price === null) {
+    throw new Error(`Featured shelf case ${entry.id} requires both before and after prices`);
+  }
+  const sharedUnit = entry.before.unit === entry.after.unit &&
+    ["g", "ml", "oz", "count", "ct", "sheet", "roll"].includes(entry.before.unit);
+  const unit = sharedUnit
+    ? (entry.before.unit === "ct" ? "count" : entry.before.unit) as VerifiedShrinkCase["unit"]
+    : (entry.before.dimension === "ct" ? "count" : entry.before.dimension) as VerifiedShrinkCase["unit"];
+  const oldQuantity = sharedUnit ? entry.before.quantity * entry.before.packs : entry.before.totalNormalized!;
+  const newQuantity = sharedUnit ? entry.after.quantity * entry.after.packs : entry.after.totalNormalized!;
+  return {
+    id: entry.id,
+    name: entry.product.name,
+    brand: entry.product.brand,
+    country: entry.product.market,
+    shape: entry.presentation.shape,
+    illustration: entry.presentation.illustration,
+    oldQuantity,
+    newQuantity,
+    unit,
+    source: {
+      name: entry.source.publisher,
+      url: entry.source.url,
+      locator: entry.source.locator,
+      published: entry.source.published.value ?? "",
+    },
+    prices: {
+      old: entry.before.price,
+      next: entry.after.price,
+      currency: entry.before.currency!,
+      store: entry.product.retailer ?? "",
+    },
+    evidence: {
+      beforeRawLabel: entry.before.rawQuantityLabel,
+      afterRawLabel: entry.after.rawQuantityLabel,
+      beforePacks: entry.before.packs,
+      afterPacks: entry.after.packs,
+      beforePeriod: entry.before.observedPeriod,
+      afterPeriod: entry.after.observedPeriod,
+      publishedPeriod: entry.source.published,
+      reviewStatus: entry.review.status,
+      reviewedOn: entry.review.reviewedOn,
+      retailerScope: entry.product.retailerScope,
+      exactJoinStatus: entry.eligibility.exactObservationJoin.status,
+      exactJoinReasons: entry.eligibility.exactObservationJoin.reasons,
+    },
+  };
+}
 
-// Reviewed historical reports. These are not current offers or Open Prices records.
-const which2019 = {
-  name: "Which?", published: "2019-02-23",
-  url: "https://www.which.co.uk/news/article/shrinking-products-are-we-paying-more-for-less-a0Px52J4CFU1",
-  locator: "Which products have shrunk?",
-};
-const iplc = {
-  name: "IPLC Research Report 2024", published: "2024-05",
-  url: "https://www.iplc-europe.com/wp-content/uploads/2024/05/INLINE-4030-IPLC-Research-Report-2024-web.pdf#page=26",
-  locator: "Pages 26 and 27, UK table. 2021 compared with 2024",
-};
-
-export const VERIFIED_SHRINK_CASES: readonly VerifiedShrinkCase[] = [
-  { id: "doritos-2019", name: "Doritos", brand: "Doritos", country: "UK",
-    illustration: "chips", shape: "pouch", oldQuantity: 200, newQuantity: 180, unit: "g", source: which2019,
-    prices: { old: 1, next: 1, currency: "GBP", store: "Asda" } },
-  { id: "pgtips-2024", name: "PG Tips Tasty Decaf Pyramid", brand: "PG Tips", country: "UK",
-    illustration: "tea", shape: "box", oldQuantity: 180, newQuantity: 140, unit: "count", source: which,
-    prices: { old: 4, next: 5.09, currency: "GBP", store: "Ocado" } },
-  { id: "sunpat-2024", name: "Sun Pat Peanut Butter", brand: "Sun Pat", country: "UK",
-    illustration: "spread", shape: "jar", oldQuantity: 400, newQuantity: 300, unit: "g", source: iplc,
-    prices: { old: 2.50, next: 2.20, currency: "GBP", store: "Tesco" } },
-  { id: "mcvities-2019", name: "McVitie's Digestives", brand: "McVitie's", country: "UK",
-    illustration: "biscuits", shape: "pouch", oldQuantity: 500, newQuantity: 400, unit: "g", source: which2019,
-    prices: { old: 1.10, next: 1, currency: "GBP", store: "Tesco" } },
-  { id: "morrisons-2024", name: "Morrisons Baby Wipes", brand: "Morrisons", country: "UK",
-    illustration: "wipes", shape: "tissue", oldQuantity: 64, newQuantity: 60, unit: "count", source: iplc,
-    prices: { old: 0.50, next: 0.65, currency: "GBP", store: "Morrisons" } },
-  { id: "ecover-2019", name: "Ecover Washing-up Liquid", brand: "Ecover", country: "UK",
-    illustration: "detergent", shape: "bottle", oldQuantity: 1000, newQuantity: 950, unit: "ml", source: which2019,
-    prices: { old: 2.40, next: 2.50, currency: "GBP", store: "" } },
-];
+// Derived directly from the single canonical quantity_evidence.v1.json registry.
+export const VERIFIED_SHRINK_CASES: readonly VerifiedShrinkCase[] =
+  loadCanonicalQuantityEvidence().cases.filter(entry => entry.presentation &&
+    entry.review.status !== "structural_only" &&
+    entry.eligibility.historicalComparison.status === "ready" &&
+    entry.after.totalNormalized! < entry.before.totalNormalized!
+  ).map(toVerifiedShrinkCase);
 
 export function shrinkFinding(entry: VerifiedShrinkCase) {
-  if (!(Number.isFinite(entry.oldQuantity) && Number.isFinite(entry.newQuantity)
-    && entry.oldQuantity > 0 && entry.newQuantity > 0 && entry.newQuantity < entry.oldQuantity)) {
+  if (
+    !(
+      Number.isFinite(entry.oldQuantity) &&
+      Number.isFinite(entry.newQuantity) &&
+      entry.oldQuantity > 0 &&
+      entry.newQuantity > 0 &&
+      entry.newQuantity < entry.oldQuantity
+    )
+  ) {
     throw new Error("A reviewed shrink case requires a positive decrease in the same unit");
   }
-  if (!entry.prices || ![entry.prices.old, entry.prices.next].every(value => Number.isFinite(value) && value > 0)) {
+  if (
+    !entry.prices ||
+    ![entry.prices.old, entry.prices.next].every((value) => Number.isFinite(value) && value > 0)
+  ) {
     throw new Error("Reported prices must be finite and positive");
   }
   return {
     priceChangePct: (entry.prices.next / entry.prices.old - 1) * 100,
     quantityChangePct: (entry.newQuantity / entry.oldQuantity - 1) * 100,
-    unitPriceChangePct: ((entry.prices.next / entry.newQuantity) / (entry.prices.old / entry.oldQuantity) - 1) * 100,
+    unitPriceChangePct:
+      ((entry.prices.next / entry.newQuantity) / (entry.prices.old / entry.oldQuantity) - 1) * 100,
   };
 }
 
 export function caseUnitPrices(entry: VerifiedShrinkCase) {
   shrinkFinding(entry);
   const basis = entry.unit === "g" || entry.unit === "ml" ? 100 : 1;
-  return { old: entry.prices.old / entry.oldQuantity * basis,
-    next: entry.prices.next / entry.newQuantity * basis, basis };
+  return {
+    old: (entry.prices.old / entry.oldQuantity) * basis,
+    next: (entry.prices.next / entry.newQuantity) * basis,
+    basis,
+  };
 }

@@ -26,6 +26,9 @@ npm-debug.log*
 # Local data and logs
 raw_data/
 data/
+!apps/web/src/data/
+apps/web/src/data/*
+!apps/web/src/data/quantity_evidence.v1.json
 logs/
 mlruns/
 *.log
@@ -44,6 +47,7 @@ handoff/
 
 # Derived public price snapshot, regenerated from the local archive.
 apps/web/public/data/open-prices.json
+apps/web/public/data/quantity-evidence.json
 
 # Browser verification artifacts
 e2e/artifacts/

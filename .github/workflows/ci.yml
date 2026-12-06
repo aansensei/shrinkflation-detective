@@ -34,6 +34,8 @@ jobs:
         run: ruff check services tests
       - name: Type check with mypy
         run: mypy services
+      - name: Validate canonical quantity-evidence registry
+        run: python -m services.ingestion.quantity_evidence --validate-only
       - name: Run pytest
         run: pytest -q
 
@@ -68,6 +70,9 @@ jobs:
         run: node scripts/check_no_emoji.mjs
       - name: Install web dependencies
         run: npm ci
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
       - name: Check real price arithmetic, shelf rendering and history contracts
         working-directory: .
         run: node --experimental-strip-types --test tests/web_*.test.mjs
