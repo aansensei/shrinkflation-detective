@@ -125,9 +125,10 @@ function importErrorKey(err: unknown): string {
 interface PersonalPriceBookProps {
   onUseEntry: (entry: PriceBookEntry, slot: 0 | 1) => void;
   formatMoney: (amount: number, code: string) => string;
+  onEntriesChange?: (entries: PriceBookEntry[]) => void;
 }
 
-export function PersonalPriceBook({ onUseEntry, formatMoney }: PersonalPriceBookProps) {
+export function PersonalPriceBook({ onUseEntry, formatMoney, onEntriesChange }: PersonalPriceBookProps) {
   const { t, locale, formatNumber, formatDate } = useI18n();
   const [today, setToday] = useState("2026-12-05");
   const [storageState, setStorageState] = useState<PriceBookStorageState>({
@@ -180,6 +181,10 @@ export function PersonalPriceBook({ onUseEntry, formatMoney }: PersonalPriceBook
 
   const [sessionEntries, setSessionEntries] = useState<PriceBookEntry[]>([]);
   const activeEntries = storageState.status === "unavailable" ? sessionEntries : currentBook.entries;
+
+  useEffect(() => {
+    onEntriesChange?.(activeEntries);
+  }, [activeEntries, onEntriesChange]);
 
   const filteredEntries = useMemo(
     () => filterPriceBookEntries(activeEntries, filterQuery),

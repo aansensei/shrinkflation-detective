@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import Link from "next/link";
 import { useI18n } from "@/i18n/context";
 import { Icon } from "@/components/Icon";
 import { JewellersLoupe } from "@/components/lens/JewellersLoupe";
@@ -47,7 +48,7 @@ export function ProductFace({ entry, revealed }: { entry: VerifiedShrinkCase; re
 }
 
 export function RealDetectiveShelf() {
-  const { t, locale, formatNumber } = useI18n();
+  const { t, href, locale, formatNumber } = useI18n();
   const reduced = useReducedMotion();
   const cases = VERIFIED_SHRINK_CASES;
   const showEvidence = () => {
@@ -184,7 +185,16 @@ export function RealDetectiveShelf() {
             <p className="text-xs text-[var(--muted)]">{t("verified.publication")}: {active.source.published}. {active.source.name}. {active.source.locator}</p>
             {reviewLine && <p className="text-xs text-[var(--muted)]">{reviewLine}</p>}
             <p className="text-xs leading-5 text-[var(--muted)]">{t("verified.evidenceLimitation")}</p>
-            <a className="btn-flat" href={active.source.url} target="_blank" rel="noreferrer">{t("verified.readSource")}<Icon name="externalLink" size={16} /></a>
+            <div className="flex flex-wrap items-center gap-3 pt-1">
+              <a className="btn-flat" href={active.source.url} target="_blank" rel="noreferrer">{t("verified.readSource")}<Icon name="externalLink" size={16} /></a>
+              <Link className="btn-flat btn-accent" href={href("/shop#shop-compare")}>
+                <span>{t("detective.ctaShop")}</span>
+                <Icon name="arrowRight" size={16} />
+              </Link>
+              <Link className="btn-flat" href={href("/shop#basket-analysis")}>
+                <span>{t("detective.ctaBasket")}</span>
+              </Link>
+            </div>
           </div>
         );
       })()}

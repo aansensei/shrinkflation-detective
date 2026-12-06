@@ -342,6 +342,11 @@ html.theme-switching *::after {
   border-radius: 999px;
 }
 .contents-pill { right: max(.65rem, env(safe-area-inset-right)); }
+@media (max-width: 1023px) {
+  body:has(.back-to-top) .contents-pill {
+    right: max(3.9rem, calc(env(safe-area-inset-right) + 3.9rem));
+  }
+}
 .sample-badge { left: max(.65rem, env(safe-area-inset-left)); }
 .author-dossier { display: grid; gap: 1rem; }
 .author-portrait { width: clamp(72px, 20vw, 112px); aspect-ratio: 1; object-fit: cover; border-radius: .5rem; }
@@ -403,12 +408,12 @@ html.theme-switching *::after {
 .back-to-top {
   position: fixed;
   z-index: 32;
-  right: max(1rem, env(safe-area-inset-right));
-  bottom: calc(108px + env(safe-area-inset-bottom));
+  right: max(.65rem, env(safe-area-inset-right));
+  bottom: calc(52px + env(safe-area-inset-bottom));
   display: grid;
   place-items: center;
-  width: 52px;
-  height: 52px;
+  width: 44px;
+  height: 44px;
   border: 1px solid var(--hairline-strong);
   border-radius: 50%;
   color: var(--aqua-deep);
@@ -419,7 +424,14 @@ html.theme-switching *::after {
 }
 .back-to-top:hover { transform: translateY(-3px); box-shadow: 0 9px 28px rgb(11 31 28 / 22%); }
 .back-to-top:focus-visible { outline: 2px solid var(--aqua-deep); outline-offset: 4px; }
-@media (min-width: 1024px) { .back-to-top { bottom: 76px; } }
+@media (min-width: 1024px) {
+  .back-to-top {
+    right: max(1rem, env(safe-area-inset-right));
+    bottom: 76px;
+    width: 52px;
+    height: 52px;
+  }
+}
 @media (min-width: 1180px) { .back-to-top { bottom: 24px; } }
 @media (prefers-reduced-motion: reduce) {
   .back-to-top { transition: none; }

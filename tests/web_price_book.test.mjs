@@ -4,6 +4,7 @@ import { readFileSync } from "node:fs";
 import { createRequire, Module } from "node:module";
 import { dirname, resolve } from "node:path";
 import * as shopping from "../apps/web/src/lib/shopping.ts";
+import * as basket from "../apps/web/src/lib/basket.ts";
 
 const web = createRequire(resolve("apps/web/package.json"));
 const { transformSync } = web("next/dist/build/swc");
@@ -59,7 +60,15 @@ const priceBookMod = compileComponent("apps/web/src/components/PersonalPriceBook
   "@/lib/shopping": shopping,
 });
 
+const basketMod = compileComponent("apps/web/src/components/ConstantQuantityBasket.tsx", {
+  "@/components/Icon": { Icon: () => null },
+  "@/i18n/context": { useI18n: i18nStub },
+  "@/lib/basket": basket,
+  "@/lib/shopping": shopping,
+});
+
 const workspaceMod = compileComponent("apps/web/src/components/RealPriceWorkspace.tsx", {
+  "@/components/ConstantQuantityBasket": basketMod,
   "@/components/PersonalPriceBook": priceBookMod,
   "@/i18n/context": { useI18n: i18nStub },
   "@/lib/basePath": { withBasePath: (p) => p },
@@ -92,6 +101,7 @@ test("PersonalPriceBook and RealPriceWorkspace render local privacy, user-entere
 
     assert.ok(html.includes('id="shop-compare"'));
     assert.ok(html.includes('id="price-book"'));
+    assert.ok(html.includes('id="basket-analysis"'));
     assert.ok(html.includes('id="real-prices"'));
     assert.ok(html.includes('id="shop-source"'));
 
@@ -124,9 +134,11 @@ test("PersonalPriceBook and RealPriceWorkspace render local privacy, user-entere
   }
 });
 
-test("SectionRail registers price-book section for /shop route", () => {
+test("SectionRail registers price-book and basket-analysis sections for /shop route", () => {
   const railSource = readFileSync(resolve("apps/web/src/components/SectionRail.tsx"), "utf8");
   assert.ok(railSource.includes('"/shop"'));
   assert.ok(railSource.includes('id: "price-book"'));
+  assert.ok(railSource.includes('id: "basket-analysis"'));
   assert.ok(railSource.includes('"price-book": t("priceBook.title")'));
+  assert.ok(railSource.includes('"basket-analysis": t("basket.title")'));
 });

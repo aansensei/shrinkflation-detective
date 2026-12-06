@@ -1,0 +1,54 @@
+{
+  "fixture_purpose": "Explicitly synthetic USD test fixture for invalid JSON, unsupported units, missing fields, non-finite values, and conflicts.",
+  "allow_synthetic": false,
+  "records": [
+    {
+      "label": "invalid_json",
+      "topic": "groceries",
+      "partition": 0,
+      "offset": 100,
+      "raw": "{\"retailer\": \"fixture_mart\"",
+      "expected_reason": "invalid_contract"
+    },
+    {
+      "label": "non_finite_nan",
+      "topic": "groceries",
+      "partition": 0,
+      "offset": 101,
+      "raw": "{\"retailer\":\"fixture_mart\",\"external_sku\":\"fx-bad-1\",\"name\":\"Fictional Item\",\"category\":\"snacks\",\"shelf_price\":NaN,\"weight_raw\":\"16 oz\",\"observed_at\":\"2026-12-01T00:00:00Z\",\"source_sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}",
+      "expected_reason": "invalid_contract"
+    },
+    {
+      "label": "missing_required_field",
+      "topic": "groceries",
+      "partition": 0,
+      "offset": 102,
+      "raw": "{\"retailer\":\"fixture_mart\",\"external_sku\":\"fx-bad-2\",\"name\":\"Fictional Item\",\"weight_raw\":\"16 oz\",\"observed_at\":\"2026-12-01T00:00:00Z\",\"source_sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}",
+      "expected_reason": "invalid_contract"
+    },
+    {
+      "label": "unsupported_unit",
+      "topic": "groceries",
+      "partition": 0,
+      "offset": 103,
+      "raw": "{\"retailer\":\"fixture_mart\",\"external_sku\":\"fx-bad-3\",\"name\":\"Fictional Item\",\"category\":\"snacks\",\"shelf_price\":3.5,\"weight_raw\":\"16 hogsheads\",\"observed_at\":\"2026-12-01T00:00:00Z\",\"source_sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}",
+      "expected_reason": "unparseable_size"
+    },
+    {
+      "label": "naive_timestamp",
+      "topic": "groceries",
+      "partition": 0,
+      "offset": 104,
+      "raw": "{\"retailer\":\"fixture_mart\",\"external_sku\":\"fx-bad-4\",\"name\":\"Fictional Item\",\"category\":\"snacks\",\"shelf_price\":3.5,\"weight_raw\":\"16 oz\",\"observed_at\":\"2026-12-01T00:00:00\",\"source_sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}",
+      "expected_reason": "invalid_contract"
+    },
+    {
+      "label": "synthetic_disabled",
+      "topic": "groceries",
+      "partition": 0,
+      "offset": 105,
+      "raw": "{\"retailer\":\"synthetic\",\"external_sku\":\"fx-bad-5\",\"name\":\"Fictional Item\",\"category\":\"snacks\",\"shelf_price\":3.5,\"weight_raw\":\"16 oz\",\"observed_at\":\"2026-12-01T00:00:00Z\",\"source_sha256\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"region\":\"synthetic\",\"is_synthetic\":true}",
+      "expected_reason": "synthetic_disabled"
+    }
+  ]
+}

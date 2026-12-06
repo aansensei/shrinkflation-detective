@@ -12,9 +12,8 @@ import { stripLocalePrefix } from "@/i18n/routes";
 
 const nav = [
   { href: "/", path: "/", hash: "", label: "real.nav.home" },
-  { href: "/wall", path: "/wall", hash: "", label: "real.nav.ledger" },
-  { href: "/history", path: "/history", hash: "", label: "real.nav.history" },
   { href: "/shop", path: "/shop", hash: "", label: "nav.realPrices" },
+  { href: "/history", path: "/history", hash: "", label: "real.nav.history" },
   { href: "/macro-health", path: "/macro-health", hash: "", label: "real.nav.model" },
   { href: "/about", path: "/about", hash: "", label: "nav.about" },
 ] as const;

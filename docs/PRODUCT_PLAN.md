@@ -3,8 +3,10 @@
 ## Product outcome
 
 A shopper can compare recorded old and new prices, inspect their source dates,
-and compare actual package offers using explicit quantities. The application must
-be useful before an ML forecast is approved for real use.
+and compare actual package offers using explicit quantities. The next product
+increment connects learned product matching, reviewed quantity evidence and
+constant-quantity basket decisions. These are planned capabilities, not a claim
+that a real-data model is currently deployed. Forecasting retains its own gate.
 
 The EN/VI overview, /wall ledger, /history inspector and /macro-health readiness
 page consume real histories from the public export. Overview keeps the original
@@ -27,6 +29,10 @@ quantity evidence, ML, calibration and explanations without treating synthetic
 execution as a real production connection.
 
 ## Verified starting point
+
+The following counts are a historical local audit, not a current coverage promise.
+Use the dated feasibility report and the published manifest for their respective
+source versions. Current scope and future task gates are in REAL_DATA_ROADMAP.md.
 
 The local Open Prices archive holds 352622 price records, 153185 product records
 and 8092 locations. A read-only audit finds names for 338255 price rows, 48804 US
@@ -87,6 +93,70 @@ data, substituted output or a missing shopping route blocks deployment.
 Activation and release verification are described in the collection guide.
 A frozen snapshot is never labeled live.
 
+## Product intelligence and economic decision contract
+
+The main journey is Overview story and loupe, evidence inspection, then a supported
+shopping decision. A curator uses the planned matching queue behind this journey
+to find comparable versions and approve source evidence. The shopper sees reviewed
+facts and basket effects, with uncertainty and missing data kept visible.
+
+The first learned model ranks comparable product candidates. It must beat a
+rules/search baseline on held-out real families and reviewer effort before release.
+It does not approve a successor relationship, generate missing historical sizes,
+or turn a same-brand/different-flavor pair into an equivalent product. Calibration,
+abstention, hard negatives and split integrity are part of the deliverable. See M1
+and M2 in REAL_DATA_ROADMAP.md for data acquisition, labels and acceptance criteria.
+
+### Constant-quantity basket
+
+For comparable item i and selected period t, define:
+
+* p_it: quoted total price for the recorded offer, in one currency.
+* Q_it: normalized total contents of that offer, including its constituent packs.
+* n_i: explicitly chosen number of reference offers in the basket.
+
+The existing price-book field `packs` contributes to Q_it. It is not purchase
+frequency or the number of offers bought per month. Keep any basket weights in a
+separate explicit configuration and preserve storage v1 compatibility. If n_i is
+not entered, a default of one reference offer per selected item is a labeled
+scenario, not an estimate of household consumption.
+
+For matched items, compute:
+
+```text
+B0 = sum(n_i * p_i0)
+r_i = Q_i0 / Q_i1
+B1 = sum(n_i * p_i1 * r_i)
+basket_change_pct = (B1 / B0 - 1) * 100
+price_contribution_i = n_i * (p_i1 - p_i0) * (1 + r_i) / 2
+size_contribution_i = n_i * (p_i0 + p_i1) * (r_i - 1) / 2
+sum(price_contribution_i + size_contribution_i) = B1 - B0
+```
+
+This symmetric two-factor Shapley decomposition averages the two orders of price
+and size changes. Contributions are currency amounts; percentage-point contributions
+divide by the same B0. Upsizing or price reductions may contribute negatively.
+This is accounting, distinct from TreeSHAP or a causal explanation of inflation.
+
+Use declared comparison periods and actual dated observations, with an explicit
+staleness policy. Default to fixed identity, variant, store and currency. Report
+excluded/conflicting items, their dates and coverage of the reference expenditure.
+A partially matched basket must be labeled as that subset; do not change basket
+membership silently or claim a population CPI, household cost of living or Fisher
+index without its required quantities and weights. Formulation differences need
+review rather than automatic equal-quality assumptions.
+
+B1 is a same-contents analytical cost, which can involve fractional offers. An
+optional whole-package optimizer is a separate decision layer with explicit
+alternatives, required amounts, leftovers, store/travel constraints and feasibility.
+Its results must use supported dated offers, not invented current stock or prices.
+
+Acceptance includes independent arithmetic and reversal/edge cases appropriate
+to this defined method, mixed units and multipacks, exact contribution totals,
+rejected currency mixing, missing-period coverage and EN/VI behavior at 320 px.
+Do not add a confidence interval to deterministic user-entered arithmetic. Any
+uncertainty analysis must name its uncertain inputs and estimation assumptions.
+
 ## Subsequent increments for review
 
 | Increment | Deliverable | Gate |
@@ -94,16 +164,27 @@ A frozen snapshot is never labeled live.
 | Personal price book and history | Implemented on `/shop` and `/vi/shop` (`sd-price-book-v1`, no migration): save/edit/delete purchases with confirmation, schema v1 JSON export/import/dedup, corruption recovery, and personal purchase history decomposing shelf-price, total-contents and unit-cost changes across ordered dated entries while exposing same-day conflicts and missing identity. | Independent arithmetic and grouping unit tests added (`tests/web_purchase_history.test.mjs`) alongside repository-owned Playwright browser acceptance (`e2e/`). No account or server writes; remote deployment remains separate. |
 | Complete catalog access | Read-only paginated search and product history backed by approved silver storage. Keep the snapshot contract for static hosting. | Choose and approve public API hosting, cost and refresh guarantees. Never expose Neon credentials. |
 | Price history evidence | Compare observations within one product, store, currency and verified basis. Display gaps and conflicting reports. | Preserve source evidence. No interpolation presented as observed data. |
+| Constant-quantity basket | Implemented on `/shop` and `/vi/shop` (`sd-basket-config-v1`, separate from `sd-price-book-v1`): applies the exact accounting identity, symmetric Shapley price/size decomposition, explicit periods, reference weights `n_i`, exclusion reasons, and coverage summary. | Deterministic arithmetic/golden tests (`tests/web_basket.test.mjs`) and Playwright EN/VI + 320 px mobile browser checks pass. |
+| Learned product matching | Bounded M1/M2 pilot implemented (`services/ml/matching/`) on `US:en:beverages`: `264` source-reviewed pairs, family-disjoint splits, deterministic blocking baseline, Platt-calibrated `hist-gbdt-shallow-v1` (`AP = 0.9690` vs baseline `0.8512`, `Brier = 0.0518`), and inspectable `#matching-queue-lab` UI on `/macro-health`. | Held-out family-disjoint offline evaluation passes; release gate stays `shadow_only` pending a post-`2026-12-02` prospective capture cohort and timed clerical review study. Zero auto-promoted successors. |
+| Statistical investigation | Prioritize observed price shifts for review using an eligible cohort and a tested baseline. | Measure false alerts, missed reviewed events and delay; preserve time gaps and promotion context; do not label anomalies as deception. |
 | Real forecasting | Continue one model family: quantile LightGBM with CQR and TreeSHAP. Evaluate against last-value and simple seasonal baselines. | Adequate point-in-time data, temporal evaluation and baseline outperformance. Current real-data gate is NO GO. |
 | Accounts and notifications | Optional cross-device sync and user-requested price notifications. | Explicit hosting, security, email and write-budget approval. |
 
 ## ML boundary
 
-The verified synthetic run has coverage 79.37 percent on 252 rows but higher
-pinball loss than the last-value baseline. It establishes pipeline execution,
-not a reason to give shoppers a Buy or Wait recommendation. Historical artifacts
-retain their expiry. The first shopping workspace uses factual price arithmetic;
-real forecasts remain gated rather than fabricated to fill the interface.
+The bounded M1/M2 `US:en:beverages` product-matching experiment runs separately under
+`services/ml/matching/` with `gate_status = shadow_only` (prospective post-`2026-12-02`
+captures and timed review effort still pending). Meanwhile, `services/ml/readiness.py`
+continues to evaluate the dense 14-day normalized-price forecast, and its `NO GO`
+remains unchanged. Passing linkage metrics on product similarity never unlock
+14-day forecasting or manufacture missing historical package quantities.
+
+The verified synthetic forecasting run has coverage 79.37 percent on 252 rows
+but higher pinball loss than the last-value baseline. It establishes pipeline
+execution, not a reason to give shoppers a Buy or Wait recommendation.
+Historical forecast artifacts retain their expiry. Both `/shop` and `/macro-health`
+separate factual arithmetic, experimental matching triage (`#matching-queue-lab`),
+and the gated 14-day forecast status honestly.
 
 ## Decisions not included
 

@@ -1,0 +1,69 @@
+{
+  "fixture_purpose": "Minimal reproduction of same-timestamp cross-store SCD2 advancement followed by replay of the prior accepted observation.",
+  "batches": [
+    [
+      {
+        "topic": "groceries",
+        "partition": 0,
+        "offset": 1,
+        "event": {
+          "retailer": "fixture_mart",
+          "external_sku": "fx-repro-1",
+          "name": "Fictional Pasta",
+          "brand": "Fictional Grain",
+          "category": "snacks",
+          "shelf_price": 3.0,
+          "promo_price": null,
+          "weight_raw": "16 oz",
+          "observed_at": "2026-12-01T00:00:00Z",
+          "source_sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+          "region": "store-a",
+          "is_synthetic": false
+        }
+      }
+    ],
+    [
+      {
+        "topic": "groceries",
+        "partition": 0,
+        "offset": 2,
+        "event": {
+          "retailer": "fixture_mart",
+          "external_sku": "fx-repro-1",
+          "name": "Fictional Pasta",
+          "brand": "Fictional Grain",
+          "category": "snacks",
+          "shelf_price": 3.0,
+          "promo_price": null,
+          "weight_raw": "16 oz",
+          "observed_at": "2026-12-02T00:00:00Z",
+          "source_sha256": "2222222222222222222222222222222222222222222222222222222222222222",
+          "region": "store-a",
+          "is_synthetic": false
+        }
+      }
+    ],
+    [
+      {
+        "topic": "groceries",
+        "partition": 0,
+        "offset": 3,
+        "event": {
+          "retailer": "fixture_mart",
+          "external_sku": "fx-repro-1",
+          "name": "Fictional Pasta",
+          "brand": "Fictional Grain",
+          "category": "snacks",
+          "shelf_price": 3.0,
+          "promo_price": null,
+          "weight_raw": "13 oz",
+          "observed_at": "2026-12-02T00:00:00Z",
+          "source_sha256": "3333333333333333333333333333333333333333333333333333333333333333",
+          "region": "store-b",
+          "is_synthetic": false
+        }
+      }
+    ]
+  ],
+  "replay_batch_index": 1
+}

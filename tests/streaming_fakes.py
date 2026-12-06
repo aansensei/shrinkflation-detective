@@ -68,7 +68,8 @@ class Database:
             self.observations.setdefault(params[:3], params)
             return Cursor([])
         if query.startswith("SELECT event_fingerprint"):
-            return Cursor([(self.observations[params][4],)])
+            observation = self.observations.get(params)
+            return Cursor([(observation[4],)] if observation is not None else [])
         if query.startswith("SELECT MAX"):
             return Cursor([(max((key[2] for key in self.observations), default=None),)])
         if query.startswith("SELECT product_id, region, shelf_price"):

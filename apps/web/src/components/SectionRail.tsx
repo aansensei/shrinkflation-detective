@@ -11,15 +11,32 @@ import { activeSection } from "@/lib/sectionPosition";
 type Section = { id: string; label: string };
 
 const sectionsByPage: Record<string, Section[]> = {
-  "/shop": [{ id: "shop-compare", label: "Compare" }, { id: "price-book", label: "Price book" },
-    { id: "real-prices", label: "Real prices" }, { id: "shop-source", label: "Data source" }],
-  "/": [{ id: "story", label: "Story" }, { id: "shelf", label: "Real detective shelf" },
-    { id: "real-summary", label: "Collection" }, { id: "real-ledger", label: "Price changes" },
-    { id: "price-evidence", label: "Evidence" }, { id: "real-readiness", label: "Readiness" }, { id: "real-source", label: "Source" }],
-  "/wall": [{ id: "real-summary", label: "Collection" }, { id: "real-ledger", label: "Price changes" },
-    { id: "price-evidence", label: "Evidence" }, { id: "real-readiness", label: "Readiness" }],
-  "/history": [{ id: "real-summary", label: "Collection" }, { id: "real-ledger", label: "Price changes" },
-    { id: "price-evidence", label: "Evidence" }, { id: "real-readiness", label: "Readiness" }],
+  "/shop": [
+    { id: "shop-compare", label: "Compare" },
+    { id: "price-book", label: "Price book" },
+    { id: "basket-analysis", label: "Constant-quantity basket" },
+    { id: "real-prices", label: "Real prices" },
+    { id: "shop-source", label: "Data source" },
+  ],
+  "/": [
+    { id: "story", label: "Story" },
+    { id: "shelf", label: "Real detective shelf" },
+    { id: "real-summary", label: "Collection" },
+    { id: "journey-next", label: "Next steps" },
+    { id: "real-source", label: "Source" },
+  ],
+  "/wall": [
+    { id: "real-summary", label: "Collection" },
+    { id: "real-ledger", label: "Price changes" },
+    { id: "price-evidence", label: "Evidence" },
+    { id: "real-source", label: "Source" },
+  ],
+  "/history": [
+    { id: "real-summary", label: "Collection" },
+    { id: "real-ledger", label: "Price changes" },
+    { id: "price-evidence", label: "Evidence" },
+    { id: "real-source", label: "Source" },
+  ],
   "/examples": [{ id: "story", label: "Story" }, { id: "shelf", label: "Lens shelf" }],
   "/products": [
     { id: "case-overview", label: "Case overview" },
@@ -41,6 +58,8 @@ const sectionsByPage: Record<string, Section[]> = {
   "/macro-health": [
     { id: "real-summary", label: "Collection" },
     { id: "real-readiness", label: "Model readiness" },
+    { id: "matching-queue-lab", label: "Matching queue lab" },
+    { id: "secondary-lab", label: "Sample lab" },
     { id: "real-source", label: "Source" },
   ],
 };
@@ -117,7 +136,12 @@ export function SectionRail() {
     "real-summary": t("real.summary"), "real-ledger": t("real.ledger"),
     "price-evidence": t("real.evidence"), "real-readiness": t("real.readiness"),
     "real-source": t("shop.sourceTitle"),
-    "shop-compare": t("shop.compareTitle"), "price-book": t("priceBook.title"), "real-prices": t("shop.catalogTitle"),
+    "journey-next": t("journey.heading"),
+    "matching-queue-lab": t("matchingLab.title"),
+    "secondary-lab": t("journey.secondaryLabTitle"),
+    "shop-compare": t("shop.compareTitle"), "price-book": t("priceBook.title"),
+    "basket-analysis": t("basket.title"),
+    "real-prices": t("shop.catalogTitle"),
     "shop-source": t("shop.sourceTitle"),
     story: t("contents.home.story"), shelf: t("contents.home.shelf"),
     wall: t("contents.wall.filters"), "top-case": t("contents.wall.next"),

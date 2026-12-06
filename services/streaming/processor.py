@@ -155,15 +155,25 @@ def process_batch(
         event = prepared.event
         try:
             with connection.transaction():
-                result = writer.write(prepared)
-                if result.transition.reason == "conflicting_event_time":
-                    raise ObservationConflict("conflicting_package_time")
+                product_id = writer.resolve_product_id(prepared)
+                existing = connection.execute(
+                    "SELECT event_fingerprint FROM stream_price_observations "
+                    "WHERE product_id = %s AND region = %s AND observed_at = %s",
+                    (product_id, event.region, event.observed_at),
+                ).fetchone()
+                if existing is not None:
+                    if existing[0] != prepared.fingerprint():
+                        raise ObservationConflict("conflicting_observation_identity")
+                else:
+                    result = writer.write(prepared, product_id=product_id)
+                    if result.transition.reason == "conflicting_event_time":
+                        raise ObservationConflict("conflicting_package_time")
                 connection.execute(
                     "INSERT INTO stream_price_observations (product_id, region, observed_at, "
                     "shelf_price, event_fingerprint, is_synthetic) VALUES (%s, %s, %s, %s, %s, %s) "
                     "ON CONFLICT (product_id, region, observed_at) DO NOTHING",
                     (
-                        result.product_id,
+                        product_id,
                         event.region,
                         event.observed_at,
                         event.shelf_price,
@@ -174,7 +184,7 @@ def process_batch(
                 row = connection.execute(
                     "SELECT event_fingerprint FROM stream_price_observations "
                     "WHERE product_id = %s AND region = %s AND observed_at = %s",
-                    (result.product_id, event.region, event.observed_at),
+                    (product_id, event.region, event.observed_at),
                 ).fetchone()
                 assert row is not None
                 if row[0] != prepared.fingerprint():
@@ -184,7 +194,7 @@ def process_batch(
             rejected += 1
             continue
         # Repeating this write repairs a failure after the Postgres commit.
-        cassandra.write(result.product_id, prepared)
+        cassandra.write(product_id, prepared)
         written += 1
     refresh_features(connection, redis)
     return written, rejected

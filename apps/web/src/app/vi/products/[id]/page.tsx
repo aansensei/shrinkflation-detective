@@ -19,7 +19,7 @@ export default async function VietnameseCase({ params }: Props) {
   const forecast = response.status === "ready" ? response.forecast : null;
   if (!data && !forecast) return <div className="space-y-4">
     <DataStatePanel state="empty" title="Không tìm thấy hồ sơ" description={`Không có sản phẩm mang mã ${id}.`} />
-    <Link href="/vi/wall" className="btn-flat">Về bảng giá</Link>
+    <Link href="/vi/wall" className="btn-flat">Về biến động giá</Link>
   </div>;
   const validated = forecast ? <section className="panel space-y-3 p-4">
     <h2 className="font-serif text-lg">{forecast.is_sample ? "Dự báo mẫu" : "Dự báo đã được kiểm định"}</h2>

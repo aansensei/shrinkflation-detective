@@ -42,7 +42,7 @@ function resolveHistoryEndpoint(): string | null {
 const STATIC_PREVIEW_STATUS: HistoryStatus = {
   status: "not_configured",
   message:
-    "No live API address is configured for this static preview. Fictional sample products remain available across Story, Shelf, Wall of Shame, and Case Files.",
+    "No live API address is configured for this static preview. Public price histories remain available under History, and fictional sample cases remain in the secondary lab.",
 };
 
 export function PriceHistoryStatus() {

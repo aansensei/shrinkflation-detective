@@ -69,7 +69,20 @@ class Scd2Writer:
     def __init__(self, connection: Connection) -> None:
         self.connection = connection
 
-    def write(self, prepared: PreparedEvent) -> WriteResult:
+    def resolve_product_id(self, prepared: PreparedEvent) -> int:
+        """Resolve and lock the product until the caller's transaction completes."""
+        event = prepared.event
+        row = self.connection.execute(
+            "INSERT INTO products (external_sku, retailer, canonical_name, brand, category) "
+            "VALUES (%s, %s, %s, %s, %s) ON CONFLICT (retailer, external_sku) DO UPDATE "
+            "SET updated_at = NOW() RETURNING product_id",
+            (event.external_sku, event.retailer, event.name, event.brand, event.category),
+        ).fetchone()
+        assert row is not None
+        return int(row[0])
+
+    def write(self, prepared: PreparedEvent, *, product_id: int | None = None) -> WriteResult:
+        """Write under a product lock, optionally resolved in the outer transaction."""
         event = prepared.event
         observed = PackageState(
             event.weight_raw,
@@ -79,14 +92,8 @@ class Scd2Writer:
             event.source_sha256,
         )
         with self.connection.transaction():
-            row = self.connection.execute(
-                "INSERT INTO products (external_sku, retailer, canonical_name, brand, category) "
-                "VALUES (%s, %s, %s, %s, %s) ON CONFLICT (retailer, external_sku) DO UPDATE "
-                "SET updated_at = NOW() RETURNING product_id",
-                (event.external_sku, event.retailer, event.name, event.brand, event.category),
-            ).fetchone()
-            assert row is not None
-            product_id = int(row[0])
+            if product_id is None:
+                product_id = self.resolve_product_id(prepared)
             # The product upsert serializes first-version creation, even without a package row.
             row = self.connection.execute(
                 "SELECT weight_raw, weight_normalized, base_unit, valid_from, source_sha256 "

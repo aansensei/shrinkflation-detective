@@ -4,6 +4,8 @@ import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { useI18n } from "@/i18n/context";
 import { withBasePath } from "@/lib/basePath";
+import { Icon } from "@/components/Icon";
+import { MatchingQueueLab } from "@/components/MatchingQueueLab";
 import { RealDetectiveShelf } from "@/components/lens/RealDetectiveShelf";
 import { annualSpendingChange, compareHistoryPoints, isHistoryCatalog,
   type HistoryCatalog, type PriceSeries } from "@/lib/priceHistory";
@@ -12,7 +14,7 @@ type View = "overview" | "ledger" | "history" | "readiness";
 const field = "min-h-[44px] w-full min-w-0 rounded-xl border border-[var(--hairline-strong)] bg-[var(--surface)] px-3 py-2 text-base";
 
 function Evidence({ series }: { series: PriceSeries }) {
-  const { t, locale, formatDate, formatNumber } = useI18n();
+  const { t, href, locale, formatDate, formatNumber } = useI18n();
   const points = series.points;
   const [oldId, setOldId] = useState(points[points.length - 2].id);
   const [newId, setNewId] = useState(points[points.length - 1].id);
@@ -87,6 +89,12 @@ function Evidence({ series }: { series: PriceSeries }) {
       </div>
       <div className="space-y-2 text-sm"><h3 className="font-semibold">{t("real.analysisStatus")}</h3>
         <p>{t("real.shrinkMissing")}</p><p>{t("real.forecastMissing")}</p>
+        <div className="pt-1">
+          <Link className="btn-flat btn-accent inline-flex" href={href("/shop#shop-compare")}>
+            <span>{t("real.comparePackages")}</span>
+            <Icon name="arrowRight" size={16} />
+          </Link>
+        </div>
       </div>
     </div>
   </section>;
@@ -128,14 +136,32 @@ export function RealPriceHistory({ view = "overview" }: { view?: View }) {
     { style: "currency", currency: code, maximumFractionDigits: 4 }).format(Number(price));
   const Heading = view === "overview" ? "h2" : "h1";
 
+  const isHistoryView = view === "ledger" || view === "history";
+  const isOverview = view === "overview";
+  const isReadiness = view === "readiness";
+
   return <div className="space-y-8">
-    {view === "overview" && <RealDetectiveShelf />}
+    {isOverview && <RealDetectiveShelf />}
     <header className="space-y-3 border-b border-[var(--hairline)] pb-6">
       <p className="text-xs font-semibold uppercase tracking-widest text-[var(--aqua-deep)]">{t("real.kicker")}</p>
       <Heading className="font-serif text-3xl font-semibold sm:text-5xl">{t(`real.title.${view}`)}</Heading>
-      <p className="max-w-[75ch] text-sm leading-6 text-[var(--muted)] sm:text-base">{t("real.intro")}</p>
-      <div className="flex flex-wrap gap-2"><Link className="btn-flat btn-accent" href={href("/history")}>{t("real.browseHistory")}</Link>
-        <Link className="btn-flat" href={href("/shop")}>{t("real.comparePackages")}</Link></div>
+      <p className="max-w-[75ch] text-sm leading-6 text-[var(--muted)] sm:text-base">
+        {t(isOverview ? "real.overviewIntro" : isReadiness ? "real.readinessPageIntro" : "real.intro")}
+      </p>
+      <div className="flex flex-wrap gap-2">
+        {isOverview && <>
+          <Link className="btn-flat btn-accent" href={href("/shop")}>{t("journey.openShop")}</Link>
+          <Link className="btn-flat" href={href("/history")}>{t("real.browseHistory")}</Link>
+        </>}
+        {isHistoryView && <>
+          <Link className="btn-flat btn-accent" href={href("/shop")}>{t("real.comparePackages")}</Link>
+          {view === "ledger" && <Link className="btn-flat" href={href("/history")}>{t("real.browseHistory")}</Link>}
+        </>}
+        {isReadiness && <>
+          <Link className="btn-flat btn-accent" href={href("/shop")}>{t("journey.openShop")}</Link>
+          <Link className="btn-flat" href={href("/history")}>{t("real.browseHistory")}</Link>
+        </>}
+      </div>
     </header>
     {!catalog && <p role="status" className="rounded-xl border border-[var(--hairline)] p-5">{t(failed ? "real.unavailable" : "shop.loading")}</p>}
     {catalog && <>
@@ -150,7 +176,39 @@ export function RealPriceHistory({ view = "overview" }: { view?: View }) {
         </div>
         <p className="text-xs leading-5 text-[var(--muted)]">{t("real.selection", { series: catalog.history.total_limit, country: catalog.history.per_country_limit, points: catalog.history.per_series_limit })}</p>
       </section>
-      {view !== "readiness" && <>
+      {isOverview && <section id="journey-next" className="space-y-4">
+        <h2 className="font-serif text-2xl font-semibold">{t("journey.heading")}</h2>
+        <div className="grid gap-4 md:grid-cols-3">
+          <article className="flex min-w-0 flex-col gap-3 rounded-2xl border border-[var(--hairline-strong)] bg-[var(--surface)] p-5">
+            <p className="text-xs font-semibold uppercase tracking-wider text-[var(--aqua-deep)]">{t("journey.shop.kicker")}</p>
+            <h3 className="font-serif text-lg font-semibold">{t("journey.shop.title")}</h3>
+            <p className="text-sm leading-6 text-[var(--muted)]">{t("journey.shop.body")}</p>
+            <Link className="btn-flat btn-accent mt-auto self-start" href={href("/shop")}>
+              <span>{t("journey.openShop")}</span>
+              <Icon name="arrowRight" size={16} />
+            </Link>
+          </article>
+          <article className="flex min-w-0 flex-col gap-3 rounded-2xl border border-[var(--hairline)] bg-[var(--surface)] p-5">
+            <p className="text-xs font-semibold uppercase tracking-wider text-[var(--aqua-deep)]">{t("journey.history.kicker")}</p>
+            <h3 className="font-serif text-lg font-semibold">{t("journey.history.title")}</h3>
+            <p className="text-sm leading-6 text-[var(--muted)]">{t("journey.history.body")}</p>
+            <Link className="btn-flat mt-auto self-start" href={href("/history")}>
+              <span>{t("real.browseHistory")}</span>
+              <Icon name="arrowRight" size={16} />
+            </Link>
+          </article>
+          <article className="flex min-w-0 flex-col gap-3 rounded-2xl border border-[var(--hairline)] bg-[var(--surface)] p-5">
+            <p className="text-xs font-semibold uppercase tracking-wider text-[var(--aqua-deep)]">{t("journey.lab.kicker")}</p>
+            <h3 className="font-serif text-lg font-semibold">{t("journey.lab.title")}</h3>
+            <p className="text-sm leading-6 text-[var(--muted)]">{t("journey.lab.body")}</p>
+            <Link className="btn-flat mt-auto self-start" href={href("/macro-health")}>
+              <span>{t("journey.openReadiness")}</span>
+              <Icon name="arrowRight" size={16} />
+            </Link>
+          </article>
+        </div>
+      </section>}
+      {isHistoryView && <>
         <section id="real-ledger" className="space-y-4">
           <h2 className="font-serif text-2xl font-semibold">{t("real.ledger")}</h2>
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
@@ -178,24 +236,37 @@ export function RealPriceHistory({ view = "overview" }: { view?: View }) {
         </section>
         {active && <Evidence key={active.id} series={active} />}
       </>}
-      <section id="real-readiness" className="space-y-3 rounded-2xl border border-[var(--hairline)] p-4 sm:p-6">
-        <h2 className="font-serif text-2xl font-semibold">{t("real.readiness")}</h2>
-        <p className="text-sm leading-6">{t("real.readinessIntro")}</p>
-        <dl className="grid gap-4 sm:grid-cols-3">
-          {([["real.normalizedWindows", catalog.readiness.complete_normalized_windows], ["real.screeningSeries", catalog.readiness.series_with_130_day_run],
-            ["real.knownSnapshots", catalog.readiness.snapshot_availability_days]] as const).map(([label, value]) => <div key={label}>
-              <dt className="text-sm text-[var(--muted)]">{t(label)}</dt><dd className="num text-2xl font-semibold">{formatNumber(value)}</dd>
-            </div>)}
-        </dl>
-        <ul className="list-disc space-y-2 pl-5 text-sm">{catalog.readiness.reasons.map((reason) => <li key={reason}>{t(`real.reason.${reason}`)}</li>)}</ul>
-        <p className="text-sm text-[var(--muted)]">{t("real.shrinkMissing")}</p>
-      </section>
+      {isReadiness && <>
+        <section id="real-readiness" className="space-y-3 rounded-2xl border border-[var(--hairline)] p-4 sm:p-6">
+          <h2 className="font-serif text-2xl font-semibold">{t("real.readiness")}</h2>
+          <p className="text-sm leading-6">{t("real.readinessIntro")}</p>
+          <dl className="grid gap-4 sm:grid-cols-3">
+            {([["real.normalizedWindows", catalog.readiness.complete_normalized_windows], ["real.screeningSeries", catalog.readiness.series_with_130_day_run],
+              ["real.knownSnapshots", catalog.readiness.snapshot_availability_days]] as const).map(([label, value]) => <div key={label}>
+                <dt className="text-sm text-[var(--muted)]">{t(label)}</dt><dd className="num text-2xl font-semibold">{formatNumber(value)}</dd>
+              </div>)}
+          </dl>
+          <ul className="list-disc space-y-2 pl-5 text-sm">{catalog.readiness.reasons.map((reason) => <li key={reason}>{t(`real.reason.${reason}`)}</li>)}</ul>
+          <p className="text-sm text-[var(--muted)]">{t("real.shrinkMissing")}</p>
+        </section>
+        <MatchingQueueLab />
+        <section id="secondary-lab" className="space-y-3 rounded-2xl border border-[var(--hairline)] bg-[var(--surface-2)] p-4 sm:p-5">
+          <p className="text-xs font-semibold uppercase tracking-wider text-[var(--aqua-deep)]">{t("journey.secondaryLabBadge")}</p>
+          <h2 className="font-serif text-xl font-semibold">{t("journey.secondaryLabTitle")}</h2>
+          <p className="text-sm leading-6 text-[var(--muted)]">{t("journey.secondaryLabBody")}</p>
+          <div className="flex flex-wrap gap-3">
+            <Link className="btn-flat" href={href("/examples")}>{t("real.examples")}</Link>
+            <Link className="btn-flat" href={href("/play")}>{t("real.nav.games")}</Link>
+          </div>
+        </section>
+      </>}
     </>}
     <section id="real-source" className="space-y-2 border-t border-[var(--hairline)] pt-5 text-sm leading-6">
       <h2 className="font-semibold">{t("shop.sourceTitle")}</h2><p className="text-[var(--muted)]">{t("real.sourceNotice")}</p>
       <div className="flex flex-wrap gap-4"><a className="underline" href="https://prices.openfoodfacts.org/" target="_blank" rel="noreferrer">Open Prices / Open Food Facts</a>
         {catalog && <a className="underline" href={withBasePath("/data/open-prices.json")} download="open-prices.json">{t("shop.download")}</a>}
-        <Link className="underline" href={href("/examples")}>{t("real.examples")}</Link></div>
+        <Link className="underline" href={href("/examples")}>{t("real.examples")}</Link>
+        <Link className="underline" href={href("/play")}>{t("real.nav.games")}</Link></div>
     </section>
   </div>;
 }

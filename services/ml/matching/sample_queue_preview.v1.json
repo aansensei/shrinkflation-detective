@@ -1,0 +1,1644 @@
+{
+  "schema_version": 1,
+  "is_experimental": true,
+  "is_synthetic": false,
+  "generated_at": "2026-12-06T09:26:00.638202Z",
+  "expires_at": "2026-12-20T09:26:00.638202Z",
+  "cohort": "US:en:beverages",
+  "source": "Open Prices / Open Food Facts",
+  "license": "ODbL-1.0",
+  "source_state_sha256": "a8caa09b1a2331e2727bae66f198af3b94d766b4e112a638ff31c8b7a61b1313",
+  "data_version": "us-beverages-cohort-v1",
+  "label_version": "us-beverages-pilot-v1",
+  "model_version": "hist-gbdt-shallow-v1",
+  "baseline_name": "normalized-brand-block+title-jaccard",
+  "frozen_threshold": 0.7,
+  "gate_status": "shadow_only",
+  "gate_reasons": [
+    "group_aware_95_lcb_below_90pct_target (None)",
+    "calibration_gate_unmet (brier=0.0518, max_bin_gap=0.0330)",
+    "prospective_capture_cohort_pending (single snapshot available)",
+    "reviewer_time_budget_pilot_unmeasured",
+    "single_pass_metadata_labels_not_independently_adjudicated",
+    "inspected_pilot_holdout_not_prospective_validation",
+    "family_bootstrap_descriptive_not_population_coverage"
+  ],
+  "probability_calibrated": false,
+  "calibration_note": "Calibration gate unmet on small holdout; displaying uncalibrated score only.",
+  "evaluation_summary": {
+    "labeled_pairs_total": 264,
+    "resolved_binary_pairs": 235,
+    "unknown_pairs": 29,
+    "test_pairs": 67,
+    "test_families": 26,
+    "baseline_average_precision": 0.8512,
+    "model_average_precision": 0.969,
+    "baseline_precision_at_k": 0.8,
+    "model_precision_at_k": 1.0,
+    "high_priority_precision": 1.0,
+    "high_priority_lcb_95": null,
+    "high_priority_yield": 19,
+    "brier_score": 0.0518,
+    "log_loss": 0.1769,
+    "blocking_recall": 0.8941
+  },
+  "items": [
+    {
+      "pair_id": "12882::1858470",
+      "rank": 1,
+      "decision_state": "abstain_unresolved",
+      "model_score": 0.9562,
+      "calibrated_probability": null,
+      "baseline_score": 1.0,
+      "family_id": "fam-12773",
+      "discovery_source": "brand_block",
+      "reasons": [
+        "same_normalized_brand",
+        "high_stripped_title_similarity",
+        "compatible_package_unit",
+        "generic_or_ambiguous_title"
+      ],
+      "unresolved_reason": "generic_product_title_missing_variant_detail",
+      "reviewed_label": null,
+      "left": {
+        "product_id": 12882,
+        "code": "0012000504051",
+        "name": "Pepsi cola",
+        "brand": "Pepsi",
+        "quantity": "16.9 FL oz",
+        "source_url": "https://world.openfoodfacts.org/product/0012000504051"
+      },
+      "right": {
+        "product_id": 1858470,
+        "code": "0012000002304",
+        "name": "Pepsi Cola",
+        "brand": "Pepsi",
+        "quantity": "2 Liter",
+        "source_url": "https://world.openfoodfacts.org/product/0012000002304"
+      }
+    },
+    {
+      "pair_id": "95614::95627",
+      "rank": 2,
+      "decision_state": "priority_review",
+      "model_score": 0.9562,
+      "calibrated_probability": null,
+      "baseline_score": 1.0,
+      "family_id": "fam-95614",
+      "discovery_source": "brand_block",
+      "reasons": [
+        "same_normalized_brand",
+        "high_stripped_title_similarity",
+        "compatible_package_unit"
+      ],
+      "unresolved_reason": null,
+      "reviewed_label": "coexisting_package_size",
+      "left": {
+        "product_id": 95614,
+        "code": "0074873960150",
+        "name": "Organic Unsweetened Soymilk Plain",
+        "brand": "West Life",
+        "quantity": "32 Fl ounces, 946 ml",
+        "source_url": "https://world.openfoodfacts.org/product/0074873960150"
+      },
+      "right": {
+        "product_id": 95627,
+        "code": "0074873970951",
+        "name": "Organic Unsweetened Soymilk Plain",
+        "brand": "West Life",
+        "quantity": "1.89L",
+        "source_url": "https://world.openfoodfacts.org/product/0074873970951"
+      }
+    },
+    {
+      "pair_id": "25256::25257",
+      "rank": 3,
+      "decision_state": "priority_review",
+      "model_score": 0.9541,
+      "calibrated_probability": null,
+      "baseline_score": 1.0,
+      "family_id": "fam-25256",
+      "discovery_source": "brand_block",
+      "reasons": [
+        "same_normalized_brand",
+        "high_stripped_title_similarity"
+      ],
+      "unresolved_reason": null,
+      "reviewed_label": "coexisting_package_size",
+      "left": {
+        "product_id": 25256,
+        "code": "0025293000988",
+        "name": "Almondmilk",
+        "brand": "Silk",
+        "quantity": "64 oz",
+        "source_url": "https://world.openfoodfacts.org/product/0025293000988"
+      },
+      "right": {
+        "product_id": 25257,
+        "code": "0025293000995",
+        "name": "Almondmilk",
+        "brand": "Silk",
+        "quantity": "1 l",
+        "source_url": "https://world.openfoodfacts.org/product/0025293000995"
+      }
+    },
+    {
+      "pair_id": "103853::103868",
+      "rank": 4,
+      "decision_state": "priority_review",
+      "model_score": 0.9541,
+      "calibrated_probability": null,
+      "baseline_score": 1.0,
+      "family_id": "fam-103852",
+      "discovery_source": "brand_block",
+      "reasons": [
+        "same_normalized_brand",
+        "high_stripped_title_similarity"
+      ],
+      "unresolved_reason": null,
+      "reviewed_label": null,
+      "left": {
+        "product_id": 103853,
+        "code": "0078000003888",
+        "name": "Diet dr pepper",
+        "brand": "Dr Pepper",
+        "quantity": "16.9 oz",
+        "source_url": "https://world.openfoodfacts.org/product/0078000003888"
+      },
+      "right": {
+        "product_id": 103868,
+        "code": "0078000083408",
+        "name": "Diet Dr Pepper",
+        "brand": "Dr Pepper",
+        "quantity": "20 fl oz (591 ml)",
+        "source_url": "https://world.openfoodfacts.org/product/0078000083408"
+      }
+    },
+    {
+      "pair_id": "1154525::1308609",
+      "rank": 5,
+      "decision_state": "priority_review",
+      "model_score": 0.9541,
+      "calibrated_probability": null,
+      "baseline_score": 1.0,
+      "family_id": "fam-69329",
+      "discovery_source": "brand_block",
+      "reasons": [
+        "same_normalized_brand",
+        "high_stripped_title_similarity",
+        "missing_catalog_quantity"
+      ],
+      "unresolved_reason": null,
+      "reviewed_label": "comparable_variant",
+      "left": {
+        "product_id": 1154525,
+        "code": "0052000043181",
+        "name": "Zero Sugar Thirst Quencher Orange",
+        "brand": "Gatorade",
+        "quantity": null,
+        "source_url": "https://world.openfoodfacts.org/product/0052000043181"
+      },
+      "right": {
+        "product_id": 1308609,
+        "code": "0052000042320",
+        "name": "ZERO SUGAR THIRST QUENCHER ORANGE",
+        "brand": "Gatorade",
+        "quantity": "28oz",
+        "source_url": "https://world.openfoodfacts.org/product/0052000042320"
+      }
+    },
+    {
+      "pair_id": "1236821::3813327",
+      "rank": 6,
+      "decision_state": "abstain_unresolved",
+      "model_score": 0.9541,
+      "calibrated_probability": null,
+      "baseline_score": 1.0,
+      "family_id": "fam-137433",
+      "discovery_source": "brand_block",
+      "reasons": [
+        "same_normalized_brand",
+        "high_stripped_title_similarity",
+        "missing_catalog_quantity",
+        "generic_or_ambiguous_title"
+      ],
+      "unresolved_reason": "generic_product_title_missing_variant_detail",
+      "reviewed_label": null,
+      "left": {
+        "product_id": 1236821,
+        "code": "0611269133448",
+        "name": "Energy Drink",
+        "brand": "Red Bull",
+        "quantity": null,
+        "source_url": "https://world.openfoodfacts.org/product/0611269133448"
+      },
+      "right": {
+        "product_id": 3813327,
+        "code": "0611269003123",
+        "name": "ENERGY DRINK",
+        "brand": "Red Bull",
+        "quantity": "12 fl oz",
+        "source_url": "https://world.openfoodfacts.org/product/0611269003123"
+      }
+    },
+    {
+      "pair_id": "25256::2159383",
+      "rank": 7,
+      "decision_state": "priority_review",
+      "model_score": 0.9512,
+      "calibrated_probability": null,
+      "baseline_score": 1.0,
+      "family_id": "fam-25256",
+      "discovery_source": "brand_block",
+      "reasons": [
+        "same_normalized_brand",
+        "high_stripped_title_similarity",
+        "missing_catalog_quantity"
+      ],
+      "unresolved_reason": null,
+      "reviewed_label": "comparable_variant",
+      "left": {
+        "product_id": 25256,
+        "code": "0025293000988",
+        "name": "Almondmilk",
+        "brand": "Silk",
+        "quantity": "64 oz",
+        "source_url": "https://world.openfoodfacts.org/product/0025293000988"
+      },
+      "right": {
+        "product_id": 2159383,
+        "code": "0025293004450",
+        "name": "Almondmilk",
+        "brand": "Silk",
+        "quantity": null,
+        "source_url": "https://world.openfoodfacts.org/product/0025293004450"
+      }
+    },
+    {
+      "pair_id": "120139::120141",
+      "rank": 8,
+      "decision_state": "priority_review",
+      "model_score": 0.9512,
+      "calibrated_probability": null,
+      "baseline_score": 1.0,
+      "family_id": "fam-76668",
+      "discovery_source": "brand_block",
+      "reasons": [
+        "same_normalized_brand",
+        "high_stripped_title_similarity",
+        "missing_catalog_quantity"
+      ],
+      "unresolved_reason": null,
+      "reviewed_label": "comparable_variant",
+      "left": {
+        "product_id": 120139,
+        "code": "0099482462062",
+        "name": "Organic immune refresher",
+        "brand": "Whole Foods Market, Whole Foods Market Inc.",
+        "quantity": null,
+        "source_url": "https://world.openfoodfacts.org/product/0099482462062"
+      },
+      "right": {
+        "product_id": 120141,
+        "code": "0099482462086",
+        "name": "Organic immune refresher",
+        "brand": "Whole Foods Market, Whole Foods Market Inc.",
+        "quantity": null,
+        "source_url": "https://world.openfoodfacts.org/product/0099482462086"
+      }
+    },
+    {
+      "pair_id": "135243::876347",
+      "rank": 9,
+      "decision_state": "priority_review",
+      "model_score": 0.9512,
+      "calibrated_probability": null,
+      "baseline_score": 1.0,
+      "family_id": "fam-64985",
+      "discovery_source": "brand_block",
+      "reasons": [
+        "same_normalized_brand",
+        "high_stripped_title_similarity",
+        "missing_catalog_quantity"
+      ],
+      "unresolved_reason": null,
+      "reviewed_label": null,
+      "left": {
+        "product_id": 135243,
+        "code": "04965802",
+        "name": "Diet Coke",
+        "brand": "Coca-Cola",
+        "quantity": "355 ml",
+        "source_url": "https://world.openfoodfacts.org/product/04965802"
+      },
+      "right": {
+        "product_id": 876347,
+        "code": "0049000061055",
+        "name": "Diet Coke",
+        "brand": "Coca-Cola",
+        "quantity": null,
+        "source_url": "https://world.openfoodfacts.org/product/0049000061055"
+      }
+    },
+    {
+      "pair_id": "176069::176070",
+      "rank": 10,
+      "decision_state": "priority_review",
+      "model_score": 0.9512,
+      "calibrated_probability": null,
+      "baseline_score": 1.0,
+      "family_id": "fam-176069",
+      "discovery_source": "brand_block",
+      "reasons": [
+        "same_normalized_brand",
+        "high_stripped_title_similarity",
+        "missing_catalog_quantity"
+      ],
+      "unresolved_reason": null,
+      "reviewed_label": "comparable_variant",
+      "left": {
+        "product_id": 176069,
+        "code": "0824150401247",
+        "name": "100% Pomegranate Juice",
+        "brand": "POM Wonderful",
+        "quantity": null,
+        "source_url": "https://world.openfoodfacts.org/product/0824150401247"
+      },
+      "right": {
+        "product_id": 176070,
+        "code": "0824150401483",
+        "name": "100% Pomegranate Juice",
+        "brand": "POM Wonderful, Pom Wonderful Llc",
+        "quantity": null,
+        "source_url": "https://world.openfoodfacts.org/product/0824150401483"
+      }
+    },
+    {
+      "pair_id": "176069::3193187",
+      "rank": 11,
+      "decision_state": "priority_review",
+      "model_score": 0.9512,
+      "calibrated_probability": null,
+      "baseline_score": 1.0,
+      "family_id": "fam-176069",
+      "discovery_source": "brand_block",
+      "reasons": [
+        "same_normalized_brand",
+        "high_stripped_title_similarity",
+        "missing_catalog_quantity"
+      ],
+      "unresolved_reason": null,
+      "reviewed_label": "comparable_variant",
+      "left": {
+        "product_id": 176069,
+        "code": "0824150401247",
+        "name": "100% Pomegranate Juice",
+        "brand": "POM Wonderful",
+        "quantity": null,
+        "source_url": "https://world.openfoodfacts.org/product/0824150401247"
+      },
+      "right": {
+        "product_id": 3193187,
+        "code": "0824150910565",
+        "name": "100% Pomegranate Juice",
+        "brand": "POM Wonderful",
+        "quantity": null,
+        "source_url": "https://world.openfoodfacts.org/product/0824150910565"
+      }
+    },
+    {
+      "pair_id": "1197299::1206777",
+      "rank": 12,
+      "decision_state": "priority_review",
+      "model_score": 0.9512,
+      "calibrated_probability": null,
+      "baseline_score": 1.0,
+      "family_id": "fam-69329",
+      "discovery_source": "brand_block",
+      "reasons": [
+        "same_normalized_brand",
+        "high_stripped_title_similarity",
+        "missing_catalog_quantity"
+      ],
+      "unresolved_reason": null,
+      "reviewed_label": "comparable_variant",
+      "left": {
+        "product_id": 1197299,
+        "code": "0052000135152",
+        "name": "Gatorade Thirst Quencher Lemon-Lime",
+        "brand": "Gatorade",
+        "quantity": "28oz",
+        "source_url": "https://world.openfoodfacts.org/product/0052000135152"
+      },
+      "right": {
+        "product_id": 1206777,
+        "code": "0052000121780",
+        "name": "Gatorade Thirst Quencher Lemon Lime",
+        "brand": "Gatorade",
+        "quantity": null,
+        "source_url": "https://world.openfoodfacts.org/product/0052000121780"
+      }
+    },
+    {
+      "pair_id": "1236668::1323194",
+      "rank": 13,
+      "decision_state": "priority_review",
+      "model_score": 0.9512,
+      "calibrated_probability": null,
+      "baseline_score": 1.0,
+      "family_id": "fam-103852",
+      "discovery_source": "brand_block",
+      "reasons": [
+        "same_normalized_brand",
+        "high_stripped_title_similarity",
+        "missing_catalog_quantity"
+      ],
+      "unresolved_reason": null,
+      "reviewed_label": null,
+      "left": {
+        "product_id": 1236668,
+        "code": "0078000153453",
+        "name": "Tonic water",
+        "brand": "Canada Dry",
+        "quantity": null,
+        "source_url": "https://world.openfoodfacts.org/product/0078000153453"
+      },
+      "right": {
+        "product_id": 1323194,
+        "code": "07836509",
+        "name": "Tonic Water",
+        "brand": "Canada Dry",
+        "quantity": null,
+        "source_url": "https://world.openfoodfacts.org/product/07836509"
+      }
+    },
+    {
+      "pair_id": "1309119::1324192",
+      "rank": 14,
+      "decision_state": "priority_review",
+      "model_score": 0.9512,
+      "calibrated_probability": null,
+      "baseline_score": 1.0,
+      "family_id": "fam-103852",
+      "discovery_source": "brand_block",
+      "reasons": [
+        "same_normalized_brand",
+        "high_stripped_title_similarity",
+        "missing_catalog_quantity"
+      ],
+      "unresolved_reason": null,
+      "reviewed_label": null,
+      "left": {
+        "product_id": 1309119,
+        "code": "0078000203455",
+        "name": "Club soda",
+        "brand": "Schweppes",
+        "quantity": null,
+        "source_url": "https://world.openfoodfacts.org/product/0078000203455"
+      },
+      "right": {
+        "product_id": 1324192,
+        "code": "07836101",
+        "name": "Club Soda",
+        "brand": "Schweppes",
+        "quantity": null,
+        "source_url": "https://world.openfoodfacts.org/product/07836101"
+      }
+    },
+    {
+      "pair_id": "2165793::2324001",
+      "rank": 15,
+      "decision_state": "priority_review",
+      "model_score": 0.9512,
+      "calibrated_probability": null,
+      "baseline_score": 1.0,
+      "family_id": "fam-20189",
+      "discovery_source": "brand_block",
+      "reasons": [
+        "same_normalized_brand",
+        "high_stripped_title_similarity",
+        "missing_catalog_quantity"
+      ],
+      "unresolved_reason": null,
+      "reviewed_label": "comparable_variant",
+      "left": {
+        "product_id": 2165793,
+        "code": "0079893413754",
+        "name": "Instant Coffee",
+        "brand": "Organics",
+        "quantity": null,
+        "source_url": "https://world.openfoodfacts.org/product/0079893413754"
+      },
+      "right": {
+        "product_id": 2324001,
+        "code": "0079893159089",
+        "name": "Instant coffee",
+        "brand": "Organics",
+        "quantity": null,
+        "source_url": "https://world.openfoodfacts.org/product/0079893159089"
+      }
+    },
+    {
+      "pair_id": "2284198::2401072",
+      "rank": 16,
+      "decision_state": "priority_review",
+      "model_score": 0.9512,
+      "calibrated_probability": null,
+      "baseline_score": 1.0,
+      "family_id": "fam-76668",
+      "discovery_source": "brand_block",
+      "reasons": [
+        "same_normalized_brand",
+        "high_stripped_title_similarity",
+        "missing_catalog_quantity"
+      ],
+      "unresolved_reason": null,
+      "reviewed_label": "comparable_variant",
+      "left": {
+        "product_id": 2284198,
+        "code": "0070177154196",
+        "name": "English Breakfast",
+        "brand": "Twinings",
+        "quantity": "1.41 oz",
+        "source_url": "https://world.openfoodfacts.org/product/0070177154196"
+      },
+      "right": {
+        "product_id": 2401072,
+        "code": "0070177051150",
+        "name": "English Breakfast",
+        "brand": "Twinings",
+        "quantity": null,
+        "source_url": "https://world.openfoodfacts.org/product/0070177051150"
+      }
+    },
+    {
+      "pair_id": "103852::103865",
+      "rank": 17,
+      "decision_state": "priority_review",
+      "model_score": 0.941,
+      "calibrated_probability": null,
+      "baseline_score": 1.0,
+      "family_id": "fam-103852",
+      "discovery_source": "brand_block",
+      "reasons": [
+        "same_normalized_brand",
+        "high_stripped_title_similarity",
+        "compatible_package_unit"
+      ],
+      "unresolved_reason": null,
+      "reviewed_label": "coexisting_package_size",
+      "left": {
+        "product_id": 103852,
+        "code": "0078000003864",
+        "name": "Dr Pepper 12.9 oz",
+        "brand": "Dr Pepper",
+        "quantity": "6-Pack, 16.9 Ounces",
+        "source_url": "https://world.openfoodfacts.org/product/0078000003864"
+      },
+      "right": {
+        "product_id": 103865,
+        "code": "0078000082401",
+        "name": "Dr Pepper",
+        "brand": "Dr Pepper",
+        "quantity": "20oz (1.25 PT) (591ml)",
+        "source_url": "https://world.openfoodfacts.org/product/0078000082401"
+      }
+    },
+    {
+      "pair_id": "1035816::3813327",
+      "rank": 18,
+      "decision_state": "abstain_unresolved",
+      "model_score": 0.941,
+      "calibrated_probability": null,
+      "baseline_score": 1.0,
+      "family_id": "fam-137433",
+      "discovery_source": "brand_block",
+      "reasons": [
+        "same_normalized_brand",
+        "high_stripped_title_similarity",
+        "compatible_package_unit",
+        "generic_or_ambiguous_title"
+      ],
+      "unresolved_reason": "generic_product_title_missing_variant_detail",
+      "reviewed_label": null,
+      "left": {
+        "product_id": 1035816,
+        "code": "0611269182460",
+        "name": "ENERGY DRINK",
+        "brand": "Red Bull",
+        "quantity": "355 ml",
+        "source_url": "https://world.openfoodfacts.org/product/0611269182460"
+      },
+      "right": {
+        "product_id": 3813327,
+        "code": "0611269003123",
+        "name": "ENERGY DRINK",
+        "brand": "Red Bull",
+        "quantity": "12 fl oz",
+        "source_url": "https://world.openfoodfacts.org/product/0611269003123"
+      }
+    },
+    {
+      "pair_id": "3386576::3397421",
+      "rank": 19,
+      "decision_state": "abstain_unresolved",
+      "model_score": 0.941,
+      "calibrated_probability": null,
+      "baseline_score": 1.0,
+      "family_id": "fam-1786400",
+      "discovery_source": "brand_block",
+      "reasons": [
+        "same_normalized_brand",
+        "high_stripped_title_similarity",
+        "compatible_package_unit",
+        "generic_or_ambiguous_title"
+      ],
+      "unresolved_reason": "generic_product_title_missing_variant_detail",
+      "reviewed_label": "unknown",
+      "left": {
+        "product_id": 3386576,
+        "code": "0842595135084",
+        "name": "Sparkling Energy",
+        "brand": "Bloom",
+        "quantity": "12 oz",
+        "source_url": "https://world.openfoodfacts.org/product/0842595135084"
+      },
+      "right": {
+        "product_id": 3397421,
+        "code": "0842595135060",
+        "name": "sparkling energy",
+        "brand": "Bloom",
+        "quantity": "12 oz",
+        "source_url": "https://world.openfoodfacts.org/product/0842595135060"
+      }
+    },
+    {
+      "pair_id": "87819::1443785",
+      "rank": 20,
+      "decision_state": "priority_review",
+      "model_score": 0.9383,
+      "calibrated_probability": null,
+      "baseline_score": 1.0,
+      "family_id": "fam-87812",
+      "discovery_source": "brand_block",
+      "reasons": [
+        "same_normalized_brand",
+        "high_stripped_title_similarity",
+        "missing_catalog_quantity"
+      ],
+      "unresolved_reason": null,
+      "reviewed_label": "comparable_variant",
+      "left": {
+        "product_id": 87819,
+        "code": "0072310010581",
+        "name": "Lemon Ginger Herbal Tea",
+        "brand": "Bigelow",
+        "quantity": null,
+        "source_url": "https://world.openfoodfacts.org/product/0072310010581"
+      },
+      "right": {
+        "product_id": 1443785,
+        "code": "0072310020580",
+        "name": "Lemon Ginger Herbal Tea",
+        "brand": "Bigelow",
+        "quantity": "1.31 oz/ 37 g",
+        "source_url": "https://world.openfoodfacts.org/product/0072310020580"
+      }
+    },
+    {
+      "pair_id": "103852::103866",
+      "rank": 21,
+      "decision_state": "priority_review",
+      "model_score": 0.9383,
+      "calibrated_probability": null,
+      "baseline_score": 1.0,
+      "family_id": "fam-103852",
+      "discovery_source": "brand_block",
+      "reasons": [
+        "same_normalized_brand",
+        "high_stripped_title_similarity"
+      ],
+      "unresolved_reason": null,
+      "reviewed_label": "coexisting_package_size",
+      "left": {
+        "product_id": 103852,
+        "code": "0078000003864",
+        "name": "Dr Pepper 12.9 oz",
+        "brand": "Dr Pepper",
+        "quantity": "6-Pack, 16.9 Ounces",
+        "source_url": "https://world.openfoodfacts.org/product/0078000003864"
+      },
+      "right": {
+        "product_id": 103866,
+        "code": "0078000082463",
+        "name": "Dr Pepper",
+        "brand": "Dr Pepper",
+        "quantity": "2 l",
+        "source_url": "https://world.openfoodfacts.org/product/0078000082463"
+      }
+    },
+    {
+      "pair_id": "103865::103866",
+      "rank": 22,
+      "decision_state": "priority_review",
+      "model_score": 0.9383,
+      "calibrated_probability": null,
+      "baseline_score": 1.0,
+      "family_id": "fam-103852",
+      "discovery_source": "brand_block",
+      "reasons": [
+        "same_normalized_brand",
+        "high_stripped_title_similarity"
+      ],
+      "unresolved_reason": null,
+      "reviewed_label": null,
+      "left": {
+        "product_id": 103865,
+        "code": "0078000082401",
+        "name": "Dr Pepper",
+        "brand": "Dr Pepper",
+        "quantity": "20oz (1.25 PT) (591ml)",
+        "source_url": "https://world.openfoodfacts.org/product/0078000082401"
+      },
+      "right": {
+        "product_id": 103866,
+        "code": "0078000082463",
+        "name": "Dr Pepper",
+        "brand": "Dr Pepper",
+        "quantity": "2 l",
+        "source_url": "https://world.openfoodfacts.org/product/0078000082463"
+      }
+    },
+    {
+      "pair_id": "137433::1035816",
+      "rank": 23,
+      "decision_state": "abstain_unresolved",
+      "model_score": 0.9383,
+      "calibrated_probability": null,
+      "baseline_score": 1.0,
+      "family_id": "fam-137433",
+      "discovery_source": "brand_block",
+      "reasons": [
+        "same_normalized_brand",
+        "high_stripped_title_similarity",
+        "missing_catalog_quantity",
+        "generic_or_ambiguous_title"
+      ],
+      "unresolved_reason": "generic_product_title_missing_variant_detail",
+      "reviewed_label": null,
+      "left": {
+        "product_id": 137433,
+        "code": "0611269546019",
+        "name": "Energy Drink",
+        "brand": "Red Bull",
+        "quantity": null,
+        "source_url": "https://world.openfoodfacts.org/product/0611269546019"
+      },
+      "right": {
+        "product_id": 1035816,
+        "code": "0611269182460",
+        "name": "ENERGY DRINK",
+        "brand": "Red Bull",
+        "quantity": "355 ml",
+        "source_url": "https://world.openfoodfacts.org/product/0611269182460"
+      }
+    },
+    {
+      "pair_id": "137433::137434",
+      "rank": 24,
+      "decision_state": "abstain_unresolved",
+      "model_score": 0.9383,
+      "calibrated_probability": null,
+      "baseline_score": 1.0,
+      "family_id": "fam-137433",
+      "discovery_source": "brand_block",
+      "reasons": [
+        "same_normalized_brand",
+        "high_stripped_title_similarity",
+        "missing_catalog_quantity",
+        "generic_or_ambiguous_title"
+      ],
+      "unresolved_reason": "generic_product_title_missing_variant_detail",
+      "reviewed_label": null,
+      "left": {
+        "product_id": 137433,
+        "code": "0611269546019",
+        "name": "Energy Drink",
+        "brand": "Red Bull",
+        "quantity": null,
+        "source_url": "https://world.openfoodfacts.org/product/0611269546019"
+      },
+      "right": {
+        "product_id": 137434,
+        "code": "0611269818994",
+        "name": "Energy Drink",
+        "brand": "Red Bull",
+        "quantity": "12 fl oz",
+        "source_url": "https://world.openfoodfacts.org/product/0611269818994"
+      }
+    },
+    {
+      "pair_id": "1236821::3325086",
+      "rank": 25,
+      "decision_state": "abstain_unresolved",
+      "model_score": 0.9383,
+      "calibrated_probability": null,
+      "baseline_score": 1.0,
+      "family_id": "fam-137433",
+      "discovery_source": "brand_block",
+      "reasons": [
+        "same_normalized_brand",
+        "high_stripped_title_similarity",
+        "missing_catalog_quantity",
+        "generic_or_ambiguous_title"
+      ],
+      "unresolved_reason": "generic_product_title_missing_variant_detail",
+      "reviewed_label": null,
+      "left": {
+        "product_id": 1236821,
+        "code": "0611269133448",
+        "name": "Energy Drink",
+        "brand": "Red Bull",
+        "quantity": null,
+        "source_url": "https://world.openfoodfacts.org/product/0611269133448"
+      },
+      "right": {
+        "product_id": 3325086,
+        "code": "0611269002065",
+        "name": "ENERGY DRINK",
+        "brand": "Red Bull",
+        "quantity": "355ml",
+        "source_url": "https://world.openfoodfacts.org/product/0611269002065"
+      }
+    },
+    {
+      "pair_id": "12869::2041865",
+      "rank": 26,
+      "decision_state": "abstain_unresolved",
+      "model_score": 0.9344,
+      "calibrated_probability": null,
+      "baseline_score": 1.0,
+      "family_id": "fam-12773",
+      "discovery_source": "brand_block",
+      "reasons": [
+        "same_normalized_brand",
+        "high_stripped_title_similarity",
+        "missing_catalog_quantity",
+        "generic_or_ambiguous_title"
+      ],
+      "unresolved_reason": "generic_product_title_missing_variant_detail",
+      "reviewed_label": null,
+      "left": {
+        "product_id": 12869,
+        "code": "0012000171741",
+        "name": "Diet Pepsi",
+        "brand": "Pepsi",
+        "quantity": "20 fl oz",
+        "source_url": "https://world.openfoodfacts.org/product/0012000171741"
+      },
+      "right": {
+        "product_id": 2041865,
+        "code": "0012000171802",
+        "name": "Diet Pepsi",
+        "brand": "Pepsi",
+        "quantity": null,
+        "source_url": "https://world.openfoodfacts.org/product/0012000171802"
+      }
+    },
+    {
+      "pair_id": "12870::2041865",
+      "rank": 27,
+      "decision_state": "abstain_unresolved",
+      "model_score": 0.9344,
+      "calibrated_probability": null,
+      "baseline_score": 1.0,
+      "family_id": "fam-12773",
+      "discovery_source": "brand_block",
+      "reasons": [
+        "same_normalized_brand",
+        "high_stripped_title_similarity",
+        "missing_catalog_quantity",
+        "generic_or_ambiguous_title"
+      ],
+      "unresolved_reason": "generic_product_title_missing_variant_detail",
+      "reviewed_label": null,
+      "left": {
+        "product_id": 12870,
+        "code": "0012000171765",
+        "name": "Diet Pepsi",
+        "brand": "Pepsi",
+        "quantity": "2 L",
+        "source_url": "https://world.openfoodfacts.org/product/0012000171765"
+      },
+      "right": {
+        "product_id": 2041865,
+        "code": "0012000171802",
+        "name": "Diet Pepsi",
+        "brand": "Pepsi",
+        "quantity": null,
+        "source_url": "https://world.openfoodfacts.org/product/0012000171802"
+      }
+    },
+    {
+      "pair_id": "12869::12870",
+      "rank": 28,
+      "decision_state": "abstain_unresolved",
+      "model_score": 0.9218,
+      "calibrated_probability": null,
+      "baseline_score": 1.0,
+      "family_id": "fam-12773",
+      "discovery_source": "brand_block",
+      "reasons": [
+        "same_normalized_brand",
+        "high_stripped_title_similarity",
+        "compatible_package_unit",
+        "generic_or_ambiguous_title"
+      ],
+      "unresolved_reason": "generic_product_title_missing_variant_detail",
+      "reviewed_label": null,
+      "left": {
+        "product_id": 12869,
+        "code": "0012000171741",
+        "name": "Diet Pepsi",
+        "brand": "Pepsi",
+        "quantity": "20 fl oz",
+        "source_url": "https://world.openfoodfacts.org/product/0012000171741"
+      },
+      "right": {
+        "product_id": 12870,
+        "code": "0012000171765",
+        "name": "Diet Pepsi",
+        "brand": "Pepsi",
+        "quantity": "2 L",
+        "source_url": "https://world.openfoodfacts.org/product/0012000171765"
+      }
+    },
+    {
+      "pair_id": "80890::80969",
+      "rank": 29,
+      "decision_state": "review_needed",
+      "model_score": 0.6449,
+      "calibrated_probability": null,
+      "baseline_score": 1.0,
+      "family_id": "fam-80842",
+      "discovery_source": "outside_block_upc_prefix",
+      "reasons": [
+        "shared_upc7_prefix",
+        "high_stripped_title_similarity",
+        "missing_catalog_quantity",
+        "generic_or_ambiguous_title"
+      ],
+      "unresolved_reason": null,
+      "reviewed_label": "unknown",
+      "left": {
+        "product_id": 80890,
+        "code": "0070847013242",
+        "name": "Energy drink",
+        "brand": "Monster",
+        "quantity": null,
+        "source_url": "https://world.openfoodfacts.org/product/0070847013242"
+      },
+      "right": {
+        "product_id": 80969,
+        "code": "0070847811176",
+        "name": "Energy Drink",
+        "brand": "Monster Energy",
+        "quantity": null,
+        "source_url": "https://world.openfoodfacts.org/product/0070847811176"
+      }
+    },
+    {
+      "pair_id": "47827::47915",
+      "rank": 30,
+      "decision_state": "review_needed",
+      "model_score": 0.5957,
+      "calibrated_probability": null,
+      "baseline_score": 1.0,
+      "family_id": "fam-25256",
+      "discovery_source": "outside_block_upc_prefix",
+      "reasons": [
+        "shared_upc7_prefix",
+        "high_stripped_title_similarity",
+        "missing_catalog_quantity"
+      ],
+      "unresolved_reason": null,
+      "reviewed_label": "different_variant",
+      "left": {
+        "product_id": 47827,
+        "code": "0041271009552",
+        "name": "Caramel Macchiato",
+        "brand": "International Delight",
+        "quantity": null,
+        "source_url": "https://world.openfoodfacts.org/product/0041271009552"
+      },
+      "right": {
+        "product_id": 47915,
+        "code": "0041271027709",
+        "name": "Caramel Macchiato",
+        "brand": "Danone",
+        "quantity": null,
+        "source_url": "https://world.openfoodfacts.org/product/0041271027709"
+      }
+    },
+    {
+      "pair_id": "133508::133509",
+      "rank": 31,
+      "decision_state": "review_needed",
+      "model_score": 0.5957,
+      "calibrated_probability": null,
+      "baseline_score": 1.0,
+      "family_id": "fam-133507",
+      "discovery_source": "outside_block_upc_prefix",
+      "reasons": [
+        "shared_upc7_prefix",
+        "high_stripped_title_similarity",
+        "missing_catalog_quantity",
+        "generic_or_ambiguous_title"
+      ],
+      "unresolved_reason": null,
+      "reviewed_label": "unknown",
+      "left": {
+        "product_id": 133508,
+        "code": "0300878446246",
+        "name": "Drink Mix",
+        "brand": "Mead Johnson & Company Llc.",
+        "quantity": null,
+        "source_url": "https://world.openfoodfacts.org/product/0300878446246"
+      },
+      "right": {
+        "product_id": 133509,
+        "code": "0300878450496",
+        "name": "Drink Mix",
+        "brand": "Choco Milk",
+        "quantity": null,
+        "source_url": "https://world.openfoodfacts.org/product/0300878450496"
+      }
+    },
+    {
+      "pair_id": "1145713::3997402",
+      "rank": 32,
+      "decision_state": "review_needed",
+      "model_score": 0.5957,
+      "calibrated_probability": null,
+      "baseline_score": 1.0,
+      "family_id": "fam-25181",
+      "discovery_source": "outside_block_upc_prefix",
+      "reasons": [
+        "shared_upc7_prefix",
+        "high_stripped_title_similarity",
+        "missing_catalog_quantity"
+      ],
+      "unresolved_reason": null,
+      "reviewed_label": null,
+      "left": {
+        "product_id": 1145713,
+        "code": "0025000058288",
+        "name": "Lemonade",
+        "brand": "Minute Maid",
+        "quantity": null,
+        "source_url": "https://world.openfoodfacts.org/product/0025000058288"
+      },
+      "right": {
+        "product_id": 3997402,
+        "code": "0025000136719",
+        "name": "Lemonade",
+        "brand": "Simply",
+        "quantity": "76 oz",
+        "source_url": "https://world.openfoodfacts.org/product/0025000136719"
+      }
+    },
+    {
+      "pair_id": "1158861::3997402",
+      "rank": 33,
+      "decision_state": "review_needed",
+      "model_score": 0.5957,
+      "calibrated_probability": null,
+      "baseline_score": 1.0,
+      "family_id": "fam-25181",
+      "discovery_source": "outside_block_upc_prefix",
+      "reasons": [
+        "shared_upc7_prefix",
+        "high_stripped_title_similarity"
+      ],
+      "unresolved_reason": null,
+      "reviewed_label": null,
+      "left": {
+        "product_id": 1158861,
+        "code": "0025000120527",
+        "name": "Lemonade",
+        "brand": "Minute Maid",
+        "quantity": "52 FL OZ",
+        "source_url": "https://world.openfoodfacts.org/product/0025000120527"
+      },
+      "right": {
+        "product_id": 3997402,
+        "code": "0025000136719",
+        "name": "Lemonade",
+        "brand": "Simply",
+        "quantity": "76 oz",
+        "source_url": "https://world.openfoodfacts.org/product/0025000136719"
+      }
+    },
+    {
+      "pair_id": "1309326::1906240",
+      "rank": 34,
+      "decision_state": "review_needed",
+      "model_score": 0.5425,
+      "calibrated_probability": null,
+      "baseline_score": 0.6,
+      "family_id": "fam-181829",
+      "discovery_source": "brand_block",
+      "reasons": [
+        "same_normalized_brand",
+        "high_character_title_similarity",
+        "missing_catalog_quantity"
+      ],
+      "unresolved_reason": null,
+      "reviewed_label": "comparable_variant",
+      "left": {
+        "product_id": 1309326,
+        "code": "0851861006867",
+        "name": "KOMBUCHA Passion Fruit Tangerine",
+        "brand": "HEALTH ADE",
+        "quantity": "16 oz",
+        "source_url": "https://world.openfoodfacts.org/product/0851861006867"
+      },
+      "right": {
+        "product_id": 1906240,
+        "code": "0811184030918",
+        "name": "Organic Passion Fruit-Tangerine Kombucha",
+        "brand": "Health-Ade",
+        "quantity": null,
+        "source_url": "https://world.openfoodfacts.org/product/0811184030918"
+      }
+    },
+    {
+      "pair_id": "1796190::3061679",
+      "rank": 35,
+      "decision_state": "review_needed",
+      "model_score": 0.542,
+      "calibrated_probability": null,
+      "baseline_score": 1.0,
+      "family_id": "fam-69329",
+      "discovery_source": "outside_block_upc_prefix",
+      "reasons": [
+        "shared_upc7_prefix",
+        "high_stripped_title_similarity",
+        "compatible_package_unit",
+        "generic_or_ambiguous_title"
+      ],
+      "unresolved_reason": null,
+      "reviewed_label": "comparable_variant",
+      "left": {
+        "product_id": 1796190,
+        "code": "0052000047905",
+        "name": "GATORLYTE",
+        "brand": "G",
+        "quantity": "20oz",
+        "source_url": "https://world.openfoodfacts.org/product/0052000047905"
+      },
+      "right": {
+        "product_id": 3061679,
+        "code": "0052000054996",
+        "name": "Gatorlyte",
+        "brand": "Gatorade",
+        "quantity": "20 oz",
+        "source_url": "https://world.openfoodfacts.org/product/0052000054996"
+      }
+    },
+    {
+      "pair_id": "12773::12896",
+      "rank": 36,
+      "decision_state": "review_needed",
+      "model_score": 0.5402,
+      "calibrated_probability": null,
+      "baseline_score": 1.0,
+      "family_id": "fam-12773",
+      "discovery_source": "outside_block_upc_prefix",
+      "reasons": [
+        "shared_upc7_prefix",
+        "high_stripped_title_similarity",
+        "compatible_package_unit"
+      ],
+      "unresolved_reason": null,
+      "reviewed_label": null,
+      "left": {
+        "product_id": 12773,
+        "code": "0012000016721",
+        "name": "frappuccino chilled coffee drink",
+        "brand": "Starbucks",
+        "quantity": "13.7 ml",
+        "source_url": "https://world.openfoodfacts.org/product/0012000016721"
+      },
+      "right": {
+        "product_id": 12896,
+        "code": "0012000813313",
+        "name": "Frappuccino chilled coffee drink",
+        "brand": "Frappuccino, Starbucks",
+        "quantity": "13.7 fl oz (405 ml)",
+        "source_url": "https://world.openfoodfacts.org/product/0012000813313"
+      }
+    },
+    {
+      "pair_id": "70998::70999",
+      "rank": 37,
+      "decision_state": "review_needed",
+      "model_score": 0.5402,
+      "calibrated_probability": null,
+      "baseline_score": 1.0,
+      "family_id": "fam-70998",
+      "discovery_source": "outside_block_upc_prefix",
+      "reasons": [
+        "shared_upc7_prefix",
+        "high_stripped_title_similarity",
+        "missing_catalog_quantity",
+        "generic_or_ambiguous_title"
+      ],
+      "unresolved_reason": null,
+      "reviewed_label": "unknown",
+      "left": {
+        "product_id": 70998,
+        "code": "0053859085711",
+        "name": "Nectar",
+        "brand": "Stremicks Heritage Foods Llc",
+        "quantity": null,
+        "source_url": "https://world.openfoodfacts.org/product/0053859085711"
+      },
+      "right": {
+        "product_id": 70999,
+        "code": "0053859085728",
+        "name": "Nectar",
+        "brand": "Kern's Nectar, Stremicks Heritage Foods Llc",
+        "quantity": "59 Fl oz (1.84 qt) (1.74 L)",
+        "source_url": "https://world.openfoodfacts.org/product/0053859085728"
+      }
+    },
+    {
+      "pair_id": "1233272::1236709",
+      "rank": 38,
+      "decision_state": "review_needed",
+      "model_score": 0.5187,
+      "calibrated_probability": null,
+      "baseline_score": 1.0,
+      "family_id": "fam-103852",
+      "discovery_source": "outside_block_upc_prefix",
+      "reasons": [
+        "shared_upc7_prefix",
+        "high_stripped_title_similarity",
+        "missing_catalog_quantity"
+      ],
+      "unresolved_reason": null,
+      "reviewed_label": "different_variant",
+      "left": {
+        "product_id": 1233272,
+        "code": "0078000002133",
+        "name": "Ginger ale",
+        "brand": "Schweppes",
+        "quantity": null,
+        "source_url": "https://world.openfoodfacts.org/product/0078000002133"
+      },
+      "right": {
+        "product_id": 1236709,
+        "code": "0078000152883",
+        "name": "Ginger Ale",
+        "brand": "Canada Dry",
+        "quantity": "96 fl oz.",
+        "source_url": "https://world.openfoodfacts.org/product/0078000152883"
+      }
+    },
+    {
+      "pair_id": "57823::1215661",
+      "rank": 39,
+      "decision_state": "low_priority",
+      "model_score": 0.449,
+      "calibrated_probability": null,
+      "baseline_score": 0.2,
+      "family_id": "fam-57793",
+      "discovery_source": "outside_block_upc_prefix",
+      "reasons": [
+        "shared_upc7_prefix",
+        "partial_title_overlap",
+        "missing_catalog_quantity"
+      ],
+      "unresolved_reason": null,
+      "reviewed_label": "unknown",
+      "left": {
+        "product_id": 57823,
+        "code": "0041755007098",
+        "name": "100% Pure Juice From Concentrate",
+        "brand": "Langer Juice Company Inc., Langers",
+        "quantity": null,
+        "source_url": "https://world.openfoodfacts.org/product/0041755007098"
+      },
+      "right": {
+        "product_id": 1215661,
+        "code": "0041755001812",
+        "name": "100% Juice",
+        "brand": "Langers",
+        "quantity": null,
+        "source_url": "https://world.openfoodfacts.org/product/0041755001812"
+      }
+    },
+    {
+      "pair_id": "878636::1393351",
+      "rank": 40,
+      "decision_state": "low_priority",
+      "model_score": 0.449,
+      "calibrated_probability": null,
+      "baseline_score": 0.3333,
+      "family_id": "fam-32448",
+      "discovery_source": "brand_block",
+      "reasons": [
+        "same_normalized_brand",
+        "partial_title_overlap",
+        "compatible_package_unit"
+      ],
+      "unresolved_reason": null,
+      "reviewed_label": "comparable_variant",
+      "left": {
+        "product_id": 878636,
+        "code": "0032917000132",
+        "name": "Organic Throat Coat Herbal Supplement",
+        "brand": "Traditional Medicinals",
+        "quantity": "1.13 oz",
+        "source_url": "https://world.openfoodfacts.org/product/0032917000132"
+      },
+      "right": {
+        "product_id": 1393351,
+        "code": "0032917001597",
+        "name": "Throat Coat",
+        "brand": "Traditional Medicinals",
+        "quantity": "1.13 oz",
+        "source_url": "https://world.openfoodfacts.org/product/0032917001597"
+      }
+    },
+    {
+      "pair_id": "25363::25376",
+      "rank": 41,
+      "decision_state": "low_priority",
+      "model_score": 0.4078,
+      "calibrated_probability": null,
+      "baseline_score": 0.4286,
+      "family_id": "fam-25256",
+      "discovery_source": "brand_block",
+      "reasons": [
+        "same_normalized_brand",
+        "partial_title_overlap",
+        "missing_catalog_quantity"
+      ],
+      "unresolved_reason": null,
+      "reviewed_label": "comparable_variant",
+      "left": {
+        "product_id": 25363,
+        "code": "0025293600393",
+        "name": "Original Soymilk",
+        "brand": "Silk",
+        "quantity": "64 fl oz",
+        "source_url": "https://world.openfoodfacts.org/product/0025293600393"
+      },
+      "right": {
+        "product_id": 25376,
+        "code": "0025293600904",
+        "name": "Shelf Stable Original Soymilk",
+        "brand": "Silk",
+        "quantity": null,
+        "source_url": "https://world.openfoodfacts.org/product/0025293600904"
+      }
+    },
+    {
+      "pair_id": "1244887::3189210",
+      "rank": 42,
+      "decision_state": "low_priority",
+      "model_score": 0.3352,
+      "calibrated_probability": null,
+      "baseline_score": 0.6,
+      "family_id": "fam-1244887",
+      "discovery_source": "brand_block",
+      "reasons": [
+        "same_normalized_brand",
+        "high_character_title_similarity",
+        "compatible_package_unit"
+      ],
+      "unresolved_reason": null,
+      "reviewed_label": "unknown",
+      "left": {
+        "product_id": 1244887,
+        "code": "0724190812877",
+        "name": "Prebiotic Soda Drink",
+        "brand": "poppi",
+        "quantity": "1 16 fl oz",
+        "source_url": "https://world.openfoodfacts.org/product/0724190812877"
+      },
+      "right": {
+        "product_id": 3189210,
+        "code": "0810063710392",
+        "name": "Prebiotic Soda",
+        "brand": "poppi",
+        "quantity": "12 fl oz",
+        "source_url": "https://world.openfoodfacts.org/product/0810063710392"
+      }
+    },
+    {
+      "pair_id": "181023::1872904",
+      "rank": 43,
+      "decision_state": "low_priority",
+      "model_score": 0.303,
+      "calibrated_probability": null,
+      "baseline_score": 0.2,
+      "family_id": "fam-181020",
+      "discovery_source": "brand_block",
+      "reasons": [
+        "same_normalized_brand",
+        "partial_title_overlap",
+        "compatible_package_unit"
+      ],
+      "unresolved_reason": null,
+      "reviewed_label": "unknown",
+      "left": {
+        "product_id": 181023,
+        "code": "0851107003032",
+        "name": "Superberry Kombucha",
+        "brand": "Brew Dr.",
+        "quantity": "14 oz",
+        "source_url": "https://world.openfoodfacts.org/product/0851107003032"
+      },
+      "right": {
+        "product_id": 1872904,
+        "code": "0857161008723",
+        "name": "Organic Kombucha",
+        "brand": "Brew Dr.",
+        "quantity": "6 14oz bottles",
+        "source_url": "https://world.openfoodfacts.org/product/0857161008723"
+      }
+    },
+    {
+      "pair_id": "57793::57828",
+      "rank": 44,
+      "decision_state": "low_priority",
+      "model_score": 0.2551,
+      "calibrated_probability": null,
+      "baseline_score": 0.7778,
+      "family_id": "fam-57793",
+      "discovery_source": "brand_block",
+      "reasons": [
+        "same_normalized_brand",
+        "high_stripped_title_similarity",
+        "flavor_token_mismatch",
+        "missing_catalog_quantity"
+      ],
+      "unresolved_reason": null,
+      "reviewed_label": "unknown",
+      "left": {
+        "product_id": 57793,
+        "code": "0041755002116",
+        "name": "Juice cocktail from concentrate",
+        "brand": "Langer Juice Company Inc.",
+        "quantity": null,
+        "source_url": "https://world.openfoodfacts.org/product/0041755002116"
+      },
+      "right": {
+        "product_id": 57828,
+        "code": "0041755008101",
+        "name": "Cranberry Juice Cocktail From Concentrate",
+        "brand": "Langer Juice Company Inc., Langers",
+        "quantity": null,
+        "source_url": "https://world.openfoodfacts.org/product/0041755008101"
+      }
+    },
+    {
+      "pair_id": "30990::1266753",
+      "rank": 45,
+      "decision_state": "low_priority",
+      "model_score": 0.23,
+      "calibrated_probability": null,
+      "baseline_score": 0.6,
+      "family_id": "fam-30987",
+      "discovery_source": "brand_block",
+      "reasons": [
+        "same_normalized_brand",
+        "high_character_title_similarity",
+        "missing_catalog_quantity"
+      ],
+      "unresolved_reason": null,
+      "reviewed_label": "different_variant",
+      "left": {
+        "product_id": 30990,
+        "code": "0031200000668",
+        "name": "Cranberry juice",
+        "brand": "Ocean Spray, Ocean Spray Cranberries Inc., Vicks",
+        "quantity": null,
+        "source_url": "https://world.openfoodfacts.org/product/0031200000668"
+      },
+      "right": {
+        "product_id": 1266753,
+        "code": "0031200020857",
+        "name": "Pure cranberry juice",
+        "brand": "Ocean Spray",
+        "quantity": null,
+        "source_url": "https://world.openfoodfacts.org/product/0031200020857"
+      }
+    },
+    {
+      "pair_id": "2309055::2857924",
+      "rank": 46,
+      "decision_state": "low_priority",
+      "model_score": 0.195,
+      "calibrated_probability": null,
+      "baseline_score": 0.6,
+      "family_id": "fam-87812",
+      "discovery_source": "brand_block",
+      "reasons": [
+        "same_normalized_brand",
+        "partial_title_overlap",
+        "dietary_or_sweetener_mismatch",
+        "missing_catalog_quantity"
+      ],
+      "unresolved_reason": null,
+      "reviewed_label": "different_variant",
+      "left": {
+        "product_id": 2309055,
+        "code": "0072310042230",
+        "name": "Earl Grey Decaffeinated Black Tea",
+        "brand": "Bigelow",
+        "quantity": null,
+        "source_url": "https://world.openfoodfacts.org/product/0072310042230"
+      },
+      "right": {
+        "product_id": 2857924,
+        "code": "0072310001237",
+        "name": "Earl grey Black tea",
+        "brand": "Bigelow",
+        "quantity": "1.18 oz 20 bags",
+        "source_url": "https://world.openfoodfacts.org/product/0072310001237"
+      }
+    },
+    {
+      "pair_id": "1745784::3189210",
+      "rank": 47,
+      "decision_state": "low_priority",
+      "model_score": 0.1821,
+      "calibrated_probability": null,
+      "baseline_score": 0.4286,
+      "family_id": "fam-1244887",
+      "discovery_source": "brand_block",
+      "reasons": [
+        "same_normalized_brand",
+        "partial_title_overlap",
+        "flavor_token_mismatch",
+        "compatible_package_unit"
+      ],
+      "unresolved_reason": null,
+      "reviewed_label": "unknown",
+      "left": {
+        "product_id": 1745784,
+        "code": "0709586514856",
+        "name": "Strawberry Lemonade Prebiotic Soda",
+        "brand": "Poppi",
+        "quantity": "355 ml / 12oz",
+        "source_url": "https://world.openfoodfacts.org/product/0709586514856"
+      },
+      "right": {
+        "product_id": 3189210,
+        "code": "0810063710392",
+        "name": "Prebiotic Soda",
+        "brand": "poppi",
+        "quantity": "12 fl oz",
+        "source_url": "https://world.openfoodfacts.org/product/0810063710392"
+      }
+    },
+    {
+      "pair_id": "2509440::4188001",
+      "rank": 48,
+      "decision_state": "low_priority",
+      "model_score": 0.1679,
+      "calibrated_probability": null,
+      "baseline_score": 0.3333,
+      "family_id": "fam-45520",
+      "discovery_source": "brand_block",
+      "reasons": [
+        "same_normalized_brand",
+        "partial_title_overlap",
+        "dietary_or_sweetener_mismatch",
+        "compatible_package_unit"
+      ],
+      "unresolved_reason": null,
+      "reviewed_label": "different_variant",
+      "left": {
+        "product_id": 2509440,
+        "code": "0041244020102",
+        "name": "Martinelli’s Apple Juice",
+        "brand": "Martinelli's",
+        "quantity": "33.8 FL. OZ.",
+        "source_url": "https://world.openfoodfacts.org/product/0041244020102"
+      },
+      "right": {
+        "product_id": 4188001,
+        "code": "0041244206810",
+        "name": "Sparkling apple juice",
+        "brand": "Martinellis",
+        "quantity": "33.6 fl oz",
+        "source_url": "https://world.openfoodfacts.org/product/0041244206810"
+      }
+    }
+  ]
+}

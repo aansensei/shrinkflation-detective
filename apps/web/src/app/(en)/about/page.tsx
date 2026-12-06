@@ -49,8 +49,8 @@ export default function AboutPage() {
           <p className="text-[var(--muted)]">
             <strong className="text-[var(--ink)]">Fictional sample catalog:</strong> Every
             packaged grocery product, brand name, retailer, weight history, forecast series, and
-            attribution figure in the Lens Shelf, Wall of Shame, Case Files, Spot the Shrink, and
-            Annual Receipt is deterministic fictional sample data generated for this preview.
+            attribution figure in the secondary lab (Sample Lens Shelf, Case Files, Spot the Shrink,
+            and Annual Receipt) is deterministic fictional sample data generated for this preview.
           </p>
         </div>
       </section>
@@ -120,9 +120,9 @@ export default function AboutPage() {
               </span>
             </div>
             <p className="mt-2 text-sm leading-6 text-[var(--muted)]">
-              Crowdsourced shelf tags and receipts under the Open Database License (ODbL). The Real
-              prices page shows a dated, limited snapshot of recorded observations. The Lens Shelf,
-              Wall of Shame and Case Files do not use it.
+              Crowdsourced shelf tags and receipts under the Open Database License (ODbL). Shopping
+              tools and Public Price History show a dated, limited snapshot of recorded
+              observations. The secondary fictional Sample Lens Shelf and Case Files do not use it.
             </p>
           </div>
           <div className="p-5">
@@ -202,7 +202,7 @@ export default function AboutPage() {
           <span>Return to Story</span>
         </Link>
         <Link href="/wall" className="btn-flat">
-          <span>Open Wall of Shame</span>
+          <span>Open recorded price changes</span>
           <Icon name="arrowRight" size={16} />
         </Link>
       </nav>

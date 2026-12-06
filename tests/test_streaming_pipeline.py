@@ -181,6 +181,10 @@ def test_conflicting_rows_go_to_dlq_and_late_rows_do_not_rewind_packages() -> No
         [KafkaRecord(raw_event(weight_raw="13 oz", source_sha256="b" * 64), "groceries", 0, 4)]
     ) == (0, 1)
     assert run([KafkaRecord("invalid", "groceries", 0, 2)]) == (0, 1)
+    assert run(
+        [KafkaRecord(raw_event(weight_raw="13 oz", source_sha256="b" * 64,
+                              region="store-b"), "groceries", 0, 5)]
+    ) == (0, 1)
     late = raw_event(
         observed_at=(NOW - timedelta(days=2)).isoformat(),
         weight_raw="18 oz",

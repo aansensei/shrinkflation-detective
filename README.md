@@ -17,6 +17,12 @@ The project combines store-aware collection, traceable raw observations, package
 history and a local streaming stack. Forecasting has fixture tests and a native
 synthetic evaluation. No model is fitted on real data or deployed.
 
+The [decision roadmap](docs/REAL_DATA_ROADMAP.md) makes learned product-version
+matching the first planned real-data ML task: rank evidence candidates, review
+their identity and quantities, then explain constant-quantity basket costs.
+Forecasting, statistical investigation and streaming retain separate data,
+evaluation and operational gates. These plans are not deployed capabilities.
+
 The [website](https://aansensei.dev/shrinkflation-detective/) publishes real Open
 Prices observations and manual package comparison. Main `fc41e65` deployed the
 opening noodle story, timeline, and magnifying-glass shelf of six source-reviewed
@@ -30,13 +36,14 @@ Main `366b9f7` deployed the Personal Price Book, personal purchase history
 repository-owned Playwright browser acceptance (`e2e/`), and CI recovery gates
 (CI run `47610915052`, Pages run `47610915105`, verified public release manifest
 on `aansensei.dev/shrinkflation-detective/data/release-manifest.json`, and 15
-passing local browser acceptance tests). Uncommitted work in this batch adds the
+passing local browser acceptance tests). Source `0e48b7f` adds the
 single canonical historical quantity-evidence contract
 (`apps/web/src/data/quantity_evidence.v1.json`,
 `services/ingestion/quantity_evidence.py`, `apps/web/src/lib/quantityEvidence.ts`,
 and `docs/QUANTITY_EVIDENCE_CONTRACT.md`), conservative public history matching,
 publication artifact verification, and stronger pointer/touch/geometry browser
-checks.
+checks, verified with 17 local browser cases. This source reference does not
+assert a new remote deployment.
 
 ## Current status
 
@@ -47,19 +54,20 @@ checks.
 | Phase 2: streaming | Kafka to Spark, locked Postgres SCD2, Cassandra observations, Redis features, Count-Min Sketch and MinHash/LSH candidates | Available unit tests pass; real datasketch tests and the live stack remain pending |
 | Baseline and normalization | Package-size normalization, consecutive-snapshot shrink detection and monthly SFI logic | Covered by unit tests, including negative, zero, non-finite, and unrounded division guards |
 | Macro bridge | Point-in-time interfaces and existing adapters | Existing leakage checks are retained |
-| API and web | Typed forecast and model health endpoints with readiness reasons. Primary EN/VI pages use real comparisons, canonical quantity-evidence shelf provenance and audit counts. | Verified deployed baseline: `366b9f7` (CI `47610915052`, Pages `47610915105`, 15 local browser checks). Current quantity-evidence batch is uncommitted and unverified on remote CI/Pages. |
-| Practical shopping workspace | EN/VI real-price search, two-package comparison, bounded read-only Open Prices snapshot export, local Personal Price Book and personal purchase history | Deployed in `366b9f7` (`/shop/` and `/vi/shop/` return HTTP 200 with `#price-book-history`; 15 local browser checks passed). |
+| API and web | Typed forecast and model health endpoints with readiness reasons. Overview (`/`), shopping workspace (`/shop`), public history (`/history`, legacy `/wall`), and methodology/readiness (`/macro-health`) have distinct roles; secondary lab (`/examples`, `/play`) preserves labeled specimens. | Verified locally on fresh static Pages export (`20` Playwright browser checks across EN/VI and mobile/desktop breakpoints). Deployed baseline remains `366b9f7`; current batch is uncommitted. |
+| Practical shopping workspace | EN/VI real-price search, two-package comparison, bounded Open Prices snapshot export, Personal Price Book (`sd-price-book-v1`), personal purchase history, and Constant-Quantity Basket accounting with symmetric Shapley price/size decomposition (`sd-basket-config-v1`). | Covered by 51 Node unit tests, TypeScript check (`--incremental false`), `web_publication` verification, and Playwright browser checks on `/shop/` and `/vi/shop/`. |
+| Product matching pilot (M1/M2) | Read-only US beverages cohort, 264 single-pass source-metadata labels, family-disjoint splits, rules baseline and shallow HistGBDT experiment. | Inspected pilot AP 0.9690 vs 0.8512. Shadow only. Calibration and population precision coverage are unproven. Ranked preview is offline; the public panel reports unavailable until publication is validated. No confirmed-successor promotion. |
 | Silver data and readiness | Read-only quality-flagged observations from the local Open Prices state, plus `python -m services.ml.readiness` (`scripts/assess_readiness.py`) | NO GO: 261,540 series, 331,935 eligible rows, 0 complete 45-day windows, 0 130-day runs (recomputed December 6, 2026 UTC) |
 | Forecasting core | Point-in-time features, expanding window validation, split conformal calibration, attribution grouping, price guidance, a hash chained ledger and Wilson monitoring | Fixture tests and native synthetic evaluation pass; no real-data model exists |
 | Native synthetic evaluation | LightGBM, Optuna, TreeSHAP, Evidently and local MLflow on fictional data | Measured coverage 79.37 percent on 252 rows; last-value baseline coverage 82.14 percent and lower pinball loss. See the model card. Historical artifacts are expired, not live forecasts. |
 
-Current integration verification (December 6, 2026 UTC): **348 passed, 3 skipped**
-in Python, all 46 Node web checks, TypeScript (`--incremental false`), Ruff,
-Mypy and `check_no_emoji.mjs` pass. Optional MinHash and live database checks
-remain skipped. The updated static export is blocked in the review environment
-by an EPERM directory creation error under `.next`. Fresh-build browser acceptance
-and deployment remain pending. Historical build/browser evidence applies only
-to the source tested at that time, not to this batch.
+Local verification (December 6, 2026 UTC): **376 passed, 4 skipped, 1 xfailed**
+in `.venv` Python (`sklearn` M2 integration test verified separately in
+`data/native-ml-py312`), **51 passed** Node web tests, TypeScript
+(`--incremental false`), Ruff, Mypy (`68` source files), `check_no_emoji.mjs`,
+static Pages webpack build, `web_publication` (`16` routes), and **20 passed**
+Playwright browser checks pass locally; remote CI/Pages deployment remains unrun
+until owner approval. Optional MinHash and live database checks remain skipped.
 GitHub Actions uses Python 3.11 and performs a release build before deployment.
 Docker, Spark, real Cassandra and Redis writes and the end-to-end streaming
 smoke check remain separate unverified checks.
@@ -325,6 +333,7 @@ These are research questions, not established findings from the current dataset.
 | [Data contract](docs/DATA_CONTRACT.md) | Shared event and storage schemas |
 | [Macro bridge](docs/MACRO_BRIDGE.md) | Point-in-time macro interfaces |
 | [Quantity evidence contract](docs/QUANTITY_EVIDENCE_CONTRACT.md) | Single canonical historical quantity-evidence schema, units, temporal precision and join gates |
+| [Matching labeling guide](docs/MATCHING_LABELING_GUIDE.md) | Bounded M1/M2 annotation protocol for `US:en:beverages` product pairs |
 | [Web contract](docs/WEB_CONTRACT.md) | Forecast and model health responses and reason codes |
 | [Model card](docs/MODEL_CARD.md) | What is implemented, measured and unverified |
 | [Forecast feasibility](docs/FORECAST_FEASIBILITY.md) | What the real history can support |

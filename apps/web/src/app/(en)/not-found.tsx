@@ -93,8 +93,8 @@ export default function NotFound() {
               Case file not found under the lens
             </h1>
             <p className="mt-3 max-w-[54ch] text-sm leading-6 text-[var(--muted)]">
-              This route or SKU identifier is not in the active specimen tray. Return to the
-              opening story, inspect the Wall of Shame, or open another case with{" "}
+              This route or SKU identifier is not in the active tray. Return to the
+              opening story, inspect recorded price changes, or open another case with{" "}
               <kbd className="num rounded-[2px] border border-[var(--hairline)] bg-[var(--surface-2)] px-1.5 py-0.5 text-xs text-[var(--aqua-deep)]">
                 Ctrl+K
               </kbd>
@@ -108,7 +108,7 @@ export default function NotFound() {
               </Link>
               <Link href="/wall" className="btn-flat">
                 <Icon name="table" size={16} />
-                <span>Wall of Shame</span>
+                <span>Recorded price changes</span>
               </Link>
               <button
                 type="button"

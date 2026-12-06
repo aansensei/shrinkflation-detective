@@ -624,7 +624,7 @@ export function BowlStory() {
               <span>{t("bowl.ctaShelf")}</span>
               <Icon name="arrowDown" size={16} />
             </a>
-            <Link href={href("/wall")} className="btn-flat">
+            <Link href={href("/shop")} className="btn-flat">
               <span>{t("bowl.ctaWall")}</span>
               <Icon name="arrowRight" size={16} />
             </Link>

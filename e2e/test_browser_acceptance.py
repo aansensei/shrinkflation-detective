@@ -12,6 +12,7 @@ import os
 import re
 import sys
 from collections.abc import Iterator
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any
 from uuid import uuid4
@@ -30,6 +31,73 @@ BASE_PATH = os.getenv("SD_BASE_PATH", DEFAULT_BASE_PATH)
 ARTIFACT_DIR = Path(os.getenv("SD_BROWSER_ARTIFACTS", str(REPO_ROOT / "e2e/artifacts")))
 
 REQUIRED_WIDTHS = (320, 360, 390, 430, 768, 1440)
+# The separate Playwright runner can use Python 3.10.
+BROWSER_UTC = timezone.utc  # noqa: UP017
+
+
+@pytest.mark.parametrize("route", ["/macro-health/", "/vi/macro-health/"])
+@pytest.mark.parametrize("state", ["ready", "invalid", "expired", "future", "missing"])
+def test_matching_queue_artifact_states(
+    browser: Browser, static_base_url: str, route: str, state: str
+) -> None:
+    """Exercise the consumer with explicit intercepted artifacts, not live model claims."""
+    artifact = json.loads(
+        (REPO_ROOT / "services/ml/matching/sample_queue_preview.v1.json").read_text("utf-8")
+    )
+    now = datetime.now(BROWSER_UTC)
+    artifact["generated_at"] = (now - timedelta(days=1)).isoformat()
+    artifact["expires_at"] = (now + timedelta(days=1)).isoformat()
+    if state == "invalid":
+        artifact["evaluation_summary"] = {}
+    elif state == "expired":
+        artifact["expires_at"] = (now - timedelta(hours=1)).isoformat()
+    elif state == "future":
+        artifact["generated_at"] = (now + timedelta(hours=1)).isoformat()
+    context = _new_isolated_context(browser)
+    try:
+        page = context.new_page()
+        errors: list[str] = []
+        page.on("pageerror", lambda error: errors.append(str(error)))
+        page.route(
+            "**/matching-queue.json",
+            lambda request: request.fulfill(
+                status=404 if state == "missing" else 200,
+                content_type="application/json", body=json.dumps(artifact),
+            ),
+        )
+        page.goto(static_base_url + route, wait_until="networkidle")
+        panel = page.locator("#matching-queue-lab")
+        if state == "ready":
+            panel.locator("article").first.wait_for(state="attached")
+            assert 0 < panel.locator("article").count() <= 12
+        else:
+            panel.locator('[role="status"]').wait_for(state="attached")
+            assert panel.locator("article").count() == 0
+        assert errors == []
+    finally:
+        _close_context(context)
+
+
+@pytest.mark.parametrize("route", ["/shop/", "/vi/shop/"])
+def test_basket_remains_usable_when_storage_reads_are_denied(
+    browser: Browser, static_base_url: str, route: str
+) -> None:
+    context = _new_isolated_context(browser)
+    try:
+        page = context.new_page()
+        errors: list[str] = []
+        page.on("pageerror", lambda error: errors.append(str(error)))
+        page.add_init_script(
+            "Storage.prototype.getItem = function() { throw new Error('Test denied storage'); };"
+        )
+        page.goto(static_base_url + route, wait_until="networkidle")
+        assert page.locator("#basket-analysis").is_visible()
+        assert page.locator("#basket-p0-start").is_enabled()
+        assert errors == []
+    finally:
+        _close_context(context)
+
+
 VI_DIACRITIC_RE = re.compile(r"[\u00C0-\u1EF9]")
 
 # Focused layout matrix covering all 6 required widths, both locales, and both themes.
@@ -576,6 +644,166 @@ def test_mobile_touch_drag_loupe_bounds_and_resize(
         assert 0 <= x_320 <= board_320["width"] + 2
         assert 0 <= y_320 <= board_320["height"] + 2
         _assert_no_horizontal_overflow(page, f"{route}@mobile-touch-320px")
+
+        assert console_errors == []
+        assert page_errors == []
+    finally:
+        _close_context(context)
+
+
+def test_navigation_role_separation_overview_cta_and_wording(
+    browser: Browser,
+    static_base_url: str,
+) -> None:
+    """Verify distinct route roles, overview to /shop CTA, and absence of Wall of Shame prose."""
+    context = _new_isolated_context(browser, width=1440, height=900)
+    try:
+        page = context.new_page()
+        console_errors, page_errors = _attach_error_collectors(page)
+        # 1. Overview keeps story, detective shelf, and CTA into /shop without ledger duplication.
+        page.goto(f"{static_base_url}/", wait_until="networkidle")
+        nav_hrefs = page.locator("header nav a").evaluate_all(
+            "els => els.map(el => el.getAttribute('href') || '')"
+        )
+        assert not any("/wall" in h for h in nav_hrefs), (
+            f"Unexpected /wall link in header nav: {nav_hrefs}"
+        )
+        assert any("/history" in h for h in nav_hrefs)
+        assert any("/shop" in h for h in nav_hrefs)
+        assert any("/macro-health" in h for h in nav_hrefs)
+        assert page.locator("#journey-next").is_visible()
+        assert page.locator("#real-ledger").count() == 0
+        assert page.locator("#real-readiness").count() == 0
+
+        # Contextual CTA inside verified shelf evidence navigates cleanly to /shop/.
+        cta_link = page.locator('#verified-case-evidence a[href*="/shop"]').first
+        assert cta_link.is_visible()
+        cta_link.click()
+        page.wait_for_url("**/shop/**")
+        assert "/shop" in page.url
+        page.locator("#basket-analysis").wait_for(state="visible")
+
+        # 2. History, legacy /wall/, /play/, and /about/ omit stale Wall of Shame prose.
+        for route in ("/history/", "/vi/history/", "/wall/", "/play/", "/vi/play/", "/about/"):
+            page.goto(f"{static_base_url}{route}", wait_until="networkidle")
+            body_text = page.locator("body").inner_text()
+            assert "wall of shame" not in body_text.casefold(), (
+                f"Stale 'Wall of Shame' copy found on {route}"
+            )
+
+        # 3. /history/ separates factual ledger and evidence without duplicating readiness.
+        page.goto(f"{static_base_url}/history/", wait_until="networkidle")
+        assert page.locator("#real-ledger").is_visible()
+        assert page.locator("#price-evidence").is_visible()
+        assert page.locator("#real-readiness").count() == 0
+
+        # 4. /macro-health/ and /vi/macro-health/ host readiness, queue lab, and secondary lab.
+        for route in ("/macro-health/", "/vi/macro-health/"):
+            page.goto(f"{static_base_url}{route}", wait_until="networkidle")
+            assert page.locator("#real-readiness").is_visible()
+            assert page.locator("#matching-queue-lab").is_visible()
+            assert page.locator("#secondary-lab").is_visible()
+            assert page.locator('#secondary-lab a[href*="/examples"]').is_visible()
+            assert page.locator('#secondary-lab a[href*="/play"]').is_visible()
+            _assert_no_horizontal_overflow(page, f"{route}@1440px")
+
+        assert console_errors == []
+        assert page_errors == []
+    finally:
+        _close_context(context)
+
+
+@pytest.mark.parametrize("route", ["/shop/", "/vi/shop/"])
+def test_constant_quantity_basket_flow_persistence_and_mobile(
+    browser: Browser,
+    static_base_url: str,
+    route: str,
+) -> None:
+    """Verify Constant-Quantity Basket periods, Shapley math, reload persistence, and 320px fit."""
+    context = _new_isolated_context(browser, width=1280, height=900)
+    try:
+        page = context.new_page()
+        console_errors, page_errors = _attach_error_collectors(page)
+        page.goto(f"{static_base_url}{route}", wait_until="networkidle")
+
+        # Add P0 + P1 observations for Fixture Chips (200g@4.00 -> 180g@4.50) and one P0-only item.
+        entries = [
+            ("Fixture Chips", "990000010001", "Corner Mart", "2026-09-10", "4.00", "200", "g"),
+            ("Fixture Chips", "990000010001", "Corner Mart", "2026-11-10", "4.50", "180", "g"),
+            (
+                "Single Snapshot Tea",
+                "990000010002",
+                "Corner Mart",
+                "2026-09-12",
+                "3.00",
+                "30",
+                "ct",
+            ),
+        ]
+        for name, barcode, store, dt, price, qty, unit in entries:
+            page.fill("#pb-name", name)
+            page.fill("#pb-barcode", barcode)
+            page.fill("#pb-store", store)
+            page.fill("#pb-date", dt)
+            page.fill("#pb-price", price)
+            page.fill("#pb-currency", "USD")
+            page.fill("#pb-quantity", qty)
+            page.select_option("#pb-unit", unit)
+            page.fill("#pb-packs", "1")
+            page.locator('#price-book form button[type="submit"]').click()
+
+        basket = page.locator("#basket-analysis")
+        basket.scroll_into_view_if_needed()
+        page.fill("#basket-p0-start", "2026-09-01")
+        page.fill("#basket-p0-end", "2026-09-30")
+        page.fill("#basket-p1-start", "2026-11-01")
+        page.fill("#basket-p1-end", "2026-11-30")
+        page.select_option("#basket-currency", "USD")
+
+        chips_weight = basket.locator(
+            'div:has(> label:has-text("Fixture Chips")) input[type="number"]'
+        ).first
+        chips_weight.fill("2")
+
+        status_text = basket.locator('[role="status"]').inner_text()
+        assert re.search(r"8[.,]00", status_text)
+        assert re.search(r"10[.,]00", status_text)
+        assert re.search(r"2[.,]00", status_text)
+        assert re.search(r"1[.,]0556", status_text)
+        assert re.search(r"0[.,]9444", status_text)
+        assert "Single Snapshot Tea" in status_text
+
+        # Reload and confirm sd-basket-config-v1 persists periods and offer count.
+        page.reload(wait_until="networkidle")
+        basket = page.locator("#basket-analysis")
+        assert basket.locator("#basket-p0-start").input_value() == "2026-09-01"
+        assert basket.locator("#basket-p1-end").input_value() == "2026-11-30"
+        reloaded_weight = basket.locator(
+            'div:has(> label:has-text("Fixture Chips")) input[type="number"]'
+        ).first
+        assert reloaded_weight.input_value() == "2"
+        reloaded_weight.fill("0")
+        page.reload(wait_until="networkidle")
+        invalid_weight = page.locator("#basket-analysis").locator(
+            'div:has(> label:has-text("Fixture Chips")) input[type="number"]'
+        ).first
+        assert invalid_weight.input_value() == "0"
+        invalid_status = basket.locator('[role="status"]').inner_text()
+        assert not re.search(r"10[.,]00", invalid_status)
+        assert "n_i" in invalid_status
+        if route.startswith("/vi"):
+            assert "Không có món được chọn" in invalid_status
+        else:
+            assert "No selected items" in invalid_status
+
+        # Restore a valid explicit weight so the 320px check verifies the full ready layout.
+        invalid_weight.fill("2")
+        assert re.search(r"10[.,]00", basket.locator('[role="status"]').inner_text())
+
+        # Verify mobile viewport at 320px has no horizontal overflow inside basket analysis.
+        page.set_viewport_size({"width": 320, "height": 760})
+        page.wait_for_timeout(150)
+        _assert_no_horizontal_overflow(page, f"{route}@basket-320px")
 
         assert console_errors == []
         assert page_errors == []

@@ -19,7 +19,7 @@ export default function VietnamesePlay() {
     <SpotTheShrink /><ThermalReceipt />
     <nav className="flex flex-wrap gap-3" aria-label="Xem tiếp">
       <Link href="/vi/about" className="btn-flat">Xem phương pháp</Link>
-      <Link href="/vi/wall" className="btn-flat btn-accent">Mở bảng giá</Link>
+      <Link href="/vi/wall" className="btn-flat btn-accent">Mở biến động giá đã ghi nhận</Link>
     </nav>
   </div>;
 }

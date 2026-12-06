@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import { ConstantQuantityBasket } from "@/components/ConstantQuantityBasket";
 import { PersonalPriceBook } from "@/components/PersonalPriceBook";
 import { useI18n } from "@/i18n/context";
 import { withBasePath } from "@/lib/basePath";
@@ -75,6 +76,7 @@ export function RealPriceWorkspace() {
   const [catalog, setCatalog] = useState<RealCatalog | null>(null);
   const [loadState, setLoadState] = useState<"loading" | "ready" | "error">("loading");
   const [entries, setEntries] = useState<[Entry, Entry]>(() => [emptyEntry(), emptyEntry()]);
+  const [priceBookEntries, setPriceBookEntries] = useState<PriceBookEntry[]>([]);
   const [query, setQuery] = useState("");
   const [country, setCountry] = useState("");
   const [currency, setCurrency] = useState("");
@@ -169,6 +171,7 @@ export function RealPriceWorkspace() {
       <div className="flex flex-wrap gap-3">
         <a className="btn-flat btn-accent inline-flex" href="#real-prices">{t("shop.browse")}</a>
         <a className="btn-flat inline-flex" href="#price-book">{t("priceBook.jump")}</a>
+        <a className="btn-flat inline-flex" href="#basket-analysis">{t("basket.jump")}</a>
       </div>
     </header>
 
@@ -199,7 +202,13 @@ export function RealPriceWorkspace() {
       </div>
     </section>
 
-    <PersonalPriceBook onUseEntry={usePersonalEntry} formatMoney={money} />
+    <PersonalPriceBook
+      onUseEntry={usePersonalEntry}
+      formatMoney={money}
+      onEntriesChange={setPriceBookEntries}
+    />
+
+    <ConstantQuantityBasket entries={priceBookEntries} formatMoney={money} />
 
     <section id="real-prices" className="space-y-4" aria-labelledby="real-prices-title">
       <h2 id="real-prices-title" className="font-serif text-2xl font-semibold">{t("shop.catalogTitle")}</h2>

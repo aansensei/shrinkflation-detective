@@ -1,4 +1,13 @@
-# Model Card: Conformalized Quantile LightGBM (Flagship Model)
+# Model Card: Conformalized Quantile LightGBM Forecasting Research
+
+This card documents the existing 14-day forecasting workstream. The
+[decision roadmap](REAL_DATA_ROADMAP.md) also adds a separate bounded
+product-matching shadow experiment (`services/ml/matching/`, cohort `US:en:beverages`,
+model `hist-gbdt-shallow-v1`, inspected offline pilot `AP = 0.9690` vs baseline `0.8512`,
+`gate_status = shadow_only` pending prospective captures and timed clerical review).
+That matching experiment never proves package lineage (`confirmed_successor` count `0`),
+and all forecasting feasibility gates (`NO GO`) and synthetic forecasting results below
+remain unchanged; matching approval cannot unlock 14-day price forecasting.
 
 ## Model Overview
 
@@ -113,3 +122,14 @@ models are logged, but no real-data or production model is deployed.
 - Wilson monitoring rejects unresolved labels and mixed cohorts. Its binomial interval
   is a diagnostic reference when evaluation forecasts are dependent. An unconfigured
   drift detector reports unknown rather than no drift. No live drift measurement is claimed.
+
+## Matching pilot limitations
+
+The matching pilot is separate from forecasting. Its single-pass metadata labels,
+inspected family-disjoint test split and selected candidate distribution do not
+establish deployment precision, calibration or independent label quality. The
+19/19 empirical high-priority precision has an unavailable population lower bound.
+Pilot Platt diagnostics are reported descriptively; the public UI exposes no
+calibrated probabilities. Promotion requires an independently adjudicated,
+prospectively reserved evaluation and a timed reviewer pilot. The ranked artifact
+is an offline preview. Public serving is explicitly unavailable until validated.

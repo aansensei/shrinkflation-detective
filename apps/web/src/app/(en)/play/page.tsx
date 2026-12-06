@@ -34,14 +34,14 @@ export default function PlayPage() {
         className="flex flex-wrap items-center justify-between gap-4 border-t border-[var(--hairline)] pt-6"
       >
         <p className="text-sm text-[var(--muted)]">
-          Continue to the sortable evidence ledger or read how unit-price forensics work.
+          Continue to recorded public price histories or compare your own packages in Shopping tools.
         </p>
         <div className="flex flex-wrap items-center gap-3">
           <Link href="/about" className="btn-flat">
             <span>Read the method</span>
           </Link>
           <Link href="/wall" className="btn-flat btn-accent">
-            <span>Open the Wall of Shame</span>
+            <span>Open recorded price changes</span>
             <Icon name="arrowRight" size={16} />
           </Link>
         </div>

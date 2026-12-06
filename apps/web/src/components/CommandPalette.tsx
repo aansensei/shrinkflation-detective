@@ -16,9 +16,9 @@ interface CommandPaletteProps {
 
 const ROUTE_ITEMS = [
   { label: "real.nav.home", href: "/" },
-  { label: "real.nav.ledger", href: "/wall" },
-  { label: "real.nav.history", href: "/history" },
   { label: "nav.realPrices", href: "/shop" },
+  { label: "real.nav.history", href: "/history" },
+  { label: "real.nav.ledger", href: "/wall" },
   { label: "real.nav.model", href: "/macro-health" },
   { label: "real.examples", href: "/examples" },
   { label: "real.nav.games", href: "/play" },

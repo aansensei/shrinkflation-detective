@@ -1,0 +1,145 @@
+{
+  "fixture_purpose": "Explicitly synthetic USD test fixture for streaming unit normalization, multipacks, price-only changes, and SCD2 transitions.",
+  "allow_synthetic": false,
+  "batches": [
+    [
+      {
+        "topic": "groceries",
+        "partition": 0,
+        "offset": 1,
+        "event": {
+          "retailer": "fixture_mart",
+          "external_sku": "fx-chips-1",
+          "name": "Fictional Kettle Chips",
+          "brand": "Fictional Crunch",
+          "category": "snacks",
+          "shelf_price": 4.0,
+          "promo_price": null,
+          "weight_raw": "16 oz",
+          "observed_at": "2026-11-15T12:00:00Z",
+          "source_sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+          "region": "store-a",
+          "is_synthetic": false
+        }
+      },
+      {
+        "topic": "groceries",
+        "partition": 0,
+        "offset": 2,
+        "event": {
+          "retailer": "fixture_mart",
+          "external_sku": "fx-soda-1",
+          "name": "Fictional Sparkling Water",
+          "brand": "Fictional Springs",
+          "category": "beverages",
+          "shelf_price": 5.5,
+          "promo_price": 4.99,
+          "weight_raw": "13.5 Fl Oz (Pack of 2)",
+          "observed_at": "2026-11-15T12:00:00Z",
+          "source_sha256": "2222222222222222222222222222222222222222222222222222222222222222",
+          "region": "store-a",
+          "is_synthetic": false
+        }
+      },
+      {
+        "topic": "household",
+        "partition": 0,
+        "offset": 3,
+        "event": {
+          "retailer": "fixture_mart",
+          "external_sku": "fx-bars-1",
+          "name": "Fictional Snack Bars",
+          "brand": "Fictional Oats",
+          "category": "snacks",
+          "shelf_price": 6.0,
+          "promo_price": null,
+          "weight_raw": "12 x 1.5 oz",
+          "observed_at": "2026-11-15T12:00:00Z",
+          "source_sha256": "3333333333333333333333333333333333333333333333333333333333333333",
+          "region": "store-b",
+          "is_synthetic": false
+        }
+      }
+    ],
+    [
+      {
+        "topic": "groceries",
+        "partition": 0,
+        "offset": 4,
+        "event": {
+          "retailer": "fixture_mart",
+          "external_sku": "fx-chips-1",
+          "name": "Fictional Kettle Chips",
+          "brand": "Fictional Crunch",
+          "category": "snacks",
+          "shelf_price": 4.005,
+          "promo_price": null,
+          "weight_raw": "1 lb",
+          "observed_at": "2026-11-16T12:00:00Z",
+          "source_sha256": "4444444444444444444444444444444444444444444444444444444444444444",
+          "region": "store-a",
+          "is_synthetic": false
+        }
+      },
+      {
+        "topic": "groceries",
+        "partition": 0,
+        "offset": 5,
+        "event": {
+          "retailer": "fixture_mart",
+          "external_sku": "fx-soda-1",
+          "name": "Fictional Sparkling Water",
+          "brand": "Fictional Springs",
+          "category": "beverages",
+          "shelf_price": 5.5,
+          "promo_price": null,
+          "weight_raw": "4 ct / 12 fl oz",
+          "observed_at": "2026-11-16T12:00:00Z",
+          "source_sha256": "5555555555555555555555555555555555555555555555555555555555555555",
+          "region": "store-a",
+          "is_synthetic": false
+        }
+      }
+    ],
+    [
+      {
+        "topic": "groceries",
+        "partition": 0,
+        "offset": 6,
+        "event": {
+          "retailer": "fixture_mart",
+          "external_sku": "fx-chips-1",
+          "name": "Fictional Kettle Chips",
+          "brand": "Fictional Crunch",
+          "category": "snacks",
+          "shelf_price": 4.25,
+          "promo_price": null,
+          "weight_raw": "14 oz",
+          "observed_at": "2026-11-17T12:00:00Z",
+          "source_sha256": "6666666666666666666666666666666666666666666666666666666666666666",
+          "region": "store-a",
+          "is_synthetic": false
+        }
+      },
+      {
+        "topic": "household",
+        "partition": 0,
+        "offset": 7,
+        "event": {
+          "retailer": "fixture_mart",
+          "external_sku": "fx-bars-1",
+          "name": "Fictional Snack Bars",
+          "brand": "Fictional Oats",
+          "category": "snacks",
+          "shelf_price": 6.0,
+          "promo_price": null,
+          "weight_raw": "10 ct",
+          "observed_at": "2026-11-17T12:00:00Z",
+          "source_sha256": "7777777777777777777777777777777777777777777777777777777777777777",
+          "region": "store-b",
+          "is_synthetic": false
+        }
+      }
+    ]
+  ]
+}

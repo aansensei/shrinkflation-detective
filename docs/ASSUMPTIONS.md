@@ -388,3 +388,47 @@ Workflow changes still require a real GitHub run before remote acceptance is cla
 4. **No silent backfill or synthetic leakage:** Broad year/month report periods are never converted to January 1 or matched onto arbitrary Open Prices observations. Synthetic golden fixtures (`tests/fixtures/quantity_evidence_golden.json`) are marked `is_synthetic: true` and rejected from real public history matching and production publication.
 5. **Exact matching scope:** A retailer chain name does not establish an individual store. Exact joins also require a confirmed Open Prices location ID, matching country, package price basis and both reported prices. Structural-only real records cannot join. The six historical cases have no exact availability timestamp and retain `source.available_at: null` rather than deriving midnight from a publication date.
 6. **Release integrity:** Verification recomputes the entire canonical evidence representation and its snapshot-bound matching result. Registry hash and record count alone cannot establish that exported facts were preserved. Source registries, snapshots and SQLite files must not be overwritten by generated evidence or manifest output.
+
+## 31. Decision workflow and task-specific ML planning
+
+The next learned task is product-pair ranking with independently labeled real
+identities, followed by evidence review. This was selected because the existing
+forecast gate needs unavailable dense histories, while product matching can be
+evaluated with a separately acquired labeled dataset. No current model is approved
+by this planning choice. Same-family, coexisting sizes and confirmed succession
+are distinct relations; similarity and model confidence cannot replace evidence.
+
+The user-facing outcome is a supported unit-cost and constant-quantity basket
+decision. Existing `packs` describes an offer's contents, not household purchase
+frequency. Basket weights and periods must be explicit, and the symmetric
+price/size accounting contribution is separate from TreeSHAP and causal inference.
+No synthetic fixture or private price-book entry enters public model training by
+default. Linkage, statistical detection, forecasting and operational serving need
+separate readiness criteria. The full streaming/forecasting roadmap is preserved.
+
+## 32. Constant-quantity basket configuration and US beverages M1/M2 boundaries
+
+1. **Basket config isolation:** Basket comparison settings (selected currency, explicit non-overlapping Period 0 and Period 1 dates, selected group keys, per-item reference offer counts `n_i`, and comparison-interval cap in days) live in `sd-basket-config-v1`, keeping `sd-price-book-v1` untouched for full storage and import/export compatibility.
+2. **Offer contents vs purchase count:** `packs` inside `sd-price-book-v1` always represents the pack multiplier inside a single quoted retail offer (`totalQuantity = packs * quantityPerPack`) and never acts as household purchase frequency; basket scenario weighting is provided solely by explicit `n_i`.
+3. **Non-overlapping calendar semantics and latest-observation pick:** Within explicit non-overlapping closed intervals `[p0.start, p0.end]` before `[p1.start, p1.end]`, a basket item picks the latest unambiguous observation on or before the respective period end inside that period window, rejects same-day multi-price or multi-quantity conflicts (`conflicting_same_day`), rejects mixed currencies and incompatible dimensions, and reports any matched partial subset alongside Period 0 reference expenditure coverage.
+4. **Union-find group-disjoint matching splits:** In `services/ml/matching/labeling.py`, candidate product families merge across any reviewed pair linking shared product IDs before partitioning into `train_tune`, `calibration`, and `final_test`, preventing node and family leakage. Pairs labeled `unknown` stay excluded from binary metrics and training/calibration.
+5. **Conservative abstention and single-snapshot boundary:** High-scoring pairs with generic/short titles lacking variant qualifiers (for example `"Pepsi Cola"` without sugar/caffeine qualifiers) or distinct brands lacking a 7-digit UPC prefix link route to `abstain_unresolved`. Because the local `data/open_prices/state.sqlite3` snapshot (`2026-12-02`) spans one availability day and lacks a timed clerical study, the `hist-gbdt-shallow-v1` matcher remains strictly `shadow_only`.
+
+## 33. Inspected pilot uncertainty and replay identity
+
+Source-metadata labels are single-pass pilot judgments, not independently
+adjudicated truth. A finite all-success family bootstrap has an unavailable
+population precision bound. Other bootstrap estimates remain descriptive of the
+selected pilot. Calibration diagnostics do not establish deployment calibration.
+The matching artifact stays offline until its publication contract is integrated.
+The public matching endpoint reports unavailable without a fake numeric fallback.
+
+Basket maxGapDays is an observation-to-observation interval cap, not a guarantee
+of freshness within each window. Missing weights mean a one-offer scenario;
+explicit weights record a user choice. Private entries never enter public ML.
+
+Streaming observation identity is checked while holding the resolved product lock
+and before consulting current package state. An exact accepted observation replay
+repairs downstream writes even if another store advanced the package at the same
+timestamp. A different fingerprint still rejects and rolls back. Offline fakes
+do not establish live database locking or global exactly-once behavior.

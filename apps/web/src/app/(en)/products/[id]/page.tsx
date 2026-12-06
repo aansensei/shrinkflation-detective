@@ -38,11 +38,11 @@ export default async function ProductInspectorPage({ params }: ProductPageProps)
         <DataStatePanel
           state="empty"
           title="Case file not found"
-          description={`No SKU matched identifier "${id}". Search for a case or return to the Wall of Shame.`}
+          description={`No SKU matched identifier "${id}". Search for a case or return to recorded price changes.`}
         />
         <Link href="/wall" className="btn-flat">
           <Icon name="arrowLeft" size={16} />
-          <span>Return to Wall of Shame</span>
+          <span>Return to recorded price changes</span>
         </Link>
       </div>
     );

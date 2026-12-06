@@ -1,59 +1,249 @@
-# Real data implementation roadmap
+# Real data and decision roadmap
 
-## Product direction
+## Product question and complete workflow
 
-Primary pages use recorded observations. A price comparison keeps barcode, store,
-currency and reported price basis fixed, exposes dates and report identifiers,
-and excludes ambiguous dates. Package shrinkage and forecasts require additional
-evidence beyond an observed shelf-price difference.
+Help a shopper answer: has a comparable product become more expensive for the
+same contents, how much does this change the cost of my chosen basket, and which
+supported purchase alternative should I inspect?
 
-Release `fc41e65` (Pages run `47567194942`, triggered by scheduled collection
-`47567065332` on December 5, 2026) connects the overview, price-change ledger,
-history inspector, readiness page, and shopping workspace to the public export,
-alongside the opening noodle story and draggable loupe shelf of six
-source-reviewed historical shrink cases. Release `366b9f7` (CI `47610915052`, Pages `47610915105`, verified public
-manifest) deployed the browser-local Personal Price Book, personal purchase
-history (`#price-book-history`), read-only readiness assessment, repository-owned
-Playwright browser acceptance (`e2e/`), and CI recovery gates. This uncommitted
-batch adds the single canonical historical quantity-evidence contract
-(`apps/web/src/data/quantity_evidence.v1.json`, `docs/QUANTITY_EVIDENCE_CONTRACT.md`),
-read-only Python/TypeScript validation and conservative history matching,
-publication manifest binding for `quantity-evidence.json`, and stronger browser
-drag/touch/SVG-geometry regression checks.
+The product workflow is:
 
-## Phase status and remaining gates
+1. Explain the problem with the noodle story and the illustrated detective shelf.
+2. Collect licensed observations with source, store, currency and availability clocks.
+3. Use a learned matching model to rank potentially comparable product versions.
+4. Review identity and dated quantity evidence before approving a version relationship.
+5. Calculate verified unit-cost changes and a constant-quantity basket scenario.
+6. Compare supported package offers; add forecast-based guidance only after its own gates pass.
+7. Measure errors, review effort and whether users make better supported decisions.
 
-| Roadmap area | Implemented behavior | Remaining work or evidence |
+ML is part of discovering and prioritizing evidence. A model score is not a source
+for a missing historical quantity or proof that one package replaced another.
+The same-family relationship, coexistence of sizes, and an evidenced successor
+relationship must remain distinct.
+
+## Current foundation and status
+
+Planning baseline: committed source `0e48b7f` (December 6, 2026). The latest
+independent local review passed 348 Python checks (3 optional skips), 46 Node
+checks and 17 browser checks. This planning update does not assert a new remote
+workflow run, model result or deployment.
+
+| Area | Existing evidence | Work still required |
 | --- | --- | --- |
-| Licensed collection and bronze archive | Daily Open Prices exports, changed-record archive, retryable outbox and verified database delivery. State and analytical artifacts support recovery. | Observe continuing scheduled runs and storage use. Retention pruning remains governed by ADR 005. |
-| Silver quality and unit normalization | Reject invalid, future and duplicate observations. Normalize only explicit kg, liter and item price bases. Preserve source availability clocks. | Independently dated package-size evidence remains unavailable for ordinary package-price histories. |
-| Old and new price comparison | Same-barcode, same-store, same-currency, same-basis histories. Conflicting same-day prices are excluded. Identical reports collapse deterministically. | Full catalog access beyond bounded static publication requires an approved public API host and refresh guarantees. |
-| Primary web routes | Overview, ledger, history and readiness use real export data. Inspector exposes chosen dates, point-only chart, source IDs, promotion reports and an explicit annual spending scenario. EN and VI share the same dataset. | `fc41e65` deployed on Pages (`47567194942`). Local post-`fc41e65` responsive, bottom-nav, and arrow-clearance fixes verified across 320 to 1440 px in Chromium; pending commit/deploy. |
-| Opening story and detective shelf | The noodle story and timeline stay on Overview. The glass loupe scans six source-reviewed historical reductions in g, ml and item counts. Ounce handling remains covered by regression tests. Original SVG drawings reveal quantity loss and link evidence. Every featured case has a source price pair and quantity pair. Cards display price, quantity and normalized unit price; the panel separates all three percentage changes. See VERIFIED_SHRINK_CASES.md. These cases are separate from collected Open Prices histories. | Deployed in `fc41e65`; local pointer, touch, keyboard, resize, and arithmetic checks pass across EN and VI. No remote image request is needed for the shelf. |
-| Package size and SCD2 | Versioned-size interfaces, unit rules and baseline detector exist. Original labels such as oz, fl oz, g, ml and counts remain available. Regression tests cover unchanged shelf price with 10 oz reduced to 8.5 oz and a 17.65 percent unit-cost increase. | Connect independently dated real quantities before flagging shrinkage or computing a real SFI. Current metadata cannot establish old package contents. |
-| Temporal features and baseline evaluation | Feature, feasibility, purge and baseline implementations plus bounded read-only `services/ml/readiness.py` CLI and `ml_readiness.yml` workflow exist with tests. | Current normalized-price model gate remains NO GO (0 complete 45-day windows, 0 130-day runs). Obtain sufficient observed daily windows and establish historical revision availability. Do not fill gaps merely to pass screening. |
-| Quantile LightGBM | Native synthetic execution has been measured. It remains research evidence rather than a production recommendation. | Train and evaluate on eligible real histories, with calibration and holdout separation, then beat the stronger baseline. |
-| CQR and TreeSHAP | Calibration and explanation code and typed artifact contracts exist. | Produce valid real-data intervals and explanations for a model that passes the prior gates. No invented Buy/Wait, P10/P50/P90 or attribution values appear on the real routes. |
-| Streaming infrastructure | Kafka, Spark, Cassandra and Redis implementations and operational contracts remain available. | Verify the actual live stack separately. Static publication currently uses the licensed bulk collection archive. |
-| MLOps monitoring | Typed expiry, Wilson coverage and drift contracts distinguish missing evidence from zero. | Real coverage and drift measurements require an approved deployed real-data model and observed outcomes. |
-| Personal price book and purchase history | Local-only `#price-book` and `#price-book-history` on `/shop` and `/vi/shop` (`sd-price-book-v1`, v1 compatible) with CRUD, JSON export/import/dedup, corruption recovery, strict-identity grouping, same-day conflict preservation, and unrounded price/contents/unit-cost decomposition. | User entries stay strictly separate from verified public data and ML training. Browser acceptance is repository-owned under `e2e/` (opt-in CI workflow). General historical package quantities, live streaming evidence, and real-data ML eligibility remain separate work outside this batch. |
-| Canonical historical quantity evidence | Single canonical JSON registry (`apps/web/src/data/quantity_evidence.v1.json`) consumed by Python (`services/ingestion/quantity_evidence.py`) and TypeScript (`apps/web/src/lib/quantityEvidence.ts`), separating shelf comparison eligibility from exact dated observation joins and binding `quantity-evidence.json` in `release-manifest.json`. | All six real UK cases remain shelf-ready and explicitly blocked from automatic Open Prices history joins (0 real matches; missing confirmed barcodes/exact purchase dates). Broad historical package quantities, live streaming stack, and real-data ML eligibility remain separate work outside this batch. |
-| Browser acceptance and CI/CD gates | Repository-owned Playwright static-export acceptance (`e2e/`), ephemeral localhost server, opt-in `browser_acceptance.yml`, pure CI/CD recovery gate helpers (`workflow_gates.py`, `verify_release_manifest_file`), and strengthened pointer/touch/SVG-geometry checks. | Baseline `366b9f7` passed 15 local browser checks and remote CI/Pages (`47610915052` / `47610915105`). New drag/touch/geometry checks and quantity-evidence publication steps await integration verification in Node 22 + Python 3.11 + Chromium. |
+| Licensed batch collection | Open Prices archive, SQLite recovery state, retryable Neon outbox, bounded public export and CI/publication gates | Continue source-availability capture and publish actual coverage/freshness |
+| Source-reviewed shrink cases | Six canonical historical cases, Python/TypeScript validation, raw units, prices, distinct SVGs and source checks | Acquire confirmed identities, store scope and dated package evidence for more real cases |
+| History matching boundary | Scope, currency, date, price and conflict checks; no invented quantities | The current six cases have zero eligible joins to ordinary public histories |
+| Personal Price Book | Local schema v1, purchase comparison, recovery and unrounded price/quantity/unit-cost changes | Explicit basket configuration, period selection and matched-item coverage |
+| Browser and release integrity | EN/VI, native touch and geometry checks, byte verification and source/evidence manifests | Preserve these gates through every product increment |
+| Forecasting research | Quantile LightGBM, CQR, TreeSHAP and synthetic evaluation | Real daily normalized forecasting remains NO GO; synthetic LightGBM did not beat last-value |
+| Streaming and API modules | Kafka/Spark/SCD2/Cassandra/Redis/API implementations and contracts | Demonstrate a real operational workflow with replay, late events, query needs and measured cost |
 
-## Publication acceptance
+## Workstreams and acceptance
 
-The public JSON contains the existing bounded observation browser, a country-balanced
-selection of at most 200 comparable histories, up to 20 histories per country and
-up to 60 dates per history. Caps and excluded conflicts are visible. Longer series
-retain their first and newest points. No missing date is interpolated.
+The targets below are proposed acceptance criteria, not measured achievements.
+Implement one bounded cohort first. Select it using observed source coverage;
+Madison coverage must be measured rather than inferred from global or UK data.
 
-The publisher must include nonempty observations and comparable histories, exact
-exported JSON bytes and every real EN/VI route. Automated checks cover grouping,
-conflicts, evidence identity, limits, arithmetic, schema validation and route
-presence. The examples section retains fictional illustrations with persistent
-sample labels. These are not used as missing real-data fallbacks.
+### M1. Evidence dataset and evaluation protocol
 
-Follow [the product plan](PRODUCT_PLAN.md), [forecast feasibility](FORECAST_FEASIBILITY.md)
-and [collection operations](OPEN_DATA_COLLECTION.md) when completing the remaining
-phases. A working synthetic component is not marked as connected to real data until
-that connection and its required evidence are verified.
+Build the missing real labeled dataset before choosing a sophisticated model.
+Use licensed public product facts and reviewed source pairs, separate from private
+price books and synthetic fixtures. Keep stable product/source IDs, original units,
+market, variant, store scope, capture times, label provenance and disagreements.
+
+Labels distinguish comparable variant, different variant, coexisting package sizes,
+source-confirmed succession, and insufficient evidence. Include difficult negatives:
+same brand but different flavor, concentration, market, multipack or product type.
+A name similarity score, review decision or later catalog size cannot establish an
+old quantity or a transition date.
+
+Deliver a versioned annotation set, labeling guide and frozen evaluation split.
+A pilot annotation budget of 150 to 300 unique pairs is a starting experiment,
+not evidence of sufficient statistical power. Expand when held-out families,
+positive examples or negative subgroups are too small to assess safely.
+Independently recheck a sample and retain unresolved cases outside the truth set.
+
+Acceptance: labels and evidence are reproducible; duplicate/reversed pairs and
+shared product families cannot leak across splits; realistic negatives and a
+sample outside the candidate generator are present. Six curated cases alone do
+not constitute a training or performance benchmark.
+
+### M2. Product intelligence as the first learned model
+
+First decision: which possible product-version pair should a reviewer inspect?
+Second decision: is there enough independently sourced evidence to approve a link?
+The model supports the first; the reviewed evidence determines the second.
+
+Start with a reproducible brand/market/category blocking and token-similarity
+baseline. Reuse applicable normalization and MinHash/LSH code through explicit
+real-data adapters. Benchmark blocking recall separately from scoring accuracy.
+Train a regularized pair classifier on real labels; compare a small tree model
+only if it improves the held-out result. Compare learned/frozen embedding retrieval
+only as a challenger when the simpler baseline misses meaningful candidates.
+Do not add multiple model families without an evaluation reason.
+
+Use brand, variant, category, ingredient/formulation compatibility, market and
+package descriptors with missingness indicators. Preserve both GTINs. Avoid
+all-pairs scans, name-only joins and automatic connected-component merging.
+An approved edge does not make every transitive pair a confirmed replacement.
+
+Acceptance scorecard:
+
+| Measure | Required comparison or gate |
+| --- | --- |
+| Candidate retrieval | Recall on independently labeled links, candidate count and runtime; inspect links missed by blocking |
+| Pair scoring | Precision-recall curve, average precision, Precision@K and errors by market/variant; accuracy alone is insufficient |
+| High-priority review queue | Proposed target: at least 95 percent held-out precision and a group-aware lower confidence bound of at least 90 percent; require useful yield versus the baseline and freeze threshold before the final test |
+| Probability display | Reliability diagram plus Brier/log loss on separate calibration/test data; an uncalibrated score is not a probability |
+| Useful work | More correct reviewed links at the same reviewer-time budget than rules/search alone; measure time including evidence checks |
+| Safety and abstention | Reject or request review for unsupported markets, ambiguous variants and weak evidence; never fabricate an approval |
+
+Keep tuning, calibration and final test families disjoint. A prospective later
+cohort must test performance under new captures; a cross-sectional test does not
+prove historical point-in-time availability. Report group-aware uncertainty and
+how labels were sampled. Enriched hard-negative samples alone cannot establish
+precision at the natural deployment prevalence. Correct uncertain labels before
+using them for retraining; retain a random audit sample alongside active learning.
+
+Release first in shadow mode, then as a reviewer queue after gates pass. Only the bounded `US:en:beverages` shadow pilot (`services/ml/matching/`) exists today; production deployment and multi-cohort approval remain gated.
+
+### M3. Economics and a decision people can use
+
+Build a constant-quantity basket using approved comparable items or explicit
+user-entered facts. Keep two periods, currency, store scope, raw quantities,
+package composition and item coverage visible. See PRODUCT_PLAN.md for the
+accounting contract. This work can proceed alongside M1 using the existing
+price book; it does not require waiting for the learned matcher.
+
+Show the cost of buying the same contents, absolute and percentage changes, and
+which items contribute most. Decompose shelf-price and package-size contributions
+with a symmetric two-factor Shapley accounting identity. This is distinct from
+TreeSHAP prediction explanations and establishes no causal macroeconomic effect.
+
+Next, compare actual available package offers. An optional integer optimization
+module can minimize checkout cost subject to whole packages, required amounts,
+budget, maximum store count and user-approved substitutions. Include leftovers
+and travel assumptions. A constant-quantity fractional cost is not a feasible
+checkout total; do not claim current availability from an old observation.
+
+Acceptance: independent Decimal/golden checks, additive contribution totals,
+explicit weights, missing-item coverage, no currency mixing, no invented dates,
+and EN/VI mobile usability. Validate any optimizer against exhaustive small cases,
+infeasible cases and a simple purchase heuristic. Measure whether pilot users can
+identify the cheaper comparable option and understand why the basket changed.
+
+### M4. Statistical investigation and real forecasting
+
+Add change-point or anomaly research only for eligible observed series. Benchmark
+a robust/rule baseline first, then a selected statistical method. Evaluate price
+breaks separately from package changes and promotions. Preserve irregular time
+gaps; dense-calendar assumptions need an appropriate dataset. Use reviewed events
+and fixed alert budgets to measure false alerts, missed events and detection delay.
+An anomaly is a request for investigation, not proof of shrinkage or deception.
+
+Keep the original 14-day normalized-price LightGBM/CQR/TreeSHAP workstream. Its
+existing readiness gate is unchanged: historical quantities, source availability,
+complete feature/target windows and independent temporal evaluation are still
+required. Do not forward-fill data or relabel package prices as unit prices to
+make training possible. A different sparse-event or shelf-price research target
+needs a separate contract, baseline and evaluation; it is not this model's GO.
+
+When eligible, compare last-value and justified seasonal baselines under purged
+expanding windows, separate tuning/calibration/final holdout and point-in-time
+features. Report pinball loss, normalized error, interval coverage and width by
+cohort, plus decision cost including stockout/delay assumptions. Promote only if
+predictive and decision performance justify complexity. CQR guarantees must not
+be assumed to survive temporal dependence or shift; monitor observed coverage.
+TreeSHAP describes model contributions, not causes of retailer behavior.
+
+Retain Macro Bridge with point-in-time CPI/PPI vintages, release lags and matching
+geographic scope. Compare price-history-only and justified macro/package-feature
+ablations on the same held-out origins. Missing or late macro inputs must not
+become invented zero values; US indicators do not establish a global cost driver.
+
+### M5. Serving, streaming and MLOps tied to the workflow
+
+Initially publish bounded, versioned batch model/queue artifacts through the
+existing static release path. Record model/data/label versions, thresholds,
+evaluation cohort, expiry, uncertainty, provenance and code SHA. Invalid, expired
+or out-of-scope artifacts retain the factual tools and show an unavailable state.
+Each task needs its own model card and release gate.
+
+Preserve the full Kafka/Spark/Postgres SCD2/Cassandra/Redis/FastAPI roadmap.
+Demonstrate it in an isolated stack using a scoped real event replay before making
+it a serving dependency. Define the role of each store and measure replay
+correctness, deduplication, late-event handling, backlog, query latency and resource
+cost against batch. The legacy USD event contract must not silently ingest
+multicurrency Open Prices events; an explicit versioned adapter is required.
+A public API, continuous serving or new infrastructure requires a justified query
+need, access/cost decision and operational owner.
+
+Monitor source freshness, cohort coverage, rejected units, matching precision on
+newly reviewed samples, reviewer disagreement, queue age and supported-market
+coverage. Add forecast coverage/Wilson diagnostics, interval width and drift only
+when forecast outcomes exist. Demonstrate rollback and replay. A feature-drift
+alert alone does not prove model quality changed or authorize automatic retraining.
+
+## Delivery order and user pilot
+
+1. Give Overview, shopping tools, public history and method/readiness distinct
+   roles. Keep legacy URLs functional and preserve the story/loupe. Separate the
+   production path from research modules in documentation and secondary navigation.
+2. Deliver M1 labels and a candidate baseline in parallel with M3 basket accounting.
+3. Evaluate M2 on held-out real families, then integrate a bounded review queue
+   and explicitly approved links with the existing evidence validator.
+4. Run a small pilot: measure review effort and matching errors for the operator,
+   and task completion/comprehension/return use for shoppers. Compare against the
+   present search/comparison workflow. Do not infer willingness to pay from visits.
+5. Continue M4 and M5 as their task-specific gates open. Report failures and retain
+   the simpler baseline when it works better. The remaining roadmap is preserved.
+
+## Separate gates and sources
+
+The current readiness CLI assesses the dense normalized-price forecast only.
+M1/M2 linkage needs labeled identity evidence, M3 needs a specified basket, and
+M4 statistical detection needs appropriate observed sequences. One NO GO does not
+ban every ML task, and a passing linkage model cannot unlock price forecasting.
+Private price-book entries stay outside public training by default. Synthetic
+fixtures remain tests rather than real-world performance evidence.
+
+Method references, not implementation or adoption claims:
+* [Link evaluation and clerical review](https://moj-analytical-services.github.io/splink/topic_guides/evaluation/edge_overview.html).
+* [Probability calibration](https://scikit-learn.org/stable/modules/calibration.html).
+* [Conformalized Quantile Regression](https://proceedings.neurips.cc/paper/2019/hash/5103c3584b063c431bd1268e9b5e76fb-Abstract.html).
+
+Existing publication caps, byte/provenance checks, language parity, browser gates,
+licensed-source rules and safeguards remain required. No new forecast model,
+infrastructure or remote release is completed by this document.
+
+## Implemented decision and M1/M2 batch status (December 6, 2026 UTC)
+
+1. Navigation gives Overview, Shop, History, Method and About separate roles.
+   Legacy routes, bilingual story, illustrations and loupe remain available.
+2. M3 constant-quantity accounting is implemented with exact additive price/size
+   contributions, explicit windows, exclusions and reference-expenditure coverage.
+   Suggested weights are disclosed as a one-offer scenario, distinct from explicit
+   user weights. maxGapDays bounds the interval between observations, not age
+   relative to a window end. Separate freshness limits and whole-package integer
+   optimization remain pending.
+3. M1/M2 is an inspected offline pilot: 1,595 named/branded US beverage products,
+   341 families, 264 single-pass metadata labels, 235 resolved and 29 unknown.
+   Family-disjoint pilot splits contain 117 train/tune, 51 calibration and 67 test
+   pairs. HistGBDT pilot AP is 0.9690 versus baseline 0.8512. Empirical precision
+   at the frozen raw-score threshold 0.70 is 19/19; its population lower bound is
+   unavailable. All-success bootstrap resampling is not evidence of certainty.
+   Platt diagnostics (Brier 0.0518, log loss 0.1769) are descriptive. Deployment
+   calibration is unproven, so the queue exposes raw scores, not probabilities.
+   Family-bootstrap estimates with observed errors are also descriptive of this
+   selected pilot and do not establish deployment coverage.
+4. Matching remains shadow_only. Independent adjudication, a prospectively
+   reserved cohort, representative review sampling and timed operator evaluation
+   are pending. The inspected pilot cannot be made fresh by reshuffling labels.
+   The checked-in preview is offline. The public /matching-queue.json endpoint
+   explicitly reports unavailable; model artifact publication is not integrated.
+5. Offline replay and fault injection cover sink repair and identity conflicts.
+   Exact replay is checked before current-package transitions. Live PostgreSQL
+   locking and Kafka/Spark/Cassandra/Redis integration remain unverified.
+6. The 14-day forecasting NO GO gate is unchanged. Macro Bridge ablations,
+   change-point detection, integer checkout optimization and MLOps promotion each
+   retain their own evidence gates and remain incomplete.
