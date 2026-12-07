@@ -49,25 +49,27 @@ assert a new remote deployment.
 
 | Area | Implementation | Verification |
 | --- | --- | --- |
-| Phase 0: daily collection | Global Open Prices exports, analytical changes, retryable Neon bronze delivery and a daily Actions workflow | Scheduled collection run `47567065332` on December 5, 2026 (`fc41e65`) completed in 80s with verified state artifact `open-prices-state`. |
+| Phase 0: daily collection | Global Open Prices exports, analytical changes, retryable Neon bronze delivery, a daily Actions workflow, and bounded matching cohort capture (`captures.py`) | Scheduled collection run `47699540465` on December 6, 2026 (`f6cd086`) completed with verified state artifact `open-prices-state` (`16008945383`). |
 | Phase 1: synthetic data | Seeded fictional observations, event ground truth, source payloads and baseline diagnostics | Repeatability, event visibility and size parsing tests pass |
 | Phase 2: streaming | Kafka to Spark, locked Postgres SCD2, Cassandra observations, Redis features, Count-Min Sketch and MinHash/LSH candidates | Available unit tests pass; real datasketch tests and the live stack remain pending |
 | Baseline and normalization | Package-size normalization, consecutive-snapshot shrink detection and monthly SFI logic | Covered by unit tests, including negative, zero, non-finite, and unrounded division guards |
 | Macro bridge | Point-in-time interfaces and existing adapters | Existing leakage checks are retained |
 | API and web | Typed forecast and model health endpoints with readiness reasons. Overview (`/`), shopping workspace (`/shop`), public history (`/history`, legacy `/wall`), and methodology/readiness (`/macro-health`) have distinct roles; secondary lab (`/examples`, `/play`) preserves labeled specimens. | Verified locally on fresh static Pages export (`20` Playwright browser checks across EN/VI and mobile/desktop breakpoints). Deployed baseline remains `366b9f7`; current batch is uncommitted. |
 | Practical shopping workspace | EN/VI real-price search, two-package comparison, bounded Open Prices snapshot export, Personal Price Book (`sd-price-book-v1`), personal purchase history, Constant-Quantity Basket accounting with symmetric Shapley price/size decomposition (`sd-basket-config-v1`), and exact whole-package checkout planner (`checkoutOptimizer.ts`, `CheckoutPlanner.tsx`). | Covered by Node unit and exhaustive oracle tests (`web_basket`, `web_checkout_optimizer`), TypeScript check (`--incremental false`), `web_publication` verification, and Playwright browser checks on `/shop/` and `/vi/shop/`. |
-| Product matching pilot (M1/M2) | Read-only US beverages cohort, 264 single-pass source-metadata labels, family-disjoint splits, rules baseline, shallow HistGBDT experiment, append-only review workbench (`ReviewWorkbench.tsx`, `review_events.py`), and prospective exclusion runner (`prospective_eval.py`). | Inspected pilot AP 0.9690 vs 0.8512. Shadow only; prospective evaluation returns `blocked` without post-cutoff captures/adjudications. Ranked preview stays offline and `/matching-queue.json` reports unavailable. No confirmed-successor promotion. |
+| Product matching pilot (M1/M2) | Read-only US beverages cohort (`captures.py`), 264 single-pass source-metadata labels, family-disjoint splits, rules baseline, offline HistGBDT challenger (`experiment.py`), pure-Python frozen logistic bundle (`model_bundle.py`, `frozen_scoring.py`, `pilot_logreg_bundle.v1.json`), bounded queue builder (`queue_builder.py`), append-only review workbench (`ReviewWorkbench.tsx`, `review_events.py`), and v2 prospective runner (`prospective_eval.py`). | Inspected pilot logistic AP `0.9587` vs baseline `0.8512` (offline HistGBDT challenger AP `0.9690`); sklearn parity verified within `2.220e-16`. Shadow only; `prospective_eval.py` v2 binds bundle/feature bytes and returns `blocked` without post-cutoff independent adjudications. Tracked source `apps/web/public/matching-queue.json` stays `unavailable` while `publish_web.yml` stages and verifies a bounded 48-pair queue into `out/matching-queue.json`. No confirmed-successor promotion. |
 | Silver data and readiness | Read-only quality-flagged observations from the local Open Prices state, plus `python -m services.ml.readiness` (`scripts/assess_readiness.py`) | NO GO: 261,540 series, 331,935 eligible rows, 0 complete 45-day windows, 0 130-day runs (recomputed December 6, 2026 UTC) |
 | Forecasting core | Point-in-time features, expanding window validation, split conformal calibration, attribution grouping, price guidance, a hash chained ledger and Wilson monitoring | Fixture tests and native synthetic evaluation pass; no real-data model exists |
 | Native synthetic evaluation | LightGBM, Optuna, TreeSHAP, Evidently and local MLflow on fictional data | Measured coverage 79.37 percent on 252 rows; last-value baseline coverage 82.14 percent and lower pinball loss. See the model card. Historical artifacts are expired, not live forecasts. |
 
-Local verification (December 6, 2026 UTC): **376 passed, 4 skipped, 1 xfailed**
-in `.venv` Python (`sklearn` M2 integration test verified separately in
-`data/native-ml-py312`), **51 passed** Node web tests, TypeScript
-(`--incremental false`), Ruff, Mypy (`68` source files), `check_no_emoji.mjs`,
-static Pages webpack build, `web_publication` (`16` routes), and **20 passed**
-Playwright browser checks pass locally; remote CI/Pages deployment remains unrun
-until owner approval. Optional MinHash and live database checks remain skipped.
+Local verification (December 7, 2026 UTC): **425 passed, 5 skipped**
+in `.venv` Python (`sklearn` M2 bundle export and `2.220e-16` parity verified separately in
+`data/native-ml-py312`), **96 passed** Node web tests, TypeScript
+(`--incremental false`), Ruff, Mypy (`74` source files), `check_no_emoji.mjs`,
+static Pages webpack build, `web_publication` (`16` routes with `matching-queue.json`
+provenance), and **40 passed, 4 failed** Playwright browser checks (all matching, review,
+basket, checkout, loupe, and navigation checks pass; 4 failures are on the externally
+added `test_sourced_spot_game_guidance_hint_scoring_and_replay` asserting `which.co.uk`
+where `sunpat-2024` cites `iplc-europe.com`). Optional MinHash, sklearn in `.venv`, and live database checks remain skipped.
 GitHub Actions uses Python 3.11 and performs a release build before deployment.
 Docker, Spark, real Cassandra and Redis writes and the end-to-end streaming
 smoke check remain separate unverified checks.

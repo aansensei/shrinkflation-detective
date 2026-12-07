@@ -5,8 +5,8 @@ import { useI18n } from "@/i18n/context";
 import { shrinkFinding, type VerifiedShrinkCase } from "@/lib/verifiedShrinkCases";
 
 // The height encoding represents contents, not measured exterior package dimensions.
-export function VerifiedPackageIllustration({ entry, revealed }: {
-  entry: VerifiedShrinkCase; revealed: boolean;
+export function VerifiedPackageIllustration({ entry, revealed, showEvidence = true, showQuantity = true }: {
+  entry: VerifiedShrinkCase; revealed: boolean; showEvidence?: boolean; showQuantity?: boolean;
 }) {
   const { locale, formatNumber } = useI18n();
   const uid = useId().replace(/:/g, "");
@@ -38,7 +38,7 @@ export function VerifiedPackageIllustration({ entry, revealed }: {
       </pattern>
     </defs>
     <ellipse cx="90" cy="137" rx="49" ry="4" fill={ink} opacity="0.09" />
-    {revealed && <>
+    {revealed && showEvidence && <>
       <rect data-contents-bounds="true" x={bounds.x} y={bounds.y} width={bounds.width} height={height} rx="3" fill="none" stroke="var(--aqua-deep)" strokeDasharray="4 3" opacity="0.65" />
       <rect x={bounds.x} y={bounds.y} width={bounds.width} height={cut} fill={`url(#loss-${uid})`} stroke="#D65B57" data-loss-region="true" />
     </>}
@@ -99,8 +99,8 @@ export function VerifiedPackageIllustration({ entry, revealed }: {
       transform={productTransform}
       textAnchor="middle" fill={specimen === "spread" || specimen === "biscuits" ? "#FFF8EF" : ink}
       fontSize="8.5" fontWeight="600" fontFamily="var(--font-mono), monospace">{entry.brand.toUpperCase()}</text>
-    <text x="90" y="147" textAnchor="middle" fontSize="8" fill="var(--muted)" fontFamily="var(--font-mono), monospace">{label}</text>
-    {revealed && <g>
+    {showQuantity && <text x="90" y="147" textAnchor="middle" fontSize="8" fill="var(--muted)" fontFamily="var(--font-mono), monospace">{label}</text>}
+    {revealed && showEvidence && <g>
       <rect x={badgeX} y={badgeY} width="51" height="18" rx="3" fill="var(--surface)" stroke="#D65B57" />
       <text x={badgeX + 25.5} y={badgeY + 12} textAnchor="middle" fill="#BD4E46" fontSize="9" fontWeight="600"
         fontFamily="var(--font-mono), monospace">{badgeText}</text>

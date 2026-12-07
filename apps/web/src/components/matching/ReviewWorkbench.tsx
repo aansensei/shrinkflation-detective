@@ -41,6 +41,7 @@ export interface ReviewWorkbenchProps {
   artifactSha256: string | null;
   sourceStateSha256: string | null;
   cohort: string;
+  scoreKind?: string | null;
   unavailableReason?: string | null;
 }
 
@@ -85,6 +86,10 @@ const FALLBACK_EN: Record<string, string> = {
   "matchingReview.decisionStateLabel": "Queue state",
   "matchingReview.unresolvedReasonLabel": "Abstention reason",
   "matchingReview.pilotLabelLabel": "Pilot audit label",
+  "matchingReview.pilotPairStatusLabel": "Candidate status",
+  "matchingReview.scoreKindLabel": "Score scale",
+  "matchingLab.pilotStatus.unreviewed_candidate": "Unreviewed candidate",
+  "matchingLab.pilotStatus.inspected_pilot": "Inspected pilot pair",
   "matchingReview.reasonsLabel": "Feature signals",
   "matchingReview.currentStatusTitle": "Current local review state",
   "matchingReview.unreviewedStatus": "No local operator decision recorded yet",
@@ -178,6 +183,10 @@ const FALLBACK_VI: Record<string, string> = {
   "matchingReview.decisionStateLabel": "Trạng thái hàng đợi",
   "matchingReview.unresolvedReasonLabel": "Lý do tạm hoãn",
   "matchingReview.pilotLabelLabel": "Nhãn kiểm duyệt mẫu",
+  "matchingReview.pilotPairStatusLabel": "Trạng thái ứng viên",
+  "matchingReview.scoreKindLabel": "Thang điểm",
+  "matchingLab.pilotStatus.unreviewed_candidate": "Ứng viên chưa kiểm duyệt",
+  "matchingLab.pilotStatus.inspected_pilot": "Cặp trong tập mẫu đã xem xét",
   "matchingReview.reasonsLabel": "Tín hiệu đặc trưng",
   "matchingReview.currentStatusTitle": "Trạng thái kiểm duyệt cục bộ",
   "matchingReview.unreviewedStatus": "Chưa có quyết định vận hành cục bộ nào",
@@ -258,6 +267,7 @@ export function ReviewWorkbench({
   artifactSha256,
   sourceStateSha256,
   cohort,
+  scoreKind = null,
   unavailableReason = null,
 }: ReviewWorkbenchProps) {
   const { locale, t, formatNumber } = useI18n();
@@ -706,6 +716,14 @@ export function ReviewWorkbench({
                     })
                   : tr("matchingReview.uncalibratedNotice")}
               </p>
+              {scoreKind && (
+                <p className="break-words text-[var(--muted)]">
+                  <span className="font-semibold text-[var(--ink)]">
+                    {tr("matchingReview.scoreKindLabel")}:{" "}
+                  </span>
+                  <span className="num">{scoreKind}</span>
+                </p>
+              )}
               <p
                 className={
                   disagreement.hasDisagreement
@@ -752,6 +770,16 @@ export function ReviewWorkbench({
                 </span>
                 <span className="num">{currentItem.family_id}</span>
               </p>
+              {currentItem.pilot_pair_status && (
+                <p className="break-words text-[var(--muted)]">
+                  <span className="font-semibold text-[var(--ink)]">
+                    {tr("matchingReview.pilotPairStatusLabel")}:{" "}
+                  </span>
+                  <span className="num">
+                    {tr(`matchingLab.pilotStatus.${currentItem.pilot_pair_status}`)}
+                  </span>
+                </p>
+              )}
               {currentItem.reviewed_label && (
                 <p className="break-words text-[var(--muted)]">
                   <span className="font-semibold text-[var(--ink)]">

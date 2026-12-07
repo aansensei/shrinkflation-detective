@@ -6,14 +6,14 @@ import { buildLocaleAlternates } from "@/i18n/routes";
 
 export const metadata: Metadata = {
   title: "Đố vui và hóa đơn cả năm",
-  description: "Thử tìm gói nhỏ hơn và xem hóa đơn mua hàng trong 52 tuần.",
+  description: "Tập nhận ra định lượng giảm qua hồ sơ có nguồn, rồi thử giỏ hàng hư cấu trong 52 tuần.",
   alternates: buildLocaleAlternates("/play", "vi"),
 };
 
 export default function VietnamesePlay() {
   return <div className="space-y-8">
     <header id="quiz" className="border-b border-[var(--hairline)] pb-6">
-      <p className="text-xs font-medium text-[var(--aqua-deep)]">Góc tương tác. Dữ liệu mẫu hư cấu.</p>
+      <p className="text-xs font-medium text-[var(--aqua-deep)]">Góc tương tác. Game: ca có nguồn. Hóa đơn cả năm: ví dụ hư cấu.</p>
       <h1 className="font-serif mt-3 max-w-[26ch] text-[24px] font-semibold leading-[32px] sm:text-3xl">Bạn có nhận ra gói nào nhỏ đi và chi phí tăng bao nhiêu mỗi năm?</h1>
     </header>
     <SpotTheShrink /><ThermalReceipt />

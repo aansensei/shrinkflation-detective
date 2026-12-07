@@ -3,6 +3,8 @@
 import hashlib
 import json
 import sys
+from datetime import timedelta
+from pathlib import Path
 
 import pytest
 
@@ -17,7 +19,13 @@ from services.ingestion.web_publication import (
     verify_web_export,
     write_release_manifest,
 )
-from tests.test_web_catalog import NOW, state
+from services.ml.matching.frozen_scoring import (
+    DEFAULT_FROZEN_BUNDLE_PATH,
+    load_and_verify_frozen_bundle,
+)
+from services.ml.matching.schema import MatchingQueueArtifact
+from tests.test_web_catalog import NOW
+from tests.test_web_catalog import state as build_state
 
 
 @pytest.fixture
@@ -46,6 +54,10 @@ def publication(tmp_path):
             encoding="utf-8",
         )
     return snapshot, site, catalog
+
+
+def state(tmp_path):
+    return build_state(tmp_path)
 
 
 def test_release_preserves_exported_observations_and_source_bytes(publication):
@@ -260,6 +272,121 @@ def test_cli_writes_traceable_manifest_into_site(publication, monkeypatch):
     )
     assert main() == 0
     assert manifest_path.is_file()
+
+
+def test_release_verifies_matching_queue_ready_and_unavailable_states(publication, tmp_path):
+    snapshot, site, _ = publication
+    verified_bundle = load_and_verify_frozen_bundle(DEFAULT_FROZEN_BUNDLE_PATH)
+    b = verified_bundle.bundle
+    preview = json.loads(
+        Path("services/ml/matching/sample_queue_preview.v1.json").read_text(encoding="utf-8")
+    )
+    state_sha = "e" * 64
+    preview["generated_at"] = NOW.isoformat()
+    preview["expires_at"] = (NOW + timedelta(days=14)).isoformat()
+    preview["source_state_sha256"] = state_sha
+    preview["capture_id"] = "cap-20261206T204514Z-test"
+    preview["capture_sha256"] = "1" * 64
+    preview["bundle_id"] = b.bundle_id
+    preview["bundle_sha256"] = verified_bundle.bundle_file_sha256
+    preview["model_parameters_sha256"] = b.model_parameters_sha256
+    preview["feature_version"] = b.feature_version
+    preview["feature_schema_sha256"] = b.feature_schema_sha256
+    preview["feature_implementation_sha256"] = b.provenance.feature_implementation_sha256
+    preview["model_version"] = b.model_version
+    preview["score_kind"] = b.score_kind
+    preview["threshold_scale"] = b.threshold_scale
+    preview["cohort_coverage"] = {
+        "total_active_products": 100,
+        "cohort_products_named_branded": 20,
+        "distinct_families": 5,
+        "eligible_candidates_total": len(preview["items"]),
+        "unreviewed_candidates_in_queue": len(preview["items"]),
+        "inspected_pilot_in_queue": 0,
+    }
+    for item in preview["items"]:
+        item["pilot_pair_status"] = "unreviewed_candidate"
+    MatchingQueueArtifact.model_validate(preview)
+
+    queue_out = tmp_path / "matching-queue.json"
+    queue_out.write_text(json.dumps(preview, indent=2) + "\n", encoding="utf-8")
+    deployed_q = site / "matching-queue.json"
+    deployed_q.write_bytes(queue_out.read_bytes())
+
+    manifest = build_release_manifest(
+        snapshot,
+        site,
+        source_sha="a" * 40,
+        collection_run_id="123",
+        collection_state_sha256=state_sha,
+        queue_output=queue_out,
+        queue_bundle=DEFAULT_FROZEN_BUNDLE_PATH,
+        published_at=NOW,
+    )
+    assert manifest.matching_queue is not None
+    assert manifest.matching_queue.availability == "ready"
+    assert manifest.matching_queue.bundle_sha256 == verified_bundle.bundle_file_sha256
+    manifest_path = site / "data/release-manifest.json"
+    write_release_manifest(manifest_path, manifest, site)
+    verify_release_manifest_file(manifest_path, site, require_traceability=False)
+
+    # Expired ready queue must fail publication validation.
+    expired = dict(preview)
+    expired["generated_at"] = (NOW - timedelta(days=15)).isoformat()
+    expired["expires_at"] = (NOW - timedelta(hours=1)).isoformat()
+    queue_out.write_text(json.dumps(expired), encoding="utf-8")
+    deployed_q.write_bytes(queue_out.read_bytes())
+    with pytest.raises(ValueError, match="expired"):
+        build_release_manifest(
+            snapshot,
+            site,
+            source_sha="a" * 40,
+            collection_run_id="123",
+            collection_state_sha256=state_sha,
+            queue_output=queue_out,
+            queue_bundle=DEFAULT_FROZEN_BUNDLE_PATH,
+            published_at=NOW,
+        )
+
+    # Ready queue missing provenance must fail publication validation.
+    no_prov = dict(preview)
+    del no_prov["bundle_sha256"]
+    queue_out.write_text(json.dumps(no_prov), encoding="utf-8")
+    deployed_q.write_bytes(queue_out.read_bytes())
+    with pytest.raises(ValueError, match="missing required capture or bundle provenance"):
+        build_release_manifest(
+            snapshot,
+            site,
+            source_sha="a" * 40,
+            collection_run_id="123",
+            collection_state_sha256=state_sha,
+            queue_output=queue_out,
+            published_at=NOW,
+        )
+
+    # Explicit unavailability payload is accepted with recorded reason.
+    unavail = {
+        "schema_version": 1,
+        "availability": "unavailable",
+        "reason": "stale_capture",
+        "details": "Capture older than threshold.",
+        "cohort": "US:en:beverages",
+        "generated_at": NOW.isoformat(),
+    }
+    queue_out.write_text(json.dumps(unavail), encoding="utf-8")
+    deployed_q.write_bytes(queue_out.read_bytes())
+    unavail_manifest = build_release_manifest(
+        snapshot,
+        site,
+        source_sha="a" * 40,
+        collection_run_id="123",
+        collection_state_sha256=state_sha,
+        queue_output=queue_out,
+        published_at=NOW,
+    )
+    assert unavail_manifest.matching_queue is not None
+    assert unavail_manifest.matching_queue.availability == "unavailable"
+    assert unavail_manifest.matching_queue.unavailable_reason == "stale_capture"
 
 
 def test_bare_root_link_fails_base_path_verification(publication):

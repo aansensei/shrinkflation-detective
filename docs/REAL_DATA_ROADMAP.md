@@ -239,18 +239,24 @@ infrastructure or remote release is completed by this document.
    calibration is unproven, so the queue exposes raw scores, not probabilities.
    Family-bootstrap estimates with observed errors are also descriptive of this
    selected pilot and do not establish deployment coverage.
-4. Matching remains shadow_only. An append-only review-event contract
+4. Matching remains `shadow_only`. A pure-Python frozen logistic bundle
+   (`services/ml/matching/model_bundle.py`, `frozen_scoring.py`,
+   `pilot_logreg_bundle.v1.json`, inspected pilot test AP `0.9587` vs baseline
+   `0.8512`; offline HistGBDT challenger AP `0.9690` preserved separately),
+   immutable content-addressed cohort captures (`captures.py`), bounded
+   queue generation (`queue_builder.py`), append-only review-event contract
    (`services/ml/matching/review_events.py`, `apps/web/src/lib/matchingReview.ts`),
-   local operator workbench (`ReviewWorkbench.tsx` on `/macro-health`), and
+   local operator workbench (`ReviewWorkbench.tsx` on `/macro-health`), and v2
    prospective evaluation manifest/runner (`services/ml/matching/prospective_eval.py`)
    are implemented and enforce strict exclusion of inspected pilot products and
-   families plus `quantity_evidence` gating for `confirmed_successor`. Prospective
-   evaluation remains explicitly `blocked` pending post-cutoff captures,
-   independent second-human adjudication, representative blind blocking audit, and
-   executed timed clerical review comparison. The inspected pilot cannot be made
-   fresh by reshuffling labels. The checked-in preview is offline; the public
-   `/matching-queue.json` endpoint explicitly reports unavailable until a validated
-   serving artifact and publication check exist.
+   families, frozen-bundle byte bindings, and `quantity_evidence` gating for
+   `confirmed_successor`. Prospective evaluation remains explicitly `blocked`
+   pending post-cutoff independent second-human adjudication, representative blind
+   blocking audit, and executed timed clerical review comparison. Tracked
+   `apps/web/public/matching-queue.json` remains an explicit `unavailable`
+   placeholder for default builds without capture inputs, while static publication
+   stages and verifies a bounded 48-pair uncalibrated queue into
+   `apps/web/out/matching-queue.json` with capture, bundle, and feature digests.
 5. Offline replay and fault injection cover sink repair and identity conflicts.
    Exact replay is checked before current-package transitions. Live PostgreSQL
    locking and Kafka/Spark/Cassandra/Redis integration remain unverified.

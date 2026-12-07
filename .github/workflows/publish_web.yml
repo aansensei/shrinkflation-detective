@@ -15,6 +15,7 @@ on:
       - services/ingestion/open_prices_silver.py
       - services/ml/forecast_feasibility.py
       - services/ml/macro_bridge/**
+      - services/ml/matching/**
       - services/ingestion/web_publication.py
       - services/ingestion/quantity_evidence.py
       - scripts/check_web_snapshot.mjs
@@ -135,6 +136,17 @@ jobs:
           --registry apps/web/src/data/quantity_evidence.v1.json
           --snapshot apps/web/public/data/open-prices.json
           --output apps/web/public/data/quantity-evidence.json
+      - name: Capture matching cohort and build bounded review queue without retraining
+        run: |
+          python -m services.ml.matching.cli capture-cohort \
+            --state data/open_prices/state.sqlite3 \
+            --capture-dir data/open_prices/matching/captures
+          python -m services.ml.matching.cli build-queue \
+            --capture-dir data/open_prices/matching/captures \
+            --bundle services/ml/matching/pilot_logreg_bundle.v1.json \
+            --expected-state-sha256 "${{ steps.collection.outputs.state_sha256 }}" \
+            --verify-code-digests \
+            --out data/open_prices/matching/matching-queue.json
       - name: Install web dependencies
         run: npm --prefix apps/web ci
       - name: Check price comparison, shelf rendering and text policy
@@ -147,6 +159,8 @@ jobs:
           GITHUB_PAGES: "true"
           NEXT_PUBLIC_USE_MOCK_DATA: "true"
         run: npm --prefix apps/web run build -- --webpack
+      - name: Stage validated matching queue into static export
+        run: cp data/open_prices/matching/matching-queue.json apps/web/out/matching-queue.json
       - name: Verify release snapshot bytes, routes, basePath and manifest
         run: |
           node --experimental-strip-types scripts/check_web_snapshot.mjs apps/web/public/data/open-prices.json apps/web/out/data/open-prices.json
@@ -167,6 +181,8 @@ jobs:
             --collection-state-sha256 "${{ steps.collection.outputs.state_sha256 }}" \
             --evidence-registry apps/web/src/data/quantity_evidence.v1.json \
             --evidence-output apps/web/public/data/quantity-evidence.json \
+            --queue-output data/open_prices/matching/matching-queue.json \
+            --queue-bundle services/ml/matching/pilot_logreg_bundle.v1.json \
             --require-traceability | tee -a "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-pages-artifact@v4
         with:

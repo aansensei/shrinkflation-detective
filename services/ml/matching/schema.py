@@ -29,6 +29,10 @@ DecisionState = Literal[
     "low_priority",
 ]
 
+PilotPairStatus = Literal["inspected_pilot", "unreviewed_candidate"]
+
+ScoreKind = Literal["uncalibrated_logistic_score"]
+
 
 class CohortProduct(BaseModel):
     """Single licensed product record extracted read-only for an explicit cohort."""
@@ -192,6 +196,32 @@ class MatchingQueueProduct(BaseModel):
         return self
 
 
+class QueueCohortCoverage(BaseModel):
+    """Coverage counts connecting the source capture to the bounded review queue."""
+
+    model_config = ConfigDict(frozen=True, extra="forbid")
+
+    total_active_products: int = Field(ge=0)
+    cohort_products_named_branded: int = Field(ge=0)
+    distinct_families: int = Field(ge=0)
+    eligible_candidates_total: int = Field(ge=0)
+    unreviewed_candidates_in_queue: int = Field(ge=0)
+    inspected_pilot_in_queue: int = Field(ge=0)
+
+
+class QueueUnavailablePayload(BaseModel):
+    """Explicit unavailability payload emitted instead of synthetic or rule fallbacks."""
+
+    model_config = ConfigDict(frozen=True, extra="forbid")
+
+    schema_version: Literal[1] = 1
+    availability: Literal["unavailable"] = "unavailable"
+    reason: str = Field(min_length=1)
+    details: str | None = None
+    cohort: str | None = None
+    generated_at: datetime | None = None
+
+
 class MatchingQueueItem(BaseModel):
     """Single ranked candidate pair in the investigator review queue."""
 
@@ -205,6 +235,7 @@ class MatchingQueueItem(BaseModel):
     baseline_score: float = Field(ge=0.0, le=1.0)
     family_id: str
     discovery_source: str
+    pilot_pair_status: PilotPairStatus | None = None
     reasons: tuple[str, ...]
     unresolved_reason: str | None = None
     reviewed_label: str | None = None
@@ -276,16 +307,28 @@ class MatchingQueueArtifact(BaseModel):
     cohort: str
     source: str = "Open Prices / Open Food Facts"
     license: Literal["ODbL-1.0"] = "ODbL-1.0"
+    capture_id: str | None = Field(default=None, min_length=4, max_length=120)
+    capture_sha256: str | None = Field(default=None, pattern=r"^[0-9a-f]{64}$")
     source_state_sha256: str = Field(pattern=r"^[0-9a-f]{64}$")
+    source_fetched_at: datetime | None = None
     data_version: str
     label_version: str
     model_version: str
+    bundle_id: str | None = Field(default=None, min_length=3, max_length=160)
+    bundle_sha256: str | None = Field(default=None, pattern=r"^[0-9a-f]{64}$")
+    model_parameters_sha256: str | None = Field(default=None, pattern=r"^[0-9a-f]{64}$")
+    feature_version: str | None = None
+    feature_schema_sha256: str | None = Field(default=None, pattern=r"^[0-9a-f]{64}$")
+    feature_implementation_sha256: str | None = Field(default=None, pattern=r"^[0-9a-f]{64}$")
+    score_kind: ScoreKind | None = None
+    threshold_scale: ScoreKind | None = None
     baseline_name: str
     frozen_threshold: float = Field(ge=0.0, le=1.0)
     gate_status: Literal["shadow_only", "blocked", "ready_for_review"]
     gate_reasons: tuple[str, ...]
     probability_calibrated: bool
     calibration_note: str
+    cohort_coverage: QueueCohortCoverage | None = None
     evaluation_summary: MatchingEvaluationSummary
     items: tuple[MatchingQueueItem, ...]
 
@@ -293,6 +336,8 @@ class MatchingQueueArtifact(BaseModel):
     def validate_artifact(self) -> MatchingQueueArtifact:
         if self.generated_at.utcoffset() is None or self.expires_at.utcoffset() is None:
             raise ValueError("Artifact timestamps require timezones")
+        if self.source_fetched_at is not None and self.source_fetched_at.utcoffset() is None:
+            raise ValueError("source_fetched_at requires timezone")
         if self.expires_at <= self.generated_at:
             raise ValueError("Artifact expiry must follow generation")
         if len(self.items) > 48 or len({i.pair_id for i in self.items}) != len(self.items):

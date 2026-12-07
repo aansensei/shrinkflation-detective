@@ -1,337 +1,198 @@
 "use client";
 
+import { useCallback, useEffect, useReducer, useRef, useState } from "react";
 import { useI18n } from "@/i18n/context";
-
-import { useCallback, useEffect, useRef, useState } from "react";
 import { LocalizedLink as Link } from "@/i18n/LocalizedLink";
-import { formatUnitPrice } from "@/i18n/format";
 import { Icon } from "@/components/Icon";
 import { JewellersLoupe } from "@/components/lens/JewellersLoupe";
-import { PackageSpecimenSvg } from "@/components/lens/LensShelf";
+import { VerifiedPackageIllustration } from "@/components/lens/VerifiedPackageIllustration";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
-import type { WallOfShameItem } from "@/lib/types";
-import { FICTIONAL_PRODUCTS } from "@/mocks/sampleData";
-
-type Side = "left" | "right";
-
-interface RoundSpec {
-  productId: string;
-  shrunkSide: Side;
-}
-
-const ROUND_SPECS: RoundSpec[] = [
-  { productId: "sku-nv-001", shrunkSide: "right" },
-  { productId: "sku-hl-002", shrunkSide: "left" },
-  { productId: "sku-cf-003", shrunkSide: "right" },
-  { productId: "sku-cr-008", shrunkSide: "left" },
-];
+import { caseUnitPrices, shrinkFinding } from "@/lib/verifiedShrinkCases";
+import { buildSpotRounds, createSpotState, spotCard, spotReducer, type SpotSide } from "@/lib/spotTheShrink";
+import { SPOT_COPY } from "./spotCopy";
 
 export function SpotTheShrink() {
-  const { t: translate, locale, formatUsd, formatPercent } = useI18n();
+  const { locale, formatNumber, formatPercent } = useI18n();
+  const copy = SPOT_COPY[locale];
   const reducedMotion = useReducedMotion();
-  const [roundIdx, setRoundIdx] = useState(0);
-  const [pickedSide, setPickedSide] = useState<Side | null>(null);
-  const [score, setScore] = useState(0);
-  const [completedRounds, setCompletedRounds] = useState(0);
+  // Stable server markup; sides are shuffled after hydration and on replay.
+  const [state, dispatch] = useReducer(spotReducer, undefined,
+    () => createSpotState(buildSpotRounds(() => 0.75)));
+  useEffect(() => { dispatch({ type: "restart", rounds: buildSpotRounds() }); }, []);
+  const { rounds, index, picked, score, mode, hinted } = state;
+  const round = rounds[index];
+  const { entry, shrunkSide } = round;
+  const answered = picked !== null;
+  const last = index === rounds.length - 1;
+  const showAmounts = mode === "guided" || hinted || answered;
+  const finding = shrinkFinding(entry);
+  const units = caseUnitPrices(entry);
+  const unit = entry.unit === "count" ? copy.items : entry.unit;
+  const amount = (n: number) => `${formatNumber(n, { maximumFractionDigits: 2 })} ${unit}`;
+  const money = (n: number, digits = 2) => new Intl.NumberFormat(locale === "vi" ? "vi-VN" : "en-GB", {
+    style: "currency", currency: entry.prices.currency,
+    minimumFractionDigits: digits, maximumFractionDigits: digits,
+  }).format(n);
+  const board = useRef<HTMLDivElement>(null);
+  const game = useRef<HTMLElement>(null);
+  const drawings = useRef<(HTMLDivElement | null)[]>([]);
+  const nextButton = useRef<HTMLButtonElement>(null);
+  const [lens, setLens] = useState({ x: 0, y: 0, diameter: 140 });
 
-  const stageRef = useRef<HTMLDivElement | null>(null);
-  const leftCardRef = useRef<HTMLDivElement | null>(null);
-  const rightCardRef = useRef<HTMLDivElement | null>(null);
-
-  const [loupeDiameter, setLoupeDiameter] = useState(144);
-  const [loupePos, setLoupePos] = useState<{ x: number; y: number }>({ x: 160, y: 120 });
-
-  const rounds: Array<{ item: WallOfShameItem; shrunkSide: Side }> = ROUND_SPECS.map((spec) => {
-    const found =
-      FICTIONAL_PRODUCTS.find((p) => p.id === spec.productId) ?? FICTIONAL_PRODUCTS[0];
-    return { item: found, shrunkSide: spec.shrunkSide };
-  });
-
-  const currentRound = rounds[roundIdx] ?? rounds[0];
-  const { item, shrunkSide } = currentRound;
-  const isFinished = completedRounds >= rounds.length;
-
-  const measureSideCenter = useCallback((side: Side): { x: number; y: number } | null => {
-    const stage = stageRef.current;
-    const card = side === "left" ? leftCardRef.current : rightCardRef.current;
-    if (!stage || !card) return null;
-    const sRect = stage.getBoundingClientRect();
-    const cRect = card.getBoundingClientRect();
-    return {
-      x: cRect.left - sRect.left + cRect.width / 2,
-      y: cRect.top - sRect.top + cRect.height * 0.48,
-    };
-  }, []);
+  const advance = useCallback(() => {
+    if (!answered) return;
+    if (last) dispatch({ type: "restart", rounds: buildSpotRounds() });
+    else dispatch({ type: "next" });
+  }, [answered, last]);
 
   useEffect(() => {
-    const syncLayout = () => {
-      setLoupeDiameter(window.innerWidth < 640 ? 116 : 148);
-      if (pickedSide !== null) {
-        const target = measureSideCenter(shrunkSide);
-        if (target) setLoupePos(target);
-      } else if (stageRef.current) {
-        const rect = stageRef.current.getBoundingClientRect();
-        setLoupePos({ x: rect.width / 2, y: rect.height * 0.44 });
-      }
+    if (!board.current) return;
+    const area = board.current;
+    const sync = () => {
+      const drawing = drawings.current[shrunkSide === "left" ? 0 : 1];
+      if (!drawing) return;
+      const bounds = area.getBoundingClientRect(), card = drawing.getBoundingClientRect();
+      setLens({ x: card.left - bounds.left + card.width / 2,
+        y: card.top - bounds.top + card.height / 2, diameter: window.innerWidth < 640 ? 110 : 158 });
     };
-
-    syncLayout();
-    window.addEventListener("resize", syncLayout);
-    return () => window.removeEventListener("resize", syncLayout);
-  }, [measureSideCenter, pickedSide, shrunkSide]);
-
-  const submitChoice = useCallback(
-    (side: Side) => {
-      if (pickedSide !== null) return;
-      setPickedSide(side);
-      setCompletedRounds((prev) => prev + 1);
-      if (side === shrunkSide) {
-        setScore((prev) => prev + 1);
-      }
-      const target = measureSideCenter(shrunkSide);
-      if (target) setLoupePos(target);
-    },
-    [measureSideCenter, pickedSide, shrunkSide],
-  );
-
-  const handleNext = useCallback(() => {
-    if (roundIdx + 1 < rounds.length) {
-      setRoundIdx((prev) => prev + 1);
-      setPickedSide(null);
-    } else {
-      setRoundIdx(0);
-      setPickedSide(null);
-      setScore(0);
-      setCompletedRounds(0);
-    }
-  }, [roundIdx, rounds.length]);
+    const observer = new ResizeObserver(sync);
+    observer.observe(area);
+    sync();
+    if (answered) nextButton.current?.focus({ preventScroll: true });
+    return () => observer.disconnect();
+  }, [answered, shrunkSide]);
 
   useEffect(() => {
-    function onKeyDown(event: KeyboardEvent) {
-      if (event.metaKey || event.ctrlKey || event.altKey) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.repeat || event.metaKey || event.ctrlKey || event.altKey) return;
       const target = event.target as HTMLElement | null;
-      if (
-        target &&
-        (target.tagName === "INPUT" ||
-          target.tagName === "TEXTAREA" ||
-          target.tagName === "SELECT" ||
-          target.closest("[role='dialog']"))
-      ) {
-        return;
-      }
-
-      if (pickedSide === null) {
-        if (event.key === "1") {
-          event.preventDefault();
-          submitChoice("left");
-        } else if (event.key === "2") {
-          event.preventDefault();
-          submitChoice("right");
-        }
-      } else if (event.key === "Enter" && !target?.closest("a, button")) {
+      if (target?.closest("input, textarea, select, [contenteditable='true'], [role='dialog']")) return;
+      const bounds = game.current?.getBoundingClientRect();
+      if (!bounds || bounds.bottom <= 0 || bounds.top >= window.innerHeight) return;
+      if (!answered && (event.key === "1" || event.key === "2")) {
         event.preventDefault();
-        handleNext();
+        dispatch({ type: "choose", side: event.key === "1" ? "left" : "right" });
+      } else if (answered && event.key === "Enter" && !target?.closest("a, button")) {
+        event.preventDefault(); advance();
       }
-    }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [advance, answered]);
 
-    window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
-  }, [handleNext, pickedSide, submitChoice]);
-
-  const sides: Side[] = ["left", "right"];
-  const userCorrect = pickedSide !== null && pickedSide === shrunkSide;
-
-  return (
-    <section aria-labelledby="spot-heading" className="pb-12">
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <span className="text-xs font-semibold uppercase tracking-wider text-[var(--aqua-deep)]">
-            {translate("spot.challengeLabel", { current: roundIdx + 1, total: rounds.length })}
-          </span>
-          <h2
-            id="spot-heading"
-            className="font-serif mt-1 text-2xl font-medium leading-[30px] text-[var(--ink)]"
-          >
-            {translate("spot.heading")}
-          </h2>
-          <p className="mt-1.5 text-sm text-[var(--muted)]">
-            <span className="touch-only">{translate("spot.leadTouch")}</span>
-            <span className="keyboard-only">{locale === "vi" ? "Hai gói cùng giá. Chọn gói ít hàng hơn hoặc nhấn" : "Two shelves, same sticker price. Pick which package carries less inside, or press"}{" "}
-            <kbd className="num rounded-[2px] border border-[var(--hairline)] bg-[var(--surface-2)] px-1.5 py-0.5 text-xs text-[var(--aqua-deep)]">
-              1
-            </kbd>{" "}
-            {locale === "vi" ? "hoặc" : "or"}{" "}
-            <kbd className="num rounded-[2px] border border-[var(--hairline)] bg-[var(--surface-2)] px-1.5 py-0.5 text-xs text-[var(--aqua-deep)]">
-              2
-            </kbd>
-            .</span>
-          </p>
-        </div>
-
-        <div className="panel-tint flex items-center gap-3 px-4 py-2">
-          <span className="text-xs font-medium uppercase tracking-wider text-[var(--muted)]">
-            {translate("spot.scoreLabel")}
-          </span>
-          <span className="num text-lg font-semibold text-[var(--ink)]">
-            {score} / {rounds.length}
-          </span>
-        </div>
-      </div>
-
-      <div ref={stageRef} className="relative mt-6">
-        <div className="grid grid-cols-2 gap-3 sm:gap-6">
-          {sides.map((side, idx) => {
-            const isShrunkSide = side === shrunkSide;
-            const showReveal = pickedSide !== null && isShrunkSide;
-            const isUserPick = pickedSide === side;
-
-            return (
-              <div
-                key={side}
-                ref={side === "left" ? leftCardRef : rightCardRef}
-                className={`panel flex flex-col justify-between p-3 sm:p-5 transition-colors ${
-                  showReveal
-                    ? "border-[var(--aqua-deep)] bg-[var(--surface-2)]"
-                    : isUserPick
-                      ? "border-[var(--alert)]"
-                      : ""
-                }`}
-              >
-                <div className="flex items-center justify-between gap-2 text-xs">
-                  <span className="num font-semibold uppercase tracking-wider text-[var(--aqua-deep)]">
-                    {translate(side === "left" ? "spot.leftLabel" : "spot.rightLabel")}
-                  </span>
-                  <span className="num font-medium text-[var(--ink)]">
-                    {formatUsd(item.shelf_price)}
-                  </span>
-                </div>
-
-                <p className="mt-2 text-xs font-medium text-[var(--muted)] sm:text-sm">
-                  {item.name}
-                </p>
-
-                <div className="my-3 flex h-[126px] items-center justify-center">
-                  <PackageSpecimenSvg
-                    productId={item.id}
-                    brand={item.brand}
-                    sizeLabel={isShrunkSide ? item.new_size : item.old_size}
-                    weightDeltaPct={item.weight_delta_pct}
-                    revealed={showReveal}
-                    unshrunkSpecimen={!isShrunkSide}
-                    subtleClue={true}
-                  />
-                </div>
-
-                <div className="border-t border-[var(--hairline)] pt-3 text-xs">
-                  {showReveal ? (
-                    <div className="flex flex-wrap items-baseline justify-between gap-1">
-                      <span className="num font-semibold text-[var(--alert)]">
-                        {item.old_size} to {item.new_size}
-                      </span>
-                      <span className="num font-semibold text-[var(--alert)]">
-                        {translate("spot.unitInflation", { inflation: formatPercent(item.unit_price_inflation_pct, { decimals: 2, signed: true }) })}
-                      </span>
-                    </div>
-                  ) : (
-                    <span className="text-[var(--muted)]">
-                      {pickedSide === null
-                        ? idx === 0
-                          ? translate("spot.clueLeft")
-                          : translate("spot.clueRight")
-                        : translate("spot.originalFullSize")}
-                    </span>
-                  )}
-                </div>
-              </div>
-            );
-          })}
-        </div>
-
-        <JewellersLoupe
-          x={loupePos.x}
-          y={loupePos.y}
-          diameter={loupeDiameter}
-          activeLabel={item.name}
-          interactive={false}
-          hidden={pickedSide === null}
-          transitionMs={reducedMotion ? 0 : 450}
-        />
-      </div>
-
-      <div className="mt-5 flex flex-wrap items-center gap-3">
-        <button
-          type="button"
-          onClick={() => submitChoice("left")}
-          disabled={pickedSide !== null}
-          className={`btn-flat flex-1 sm:flex-initial ${
-            pickedSide === "left" ? "border-[var(--aqua-deep)] bg-[var(--surface-2)]" : ""
-          } disabled:cursor-default disabled:opacity-75`}
-        >
-          <span>{translate("spot.leftShrank")}</span>
-          <kbd className="num rounded-[2px] border border-[var(--hairline)] px-1.5 py-0.5 text-[11px] text-[var(--muted)]">
-            1
-          </kbd>
-        </button>
-        <button
-          type="button"
-          onClick={() => submitChoice("right")}
-          disabled={pickedSide !== null}
-          className={`btn-flat flex-1 sm:flex-initial ${
-            pickedSide === "right" ? "border-[var(--aqua-deep)] bg-[var(--surface-2)]" : ""
-          } disabled:cursor-default disabled:opacity-75`}
-        >
-          <span>{translate("spot.rightShrank")}</span>
-          <kbd className="num rounded-[2px] border border-[var(--hairline)] px-1.5 py-0.5 text-[11px] text-[var(--muted)]">
-            2
-          </kbd>
-        </button>
-      </div>
-
-      {pickedSide !== null ? (
-        <div
-          role="status"
-          className="panel-tint mt-5 flex flex-col justify-between gap-4 p-4 sm:flex-row sm:items-center"
-        >
-          <div className="min-w-0">
-            <p className="text-sm font-semibold text-[var(--ink)]">
-              {translate("spot.resultSummary", {
-                verdict: translate(userCorrect ? "spot.resultCorrect" : "spot.resultWrong"),
-                side: translate(shrunkSide === "left" ? "spot.sideLeft" : "spot.sideRight"),
-                oldSize: item.old_size, newSize: item.new_size,
-                weightDelta: formatPercent(item.weight_delta_pct),
-              })}
-            </p>
-            <p className="mt-1 text-xs text-[var(--muted)]">
-              {translate("spot.resultDetail", {
-                shelfPrice: formatUsd(item.shelf_price),
-                unitPrice: formatUnitPrice(item.unit_price_display, item.unit_label, locale),
-                inflation: formatPercent(item.unit_price_inflation_pct, { decimals: 2, signed: true }),
-              })}
-              {isFinished ? ` ${translate("spot.finalScoreSuffix", { score, total: rounds.length })}` : ""}
-            </p>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-2 shrink-0">
-            <Link href={`/products/${item.id}`} className="btn-flat">
-              <span>{translate("spot.inspectCase")}</span>
-            </Link>
-            <button type="button" onClick={handleNext} className="btn-flat btn-accent">
-              <span>{translate(isFinished ? "spot.playAgain" : "spot.nextRound")}</span>
-              <Icon name={isFinished ? "reset" : "arrowRight"} size={16} />
-            </button>
-          </div>
-        </div>
-      ) : null}
-
-      <div className="mt-8 flex flex-wrap items-center justify-between gap-4 border-t border-[var(--hairline)] pt-6">
-        <p className="text-sm text-[var(--muted)]">
-          {translate("spot.nextPrompt")}
+  return <section ref={game} id="spot-game" aria-labelledby="spot-heading" className="pb-6">
+    <div className="flex flex-wrap items-end justify-between gap-4">
+      <div className="min-w-0">
+        <p className="text-xs font-semibold uppercase tracking-wider text-[var(--aqua-deep)]">
+          {copy.round} {index + 1} / {rounds.length}
         </p>
-        <a href="#receipt" className="btn-flat btn-accent">
-          <span>{translate("spot.nextCta")}</span>
-          <Icon name="arrowDown" size={16} />
-        </a>
+        <h2 id="spot-heading" className="font-serif mt-2 text-2xl font-medium sm:text-3xl">{copy.heading}</h2>
+        <p className="mt-2 text-sm text-[var(--muted)]">{copy.lead}</p>
       </div>
-    </section>
-  );
+      <p data-testid="spot-score" className="panel-tint flex items-center gap-3 px-4 py-3">
+        <span className="text-xs uppercase tracking-wider">{copy.score}</span>
+        <span className="num text-xl font-semibold">{score} / {rounds.length}</span>
+      </p>
+    </div>
+
+    <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
+      <div role="group" aria-label={copy.mode} className="flex flex-wrap gap-2">
+        {(["guided", "challenge"] as const).map(value => <button key={value} type="button"
+          data-testid={`spot-mode-${value}`} aria-pressed={mode === value} disabled={answered}
+          onClick={() => dispatch({ type: "mode", mode: value })}
+          className={`btn-flat min-h-[44px] disabled:opacity-60 ${mode === value ? "border-[var(--aqua-deep)] bg-[var(--surface-2)]" : ""}`}>
+          <Icon name={value === "guided" ? "ruler" : "eye"} />{copy[value]}
+        </button>)}
+        {mode === "challenge" && !answered && !hinted && <button type="button" data-testid="spot-hint"
+          className="btn-flat min-h-[44px]" onClick={() => dispatch({ type: "hint" })}>
+          <Icon name="search" />{copy.hint}
+        </button>}
+      </div>
+      <span className="rounded-full border border-[var(--hairline)] bg-[var(--surface-2)] px-3 py-1.5 text-xs text-[var(--aqua-deep)]">
+        {copy.badge}
+      </span>
+    </div>
+    {hinted && !answered && <p role="status" className="mt-3 text-sm text-[var(--aqua-deep)]">{copy.hintText}</p>}
+
+    <div className="mt-5 flex flex-wrap items-baseline justify-between gap-2">
+      <h3 className="text-lg font-semibold">{entry.name}</h3>
+      <span className="text-xs text-[var(--muted)]">{entry.country} · {entry.source.name} · {entry.source.published}</span>
+    </div>
+    <p className="mt-1 text-xs text-[var(--muted)]">{copy.historical}</p>
+
+    <div ref={board} className="relative mt-4">
+      <div className="grid grid-cols-2 gap-3 sm:gap-6">
+        {(["left", "right"] as SpotSide[]).map((side, position) => {
+          const card = spotCard(round, side);
+          const correct = answered && card.reduced;
+          return <button key={side} type="button" data-testid="spot-card" data-side={side}
+            onClick={() => dispatch({ type: "choose", side })} disabled={answered} aria-pressed={picked === side}
+            aria-label={`${copy[side]} (${position + 1}): ${copy.choose}`}
+            className={`min-w-0 rounded-xl border p-3 text-left transition-colors focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--aqua-deep)] sm:p-5 ${
+              correct ? "border-[var(--aqua-deep)] bg-[var(--surface-2)]" :
+              picked === side ? "border-[var(--alert)] bg-[var(--surface)]" :
+              "border-[var(--hairline)] bg-[var(--surface)] hover:border-[var(--aqua-deep)]"}`}>
+            <span className="flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm">
+              <span className="font-semibold text-[var(--aqua-deep)]">{copy[side]} ({position + 1})</span>
+              <span className="num font-semibold">{money(card.price)}</span>
+            </span>
+            <div ref={el => { drawings.current[position] = el; }}
+              className="my-3 flex h-[142px] items-center justify-center sm:h-[180px] [&_svg]:max-h-none [&_svg]:max-w-[260px]">
+              <VerifiedPackageIllustration entry={entry} revealed={card.reduced}
+                showEvidence={answered} showQuantity={false} />
+            </div>
+            <span className="block border-t border-[var(--hairline)] pt-3">
+              <span className="block text-[10px] uppercase tracking-wider text-[var(--muted)]">{copy.quantity}</span>
+              <span data-testid="spot-quantity" className="num mt-1 block text-xl font-semibold sm:text-3xl">
+                {showAmounts ? amount(card.quantity) : "?"}
+              </span>
+              {showAmounts ? <span className="mt-3 block h-2.5 overflow-hidden rounded-full bg-[var(--hairline)]"
+                aria-hidden="true"><span className="block h-full rounded-full bg-[var(--aqua-deep)]"
+                  style={{ width: `${card.contentsShare * 100}%` }} /></span>
+                : <span className="mt-3 block text-xs text-[var(--muted)]">{copy.hidden}</span>}
+              <span className="mt-2 block text-[10px] text-[var(--muted)]">{showAmounts ? copy.contents : copy.challenge}</span>
+              <span className="mt-3 inline-flex min-h-[24px] items-center gap-1.5 text-xs font-medium text-[var(--aqua-deep)]">
+                {answered ? <>{correct && <Icon name="check" />}{card.reduced ? copy.after : copy.before}</> : copy.choose}
+              </span>
+            </span>
+          </button>;
+        })}
+      </div>
+      <JewellersLoupe x={lens.x} y={lens.y} diameter={lens.diameter} activeLabel={entry.name}
+        interactive={false} hidden={!answered} transitionMs={reducedMotion ? 0 : 300} />
+    </div>
+    <p className="mt-3 text-xs leading-5 text-[var(--muted)]">{copy.sketch}</p>
+
+    {answered && <div role="status" data-testid="spot-result" className="panel-tint mt-5 space-y-4 p-4 sm:p-5">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <p className="font-semibold">{picked === shrunkSide ? copy.rightAnswer : copy.wrongAnswer}</p>
+        <p className="num text-sm font-semibold">{amount(entry.oldQuantity)} → {amount(entry.newQuantity)}</p>
+      </div>
+      <div className="grid gap-3 sm:grid-cols-3">
+        {[[copy.less, formatPercent(finding.quantityChangePct, { decimals: 2, signed: true })],
+          [copy.price, formatPercent(finding.priceChangePct, { decimals: 2, signed: true })],
+          [copy.unitCost, formatPercent(finding.unitPriceChangePct, { decimals: 2, signed: true })]].map(([label, value]) =>
+          <p key={label} className="min-w-0 rounded-lg border border-[var(--hairline)] bg-[var(--surface)] p-3">
+            <span className="block text-xs text-[var(--muted)]">{label}</span>
+            <span className="num mt-1 block text-xl font-semibold">{value}</span>
+          </p>)}
+      </div>
+      <p className="num text-sm">{money(units.old, 4)} → {money(units.next, 4)} {copy.per} {units.basis === 100 ? "100 " : "1 "}{unit}</p>
+      {finding.priceChangePct < 0 && <p className="text-sm">{copy.lesson}</p>}
+      {last && <p className="font-semibold">{copy.final}: {score} / {rounds.length}</p>}
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <a href={entry.source.url} target="_blank" rel="noopener noreferrer" className="btn-flat">
+          {copy.source}<Icon name="externalLink" />
+        </a>
+        <button ref={nextButton} type="button" data-testid="spot-next" onClick={advance} className="btn-flat btn-accent">
+          {last ? copy.again : copy.next}<Icon name={last ? "reset" : "arrowRight"} />
+        </button>
+      </div>
+    </div>}
+
+    <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-[var(--hairline)] pt-5">
+      <Link href="/#verified-case-evidence" className="btn-flat">{copy.evidence}<Icon name="arrowRight" /></Link>
+      <a href="#receipt" className="text-xs text-[var(--muted)] underline underline-offset-4">{copy.receipt}</a>
+    </div>
+  </section>;
 }

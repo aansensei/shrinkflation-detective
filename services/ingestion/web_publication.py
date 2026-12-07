@@ -8,7 +8,7 @@ import json
 import os
 import re
 from collections.abc import Iterable
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from tempfile import NamedTemporaryFile
 from typing import Literal
@@ -21,6 +21,11 @@ from services.ingestion.quantity_evidence import (
     verify_exported_quantity_evidence,
 )
 from services.ingestion.web_catalog import PublicCatalog
+from services.ml.matching.frozen_scoring import (
+    FrozenScoringError,
+    load_and_verify_frozen_bundle,
+)
+from services.ml.matching.schema import MatchingQueueArtifact, QueueUnavailablePayload
 
 PUBLIC_ROUTES: tuple[str, ...] = (
     "",
@@ -76,6 +81,31 @@ class QuantityEvidenceProvenance(BaseModel):
     matched_series_count: int
 
 
+class MatchingQueueProvenance(BaseModel):
+    path: str = "matching-queue.json"
+    availability: Literal["ready", "unavailable"]
+    sha256: str
+    bytes: int
+    cohort: str | None = None
+    capture_id: str | None = None
+    capture_sha256: str | None = None
+    source_state_sha256: str | None = None
+    bundle_id: str | None = None
+    bundle_sha256: str | None = None
+    model_parameters_sha256: str | None = None
+    feature_schema_sha256: str | None = None
+    feature_implementation_sha256: str | None = None
+    model_version: str | None = None
+    score_kind: str | None = None
+    threshold_scale: str | None = None
+    gate_status: str | None = None
+    probability_calibrated: bool | None = None
+    generated_at: datetime | None = None
+    expires_at: datetime | None = None
+    item_count: int | None = None
+    unavailable_reason: str | None = None
+
+
 class ReleaseManifest(BaseModel):
     schema_version: Literal[1] = 1
     repository: str | None = None
@@ -88,6 +118,7 @@ class ReleaseManifest(BaseModel):
     collection: CollectionProvenance
     snapshot: SnapshotProvenance
     quantity_evidence: QuantityEvidenceProvenance | None = None
+    matching_queue: MatchingQueueProvenance | None = None
     routes_verified: list[str]
 
 
@@ -161,6 +192,126 @@ def verify_web_export(
     return catalog
 
 
+def verify_exported_matching_queue(
+    queue_output: Path,
+    *,
+    deployed_path: Path,
+    expected_state_sha256: str | None = None,
+    bundle_path: Path | None = None,
+    now: datetime | None = None,
+) -> MatchingQueueProvenance:
+    """Validate exported matching queue bytes, provenance, and expiry for static release."""
+    if not queue_output.is_file():
+        raise ValueError(f"Exported matching queue missing: {queue_output}")
+    if not deployed_path.is_file():
+        raise ValueError(f"Deployed matching queue missing in site output: {deployed_path}")
+    exported_bytes = queue_output.read_bytes()
+    deployed_bytes = deployed_path.read_bytes()
+    if exported_bytes != deployed_bytes:
+        raise ValueError("Deployed matching-queue.json bytes differ from exported queue output")
+
+    try:
+        raw_obj = json.loads(deployed_bytes.decode("utf-8"))
+    except (UnicodeDecodeError, json.JSONDecodeError) as exc:
+        raise ValueError(f"Matching queue is not valid UTF-8 JSON: {exc}") from exc
+    if not isinstance(raw_obj, dict):
+        raise ValueError("Matching queue JSON root must be an object")
+
+    sha = hashlib.sha256(deployed_bytes).hexdigest()
+    if raw_obj.get("availability") == "unavailable":
+        unavail = QueueUnavailablePayload.model_validate(raw_obj)
+        return MatchingQueueProvenance(
+            availability="unavailable",
+            sha256=sha,
+            bytes=len(deployed_bytes),
+            cohort=unavail.cohort,
+            generated_at=unavail.generated_at,
+            unavailable_reason=unavail.reason,
+        )
+
+    artifact = MatchingQueueArtifact.model_validate(raw_obj)
+    required_provenance = (
+        artifact.capture_id,
+        artifact.capture_sha256,
+        artifact.bundle_id,
+        artifact.bundle_sha256,
+        artifact.model_parameters_sha256,
+        artifact.feature_version,
+        artifact.feature_schema_sha256,
+        artifact.feature_implementation_sha256,
+        artifact.score_kind,
+        artifact.threshold_scale,
+    )
+    if any(val is None for val in required_provenance):
+        raise ValueError(
+            "Published ready matching-queue.json is missing required capture or bundle provenance"
+        )
+    if (
+        artifact.score_kind != "uncalibrated_logistic_score"
+        or artifact.threshold_scale != "uncalibrated_logistic_score"
+    ):
+        raise ValueError("Published matching queue must declare uncalibrated_logistic_score scale")
+    if artifact.probability_calibrated:
+        raise ValueError("Published matching queue cannot declare calibrated probabilities")
+
+    now_utc = (now or datetime.now(UTC)).astimezone(UTC)
+    if artifact.generated_at.astimezone(UTC) > now_utc + timedelta(minutes=5):
+        raise ValueError("Published matching queue generated_at is in the future")
+    if now_utc >= artifact.expires_at.astimezone(UTC):
+        raise ValueError("Published matching queue is already expired")
+
+    if expected_state_sha256 and artifact.source_state_sha256 != expected_state_sha256.lower():
+        raise ValueError(
+            "Published matching queue source_state_sha256 does not match collection state"
+        )
+
+    if bundle_path is not None:
+        try:
+            verified = load_and_verify_frozen_bundle(
+                bundle_path,
+                expected_bundle_sha256=artifact.bundle_sha256,
+                expected_model_parameters_sha256=artifact.model_parameters_sha256,
+                expected_model_version=artifact.model_version,
+                expected_cohort=artifact.cohort,
+            )
+        except FrozenScoringError as exc:
+            raise ValueError(f"Published matching queue bundle verification failed: {exc}") from exc
+        if verified.bundle.bundle_id != artifact.bundle_id:
+            raise ValueError("Published matching queue bundle_id differs from verified bundle")
+        if verified.bundle.feature_schema_sha256 != artifact.feature_schema_sha256:
+            raise ValueError("Published matching queue feature_schema_sha256 differs from bundle")
+        if (
+            verified.bundle.provenance.feature_implementation_sha256
+            != artifact.feature_implementation_sha256
+        ):
+            raise ValueError(
+                "Published matching queue feature_implementation_sha256 differs from bundle"
+            )
+
+    return MatchingQueueProvenance(
+        availability="ready",
+        sha256=sha,
+        bytes=len(deployed_bytes),
+        cohort=artifact.cohort,
+        capture_id=artifact.capture_id,
+        capture_sha256=artifact.capture_sha256,
+        source_state_sha256=artifact.source_state_sha256,
+        bundle_id=artifact.bundle_id,
+        bundle_sha256=artifact.bundle_sha256,
+        model_parameters_sha256=artifact.model_parameters_sha256,
+        feature_schema_sha256=artifact.feature_schema_sha256,
+        feature_implementation_sha256=artifact.feature_implementation_sha256,
+        model_version=artifact.model_version,
+        score_kind=artifact.score_kind,
+        threshold_scale=artifact.threshold_scale,
+        gate_status=artifact.gate_status,
+        probability_calibrated=artifact.probability_calibrated,
+        generated_at=artifact.generated_at,
+        expires_at=artifact.expires_at,
+        item_count=len(artifact.items),
+    )
+
+
 def build_release_manifest(
     snapshot: Path,
     site: Path,
@@ -178,6 +329,8 @@ def build_release_manifest(
     base_path: str | None = None,
     evidence_output: Path | None = None,
     evidence_registry: Path = DEFAULT_REGISTRY_PATH,
+    queue_output: Path | None = None,
+    queue_bundle: Path | None = None,
     require_traceability: bool = False,
     published_at: datetime | None = None,
 ) -> ReleaseManifest:
@@ -231,6 +384,17 @@ def build_release_manifest(
             matched_series_count=matched_count,
         )
 
+    queue_provenance: MatchingQueueProvenance | None = None
+    if queue_output is not None:
+        deployed_queue = site / "matching-queue.json"
+        queue_provenance = verify_exported_matching_queue(
+            queue_output,
+            deployed_path=deployed_queue,
+            expected_state_sha256=clean_state_sha,
+            bundle_path=queue_bundle,
+            now=published_at,
+        )
+
     return ReleaseManifest(
         repository=clean_repo,
         source_sha=clean_source_sha or "unknown",
@@ -257,6 +421,7 @@ def build_release_manifest(
             history_series=len(catalog.history.series),
         ),
         quantity_evidence=evidence_provenance,
+        matching_queue=queue_provenance,
         routes_verified=[route or "/" for route in PUBLIC_ROUTES],
     )
 
@@ -285,6 +450,19 @@ def write_release_manifest(manifest_path: Path, manifest: ReleaseManifest, site:
         if manifest.quantity_evidence.sha256 != ev_sha:
             raise ValueError(
                 "Release manifest quantity_evidence digest does not match deployed bytes"
+            )
+    if manifest.matching_queue is not None:
+        if manifest.matching_queue.path != "matching-queue.json":
+            raise ValueError("Unexpected matching queue path")
+        deployed_q = site / manifest.matching_queue.path
+        if manifest_path.resolve() == deployed_q.resolve():
+            raise ValueError("Release manifest path must differ from deployed matching queue")
+        if not deployed_q.is_file():
+            raise ValueError("Deployed matching-queue.json missing for release manifest")
+        q_sha = hashlib.sha256(deployed_q.read_bytes()).hexdigest()
+        if manifest.matching_queue.sha256 != q_sha:
+            raise ValueError(
+                "Release manifest matching_queue digest does not match deployed bytes"
             )
     manifest_path.parent.mkdir(parents=True, exist_ok=True)
     content = manifest.model_dump_json(indent=2) + "\n"
@@ -368,6 +546,33 @@ def verify_release_manifest_file(
             != manifest.quantity_evidence.matched_series_count
         ):
             raise ValueError("Release manifest quantity evidence provenance is inconsistent")
+    if manifest.matching_queue is not None:
+        if manifest.matching_queue.path != "matching-queue.json":
+            raise ValueError("Release manifest matching_queue path must be matching-queue.json")
+        deployed_q = site / manifest.matching_queue.path
+        if not deployed_q.is_file():
+            raise ValueError("Deployed matching-queue.json missing for manifest")
+        q_bytes = deployed_q.read_bytes()
+        if hashlib.sha256(q_bytes).hexdigest() != manifest.matching_queue.sha256:
+            raise ValueError("Release manifest matching_queue sha256 does not match deployed bytes")
+        if len(q_bytes) != manifest.matching_queue.bytes:
+            raise ValueError(
+                "Release manifest matching_queue byte length does not match deployed bytes"
+            )
+        verified_q = verify_exported_matching_queue(
+            deployed_q,
+            deployed_path=deployed_q,
+            expected_state_sha256=manifest.collection.state_sha256,
+        )
+        if verified_q.availability != manifest.matching_queue.availability:
+            raise ValueError("Release manifest matching_queue availability is inconsistent")
+        if verified_q.availability == "ready" and (
+            verified_q.bundle_sha256 != manifest.matching_queue.bundle_sha256
+            or verified_q.capture_sha256 != manifest.matching_queue.capture_sha256
+            or verified_q.source_state_sha256 != manifest.matching_queue.source_state_sha256
+            or verified_q.item_count != manifest.matching_queue.item_count
+        ):
+            raise ValueError("Release manifest matching_queue provenance is inconsistent")
     expected_routes = {route or "/" for route in PUBLIC_ROUTES}
     if not expected_routes.issubset(set(manifest.routes_verified)):
         raise ValueError("Release manifest is missing required verified EN/VI public routes")
@@ -396,16 +601,29 @@ def main() -> int:
     parser.add_argument("--collection-state-sha256", default="")
     parser.add_argument("--evidence-output", type=Path, default=None)
     parser.add_argument("--evidence-registry", type=Path, default=DEFAULT_REGISTRY_PATH)
+    parser.add_argument("--queue-output", type=Path, default=None)
+    parser.add_argument("--queue-bundle", type=Path, default=None)
     parser.add_argument("--require-traceability", action="store_true")
     args = parser.parse_args()
     if args.manifest is not None and args.manifest.resolve() in {
         path.resolve()
-        for path in (args.snapshot, args.evidence_registry, args.evidence_output)
+        for path in (
+            args.snapshot,
+            args.evidence_registry,
+            args.evidence_output,
+            args.queue_output,
+            args.queue_bundle,
+        )
         if path is not None
     }:
         raise ValueError("Release manifest output must differ from all source inputs")
 
-    if args.manifest is not None or args.require_traceability or args.evidence_output is not None:
+    if (
+        args.manifest is not None
+        or args.require_traceability
+        or args.evidence_output is not None
+        or args.queue_output is not None
+    ):
         manifest = build_release_manifest(
             args.snapshot,
             args.site,
@@ -422,6 +640,8 @@ def main() -> int:
             base_path=args.base_path,
             evidence_output=args.evidence_output,
             evidence_registry=args.evidence_registry,
+            queue_output=args.queue_output,
+            queue_bundle=args.queue_bundle,
             require_traceability=args.require_traceability,
         )
         if args.manifest is not None:

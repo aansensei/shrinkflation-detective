@@ -165,6 +165,21 @@ export function MatchingQueueLab() {
             </div>
           </div>
 
+          {artifact.bundle_id && artifact.capture_id && (
+            <div className="rounded-xl border border-[var(--hairline)] bg-[var(--surface-2)] p-3 text-xs text-[var(--muted)]">
+              <p className="font-semibold text-[var(--ink)]">{t("matchingLab.provenanceLabel")}</p>
+              <p className="num mt-1 break-words">
+                {t("matchingLab.provenanceDetail", {
+                  capture: artifact.capture_id,
+                  fetched: artifact.source_fetched_at ? formatDate(artifact.source_fetched_at) : "n/a",
+                  bundle: artifact.bundle_id,
+                  bundleSha: artifact.bundle_sha256 ? artifact.bundle_sha256.slice(0, 12) : "n/a",
+                  scoreKind: artifact.score_kind ?? "uncalibrated_logistic_score",
+                })}
+              </p>
+            </div>
+          )}
+
           {artifact.gate_reasons.length > 0 && (
             <div className="rounded-xl border border-[var(--hairline)] bg-[var(--surface-2)] p-3 text-xs text-[var(--muted)]">
               <p className="font-semibold text-[var(--ink)]">{t("matchingLab.gateReasonsTitle")}</p>
@@ -206,9 +221,16 @@ export function MatchingQueueLab() {
                 className="flex min-w-0 flex-col gap-2.5 rounded-xl border border-[var(--hairline)] bg-[var(--surface-2)] p-3.5"
               >
                 <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-                  <span className="rounded-full border border-[var(--hairline-strong)] bg-[var(--surface)] px-2.5 py-0.5 font-semibold text-[var(--ink)]">
-                    #{formatNumber(item.rank)} {t(`matchingLab.state.${item.decision_state}` as Parameters<typeof t>[0])}
-                  </span>
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    <span className="rounded-full border border-[var(--hairline-strong)] bg-[var(--surface)] px-2.5 py-0.5 font-semibold text-[var(--ink)]">
+                      #{formatNumber(item.rank)} {t(`matchingLab.state.${item.decision_state}` as Parameters<typeof t>[0])}
+                    </span>
+                    {item.pilot_pair_status && (
+                      <span className="rounded-full border border-[var(--hairline)] bg-[var(--surface)] px-2 py-0.5 text-[11px] text-[var(--muted)]">
+                        {t(`matchingLab.pilotStatus.${item.pilot_pair_status}` as Parameters<typeof t>[0])}
+                      </span>
+                    )}
+                  </div>
                   <span className="num text-[var(--muted)]">
                     {artifact.probability_calibrated && item.calibrated_probability !== null
                       ? t("matchingLab.calibratedProb", {
@@ -285,6 +307,7 @@ export function MatchingQueueLab() {
         artifactSha256={artifactSha256}
         sourceStateSha256={artifact?.source_state_sha256 ?? null}
         cohort={artifact?.cohort ?? "US:en:beverages"}
+        scoreKind={artifact?.score_kind ?? null}
         unavailableReason={
           loadState === "ready"
             ? null

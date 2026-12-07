@@ -63,6 +63,10 @@ jobs:
         run: python -m services.ingestion.prepare_bronze_database
       - name: Collect full public exports and archive changed records
         run: python -m services.ingestion.run_open_prices --require-database
+      - name: Capture immutable matching cohort snapshot
+        if: always() && hashFiles('data/open_prices/state.sqlite3') != ''
+        continue-on-error: true
+        run: python -m services.ml.matching.cli capture-cohort --state data/open_prices/state.sqlite3 --capture-dir data/open_prices/matching/captures
       - name: Preserve catalog and retryable database outbox
         if: always()
         uses: actions/upload-artifact@v4
@@ -70,7 +74,9 @@ jobs:
           name: open-prices-state
           retention-days: 7
           if-no-files-found: warn
-          path: data/open_prices/state.sqlite3
+          path: |
+            data/open_prices/state.sqlite3
+            data/open_prices/matching/captures/
       - name: Keep analytical changes, CSV and quality report
         if: always()
         uses: actions/upload-artifact@v4
@@ -81,3 +87,4 @@ jobs:
           path: |
             raw_data/open_data/open_prices/**/*.json.gz
             data/exports/open_prices/
+            data/open_prices/matching/captures/

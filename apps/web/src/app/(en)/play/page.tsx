@@ -9,7 +9,7 @@ export const metadata: Metadata = {
   alternates: buildLocaleAlternates("/play", "en"),
   title: "Spot the Shrink and Annual Receipt",
   description:
-    "Test your eye across two near-identical packages, then print your 52-week Receipt of What Never Arrived.",
+    "Learn to spot shrinking quantities with sourced historical cases, then explore a fictional annual-basket example.",
 };
 
 export default function PlayPage() {
@@ -18,7 +18,7 @@ export default function PlayPage() {
       <header id="quiz" className="border-b border-[var(--hairline)] pb-6">
         <div className="inline-flex items-center gap-2 rounded-full border border-[var(--hairline)] bg-[var(--surface-2)] px-3 py-1 text-xs font-medium text-[var(--aqua-deep)]">
           <span>Interactive lab</span>
-          <span className="text-[var(--muted)]">(Fictional sample data)</span>
+          <span className="text-[var(--muted)]">Game: sourced cases. Annual receipt: fictional example.</span>
         </div>
         <h1 className="font-serif mt-3 max-w-[26ch] text-[24px] font-semibold leading-[30px] tracking-[-0.02em] text-[var(--ink)] sm:text-[30px] sm:leading-[36px]">
           Can you spot the shrunken pack, and what does it cost you a year?

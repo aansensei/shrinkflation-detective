@@ -9,7 +9,7 @@ from collections.abc import Callable, Sequence
 from datetime import UTC, datetime
 from pathlib import Path
 from tempfile import NamedTemporaryFile
-from typing import Any, Literal
+from typing import TYPE_CHECKING, Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
@@ -19,7 +19,6 @@ from services.ml.matching.experiment import (
     FEATURE_NAMES,
     cluster_bootstrap_precision_lcb,
     compute_average_precision,
-    compute_brier_and_log_loss,
     compute_precision_at_k,
 )
 from services.ml.matching.labeling import load_labeled_pairs
@@ -30,8 +29,12 @@ from services.ml.matching.review_events import (
 )
 from services.ml.matching.schema import CohortProduct
 
+if TYPE_CHECKING:
+    from services.ml.matching.frozen_scoring import VerifiedFrozenBundle
+
 FEATURE_VERSION = "matching-features-v1"
 DEFAULT_PILOT_LABELS_PATH = Path("services/ml/matching/pilot_labels.v1.jsonl")
+DEFAULT_PROSPECTIVE_BUNDLE_PATH = Path("services/ml/matching/pilot_logreg_bundle.v1.json")
 
 
 class ProspectiveEvaluationError(ValueError):
@@ -73,11 +76,11 @@ class EvaluationPolicy(BaseModel):
 
 
 class ProspectiveManifest(BaseModel):
-    """Immutable pre-registered manifest freezing pilot exclusions and model parameters."""
+    """Immutable pre-registered manifest freezing pilot exclusions and model/bundle bindings."""
 
     model_config = ConfigDict(frozen=True, extra="forbid", allow_inf_nan=False)
 
-    schema_version: Literal[1] = 1
+    schema_version: Literal[1, 2] = 2
     manifest_id: str = Field(min_length=2, max_length=120)
     cohort: str = Field(min_length=1, max_length=120)
     created_at: datetime
@@ -91,6 +94,14 @@ class ProspectiveManifest(BaseModel):
     feature_schema_sha256: str = Field(pattern=r"^[0-9a-f]{64}$")
     frozen_threshold: float = Field(ge=0.0, le=1.0)
     label_version: str = Field(min_length=1, max_length=120)
+    bundle_id: str | None = Field(default=None, min_length=3, max_length=160)
+    model_bundle_sha256: str | None = Field(default=None, pattern=r"^[0-9a-f]{64}$")
+    model_parameters_sha256: str | None = Field(default=None, pattern=r"^[0-9a-f]{64}$")
+    feature_implementation_sha256: str | None = Field(default=None, pattern=r"^[0-9a-f]{64}$")
+    score_kind: Literal["uncalibrated_logistic_score"] | None = None
+    threshold_scale: Literal["uncalibrated_logistic_score"] | None = None
+    capture_id: str | None = Field(default=None, min_length=4, max_length=120)
+    capture_sha256: str | None = Field(default=None, pattern=r"^[0-9a-f]{64}$")
     evaluation_policy: EvaluationPolicy = Field(default_factory=EvaluationPolicy)
 
     @field_validator("created_at", "cutoff_at")
@@ -114,6 +125,21 @@ class ProspectiveManifest(BaseModel):
             raise ValueError("inspected_product_ids must be unique")
         if len(set(self.inspected_family_ids)) != len(self.inspected_family_ids):
             raise ValueError("inspected_family_ids must be unique")
+        if self.schema_version == 2:
+            required_v2 = (
+                self.bundle_id,
+                self.model_bundle_sha256,
+                self.model_parameters_sha256,
+                self.feature_implementation_sha256,
+                self.score_kind,
+                self.threshold_scale,
+            )
+            if any(item is None for item in required_v2):
+                raise ValueError(
+                    "ProspectiveManifest v2 requires bundle_id, model_bundle_sha256, "
+                    "model_parameters_sha256, feature_implementation_sha256, score_kind, "
+                    "and threshold_scale"
+                )
         return self
 
     def manifest_sha256(self) -> str:
@@ -125,13 +151,49 @@ class ProspectiveManifest(BaseModel):
         return hashlib.sha256(canonical.encode("utf-8")).hexdigest()
 
 
+def _resolve_verified_bundle(
+    *,
+    bundle_path: Path | None,
+    verified_bundle: VerifiedFrozenBundle | None,
+    cohort: str,
+    verify_code_digests: bool,
+    repo_root: Path | None = None,
+) -> VerifiedFrozenBundle | None:
+    if verified_bundle is None and bundle_path is None:
+        return None
+    from services.ml.matching.frozen_scoring import (
+        FrozenScoringError,
+        load_and_verify_frozen_bundle,
+        verify_frozen_bundle,
+    )
+
+    try:
+        if verified_bundle is not None:
+            verify_frozen_bundle(
+                verified_bundle.bundle,
+                expected_cohort=cohort,
+                verify_code_digests=verify_code_digests,
+                repo_root=repo_root,
+            )
+            return verified_bundle
+        assert bundle_path is not None
+        return load_and_verify_frozen_bundle(
+            bundle_path,
+            expected_cohort=cohort,
+            verify_code_digests=verify_code_digests,
+            repo_root=repo_root,
+        )
+    except FrozenScoringError as exc:
+        raise ProspectiveEvaluationError(exc.code, str(exc)) from exc
+
+
 def build_prospective_manifest(
     *,
     manifest_id: str,
     source_state_sha256: str,
-    model_version: str,
-    frozen_threshold: float,
-    label_version: str,
+    model_version: str | None = None,
+    frozen_threshold: float | None = None,
+    label_version: str | None = None,
     pilot_labels_path: Path = DEFAULT_PILOT_LABELS_PATH,
     cohort: str = COHORT_ID,
     feature_version: str = FEATURE_VERSION,
@@ -140,12 +202,44 @@ def build_prospective_manifest(
     extra_inspected_product_ids: Sequence[int] = (),
     extra_inspected_family_ids: Sequence[str] = (),
     evaluation_policy: EvaluationPolicy | None = None,
+    bundle_path: Path | None = None,
+    verified_bundle: VerifiedFrozenBundle | None = None,
+    capture_id: str | None = None,
+    capture_sha256: str | None = None,
+    verify_code_digests: bool = False,
+    repo_root: Path | None = None,
+    schema_version: Literal[1, 2] | None = None,
 ) -> ProspectiveManifest:
-    """Create a frozen prospective evaluation manifest from inspected pilot labels."""
+    """Create a frozen prospective evaluation manifest bound to a verified model bundle."""
     if not pilot_labels_path.is_file():
         raise ProspectiveEvaluationError(
             "missing_pilot_labels", f"Pilot labels file not found: {pilot_labels_path}"
         )
+
+    resolved_bundle = _resolve_verified_bundle(
+        bundle_path=bundle_path,
+        verified_bundle=verified_bundle,
+        cohort=cohort,
+        verify_code_digests=verify_code_digests,
+        repo_root=repo_root,
+    )
+
+    target_schema: Literal[1, 2]
+    if resolved_bundle is not None:
+        if schema_version == 1:
+            raise ProspectiveEvaluationError(
+                "incompatible_manifest_schema",
+                "Cannot combine a verified frozen bundle with legacy schema_version=1",
+            )
+        target_schema = 2
+    elif schema_version == 1:
+        target_schema = 1
+    else:
+        raise ProspectiveEvaluationError(
+            "missing_frozen_bundle_provenance",
+            "Building a v2 prospective manifest requires a verified frozen model bundle.",
+        )
+
     pilot_sha = _sha256_file(pilot_labels_path)
     pilot_pairs = load_labeled_pairs(pilot_labels_path)
     prod_ids = {
@@ -157,7 +251,53 @@ def build_prospective_manifest(
 
     now_utc = created_at.astimezone(UTC) if created_at is not None else datetime.now(UTC)
     cutoff_utc = cutoff_at.astimezone(UTC) if cutoff_at is not None else now_utc
+
+    if target_schema == 1:
+        if model_version is None or frozen_threshold is None or label_version is None:
+            raise ProspectiveEvaluationError(
+                "missing_manifest_parameters",
+                "Legacy v1 manifest requires model_version, frozen_threshold, and label_version",
+            )
+        return ProspectiveManifest(
+            schema_version=1,
+            manifest_id=manifest_id,
+            cohort=cohort,
+            created_at=now_utc,
+            cutoff_at=cutoff_utc,
+            source_state_sha256=source_state_sha256,
+            pilot_labels_sha256=pilot_sha,
+            inspected_product_ids=tuple(sorted(prod_ids)),
+            inspected_family_ids=tuple(sorted(fam_ids)),
+            model_version=model_version,
+            feature_version=feature_version,
+            feature_schema_sha256=compute_feature_schema_sha256(),
+            frozen_threshold=frozen_threshold,
+            label_version=label_version,
+            evaluation_policy=evaluation_policy or EvaluationPolicy(),
+        )
+
+    assert resolved_bundle is not None
+    b = resolved_bundle.bundle
+    if model_version is not None and model_version != b.model_version:
+        raise ProspectiveEvaluationError(
+            "model_version_mismatch",
+            f"Requested model_version {model_version!r} differs from bundle {b.model_version!r}",
+        )
+    if frozen_threshold is not None and frozen_threshold != b.frozen_threshold:
+        raise ProspectiveEvaluationError(
+            "threshold_mismatch",
+            f"Requested threshold {frozen_threshold} differs from bundle {b.frozen_threshold}",
+        )
+    if feature_version != b.feature_version:
+        raise ProspectiveEvaluationError(
+            "feature_version_mismatch",
+            f"Requested feature_version {feature_version!r} differs from bundle "
+            f"{b.feature_version!r}",
+        )
+    resolved_label_version = label_version or b.provenance.label_version
+
     return ProspectiveManifest(
+        schema_version=2,
         manifest_id=manifest_id,
         cohort=cohort,
         created_at=now_utc,
@@ -166,11 +306,19 @@ def build_prospective_manifest(
         pilot_labels_sha256=pilot_sha,
         inspected_product_ids=tuple(sorted(prod_ids)),
         inspected_family_ids=tuple(sorted(fam_ids)),
-        model_version=model_version,
-        feature_version=feature_version,
-        feature_schema_sha256=compute_feature_schema_sha256(),
-        frozen_threshold=frozen_threshold,
-        label_version=label_version,
+        model_version=b.model_version,
+        feature_version=b.feature_version,
+        feature_schema_sha256=b.feature_schema_sha256,
+        frozen_threshold=b.frozen_threshold,
+        label_version=resolved_label_version,
+        bundle_id=b.bundle_id,
+        model_bundle_sha256=resolved_bundle.bundle_file_sha256,
+        model_parameters_sha256=b.model_parameters_sha256,
+        feature_implementation_sha256=b.provenance.feature_implementation_sha256,
+        score_kind=b.score_kind,
+        threshold_scale=b.threshold_scale,
+        capture_id=capture_id,
+        capture_sha256=capture_sha256,
         evaluation_policy=evaluation_policy or EvaluationPolicy(),
     )
 
@@ -185,8 +333,12 @@ def verify_prospective_manifest(
     expected_feature_version: str | None = None,
     expected_frozen_threshold: float | None = None,
     expected_label_version: str | None = None,
+    bundle_path: Path | None = None,
+    verified_bundle: VerifiedFrozenBundle | None = None,
+    verify_code_digests: bool = False,
+    repo_root: Path | None = None,
 ) -> str:
-    """Verify immutable hashes and frozen parameter bindings on a prospective manifest."""
+    """Verify immutable hashes and frozen parameter/bundle bindings on a prospective manifest."""
     actual_digest = manifest.manifest_sha256()
     if expected_manifest_sha256 is not None and actual_digest != expected_manifest_sha256:
         raise ProspectiveEvaluationError(
@@ -221,6 +373,58 @@ def verify_prospective_manifest(
         raise ProspectiveEvaluationError("threshold_mismatch", "Frozen threshold drifted")
     if expected_label_version is not None and manifest.label_version != expected_label_version:
         raise ProspectiveEvaluationError("label_version_mismatch", "Label version drifted")
+
+    resolved_bundle = _resolve_verified_bundle(
+        bundle_path=bundle_path,
+        verified_bundle=verified_bundle,
+        cohort=manifest.cohort,
+        verify_code_digests=verify_code_digests,
+        repo_root=repo_root,
+    )
+    if resolved_bundle is not None:
+        if manifest.schema_version != 2:
+            raise ProspectiveEvaluationError(
+                "legacy_manifest_missing_frozen_bundle_provenance",
+                "Legacy v1 manifest lacks frozen bundle byte hashes and cannot be auto-migrated",
+            )
+        b = resolved_bundle.bundle
+        if resolved_bundle.bundle_file_sha256 != manifest.model_bundle_sha256:
+            raise ProspectiveEvaluationError(
+                "bundle_hash_mismatch",
+                "Frozen bundle file SHA-256 does not match manifest model_bundle_sha256",
+            )
+        if b.model_parameters_sha256 != manifest.model_parameters_sha256:
+            raise ProspectiveEvaluationError(
+                "model_parameters_hash_mismatch",
+                "Frozen bundle parameters SHA-256 does not match manifest model_parameters_sha256",
+            )
+        if b.provenance.feature_implementation_sha256 != manifest.feature_implementation_sha256:
+            raise ProspectiveEvaluationError(
+                "feature_implementation_hash_mismatch",
+                "Frozen bundle feature_implementation_sha256 does not match manifest",
+            )
+        if b.bundle_id != manifest.bundle_id:
+            raise ProspectiveEvaluationError("bundle_id_mismatch", "Bundle ID drifted")
+        if b.model_version != manifest.model_version:
+            raise ProspectiveEvaluationError(
+                "model_version_mismatch", "Bundle model_version drifted"
+            )
+        if b.feature_version != manifest.feature_version:
+            raise ProspectiveEvaluationError(
+                "feature_version_mismatch", "Bundle feature_version drifted"
+            )
+        if b.feature_schema_sha256 != manifest.feature_schema_sha256:
+            raise ProspectiveEvaluationError(
+                "feature_schema_mismatch", "Bundle feature_schema_sha256 drifted"
+            )
+        if b.frozen_threshold != manifest.frozen_threshold:
+            raise ProspectiveEvaluationError(
+                "threshold_mismatch", "Bundle frozen_threshold drifted"
+            )
+        if b.score_kind != manifest.score_kind or b.threshold_scale != manifest.threshold_scale:
+            raise ProspectiveEvaluationError(
+                "score_scale_mismatch", "Bundle score_kind or threshold_scale drifted"
+            )
 
     if pilot_labels_path is not None:
         if not pilot_labels_path.is_file():
@@ -394,11 +598,17 @@ class ProspectiveEvaluationResult(BaseModel):
     model_config = ConfigDict(frozen=True, extra="forbid", allow_inf_nan=False)
 
     schema_version: Literal[1] = 1
+    manifest_schema_version: Literal[1, 2] = 2
     manifest_sha256: str = Field(pattern=r"^[0-9a-f]{64}$")
     cohort: str
     evaluated_at: datetime
     status: Literal["blocked", "evaluated"]
+    certified_evaluation: bool = False
     block_reasons: tuple[str, ...]
+    bundle_id: str | None = None
+    model_bundle_sha256: str | None = None
+    model_parameters_sha256: str | None = None
+    score_kind: str | None = None
     prospective_state_sha256: str | None = None
     prospective_products_count: int = Field(ge=0)
     prospective_families_count: int = Field(ge=0)
@@ -427,6 +637,10 @@ def run_prospective_evaluation(
     post_cutoff_events: Sequence[ReviewEvent] = (),
     prospective_state_sha256: str | None = None,
     prospective_artifact_sha256: str | None = None,
+    bundle_path: Path | None = None,
+    verified_bundle: VerifiedFrozenBundle | None = None,
+    verify_code_digests: bool = False,
+    repo_root: Path | None = None,
     pair_scores: dict[str, float] | None = None,
     pair_calibrated_probs: dict[str, float] | None = None,
     pair_discovery_sources: dict[str, str] | None = None,
@@ -440,15 +654,40 @@ def run_prospective_evaluation(
     registry_path: Path = DEFAULT_REGISTRY_PATH,
     as_of: datetime | None = None,
 ) -> ProspectiveEvaluationResult:
-    """Run prospective evaluation or return blocked when post-cutoff captures/labels are absent."""
+    """Run prospective evaluation with a verified frozen bundle or return blocked status."""
+    if pair_scores is not None or pair_calibrated_probs is not None or score_pair_fn is not None:
+        raise ProspectiveEvaluationError(
+            "unbound_caller_scores_forbidden",
+            "Caller-supplied unbound pair_scores, probabilities, or ad-hoc scorers are forbidden; "
+            "prospective evaluation must score pairs via a verified frozen bundle.",
+        )
+
     manifest_digest = verify_prospective_manifest(
         manifest,
         pilot_labels_path=pilot_labels_path,
         expected_manifest_sha256=expected_manifest_sha256,
+        bundle_path=bundle_path if manifest.schema_version == 2 else None,
+        verified_bundle=verified_bundle if manifest.schema_version == 2 else None,
+        verify_code_digests=verify_code_digests,
+        repo_root=repo_root,
     )
     now_utc = as_of.astimezone(UTC) if as_of is not None else datetime.now(UTC)
 
+    resolved_bundle: VerifiedFrozenBundle | None = None
+    if manifest.schema_version == 2:
+        resolved_bundle = _resolve_verified_bundle(
+            bundle_path=bundle_path,
+            verified_bundle=verified_bundle,
+            cohort=manifest.cohort,
+            verify_code_digests=verify_code_digests,
+            repo_root=repo_root,
+        )
+
     missing_reasons: list[str] = []
+    if manifest.schema_version == 1:
+        missing_reasons.append("legacy_manifest_missing_frozen_bundle_provenance")
+    elif resolved_bundle is None:
+        missing_reasons.append("missing_frozen_bundle")
     if prospective_state_sha256 is None:
         missing_reasons.append("missing_prospective_state_sha256")
     if not post_cutoff_products:
@@ -458,11 +697,17 @@ def run_prospective_evaluation(
 
     if missing_reasons:
         return ProspectiveEvaluationResult(
+            manifest_schema_version=manifest.schema_version,
             manifest_sha256=manifest_digest,
             cohort=manifest.cohort,
             evaluated_at=now_utc,
             status="blocked",
+            certified_evaluation=False,
             block_reasons=tuple(missing_reasons),
+            bundle_id=manifest.bundle_id,
+            model_bundle_sha256=manifest.model_bundle_sha256,
+            model_parameters_sha256=manifest.model_parameters_sha256,
+            score_kind=manifest.score_kind,
             prospective_state_sha256=prospective_state_sha256,
             prospective_products_count=len(post_cutoff_products),
             prospective_families_count=len({p.family_id for p in post_cutoff_products}),
@@ -476,6 +721,7 @@ def run_prospective_evaluation(
         )
 
     assert prospective_state_sha256 is not None
+    assert resolved_bundle is not None
     validate_prospective_exclusions(
         manifest,
         products=post_cutoff_products,
@@ -574,17 +820,13 @@ def run_prospective_evaluation(
     audit_records: list[tuple[CohortProduct, CohortProduct, str, bool | None]] = []
 
     if not block_reasons:
+        from services.ml.matching.frozen_scoring import score_cohort_pair
+
         for res in binary_items:
             assert res.active_event is not None
             left = prod_by_id[res.active_event.left_product_id]
             right = prod_by_id[res.active_event.right_product_id]
-            if pair_scores is not None and res.pair_id in pair_scores:
-                score = pair_scores[res.pair_id]
-            elif score_pair_fn is not None:
-                score = score_pair_fn(left, right)
-            else:
-                block_reasons.append("missing_frozen_model_scores")
-                break
+            score = score_cohort_pair(resolved_bundle.bundle, left, right)
             scores.append(score)
             y_true.append(1 if res.is_comparable else 0)
             families.append(left.family_id)
@@ -603,11 +845,17 @@ def run_prospective_evaluation(
 
     if block_reasons:
         return ProspectiveEvaluationResult(
+            manifest_schema_version=manifest.schema_version,
             manifest_sha256=manifest_digest,
             cohort=manifest.cohort,
             evaluated_at=now_utc,
             status="blocked",
+            certified_evaluation=False,
             block_reasons=tuple(block_reasons),
+            bundle_id=resolved_bundle.bundle.bundle_id,
+            model_bundle_sha256=resolved_bundle.bundle_file_sha256,
+            model_parameters_sha256=resolved_bundle.bundle.model_parameters_sha256,
+            score_kind=resolved_bundle.bundle.score_kind,
             prospective_state_sha256=prospective_state_sha256,
             prospective_products_count=len(post_cutoff_products),
             prospective_families_count=len({p.family_id for p in post_cutoff_products}),
@@ -622,23 +870,20 @@ def run_prospective_evaluation(
 
     flagged = [s >= manifest.frozen_threshold for s in scores]
     hp_prec, hp_lcb = cluster_bootstrap_precision_lcb(y_true, flagged, families)
-    brier: float | None = None
-    log_loss: float | None = None
-    if pair_calibrated_probs is not None and all(
-        r.pair_id in pair_calibrated_probs for r in binary_items
-    ):
-        probs = [pair_calibrated_probs[r.pair_id] for r in binary_items]
-        brier_val, log_loss_val = compute_brier_and_log_loss(y_true, probs)
-        brier = round(brier_val, 4)
-        log_loss = round(log_loss_val, 4)
 
     audit = compute_blocking_recall_audit(audit_records, denominator_kind=denominator_kind)
     return ProspectiveEvaluationResult(
+        manifest_schema_version=manifest.schema_version,
         manifest_sha256=manifest_digest,
         cohort=manifest.cohort,
         evaluated_at=now_utc,
         status="evaluated",
+        certified_evaluation=True,
         block_reasons=(),
+        bundle_id=resolved_bundle.bundle.bundle_id,
+        model_bundle_sha256=resolved_bundle.bundle_file_sha256,
+        model_parameters_sha256=resolved_bundle.bundle.model_parameters_sha256,
+        score_kind=resolved_bundle.bundle.score_kind,
         prospective_state_sha256=prospective_state_sha256,
         prospective_products_count=len(post_cutoff_products),
         prospective_families_count=len({p.family_id for p in post_cutoff_products}),
@@ -655,8 +900,8 @@ def run_prospective_evaluation(
         high_priority_yield=sum(flagged),
         high_priority_precision=hp_prec,
         high_priority_lcb_95=hp_lcb,
-        brier_score=brier,
-        log_loss=log_loss,
+        brier_score=None,
+        log_loss=None,
         blocking_recall_audit=audit,
     )
 

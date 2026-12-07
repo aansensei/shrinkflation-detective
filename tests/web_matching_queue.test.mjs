@@ -29,7 +29,37 @@ const corruptions = {
   malformed_reason: a => { a.items[0].reasons = [null]; },
   invalid_score: a => { a.items[0].model_score = NaN; },
   unsupported_promotion: a => { a.gate_status = "ready_for_review"; a.gate_reasons = []; },
+  invalid_bundle_sha: a => { a.bundle_sha256 = "xyz"; },
+  invalid_capture_sha: a => { a.capture_sha256 = "1234"; },
+  invalid_score_kind: a => { a.score_kind = "calibrated_probability"; },
+  invalid_pilot_status: a => { a.items[0].pilot_pair_status = "auto_promoted"; },
+  invalid_coverage: a => { a.cohort_coverage = { total_active_products: -1 }; },
 };
+
+test("queue accepts full v2 provenance metadata", () => {
+  const artifact = readArtifact();
+  artifact.capture_id = "cap-20261206T204514Z-test";
+  artifact.capture_sha256 = "a".repeat(64);
+  artifact.source_fetched_at = artifact.generated_at;
+  artifact.bundle_id = "bundle-logreg-l2-c0.05-v1-d4bb242fe0cb";
+  artifact.bundle_sha256 = "b".repeat(64);
+  artifact.model_parameters_sha256 = "c".repeat(64);
+  artifact.feature_version = "matching-features-v1";
+  artifact.feature_schema_sha256 = "d".repeat(64);
+  artifact.feature_implementation_sha256 = "e".repeat(64);
+  artifact.score_kind = "uncalibrated_logistic_score";
+  artifact.threshold_scale = "uncalibrated_logistic_score";
+  artifact.cohort_coverage = {
+    total_active_products: 100,
+    cohort_products_named_branded: 20,
+    distinct_families: 5,
+    eligible_candidates_total: 10,
+    unreviewed_candidates_in_queue: 10,
+    inspected_pilot_in_queue: 0,
+  };
+  artifact.items[0].pilot_pair_status = "unreviewed_candidate";
+  assert.equal(isMatchingQueueArtifact(artifact), true);
+});
 for (const [name, mutate] of Object.entries(corruptions)) {
   test(`queue rejects ${name}`, () => {
     const artifact = readArtifact();

@@ -15,10 +15,11 @@ from collections.abc import Iterator
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any
+from urllib.parse import unquote, urlsplit
 from uuid import uuid4
 
 import pytest
-from playwright.sync_api import Browser, BrowserContext, Page, sync_playwright  # noqa: E402
+from playwright.sync_api import Browser, BrowserContext, Page, expect, sync_playwright  # noqa: E402
 
 from e2e.static_server import DEFAULT_BASE_PATH, serve_static_export  # noqa: E402
 
@@ -36,19 +37,29 @@ BROWSER_UTC = timezone.utc  # noqa: UP017
 
 
 @pytest.mark.parametrize("route", ["/macro-health/", "/vi/macro-health/"])
-@pytest.mark.parametrize("state", ["ready", "invalid", "expired", "future", "missing"])
+@pytest.mark.parametrize(
+    "state", ["ready", "unavailable", "invalid", "drift", "expired", "future", "missing"]
+)
 def test_matching_queue_artifact_states(
     browser: Browser, static_base_url: str, route: str, state: str
 ) -> None:
     """Exercise the consumer with explicit intercepted artifacts, not live model claims."""
-    artifact = json.loads(
+    artifact: dict[str, Any] = json.loads(
         (REPO_ROOT / "services/ml/matching/sample_queue_preview.v1.json").read_text("utf-8")
     )
     now = datetime.now(BROWSER_UTC)
     artifact["generated_at"] = (now - timedelta(days=1)).isoformat()
     artifact["expires_at"] = (now + timedelta(days=1)).isoformat()
-    if state == "invalid":
+    if state == "unavailable":
+        artifact = {
+            "schema_version": 1,
+            "availability": "unavailable",
+            "reason": "test_unavailable",
+        }
+    elif state == "invalid":
         artifact["evaluation_summary"] = {}
+    elif state == "drift":
+        artifact["bundle_sha256"] = "not-a-valid-sha256"
     elif state == "expired":
         artifact["expires_at"] = (now - timedelta(hours=1)).isoformat()
     elif state == "future":
@@ -62,7 +73,8 @@ def test_matching_queue_artifact_states(
             "**/matching-queue.json",
             lambda request: request.fulfill(
                 status=404 if state == "missing" else 200,
-                content_type="application/json", body=json.dumps(artifact),
+                content_type="application/json",
+                body=json.dumps(artifact),
             ),
         )
         page.goto(static_base_url + route, wait_until="networkidle")
@@ -817,12 +829,26 @@ def test_matching_review_workbench_states_and_mobile(
     static_base_url: str,
     route: str,
 ) -> None:
-    """Verify unavailable default, local review persistence, storage denial, and 320px fit."""
-    # 1. Default static export keeps matching-queue.json unavailable and blocks new review writes.
+    """Verify intercepted unavailability, real/ready export, review persistence, and 320px fit."""
+    # 1. Explicit intercepted unavailability blocks new review writes cleanly.
     context_unavail = _new_isolated_context(browser, width=1280, height=900)
     try:
         page = context_unavail.new_page()
         console_errors, page_errors = _attach_error_collectors(page)
+        page.route(
+            "**/matching-queue.json",
+            lambda request: request.fulfill(
+                status=200,
+                content_type="application/json",
+                body=json.dumps(
+                    {
+                        "schema_version": 1,
+                        "availability": "unavailable",
+                        "reason": "test_unavailable",
+                    }
+                ),
+            ),
+        )
         page.goto(f"{static_base_url}{route}", wait_until="networkidle")
         wb = page.locator("#matching-review-workbench")
         assert wb.is_visible()
@@ -847,43 +873,61 @@ def test_matching_review_workbench_states_and_mobile(
     finally:
         _close_context(context_denied)
 
-    # 3. Ready intercepted artifact allows append-only review, reload persistence, and 320px fit.
-    artifact = json.loads(
-        (REPO_ROOT / "services/ml/matching/sample_queue_preview.v1.json").read_text("utf-8")
-    )
-    now = datetime.now(BROWSER_UTC)
-    artifact["generated_at"] = (now - timedelta(days=1)).isoformat()
-    artifact["expires_at"] = (now + timedelta(days=1)).isoformat()
+    # 3. Verify ready export directly when staged in SITE_DIR, else fall back to preview fixture.
+    exported_queue_path = SITE_DIR / "matching-queue.json"
+    exported_is_ready = False
+    if exported_queue_path.is_file():
+        exported_payload = json.loads(exported_queue_path.read_text("utf-8"))
+        exported_is_ready = (
+            isinstance(exported_payload, dict)
+            and exported_payload.get("availability") != "unavailable"
+            and bool(exported_payload.get("items"))
+        )
 
     context = _new_isolated_context(browser, width=1280, height=900)
     try:
         page = context.new_page()
         console_errors, page_errors = _attach_error_collectors(page)
-        page.route(
-            "**/matching-queue.json",
-            lambda request: request.fulfill(
-                status=200,
-                content_type="application/json",
-                body=json.dumps(artifact),
-            ),
-        )
+        if not exported_is_ready:
+            artifact = json.loads(
+                (REPO_ROOT / "services/ml/matching/sample_queue_preview.v1.json").read_text("utf-8")
+            )
+            now = datetime.now(BROWSER_UTC)
+            artifact["generated_at"] = (now - timedelta(days=1)).isoformat()
+            artifact["expires_at"] = (now + timedelta(days=1)).isoformat()
+            page.route(
+                "**/matching-queue.json",
+                lambda request: request.fulfill(
+                    status=200,
+                    content_type="application/json",
+                    body=json.dumps(artifact),
+                ),
+            )
         page.goto(f"{static_base_url}{route}", wait_until="networkidle")
+        lab = page.locator("#matching-queue-lab")
+        lab.locator("article").first.wait_for(state="attached")
+        if exported_is_ready:
+            assert "uncalibrated_logistic_score" in lab.inner_text()
+        # No external product photos are loaded inside the queue or review workbench.
+        assert lab.locator("img").count() == 0
+
         wb = page.locator("#matching-review-workbench")
         wb.locator("form").wait_for(state="visible")
+        assert wb.locator("img").count() == 0
         successor = wb.locator("button[disabled][title]")
         assert successor.count() == 1
         assert successor.is_disabled()
         assert wb.locator('a[href^="https://world.openfoodfacts.org/product/"]').count() == 2
 
         # Record comparable_variant, reload, and verify sd-matching-review-v1 persistence.
-        wb.locator('input[maxlength="1000"]').fill("Matching flavor and brand in pilot preview.")
+        wb.locator('input[maxlength="1000"]').fill("Matching flavor and brand in review queue.")
         wb.locator('form button[type="submit"]').click()
         wb.locator('form [role="status"]').wait_for(state="visible")
 
         page.reload(wait_until="networkidle")
         wb = page.locator("#matching-review-workbench")
         wb.locator("form").wait_for(state="visible")
-        assert "Matching flavor and brand in pilot preview." in wb.inner_text()
+        assert "Matching flavor and brand in review queue." in wb.inner_text()
 
         # Record a superseding unknown correction (button 5) without mutating history.
         wb.locator('fieldset button:has-text("5.")').click()
@@ -959,6 +1003,105 @@ def test_checkout_planner_granularity_stores_and_mobile(
         page.wait_for_timeout(150)
         _assert_no_horizontal_overflow(page, f"{route}@checkout-320px")
 
+        assert console_errors == []
+        assert page_errors == []
+    finally:
+        _close_context(context)
+
+@pytest.mark.parametrize("locale,width", [("en", 1440), ("vi", 320), ("en", 320), ("vi", 1440)])
+def test_sourced_spot_game_guidance_hint_scoring_and_replay(
+    browser: Browser, request: pytest.FixtureRequest, locale: str, width: int
+) -> None:
+    """Learn from sourced quantities without guessing identical fictional drawings."""
+    base = os.getenv("SD_SPOT_BASE_URL") or request.getfixturevalue("static_base_url")
+    route = "/vi/play/" if locale == "vi" else "/play/"
+    context = _new_isolated_context(browser, width=width, height=900, reduced_motion="reduce")
+    local_files_dir = os.getenv("SD_SPOT_LOCAL_FILES_DIR")
+    if local_files_dir:
+        # Fulfill local build files without a server or outbound requests.
+        local_root = Path(local_files_dir).resolve()
+
+        def fulfill_preview(route: Any) -> None:
+            parsed = urlsplit(route.request.url)
+            if parsed.netloc != urlsplit(base).netloc:
+                route.abort()
+                return
+            local_path = unquote(parsed.path)
+            if local_path.startswith(BASE_PATH + "/"):
+                local_path = local_path[len(BASE_PATH):]
+            target = (local_root / local_path.lstrip("/")).resolve()
+            if not target.is_relative_to(local_root):
+                route.abort()
+                return
+            if target.is_dir():
+                target = target / "index.html"
+            if target.is_file():
+                route.fulfill(path=str(target))
+            else:
+                route.fulfill(status=204 if parsed.path == "/favicon.ico" else 404)
+
+        context.route("**/*", fulfill_preview)
+    try:
+        page = context.new_page()
+        console_errors, page_errors = _attach_error_collectors(page)
+        page.goto(f"{base}{route}", wait_until="networkidle")
+        game = page.locator("#spot-game")
+        cards = game.get_by_test_id("spot-card")
+        assert cards.count() == 2
+        assert game.get_by_test_id("spot-mode-guided").get_attribute("aria-pressed") == "true"
+
+        def quantities() -> list[float]:
+            values = [re.search(r"[\d.,]+", text).group()
+                      for text in game.get_by_test_id("spot-quantity").all_inner_texts()]
+            return [float(value.replace(".", "").replace(",", ".")) if locale == "vi"
+                    else float(value.replace(",", "")) for value in values]
+
+        assert sorted(quantities()) == [300, 400]
+        ARTIFACT_DIR.mkdir(parents=True, exist_ok=True)
+        game.screenshot(path=str(ARTIFACT_DIR / f"spot-guided-{locale}-{width}.png"))
+        amounts = quantities()
+        cards.nth(amounts.index(min(amounts))).click()
+        expect(game.get_by_test_id("spot-score")).to_contain_text(re.compile(r"1\s*/\s*6"))
+        assert all(cards.nth(i).is_disabled() for i in range(2))
+        result = game.get_by_test_id("spot-result")
+        registry = json.loads(
+            (REPO_ROOT / "apps/web/src/data/quantity_evidence.v1.json").read_text("utf-8")
+        )
+        source_url = next(c["source"]["url"] for c in registry["cases"] if c["id"] == "sunpat-2024")
+        assert result.locator('a[target="_blank"]').get_attribute("href") == source_url
+        _assert_no_horizontal_overflow(page, f"spot-answer-{locale}-{width}")
+        game.get_by_test_id("spot-next").press("Enter")
+        expect(cards.first).to_be_enabled()
+
+        game.get_by_test_id("spot-mode-challenge").click()
+        assert game.get_by_test_id("spot-quantity").all_inner_texts() == ["?", "?"]
+        game.get_by_test_id("spot-hint").click()
+        amounts = quantities()
+        assert min(amounts) < max(amounts)
+        assert re.search(r"1\s*/\s*6", game.get_by_test_id("spot-score").inner_text())
+        cards.nth(amounts.index(max(amounts))).click()
+        expect(cards.first).to_be_disabled()
+        assert re.search(r"1\s*/\s*6", game.get_by_test_id("spot-score").inner_text())
+        game.get_by_test_id("spot-next").click()
+        expect(cards.first).to_be_enabled()
+        game.get_by_test_id("spot-mode-guided").click()
+        expect(game.get_by_test_id("spot-mode-guided")).to_have_attribute("aria-pressed", "true")
+
+        for remaining in range(4):
+            expect(cards.first).to_be_enabled()
+            amounts = quantities()
+            cards.nth(amounts.index(min(amounts))).click()
+            expect(cards.first).to_be_disabled()
+            expect(game.get_by_test_id("spot-score"),
+                   f"round {remaining + 3}, quantities {amounts}").to_contain_text(
+                       re.compile(rf"{remaining + 2}\s*/\s*6"))
+            _assert_no_horizontal_overflow(page, f"spot-progress-{locale}-{width}")
+            if remaining == 3:
+                assert re.search(r"5\s*/\s*6", game.get_by_test_id("spot-score").inner_text())
+            game.get_by_test_id("spot-next").click()
+        expect(game.get_by_test_id("spot-score")).to_contain_text(re.compile(r"0\s*/\s*6"))
+        assert all(cards.nth(i).is_enabled() for i in range(2))
+        assert sorted(quantities()) == [300, 400]
         assert console_errors == []
         assert page_errors == []
     finally:

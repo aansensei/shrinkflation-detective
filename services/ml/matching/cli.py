@@ -7,6 +7,11 @@ import json
 from pathlib import Path
 
 from services.ml.matching.baseline import generate_baseline_candidates
+from services.ml.matching.captures import (
+    DEFAULT_CAPTURE_DIR,
+    capture_cohort_snapshot,
+    load_capture_products,
+)
 from services.ml.matching.cohort import (
     DEFAULT_COHORT_DIR,
     DEFAULT_STATE_PATH,
@@ -15,7 +20,9 @@ from services.ml.matching.cohort import (
     write_cohort_artifacts,
 )
 from services.ml.matching.experiment import run_matching_experiment, write_experiment_outputs
+from services.ml.matching.frozen_scoring import DEFAULT_FROZEN_BUNDLE_PATH
 from services.ml.matching.labeling import load_labeled_pairs, summarize_labels
+from services.ml.matching.model_bundle import train_and_export_logistic_bundle
 from services.ml.matching.prospective_eval import (
     DEFAULT_PILOT_LABELS_PATH,
     build_prospective_manifest,
@@ -23,6 +30,7 @@ from services.ml.matching.prospective_eval import (
     run_prospective_evaluation,
     save_prospective_manifest,
 )
+from services.ml.matching.queue_builder import build_matching_queue, write_queue_build_result
 from services.ml.matching.review_events import load_review_log_jsonl
 
 
@@ -61,30 +69,72 @@ def main() -> int:
     p_eval.add_argument("--queue", type=Path, default=DEFAULT_COHORT_DIR / "matching-queue.json")
     p_eval.add_argument("--web-queue", type=Path, default=None)
 
+    p_bundle = sub.add_parser(
+        "export-model-bundle",
+        help="Train logistic pipeline in ML env and export verified JSON bundle",
+    )
+    p_bundle.add_argument(
+        "--cohort", type=Path, default=DEFAULT_COHORT_DIR / "us_beverages_cohort.jsonl"
+    )
+    p_bundle.add_argument("--labels", type=Path, default=DEFAULT_PILOT_LABELS_PATH)
+    p_bundle.add_argument("--state-sha256", required=True)
+    p_bundle.add_argument("--out", type=Path, default=DEFAULT_FROZEN_BUNDLE_PATH)
+    p_bundle.add_argument("--seed", type=int, default=42)
+
+    p_cap = sub.add_parser(
+        "capture-cohort",
+        help="Capture read-only bounded cohort into content-addressed capture store",
+    )
+    p_cap.add_argument("--state", type=Path, default=DEFAULT_STATE_PATH)
+    p_cap.add_argument("--capture-dir", type=Path, default=DEFAULT_CAPTURE_DIR)
+
+    p_queue = sub.add_parser(
+        "build-queue",
+        help="Build bounded review queue from captured snapshot and frozen bundle",
+    )
+    p_queue.add_argument("--capture-dir", type=Path, default=DEFAULT_CAPTURE_DIR)
+    p_queue.add_argument("--bundle", type=Path, default=DEFAULT_FROZEN_BUNDLE_PATH)
+    p_queue.add_argument("--pilot-labels", type=Path, default=DEFAULT_PILOT_LABELS_PATH)
+    p_queue.add_argument(
+        "--out", type=Path, default=DEFAULT_COHORT_DIR / "matching-queue.json"
+    )
+    p_queue.add_argument("--max-capture-age-days", type=int, default=30)
+    p_queue.add_argument("--expiry-days", type=int, default=14)
+    p_queue.add_argument("--expected-state-sha256", default=None)
+    p_queue.add_argument("--verify-code-digests", action="store_true")
+    p_queue.add_argument("--exclude-inspected-pilot", action="store_true")
+
     p_freeze = sub.add_parser(
         "freeze-prospective-manifest",
-        help="Freeze prospective evaluation exclusions and thresholds before inspection",
+        help="Freeze prospective evaluation exclusions and bundle bindings before inspection",
     )
     p_freeze.add_argument("--manifest-id", required=True)
     p_freeze.add_argument("--state-sha256", required=True)
-    p_freeze.add_argument("--model-version", required=True)
-    p_freeze.add_argument("--threshold", type=float, required=True)
-    p_freeze.add_argument("--label-version", required=True)
+    p_freeze.add_argument("--bundle", type=Path, default=DEFAULT_FROZEN_BUNDLE_PATH)
+    p_freeze.add_argument("--model-version", default=None)
+    p_freeze.add_argument("--threshold", type=float, default=None)
+    p_freeze.add_argument("--label-version", default=None)
+    p_freeze.add_argument("--capture-id", default=None)
+    p_freeze.add_argument("--capture-sha256", default=None)
     p_freeze.add_argument("--pilot-labels", type=Path, default=DEFAULT_PILOT_LABELS_PATH)
+    p_freeze.add_argument("--verify-code-digests", action="store_true")
     p_freeze.add_argument(
         "--out", type=Path, default=DEFAULT_COHORT_DIR / "prospective_manifest.json"
     )
 
     p_prosp = sub.add_parser(
         "evaluate-prospective",
-        help="Run prospective matching evaluation or return a clear blocked result",
+        help="Run prospective matching evaluation with frozen bundle or return blocked result",
     )
     p_prosp.add_argument(
         "--manifest", type=Path, default=DEFAULT_COHORT_DIR / "prospective_manifest.json"
     )
+    p_prosp.add_argument("--bundle", type=Path, default=DEFAULT_FROZEN_BUNDLE_PATH)
+    p_prosp.add_argument("--capture-dir", type=Path, default=None)
     p_prosp.add_argument("--cohort", type=Path, default=None)
     p_prosp.add_argument("--events", type=Path, default=None)
     p_prosp.add_argument("--state-sha256", default=None)
+    p_prosp.add_argument("--verify-code-digests", action="store_true")
     p_prosp.add_argument("--out", type=Path, default=None)
 
     args = parser.parse_args()
@@ -133,6 +183,56 @@ def main() -> int:
         )
         return 0
 
+    if args.command == "export-model-bundle":
+        verified = train_and_export_logistic_bundle(
+            cohort_path=args.cohort,
+            labels_path=args.labels,
+            state_sha256=args.state_sha256,
+            out_path=args.out,
+            seed=args.seed,
+        )
+        print(
+            f"Exported frozen bundle {verified.bundle.bundle_id} "
+            f"(model={verified.bundle.model_version}, "
+            f"file_sha256={verified.bundle_file_sha256[:12]}) "
+            f"to {args.out}."
+        )
+        return 0
+
+    if args.command == "capture-cohort":
+        cap_result = capture_cohort_snapshot(args.state, capture_dir=args.capture_dir)
+        print(
+            f"Capture {cap_result.manifest.capture_id} "
+            f"(idempotent={cap_result.idempotent_replay}, "
+            f"products={cap_result.manifest.cohort_products_named_branded}, "
+            f"new_versions={cap_result.new_versions_added}, "
+            f"retained_versions={cap_result.total_retained_versions})."
+        )
+        return 0
+
+    if args.command == "build-queue":
+        pilot_path = args.pilot_labels if args.pilot_labels.is_file() else None
+        q_result = build_matching_queue(
+            capture_dir=args.capture_dir,
+            bundle_path=args.bundle,
+            pilot_labels_path=pilot_path,
+            expiry_days=args.expiry_days,
+            max_capture_age_days=args.max_capture_age_days,
+            expected_source_state_sha256=args.expected_state_sha256,
+            verify_code_digests=args.verify_code_digests,
+            include_inspected_pilot=not args.exclude_inspected_pilot,
+        )
+        written = write_queue_build_result(q_result, args.out)
+        if q_result.status == "ready" and q_result.artifact is not None:
+            print(
+                f"Built ready queue ({len(q_result.artifact.items)} items, "
+                f"model={q_result.artifact.model_version}, capture={q_result.artifact.capture_id}) "
+                f"to {written}."
+            )
+        elif q_result.unavailable is not None:
+            print(f"Queue unavailable ({q_result.unavailable.reason}) written to {written}.")
+        return 0
+
     if args.command == "freeze-prospective-manifest":
         manifest = build_prospective_manifest(
             manifest_id=args.manifest_id,
@@ -141,11 +241,16 @@ def main() -> int:
             frozen_threshold=args.threshold,
             label_version=args.label_version,
             pilot_labels_path=args.pilot_labels,
+            bundle_path=args.bundle,
+            capture_id=args.capture_id,
+            capture_sha256=args.capture_sha256,
+            verify_code_digests=args.verify_code_digests,
         )
         save_prospective_manifest(args.out, manifest)
         print(
             f"Frozen prospective manifest {manifest.manifest_id} "
-            f"(sha256={manifest.manifest_sha256()[:12]}, "
+            f"(schema=v{manifest.schema_version}, sha256={manifest.manifest_sha256()[:12]}, "
+            f"bundle={manifest.bundle_id}, "
             f"excluded_products={len(manifest.inspected_product_ids)}, "
             f"excluded_families={len(manifest.inspected_family_ids)})."
         )
@@ -153,21 +258,29 @@ def main() -> int:
 
     if args.command == "evaluate-prospective":
         manifest = load_prospective_manifest(args.manifest)
-        products = (
-            load_cohort_products(args.cohort) if args.cohort and args.cohort.is_file() else []
-        )
+        state_sha = args.state_sha256
+        if args.capture_dir is not None and args.capture_dir.is_dir():
+            cap_manifest, products = load_capture_products(args.capture_dir)
+            if state_sha is None:
+                state_sha = cap_manifest.source_state_sha256
+        elif args.cohort and args.cohort.is_file():
+            products = load_cohort_products(args.cohort)
+        else:
+            products = []
         events = (
             load_review_log_jsonl(args.events).events
             if args.events and args.events.is_file()
             else ()
         )
-        result = run_prospective_evaluation(
+        prosp_result = run_prospective_evaluation(
             manifest,
             post_cutoff_products=products,
             post_cutoff_events=events,
-            prospective_state_sha256=args.state_sha256,
+            prospective_state_sha256=state_sha,
+            bundle_path=args.bundle if manifest.schema_version == 2 else None,
+            verify_code_digests=args.verify_code_digests,
         )
-        payload = result.model_dump_json(indent=2)
+        payload = prosp_result.model_dump_json(indent=2)
         if args.out is not None:
             args.out.parent.mkdir(parents=True, exist_ok=True)
             args.out.write_text(payload + "\n", encoding="utf-8")
