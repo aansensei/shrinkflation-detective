@@ -87,3 +87,11 @@ Before claiming that model-assisted ranking improves clerical throughput or yiel
 
 - **Conditional recall**: when the denominator (`selected_probe_positives`) consists only of comparable positives surfaced by `brand_block` and bounded outside-block probes, true comparable pairs missed by all probes are absent from the denominator. Conditional recall diagnoses missed coverage among probed candidates, not blind general recall.
 - **Blind general recall**: `blind_general_recall_measurable` is `true` only when evaluated against an independent blind sample (`denominator_kind = "blind_independent_sample"`) constructed without conditioning on the candidate generator's probes.
+
+## 7. Blinded Two-Arm Review Study Protocol
+
+`docs/MATCHING_REVIEW_STUDY.md`, `services/ml/matching/review_study.py`, `services/ml/matching/review_study_metrics.py`, `apps/web/src/lib/reviewStudy.ts`, and `apps/web/src/components/matching/BlindReviewStudy.tsx` implement a blinded equal-budget comparison of deterministic rules (`arm_a_rules`) against the frozen logistic scoring pipeline (`arm_b_frozen_model`).
+
+- **Cluster randomization**: eligible candidate pairs are grouped into connected components by product ID and family ID, then randomized pre-outcome into disjoint arms with zero shared products or families across arms.
+- **Masking separation**: the browser workspace (`#blind-review-study` under `/macro-health`, stored under isolated key `sd-matching-blind-study-v1`) accepts only `BlindReviewPack` JSON bound to `pack_content_sha256` and rejects evaluator manifests, queue artifacts, or leaked score/arm/family fields.
+- **Honest study analysis**: `analyze_blind_review_study` preserves single-decision resolution per pair (`ReviewLog.resolve_all`) and connected-component cluster inference, keeps `promotion_gate_status = "shadow_only"`, and leaves p-values and confidence intervals as `null` when `study_mode = "practice"`, independent adjudication is incomplete, or component support is insufficient.

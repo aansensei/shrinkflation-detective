@@ -77,6 +77,7 @@ const sectionsByPage: Record<string, Section[]> = {
     { id: "real-readiness", label: "Model readiness" },
     { id: "matching-queue-lab", label: "Matching queue lab" },
     { id: "matching-review-workbench", label: "Matching review" },
+    { id: "blind-review-study", label: "Blind study" },
     { id: "secondary-lab", label: "Sample lab" },
     { id: "real-source", label: "Source" },
   ],

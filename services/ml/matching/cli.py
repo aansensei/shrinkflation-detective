@@ -4,8 +4,10 @@ from __future__ import annotations
 
 import argparse
 import json
+from datetime import datetime
 from pathlib import Path
 
+from services.ml.macro_bridge.interface import ensure_utc
 from services.ml.matching.baseline import generate_baseline_candidates
 from services.ml.matching.captures import (
     DEFAULT_CAPTURE_DIR,
@@ -32,6 +34,12 @@ from services.ml.matching.prospective_eval import (
 )
 from services.ml.matching.queue_builder import build_matching_queue, write_queue_build_result
 from services.ml.matching.review_events import load_review_log_jsonl
+from services.ml.matching.review_study import (
+    ReviewStudyError,
+    assess_study_readiness,
+    build_blind_review_study,
+)
+from services.ml.matching.review_study_metrics import analyze_blind_review_study
 
 
 def main() -> int:
@@ -136,6 +144,53 @@ def main() -> int:
     p_prosp.add_argument("--state-sha256", default=None)
     p_prosp.add_argument("--verify-code-digests", action="store_true")
     p_prosp.add_argument("--out", type=Path, default=None)
+
+    def _add_common_study_args(cmd: argparse.ArgumentParser) -> None:
+        cmd.add_argument("--study-id", default="study-v1")
+        cmd.add_argument("--study-mode", choices=("prospective", "practice"), default="prospective")
+        cmd.add_argument("--capture-dir", type=Path, default=DEFAULT_CAPTURE_DIR)
+        cmd.add_argument("--bundle", type=Path, default=DEFAULT_FROZEN_BUNDLE_PATH)
+        cmd.add_argument("--pilot-labels", type=Path, default=DEFAULT_PILOT_LABELS_PATH)
+        cmd.add_argument("--prospective-manifest", type=Path, default=None)
+        cmd.add_argument("--cutoff-at", default=None)
+        cmd.add_argument("--max-capture-age-days", type=int, default=30)
+        cmd.add_argument("--allow-stale-capture", action="store_true")
+        cmd.add_argument("--expected-state-sha256", default=None)
+        cmd.add_argument("--verify-code-digests", action="store_true")
+        cmd.add_argument("--min-candidate-score", type=float, default=0.05)
+        cmd.add_argument("--min-components-per-arm", type=int, default=3)
+        cmd.add_argument("--seed", type=int, default=42)
+
+    p_study_ready = sub.add_parser(
+        "study-readiness",
+        help="Assess capture and component readiness for a blinded two-arm review study",
+    )
+    _add_common_study_args(p_study_ready)
+    p_study_ready.add_argument("--budget-per-arm", type=int, default=None)
+    p_study_ready.add_argument("--out", type=Path, default=None)
+
+    p_study_build = sub.add_parser(
+        "build-review-study",
+        help="Build blinded two-arm study pack and private evaluator manifest",
+    )
+    _add_common_study_args(p_study_build)
+    p_study_build.add_argument("--budget-per-arm", type=int, default=12)
+    p_study_build.add_argument(
+        "--out-dir", type=Path, default=DEFAULT_COHORT_DIR / "blind_review_study"
+    )
+
+    p_study_analyze = sub.add_parser(
+        "analyze-review-study",
+        help="Analyze exported blind review study sessions and adjudications",
+    )
+    p_study_analyze.add_argument("--pack", type=Path, required=True)
+    p_study_analyze.add_argument("--manifest", type=Path, required=True)
+    p_study_analyze.add_argument("--session", type=Path, action="append", default=[])
+    p_study_analyze.add_argument("--adjudication", type=Path, action="append", default=[])
+    p_study_analyze.add_argument("--min-components-per-arm", type=int, default=3)
+    p_study_analyze.add_argument("--permutations", type=int, default=2000)
+    p_study_analyze.add_argument("--bootstrap", type=int, default=2000)
+    p_study_analyze.add_argument("--out", type=Path, default=None)
 
     args = parser.parse_args()
 
@@ -285,6 +340,95 @@ def main() -> int:
             args.out.parent.mkdir(parents=True, exist_ok=True)
             args.out.write_text(payload + "\n", encoding="utf-8")
         print(payload)
+        return 0
+
+    if args.command == "study-readiness":
+        cutoff_dt = (
+            ensure_utc(datetime.fromisoformat(args.cutoff_at))
+            if args.cutoff_at is not None
+            else None
+        )
+        pilot_path = args.pilot_labels if args.pilot_labels.is_file() else None
+        try:
+            readiness = assess_study_readiness(
+                study_id=args.study_id,
+                study_mode=args.study_mode,
+                capture_dir=args.capture_dir,
+                bundle_path=args.bundle,
+                pilot_labels_path=pilot_path,
+                prospective_manifest_path=args.prospective_manifest,
+                cutoff_at=cutoff_dt,
+                max_capture_age_days=args.max_capture_age_days,
+                require_fresh_capture=not args.allow_stale_capture,
+                expected_source_state_sha256=args.expected_state_sha256,
+                verify_code_digests=args.verify_code_digests,
+                min_candidate_score=args.min_candidate_score,
+                budget_per_arm=args.budget_per_arm,
+                min_components_per_arm=args.min_components_per_arm,
+                seed=args.seed,
+            )
+        except ReviewStudyError as exc:
+            print(json.dumps({"error": exc.code, "message": str(exc)}, indent=2))
+            return 1
+        payload = readiness.model_dump_json(indent=2)
+        if args.out is not None:
+            args.out.parent.mkdir(parents=True, exist_ok=True)
+            args.out.write_text(payload + "\n", encoding="utf-8")
+        print(payload)
+        return 0 if readiness.ready else 1
+
+    if args.command == "build-review-study":
+        cutoff_dt = (
+            ensure_utc(datetime.fromisoformat(args.cutoff_at))
+            if args.cutoff_at is not None
+            else None
+        )
+        pilot_path = args.pilot_labels if args.pilot_labels.is_file() else None
+        try:
+            built = build_blind_review_study(
+                study_id=args.study_id,
+                study_mode=args.study_mode,
+                budget_per_arm=args.budget_per_arm,
+                capture_dir=args.capture_dir,
+                bundle_path=args.bundle,
+                pilot_labels_path=pilot_path,
+                prospective_manifest_path=args.prospective_manifest,
+                cutoff_at=cutoff_dt,
+                max_capture_age_days=args.max_capture_age_days,
+                require_fresh_capture=not args.allow_stale_capture,
+                expected_source_state_sha256=args.expected_state_sha256,
+                verify_code_digests=args.verify_code_digests,
+                min_candidate_score=args.min_candidate_score,
+                min_components_per_arm=args.min_components_per_arm,
+                seed=args.seed,
+                out_dir=args.out_dir,
+            )
+        except ReviewStudyError as exc:
+            print(json.dumps({"error": exc.code, "message": str(exc)}, indent=2))
+            return 1
+        print(
+            f"Built {built.pack.study_mode} study {built.pack.study_id!r} "
+            f"({built.pack.total_assigned_items} items, {built.pack.budget_per_arm} per arm, "
+            f"pack_sha256={built.pack.pack_content_sha256[:12]}) under {args.out_dir}."
+        )
+        return 0
+
+    if args.command == "analyze-review-study":
+        try:
+            analysis = analyze_blind_review_study(
+                pack_path=args.pack,
+                manifest_path=args.manifest,
+                session_paths=args.session,
+                adjudication_paths=args.adjudication,
+                min_components_per_arm=args.min_components_per_arm,
+                n_permutations=args.permutations,
+                n_bootstrap=args.bootstrap,
+                out_path=args.out,
+            )
+        except ReviewStudyError as exc:
+            print(json.dumps({"error": exc.code, "message": str(exc)}, indent=2))
+            return 1
+        print(analysis.model_dump_json(indent=2))
         return 0
 
     return 1

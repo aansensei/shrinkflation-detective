@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { Icon } from "@/components/Icon";
+import { BlindReviewStudy } from "@/components/matching/BlindReviewStudy";
 import { ReviewWorkbench } from "@/components/matching/ReviewWorkbench";
 import { useI18n } from "@/i18n/context";
 import { withBasePath } from "@/lib/basePath";
@@ -316,6 +317,8 @@ export function MatchingQueueLab() {
               : t(loadState === "expired" ? "matchingLab.expiredTitle" : "matchingLab.unavailableTitle")
         }
       />
+
+      <BlindReviewStudy />
     </>
   );
 }

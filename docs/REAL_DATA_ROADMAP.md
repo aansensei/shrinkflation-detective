@@ -257,6 +257,13 @@ infrastructure or remote release is completed by this document.
    placeholder for default builds without capture inputs, while static publication
    stages and verifies a bounded 48-pair uncalibrated queue into
    `apps/web/out/matching-queue.json` with capture, bundle, and feature digests.
+   A blinded equal-budget two-arm review study (`services/ml/matching/review_study.py`,
+   `services/ml/matching/review_study_metrics.py`, `apps/web/src/lib/reviewStudy.ts`,
+   `apps/web/src/components/matching/BlindReviewStudy.tsx`, and CLI subcommands
+   `study-readiness`, `build-review-study`, `analyze-review-study`) now prepares
+   connected-component randomized packs, enforces masked browser review under
+   `sd-matching-blind-study-v1`, and runs cluster permutation analysis while keeping
+   `promotion_gate_status = shadow_only` until independent human adjudications complete.
 5. Offline replay and fault injection cover sink repair and identity conflicts.
    Exact replay is checked before current-package transitions. Live PostgreSQL
    locking and Kafka/Spark/Cassandra/Redis integration remain unverified.

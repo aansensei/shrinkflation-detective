@@ -7,6 +7,7 @@ Run after building the static Pages export:
 
 from __future__ import annotations
 
+import hashlib
 import json
 import os
 import re
@@ -1401,6 +1402,261 @@ def test_yearly_chart_text_readability_categories_and_method_tables(
             label = f"{m['idx']} scrolled at {width}px: {m}"
             assert m["tableScrollW"] <= m["tableClientW"] + 1, f"Table {label}"
             assert m["parentScrollW"] <= m["parentClientW"] + 1, f"Panel {label}"
+
+        assert console_errors == []
+        assert page_errors == []
+    finally:
+        _close_context(context)
+
+
+def _canonical_blind_pack_sha256(pack_without_hash: dict[str, Any]) -> str:
+    def normalize(val: Any) -> Any:
+        if isinstance(val, bool):
+            return val
+        if isinstance(val, float) and val.is_integer():
+            return int(val)
+        if isinstance(val, dict):
+            return {k: normalize(v) for k, v in sorted(val.items(), key=lambda item: item[0])}
+        if isinstance(val, list):
+            return [normalize(item) for item in val]
+        return val
+
+    encoded = json.dumps(
+        normalize(pack_without_hash),
+        sort_keys=True,
+        separators=(",", ":"),
+        ensure_ascii=False,
+    ).encode("utf-8")
+    return hashlib.sha256(encoded).hexdigest()
+
+
+def _build_signed_blind_study_pack_fixture() -> dict[str, Any]:
+    preview = json.loads(
+        (REPO_ROOT / "services/ml/matching/sample_queue_preview.v1.json").read_text("utf-8")
+    )
+    items = []
+    for idx, src in enumerate(preview["items"][:2], start=1):
+        items.append(
+            {
+                "assignment_item_id": f"item-{idx:03d}",
+                "presentation_order": idx,
+                "pair_id": src["pair_id"],
+                "left": src["left"],
+                "right": src["right"],
+            }
+        )
+    pack: dict[str, Any] = {
+        "schema_version": 1,
+        "kind": "matching_blind_review_pack",
+        "study_id": "e2e-practice-study-v1",
+        "study_mode": "practice",
+        "created_at": "2026-12-06T20:00:00Z",
+        "cutoff_at": None,
+        "cohort": preview["cohort"],
+        "source": "open-prices-and-openfoodfacts",
+        "license": "ODbL-1.0",
+        "capture_id": "cap-e2e-fixture-01",
+        "capture_sha256": "a" * 64,
+        "source_state_sha256": preview["source_state_sha256"],
+        "candidate_generator": "normalized-brand-block+title-jaccard",
+        "min_candidate_score": 0.05,
+        "budget_per_arm": 1,
+        "total_assigned_items": 2,
+        "evaluator_manifest_sha256": "b" * 64,
+        "items": items,
+    }
+    pack["pack_content_sha256"] = _canonical_blind_pack_sha256(pack)
+    return pack
+
+
+@pytest.mark.parametrize("route", ["/macro-health/", "/vi/macro-health/"])
+def test_blind_review_study_workflow_masking_and_mobile(
+    browser: Browser,
+    static_base_url: str,
+    route: str,
+) -> None:
+    """Verify blind study rejection guards, masking, revision counts, downloads and 320px fit."""
+    # 1. Denied storage degrades cleanly without errors.
+    context_denied = _new_isolated_context(browser, width=1280, height=900)
+    try:
+        page = context_denied.new_page()
+        console_errors, page_errors = _attach_error_collectors(page)
+        page.add_init_script(
+            "Storage.prototype.getItem = function() { throw new Error('Denied storage'); };"
+        )
+        page.goto(f"{static_base_url}{route}", wait_until="networkidle")
+        study = page.locator("#blind-review-study")
+        assert study.is_visible()
+        assert study.locator('[role="status"]').count() >= 1
+        assert console_errors == []
+        assert page_errors == []
+    finally:
+        _close_context(context_denied)
+
+    # 2. Pack rejection, masked review, persistence, single counting of revisions, and export.
+    context = _new_isolated_context(browser, width=1280, height=900)
+    try:
+        page = context.new_page()
+        console_errors, page_errors = _attach_error_collectors(page)
+        page.goto(f"{static_base_url}{route}", wait_until="networkidle")
+        page.evaluate(
+            """() => {
+                localStorage.setItem('sd-matching-review-v1', 'keep-review-log');
+                localStorage.setItem('sd-price-book-v1', 'keep-price-book');
+                localStorage.setItem('sd-basket-config-v1', 'keep-basket-config');
+            }"""
+        )
+
+        study = page.locator("#blind-review-study")
+        study.wait_for(state="visible")
+        assert study.locator("img").count() == 0
+
+        # Reject queue artifact and evaluator manifest.
+        queue_text = (REPO_ROOT / "services/ml/matching/sample_queue_preview.v1.json").read_text(
+            "utf-8"
+        )
+        paste_box = study.locator("textarea")
+        paste_box.fill(queue_text)
+        study.locator('form button[type="submit"]').click()
+        study.locator('[role="alert"]').wait_for(state="visible")
+        assert study.locator("fieldset").count() == 0
+
+        manifest_payload = {
+            "schema_version": 1,
+            "kind": "matching_study_evaluator_manifest",
+            "study_id": "private-manifest",
+            "component_assignments": [],
+            "item_mappings": [],
+        }
+        paste_box.fill(json.dumps(manifest_payload))
+        study.locator('form button[type="submit"]').click()
+        study.locator('[role="alert"]').wait_for(state="visible")
+        assert study.locator("fieldset").count() == 0
+
+        # Load valid signed blinded study pack.
+        valid_pack = _build_signed_blind_study_pack_fixture()
+        paste_box.fill(json.dumps(valid_pack))
+        study.locator('form button[type="submit"]').click()
+        study.locator("fieldset").wait_for(state="visible")
+
+        # Strict masking assertion over rendered DOM and HTML attributes inside #blind-review-study.
+        study_html = study.inner_html()
+        for forbidden_token in (
+            "arm_a",
+            "arm_b",
+            "arm_a_rules",
+            "arm_b_frozen_model",
+            "model_score",
+            "baseline_score",
+            "calibrated_probability",
+            "decision_state",
+            "unresolved_reason",
+            "family_id",
+            "pilot_pair_status",
+            "reviewed_label",
+            "component_id",
+            "score_kind",
+            "frozen_threshold",
+        ):
+            assert forbidden_token not in study_html, f"Unblinded token {forbidden_token} in DOM"
+
+        successor = study.locator("button[disabled][title]")
+        assert successor.count() == 1
+        assert successor.is_disabled()
+        assert study.locator('a[href^="https://world.openfoodfacts.org/product/"]').count() == 2
+
+        # Record a decision, reload, confirm sd-matching-blind-study-v1 persists in isolation.
+        study.locator('input[maxlength="1000"]').fill("Comparable beverage line and size.")
+        study.locator('form button[type="submit"]').click()
+        pb = study.locator('[role="progressbar"]')
+        assert pb.get_attribute("aria-valuenow") == "1"
+        assert pb.get_attribute("aria-valuemax") == "2"
+
+        page.reload(wait_until="networkidle")
+        study = page.locator("#blind-review-study")
+        study.locator("fieldset").wait_for(state="visible")
+        assert study.locator('[role="progressbar"]').get_attribute("aria-valuenow") == "1"
+        assert page.evaluate(
+            """() => ({
+                review: localStorage.getItem('sd-matching-review-v1'),
+                book: localStorage.getItem('sd-price-book-v1'),
+                basket: localStorage.getItem('sd-basket-config-v1'),
+                hasStudy: Boolean(localStorage.getItem('sd-matching-blind-study-v1')),
+            })"""
+        ) == {
+            "review": "keep-review-log",
+            "book": "keep-price-book",
+            "basket": "keep-basket-config",
+            "hasStudy": True,
+        }
+
+        # Revise pair 1; unique completed pairs must remain 1 (no double counting).
+        study.locator('fieldset button:has-text("5.")').click()
+        study.locator('input[maxlength="1000"]').fill("Revising decision to unknown pending label.")
+        study.locator('form button[type="submit"]').click()
+        assert study.locator('[role="progressbar"]').get_attribute("aria-valuenow") == "1"
+
+        # Export explicit incomplete_export session and verify zero leaked keys.
+        with page.expect_download() as dl_incomplete:
+            study.locator(
+                'button:has-text("incomplete"), button:has-text("chưa hoàn tất")'
+            ).first.click()
+        incomplete_path = dl_incomplete.value.path()
+        assert incomplete_path is not None
+        incomplete_json = json.loads(Path(incomplete_path).read_text("utf-8"))
+        assert incomplete_json["kind"] == "matching_blind_study_session"
+        assert incomplete_json["session_status"] == "incomplete_export"
+        assert incomplete_json["completed_unique_pairs"] == 1
+        assert incomplete_json["assigned_total"] == 2
+        assert len(incomplete_json["events"]) == 2
+        for forbidden_key in (
+            "arm",
+            "arm_a",
+            "arm_b",
+            "model_score",
+            "baseline_score",
+            "family_id",
+        ):
+            assert forbidden_key not in incomplete_json
+
+        # Navigate to pair 2, record decision, export completed session JSON.
+        study.locator('button:has-text("Next"), button:has-text("tiếp")').first.click()
+        study.locator('fieldset button:has-text("3.")').click()
+        study.locator('input[maxlength="1000"]').fill("Different variant due to zero sugar.")
+        study.locator('form button[type="submit"]').click()
+        assert study.locator('[role="progressbar"]').get_attribute("aria-valuenow") == "2"
+
+        with page.expect_download() as dl_complete:
+            study.locator(
+                'button:has-text("completed"), button:has-text("hoàn chỉnh")'
+            ).first.click()
+        complete_path = dl_complete.value.path()
+        assert complete_path is not None
+        complete_json = json.loads(Path(complete_path).read_text("utf-8"))
+        assert complete_json["session_status"] == "completed"
+        assert complete_json["completed_unique_pairs"] == 2
+        assert len(complete_json["events"]) == 3
+
+        # Clear local blind study session via two-step confirm without affecting other keys.
+        study.locator('button:has-text("Clear"), button:has-text("Xóa phiên")').first.click()
+        study.locator(
+            'button:has-text("Confirm clear"), button:has-text("Xác nhận xóa")'
+        ).first.click()
+        study.locator("textarea").wait_for(state="visible")
+        assert page.evaluate(
+            """() => ({
+                review: localStorage.getItem('sd-matching-review-v1'),
+                hasStudy: localStorage.getItem('sd-matching-blind-study-v1'),
+            })"""
+        ) == {
+            "review": "keep-review-log",
+            "hasStudy": None,
+        }
+
+        # Mobile 320px responsiveness check.
+        page.set_viewport_size({"width": 320, "height": 760})
+        page.wait_for_timeout(150)
+        _assert_no_horizontal_overflow(page, f"{route}@blind-study-320px")
 
         assert console_errors == []
         assert page_errors == []
