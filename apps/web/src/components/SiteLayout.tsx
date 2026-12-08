@@ -116,7 +116,7 @@ export function SiteLayout({
         <div className="paper-grain" aria-hidden="true" />
         <SampleBanner visible />
         <Header />
-        <main id="main-content" tabIndex={-1} className="with-section-rail mx-auto w-full max-w-7xl flex-1 px-4 py-8">
+        <main id="main-content" tabIndex={-1} className="with-section-rail mx-auto w-full max-w-7xl flex-1 px-4 py-4 sm:py-8">
           <SectionRail />
           <div className="min-w-0">{children}</div>
         </main>

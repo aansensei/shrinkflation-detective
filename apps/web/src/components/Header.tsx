@@ -11,11 +11,10 @@ import { LanguageSwitch, useI18n } from "@/i18n/context";
 import { stripLocalePrefix } from "@/i18n/routes";
 
 const nav = [
-  { href: "/", path: "/", hash: "", label: "real.nav.home" },
-  { href: "/shop", path: "/shop", hash: "", label: "nav.realPrices" },
-  { href: "/history", path: "/history", hash: "", label: "real.nav.history" },
-  { href: "/macro-health", path: "/macro-health", hash: "", label: "real.nav.model" },
-  { href: "/about", path: "/about", hash: "", label: "nav.about" },
+  { href: "/", path: "/", label: "nav.finding" },
+  { href: "/method", path: "/method", label: "nav.method" },
+  { href: "/shop", path: "/shop", label: "nav.compare" },
+  { href: "/about", path: "/about", label: "nav.about" },
 ] as const;
 
 export function Header() {
@@ -56,12 +55,12 @@ export function Header() {
     };
   }, []);
 
-  const links = nav.map(({ href, path, hash: target, label }) => {
+  const links = nav.map(({ href, path, label }) => {
     const isActive = path === "/"
-      ? pathname === "/" && (target ? hash === target : hash !== "#shelf")
+      ? pathname === "/"
       : pathname === path || pathname.startsWith(`${path}/`);
     return <Link key={href} href={localizedHref(href)} aria-current={isActive ? "page" : undefined}
-      onClick={() => { if (path === pathname) setHash(target); }}>{t(label)}</Link>;
+      onClick={() => { if (path === pathname) setHash(""); }}>{t(label)}</Link>;
   });
 
   return <>

@@ -15,11 +15,10 @@ interface CommandPaletteProps {
 }
 
 const ROUTE_ITEMS = [
-  { label: "real.nav.home", href: "/" },
-  { label: "nav.realPrices", href: "/shop" },
-  { label: "real.nav.history", href: "/history" },
-  { label: "real.nav.ledger", href: "/wall" },
-  { label: "real.nav.model", href: "/macro-health" },
+  { label: "nav.finding", href: "/" },
+  { label: "nav.method", href: "/method" },
+  { label: "nav.compare", href: "/shop" },
+  { label: "nav.shopTools", href: "/shop/tools" },
   { label: "real.examples", href: "/examples" },
   { label: "real.nav.games", href: "/play" },
   { label: "nav.about", href: "/about" },

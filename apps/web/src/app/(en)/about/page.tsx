@@ -201,8 +201,8 @@ export default function AboutPage() {
           <Icon name="arrowLeft" size={16} />
           <span>Return to Story</span>
         </Link>
-        <Link href="/wall" className="btn-flat">
-          <span>Open recorded price changes</span>
+        <Link href="/method" className="btn-flat">
+          <span>Read study method</span>
           <Icon name="arrowRight" size={16} />
         </Link>
       </nav>

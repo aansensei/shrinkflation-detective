@@ -16,7 +16,7 @@ export function BackToTop() {
   useEffect(() => {
     returning.current = false;
     const update = () => {
-      setVisible(window.scrollY > 320);
+      setVisible(window.scrollY > 560);
       if (returning.current && window.scrollY < 2) {
         returning.current = false;
         document.getElementById("main-content")?.focus({ preventScroll: true });

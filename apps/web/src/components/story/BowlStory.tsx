@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useI18n } from "@/i18n/context";
 import { Icon } from "@/components/Icon";
+import { StudyShortAnswer } from "@/components/PackageSizeStudySections";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
 
 const PRICE_START = 55000;
@@ -67,7 +68,7 @@ function syncBowlUrl(pct: number): void {
   window.history.replaceState(null, "", `${url.pathname}${url.search}${url.hash}`);
 }
 
-export function BowlStory() {
+export function BowlStory({ variant = "home" }: { variant?: "home" | "examples" }) {
   const reducedMotion = useReducedMotion();
   const { t, tRich, href, formatVnd } = useI18n();
   const [progress, setProgress] = useState(0);
@@ -181,8 +182,8 @@ export function BowlStory() {
         : t("bowl.seafood.middle");
 
   return (
-    <section id="story" aria-labelledby="bowl-story-heading" className="pb-10 sm:pb-16">
-      <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-[minmax(0,1.02fr)_minmax(0,0.98fr)] lg:items-center lg:gap-x-12 lg:gap-y-6">
+    <section id="story" aria-labelledby="bowl-story-heading" className="pb-3 sm:pb-10">
+      <div className="grid grid-cols-1 items-start gap-3 lg:grid-cols-[minmax(0,1.02fr)_minmax(0,0.98fr)] lg:items-center lg:gap-x-12 lg:gap-y-6">
         <div className="min-w-0 lg:col-start-1 lg:row-start-1 lg:self-end">
           <div className="inline-flex items-center gap-2 rounded-full border border-[var(--hairline-strong)] bg-[var(--surface-2)] px-3 py-1 text-xs font-medium text-[var(--aqua-deep)]">
             <Icon name="eye" size={14} />
@@ -191,24 +192,30 @@ export function BowlStory() {
 
           <h1
             id="bowl-story-heading"
-            className="font-serif mt-3 text-[26px] font-semibold leading-[30px] tracking-[-0.025em] text-[var(--ink)] sm:mt-4 sm:text-[40px] sm:leading-[44px]"
+            className="font-serif mt-2 text-[24px] font-semibold leading-[28px] tracking-[-0.025em] text-[var(--ink)] sm:mt-4 sm:text-[40px] sm:leading-[44px]"
           >
             {t("bowl.heading")}
           </h1>
 
-          <p className="mt-2.5 max-w-[54ch] text-sm leading-5 text-[var(--muted)] sm:mt-4 sm:text-base sm:leading-6">
+          <p className="mt-2 max-w-[54ch] text-sm leading-5 text-[var(--muted)] sm:mt-4 sm:text-base sm:leading-6">
             {tRich("bowl.lead", {
               startPrice: <span className="num font-medium text-[var(--ink)]">{formatVnd(PRICE_START)}</span>,
               endPrice: <span className="num font-medium text-[var(--ink)]">{formatVnd(PRICE_END)}</span>,
             })}
           </p>
+          {variant === "home" && (
+            <p className="mt-2 max-w-[54ch] rounded-[4px] border border-[var(--hairline)] bg-[var(--surface-2)] px-3 py-1.5 text-xs leading-4 text-[var(--ink)] sm:text-sm sm:leading-6">
+              {t("bowl.question")}
+              <StudyShortAnswer />
+            </p>
+          )}
         </div>
 
         <div className="min-w-0 lg:col-start-2 lg:row-span-2 lg:row-start-1">
-          <figure className="panel relative overflow-hidden p-2.5 sm:p-5">
+          <figure className="panel relative overflow-hidden p-2 sm:p-5">
             <svg
               viewBox="0 0 420 356"
-              className="mx-auto block h-auto max-h-[210px] w-auto max-w-full sm:max-h-none sm:w-full sm:max-w-[440px]"
+              className="mx-auto block h-auto max-h-[168px] w-auto max-w-full sm:max-h-none sm:w-full sm:max-w-[440px]"
               role="img"
               aria-label={t("bowl.svg.ariaLabel", { era: eraLabel, price: formatVnd(roundedPrice), seafoodNote })}
             >
@@ -528,8 +535,8 @@ export function BowlStory() {
                 </text>
               </g>
             </svg>
-          <div className="border-t border-[var(--hairline)] px-2 pt-3 sm:p-4">
-            <div className="flex flex-wrap items-baseline justify-between gap-3 border-b border-[var(--hairline)] pb-2.5 sm:pb-3">
+          <div className="border-t border-[var(--hairline)] px-1.5 pt-2 sm:p-4">
+            <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-[var(--hairline)] pb-2 sm:pb-3">
               <div>
                 <p className="text-xs font-medium uppercase tracking-wider text-[var(--aqua-deep)]">
                   {eraLabel}
@@ -619,15 +626,30 @@ export function BowlStory() {
         <div className="min-w-0 lg:col-start-1 lg:row-start-2 lg:self-start">
 
 
-          <div className="mt-4 flex flex-wrap items-center gap-3 sm:mt-6">
-            <a href="#shelf" className="btn-flat btn-accent">
-              <span>{t("bowl.ctaShelf")}</span>
-              <Icon name="arrowDown" size={16} />
-            </a>
-            <Link href={href("/shop")} className="btn-flat">
-              <span>{t("bowl.ctaWall")}</span>
-              <Icon name="arrowRight" size={16} />
-            </Link>
+          <div className="mt-2 flex flex-wrap items-center gap-2 sm:mt-6">
+            {variant === "examples" ? (
+              <>
+                <a href="#shelf" className="btn-flat btn-accent">
+                  <span>{t("bowl.ctaShelf")}</span>
+                  <Icon name="arrowDown" size={16} />
+                </a>
+                <Link href={href("/shop")} className="btn-flat">
+                  <span>{t("bowl.ctaWall")}</span>
+                  <Icon name="arrowRight" size={16} />
+                </Link>
+              </>
+            ) : (
+              <>
+                <a href="#headline-sizes" className="btn-flat btn-accent">
+                  <span>{t("bowl.ctaFindings")}</span>
+                  <Icon name="arrowDown" size={16} />
+                </a>
+                <a href="#case-browser" className="btn-flat">
+                  <span>{t("bowl.ctaCases")}</span>
+                  <Icon name="arrowDown" size={16} />
+                </a>
+              </>
+            )}
           </div>
         </div>
       </div>

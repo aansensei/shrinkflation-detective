@@ -191,7 +191,7 @@ export function RealDetectiveShelf() {
                 <span>{t("detective.ctaShop")}</span>
                 <Icon name="arrowRight" size={16} />
               </Link>
-              <Link className="btn-flat" href={href("/shop#basket-analysis")}>
+              <Link className="btn-flat" href={href("/shop/tools#basket-analysis")}>
                 <span>{t("detective.ctaBasket")}</span>
               </Link>
             </div>

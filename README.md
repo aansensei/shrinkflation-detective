@@ -12,6 +12,30 @@ That everyday observation inspired this project. A price tag tells only part of
 the story when the amount of food or the size of a package changes too. The
 question is how much more someone pays for the same quantity.
 
+## Package sizes in United States food records
+
+In USDA FoodData Central Branded Foods (release 2026-10-29, CC0), among records
+whose declared net contents changed by 2 to 25 percent under the same barcode,
+468 got smaller and 251 got larger: 65.1 percent reductions (brand clustered 95
+percent interval 59.5 to 71.1), with a median cut of 9.2 percent. Changes are
+rare, about 3 reductions per 1,000 record updates at the 2022 to 2023 peak.
+
+Inside one data provider (Label Insight) the reduction share rose from 50.0
+percent in 2021 to 69.6 percent in 2022 to 2023. The other provider does not
+show the same pattern, so this is not a statement about the whole market. These
+are record changes rather than shelf observations, event precision is not yet
+measured, and no price or inflation effect is computed.
+
+Read the [findings](docs/PACKAGE_SIZE_FINDINGS.md) and the
+[method with its deviation log](docs/PACKAGE_SIZE_METHOD.md). To rebuild from
+the downloaded archive:
+
+```
+python -m services.package_sizes.study --zip <path to the FoodData Central zip>
+```
+
+## The wider project
+
 A retail price integrity engine that compares package sizes and prices per unit.
 The project combines store-aware collection, traceable raw observations, package
 history and a local streaming stack. Forecasting has fixture tests and a native
@@ -54,7 +78,7 @@ assert a new remote deployment.
 | Phase 2: streaming | Kafka to Spark, locked Postgres SCD2, Cassandra observations, Redis features, Count-Min Sketch and MinHash/LSH candidates | Available unit tests pass; real datasketch tests and the live stack remain pending |
 | Baseline and normalization | Package-size normalization, consecutive-snapshot shrink detection and monthly SFI logic | Covered by unit tests, including negative, zero, non-finite, and unrounded division guards |
 | Macro bridge | Point-in-time interfaces and existing adapters | Existing leakage checks are retained |
-| API and web | Typed forecast and model health endpoints with readiness reasons. Overview (`/`), shopping workspace (`/shop`), public history (`/history`, legacy `/wall`), and methodology/readiness (`/macro-health`) have distinct roles; secondary lab (`/examples`, `/play`) preserves labeled specimens. | Verified locally on fresh static Pages export (`20` Playwright browser checks across EN/VI and mobile/desktop breakpoints). Deployed baseline remains `366b9f7`; current batch is uncommitted. |
+| API and web | Typed forecast and model health endpoints with readiness reasons. The package size study (`/`), its method and limits (`/method`), two package comparison (`/shop`), further shopping tools (`/shop/tools`), public history (`/history`, legacy `/wall`), and an unlisted lab (`/lab`) have distinct roles; `/examples` and `/play` preserve labeled specimens. | Verified locally on fresh static Pages export (`20` Playwright browser checks across EN/VI and mobile/desktop breakpoints). Deployed baseline remains `366b9f7`; current batch is uncommitted. |
 | Practical shopping workspace | EN/VI real-price search, two-package comparison, bounded Open Prices snapshot export, Personal Price Book (`sd-price-book-v1`), personal purchase history, Constant-Quantity Basket accounting with symmetric Shapley price/size decomposition (`sd-basket-config-v1`), and exact whole-package checkout planner (`checkoutOptimizer.ts`, `CheckoutPlanner.tsx`). | Covered by Node unit and exhaustive oracle tests (`web_basket`, `web_checkout_optimizer`), TypeScript check (`--incremental false`), `web_publication` verification, and Playwright browser checks on `/shop/` and `/vi/shop/`. |
 | Product matching pilot (M1/M2) | Read-only US beverages cohort (`captures.py`), 264 single-pass source-metadata labels, family-disjoint splits, rules baseline, offline HistGBDT challenger (`experiment.py`), pure-Python frozen logistic bundle (`model_bundle.py`, `frozen_scoring.py`, `pilot_logreg_bundle.v1.json`), bounded queue builder (`queue_builder.py`), append-only review workbench (`ReviewWorkbench.tsx`, `review_events.py`), and v2 prospective runner (`prospective_eval.py`). | Inspected pilot logistic AP `0.9587` vs baseline `0.8512` (offline HistGBDT challenger AP `0.9690`); sklearn parity verified within `2.220e-16`. Shadow only; `prospective_eval.py` v2 binds bundle/feature bytes and returns `blocked` without post-cutoff independent adjudications. Tracked source `apps/web/public/matching-queue.json` stays `unavailable` while `publish_web.yml` stages and verifies a bounded 48-pair queue into `out/matching-queue.json`. No confirmed-successor promotion. |
 | Silver data and readiness | Read-only quality-flagged observations from the local Open Prices state, plus `python -m services.ml.readiness` (`scripts/assess_readiness.py`) | NO GO: 261,540 series, 331,935 eligible rows, 0 complete 45-day windows, 0 130-day runs (recomputed December 6, 2026 UTC) |

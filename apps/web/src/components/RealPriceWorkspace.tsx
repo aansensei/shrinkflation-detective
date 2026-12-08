@@ -1,8 +1,10 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import Link from "next/link";
 import { CheckoutPlanner } from "@/components/CheckoutPlanner";
 import { ConstantQuantityBasket } from "@/components/ConstantQuantityBasket";
+import { Icon } from "@/components/Icon";
 import { PersonalPriceBook } from "@/components/PersonalPriceBook";
 import { useI18n } from "@/i18n/context";
 import { withBasePath } from "@/lib/basePath";
@@ -28,13 +30,13 @@ function OfferEditor({ entry, slot, onChange, onClear }: {
   entry: Entry; slot: string; onChange: (patch: Partial<Entry>) => void; onClear: () => void;
 }) {
   const { t, formatDate } = useI18n();
-  return <fieldset className="min-w-0 rounded-2xl border border-[var(--hairline)] bg-[var(--surface)] p-4 sm:p-5">
+  return <fieldset className="min-w-0 rounded-2xl border border-[var(--hairline)] bg-[var(--surface)] p-3 sm:p-5">
     <legend className="px-2 font-semibold">{t("shop.offer", { slot })}</legend>
-    <div className="mb-4 flex items-start justify-between gap-3">
+    <div className="mb-2.5 flex items-start justify-between gap-3 sm:mb-4">
       <p className="min-w-0 break-words text-sm font-medium">{entry.source?.name ?? entry.personalSource?.name ?? t("shop.manual")}</p>
       <button className="btn-flat shrink-0" type="button" onClick={onClear}>{t("shop.clear")}</button>
     </div>
-    <div className="grid grid-cols-2 gap-3">
+    <div className="grid grid-cols-2 gap-2.5 sm:gap-3">
       <label className="text-sm">{t("shop.price")}
         <input className={fieldClass} type="number" inputMode="decimal" min="0" step="any"
           value={entry.price} onChange={(e) => onChange({ price: e.target.value })} />
@@ -72,8 +74,12 @@ function OfferEditor({ entry, slot, onChange, onClear }: {
   </fieldset>;
 }
 
-export function RealPriceWorkspace() {
-  const { t, locale, formatNumber, formatDate } = useI18n();
+const PENDING_COMPARE_KEY = "sd-pending-compare-slot";
+
+export function RealPriceWorkspace({ mode = "all" }: { mode?: "all" | "compare" | "tools" }) {
+  const { t, href, locale, formatNumber, formatDate } = useI18n();
+  const showCompare = mode === "all" || mode === "compare";
+  const showTools = mode === "all" || mode === "tools";
   const [catalog, setCatalog] = useState<RealCatalog | null>(null);
   const [loadState, setLoadState] = useState<"loading" | "ready" | "error">("loading");
   const [entries, setEntries] = useState<[Entry, Entry]>(() => [emptyEntry(), emptyEntry()]);
@@ -85,6 +91,28 @@ export function RealPriceWorkspace() {
   const [visible, setVisible] = useState(24);
 
   useEffect(() => {
+    if (!showCompare || typeof window === "undefined") return;
+    try {
+      const raw = window.sessionStorage.getItem(PENDING_COMPARE_KEY);
+      if (!raw) return;
+      window.sessionStorage.removeItem(PENDING_COMPARE_KEY);
+      const parsed = JSON.parse(raw) as { slot?: 0 | 1; entry?: Entry };
+      if ((parsed.slot === 0 || parsed.slot === 1) && parsed.entry) {
+        const slot = parsed.slot;
+        const entry = parsed.entry;
+        setEntries((previous) => {
+          const next: [Entry, Entry] = [...previous];
+          next[slot] = entry;
+          return next;
+        });
+      }
+    } catch {
+      // Ignore unavailable or malformed session storage.
+    }
+  }, [showCompare]);
+
+  useEffect(() => {
+    if (!showTools) return;
     const controller = new AbortController();
     fetch(withBasePath("/data/open-prices.json"), { signal: controller.signal })
       .then((response) => {
@@ -97,7 +125,7 @@ export function RealPriceWorkspace() {
       })
       .catch(() => { if (!controller.signal.aborted) setLoadState("error"); });
     return () => controller.abort();
-  }, []);
+  }, [showTools]);
 
   const countries = useMemo(() => {
     const display = new Intl.DisplayNames([locale], { type: "region" });
@@ -133,50 +161,98 @@ export function RealPriceWorkspace() {
 
   function importPrice(row: RealPrice, index: 0 | 1) {
     const { unit, quantity } = observationQuantity(row);
+    const nextEntry: Entry = {
+      price: row.price, currency: row.currency, quantity, unit, packs: "1",
+      source: row, personalSource: null, edited: false,
+    };
+    if (!showCompare && typeof window !== "undefined") {
+      try {
+        window.sessionStorage.setItem(PENDING_COMPARE_KEY, JSON.stringify({ slot: index, entry: nextEntry }));
+      } catch {
+        // Ignore restricted storage.
+      }
+      window.location.assign(withBasePath(href("/shop#shop-compare")));
+      return;
+    }
     setEntries((previous) => {
       const next: [Entry, Entry] = [...previous];
-      next[index] = { price: row.price, currency: row.currency, quantity, unit, packs: "1",
-        source: row, personalSource: null, edited: false };
+      next[index] = nextEntry;
       return next;
     });
     document.getElementById("shop-compare")?.scrollIntoView({ block: "start" });
   }
 
   function usePersonalEntry(row: PriceBookEntry, index: 0 | 1) {
+    const nextEntry: Entry = {
+      price: String(row.price),
+      currency: row.currency,
+      quantity: String(row.quantity),
+      unit: row.unit,
+      packs: String(row.packs),
+      source: null,
+      personalSource: {
+        name: row.name,
+        purchasedOn: row.purchased_on,
+        store: row.store,
+      },
+      edited: false,
+    };
+    if (!showCompare && typeof window !== "undefined") {
+      try {
+        window.sessionStorage.setItem(PENDING_COMPARE_KEY, JSON.stringify({ slot: index, entry: nextEntry }));
+      } catch {
+        // Ignore restricted storage.
+      }
+      window.location.assign(withBasePath(href("/shop#shop-compare")));
+      return;
+    }
     setEntries((previous) => {
       const next: [Entry, Entry] = [...previous];
-      next[index] = {
-        price: String(row.price),
-        currency: row.currency,
-        quantity: String(row.quantity),
-        unit: row.unit,
-        packs: String(row.packs),
-        source: null,
-        personalSource: {
-          name: row.name,
-          purchasedOn: row.purchased_on,
-          store: row.store,
-        },
-        edited: false,
-      };
+      next[index] = nextEntry;
       return next;
     });
     document.getElementById("shop-compare")?.scrollIntoView({ block: "start" });
   }
 
-  return <div className="space-y-10">
-    <header className="space-y-3 border-b border-[var(--hairline)] pb-6">
-      <p className="text-xs font-semibold uppercase tracking-widest text-[var(--aqua-deep)]">{t("shop.eyebrow")}</p>
-      <h1 className="font-serif text-3xl font-semibold sm:text-5xl">{t("shop.title")}</h1>
-      <p className="max-w-[70ch] text-sm leading-6 text-[var(--muted)] sm:text-base">{t("shop.intro")}</p>
+  return <div className="space-y-6 sm:space-y-10">
+    <header className="space-y-2 border-b border-[var(--hairline)] pb-4 sm:space-y-3 sm:pb-6">
+      <p className="text-xs font-semibold uppercase tracking-widest text-[var(--aqua-deep)]">
+        {t(mode === "tools" ? "shop.toolsEyebrow" : "shop.eyebrow")}
+      </p>
+      <h1 className="font-serif text-3xl font-semibold sm:text-5xl">
+        {t(mode === "tools" ? "shop.toolsTitle" : "shop.title")}
+      </h1>
+      <p className="max-w-[70ch] text-sm leading-6 text-[var(--muted)] sm:text-base">
+        {t(mode === "tools" ? "shop.toolsIntro" : "shop.intro")}
+      </p>
       <div className="flex flex-wrap gap-3">
-        <a className="btn-flat btn-accent inline-flex" href="#real-prices">{t("shop.browse")}</a>
-        <a className="btn-flat inline-flex" href="#price-book">{t("priceBook.jump")}</a>
-        <a className="btn-flat inline-flex" href="#basket-analysis">{t("basket.jump")}</a>
+        {mode === "tools" ? (
+          <>
+            <Link className="btn-flat btn-accent inline-flex" href={href("/shop")}>
+              <Icon name="arrowLeft" size={16} />
+              <span>{t("shop.backToCompare")}</span>
+            </Link>
+            <a className="btn-flat inline-flex" href="#price-book">{t("priceBook.jump")}</a>
+            <a className="btn-flat inline-flex" href="#basket-analysis">{t("basket.jump")}</a>
+            <a className="btn-flat inline-flex" href="#checkout-planner">{t("checkout.jump")}</a>
+            <a className="btn-flat inline-flex" href="#real-prices">{t("shop.browse")}</a>
+          </>
+        ) : mode === "compare" ? (
+          <Link className="btn-flat inline-flex" href={href("/shop/tools")}>
+            <span>{t("shop.toolsLinkCta")}</span>
+            <Icon name="arrowRight" size={16} />
+          </Link>
+        ) : (
+          <>
+            <a className="btn-flat btn-accent inline-flex" href="#real-prices">{t("shop.browse")}</a>
+            <a className="btn-flat inline-flex" href="#price-book">{t("priceBook.jump")}</a>
+            <a className="btn-flat inline-flex" href="#basket-analysis">{t("basket.jump")}</a>
+          </>
+        )}
       </div>
     </header>
 
-    <section id="shop-compare" className="space-y-4" aria-labelledby="compare-title">
+    {showCompare && <section id="shop-compare" className="space-y-4" aria-labelledby="compare-title">
       <div><h2 id="compare-title" className="font-serif text-2xl font-semibold">{t("shop.compareTitle")}</h2>
         <p className="mt-2 text-sm leading-6 text-[var(--muted)]">{t("shop.compareIntro")}</p></div>
       <form onSubmit={(event) => event.preventDefault()}>
@@ -201,8 +277,30 @@ export function RealPriceWorkspace() {
         </> : <p>{t(`shop.validation.${comparison.reason}`)}</p>}
         <p className="mt-3 text-xs leading-5 text-[var(--muted)]">{t("shop.equivalence")}</p>
       </div>
-    </section>
+    </section>}
 
+    {mode === "compare" && (
+      <section
+        id="shop-tools-link"
+        aria-labelledby="shop-tools-link-heading"
+        className="panel-tint flex flex-col items-start justify-between gap-4 p-5 sm:flex-row sm:items-center"
+      >
+        <div className="space-y-1">
+          <h2 id="shop-tools-link-heading" className="font-serif text-xl font-semibold">
+            {t("shop.toolsLinkTitle")}
+          </h2>
+          <p className="max-w-[58ch] text-sm leading-6 text-[var(--muted)]">
+            {t("shop.toolsLinkBody")}
+          </p>
+        </div>
+        <Link href={href("/shop/tools")} className="btn-flat btn-accent shrink-0">
+          <span>{t("shop.toolsLinkCta")}</span>
+          <Icon name="arrowRight" size={16} />
+        </Link>
+      </section>
+    )}
+
+    {showTools && <>
     <PersonalPriceBook
       onUseEntry={usePersonalEntry}
       formatMoney={money}
@@ -295,5 +393,6 @@ export function RealPriceWorkspace() {
         {catalog && <a className="underline" href={withBasePath("/data/open-prices.json")} download="open-prices.json">{t("shop.download")}</a>}
       </div>
     </section>
+    </>}
   </div>;
 }

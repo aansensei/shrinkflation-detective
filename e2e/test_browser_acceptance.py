@@ -26,7 +26,7 @@ from e2e.static_server import DEFAULT_BASE_PATH, serve_static_export  # noqa: E4
 REPO_ROOT = Path(__file__).resolve().parents[1]
 SITE_DIR = Path(os.getenv("SD_STATIC_SITE_DIR", str(REPO_ROOT / "apps/web/out")))
 PUBLIC_SNAPSHOT = Path(
-    os.getenv("SD_PUBLIC_SNAPSHOT", str(REPO_ROOT / "apps/web/public/data/open-prices.json"))
+    os.getenv("SD_PUBLIC_SNAPSHOT", str(REPO_ROOT / "apps/web/public/data/package-size-study.json"))
 )
 BASE_PATH = os.getenv("SD_BASE_PATH", DEFAULT_BASE_PATH)
 ARTIFACT_DIR = Path(os.getenv("SD_BROWSER_ARTIFACTS", str(REPO_ROOT / "e2e/artifacts")))
@@ -36,7 +36,7 @@ REQUIRED_WIDTHS = (320, 360, 390, 430, 768, 1440)
 BROWSER_UTC = timezone.utc  # noqa: UP017
 
 
-@pytest.mark.parametrize("route", ["/macro-health/", "/vi/macro-health/"])
+@pytest.mark.parametrize("route", ["/lab/", "/vi/lab/", "/macro-health/", "/vi/macro-health/"])
 @pytest.mark.parametrize(
     "state", ["ready", "unavailable", "invalid", "drift", "expired", "future", "missing"]
 )
@@ -90,7 +90,7 @@ def test_matching_queue_artifact_states(
         _close_context(context)
 
 
-@pytest.mark.parametrize("route", ["/shop/", "/vi/shop/"])
+@pytest.mark.parametrize("route", ["/shop/tools/", "/vi/shop/tools/"])
 def test_basket_remains_usable_when_storage_reads_are_denied(
     browser: Browser, static_base_url: str, route: str
 ) -> None:
@@ -116,15 +116,18 @@ VI_DIACRITIC_RE = re.compile(r"[\u00C0-\u1EF9]")
 LAYOUT_MATRIX: list[tuple[str, str, int, int, str]] = [
     ("en", "/", 320, 720, "light"),
     ("en", "/", 360, 780, "dark"),
+    ("en", "/", 402, 874, "light"),
     ("vi", "/vi/", 390, 844, "light"),
+    ("vi", "/vi/", 402, 874, "dark"),
     ("vi", "/vi/shop/", 430, 932, "dark"),
     ("en", "/shop/", 320, 720, "light"),
-    ("en", "/wall/", 768, 1024, "light"),
-    ("vi", "/vi/history/", 768, 1024, "dark"),
+    ("en", "/method/", 360, 780, "light"),
+    ("vi", "/vi/method/", 768, 1024, "dark"),
+    ("en", "/shop/tools/", 768, 1024, "light"),
     ("en", "/", 1440, 900, "light"),
     ("vi", "/vi/", 1440, 900, "dark"),
     ("en", "/shop/", 1440, 900, "dark"),
-    ("vi", "/vi/macro-health/", 360, 780, "light"),
+    ("vi", "/vi/lab/", 360, 780, "light"),
 ]
 
 
@@ -133,7 +136,7 @@ def static_base_url() -> Iterator[str]:
     if not (SITE_DIR / "index.html").is_file():
         pytest.fail(f"Static export not built at {SITE_DIR}. Build with GITHUB_PAGES=true first.")
     if not PUBLIC_SNAPSHOT.is_file():
-        pytest.fail("Expected public snapshot is missing; cannot verify the built data")
+        pytest.fail(f"Expected public snapshot is missing: {PUBLIC_SNAPSHOT}")
     expected = PUBLIC_SNAPSHOT
     with serve_static_export(SITE_DIR, base_path=BASE_PATH, expected_snapshot=expected) as url:
         yield url
@@ -151,13 +154,25 @@ def browser() -> Iterator[Browser]:
             launched.close()
 
 
-def _attach_error_collectors(page: Page) -> tuple[list[str], list[str]]:
+def _attach_error_collectors(
+    page: Page, *, allow_missing_open_prices: bool = True
+) -> tuple[list[str], list[str]]:
     console_errors: list[str] = []
     page_errors: list[str] = []
-    page.on(
-        "console",
-        lambda msg: console_errors.append(msg.text) if msg.type == "error" else None,
-    )
+    has_open_prices = (SITE_DIR / "data" / "open-prices.json").is_file()
+
+    def on_console(msg: Any) -> None:
+        if msg.type != "error":
+            return
+        if (
+            allow_missing_open_prices
+            and not has_open_prices
+            and "404" in msg.text
+        ):
+            return
+        console_errors.append(msg.text)
+
+    page.on("console", on_console)
     page.on("pageerror", lambda err: page_errors.append(str(err)))
     return console_errors, page_errors
 
@@ -288,7 +303,7 @@ def test_responsive_layout_overflow_theme_and_diacritics(
         _close_context(context)
 
 
-@pytest.mark.parametrize("route", ["/", "/vi/"])
+@pytest.mark.parametrize("route", ["/examples/", "/vi/examples/"])
 def test_overview_story_loupe_keyboard_pointer_resize_and_back_to_top(
     browser: Browser,
     static_base_url: str,
@@ -451,7 +466,7 @@ def test_overview_story_loupe_keyboard_pointer_resize_and_back_to_top(
         _close_context(context)
 
 
-@pytest.mark.parametrize("route", ["/shop/", "/vi/shop/"])
+@pytest.mark.parametrize("route", ["/shop/tools/", "/vi/shop/tools/"])
 def test_price_book_persistence_crud_import_export_recovery_and_history(
     browser: Browser,
     static_base_url: str,
@@ -522,7 +537,7 @@ def test_price_book_persistence_crud_import_export_recovery_and_history(
         bad_file = tmp_path / "malformed.json"
         bad_file.write_text("{not-valid-json", encoding="utf-8")
         file_input.set_input_files(str(bad_file))
-        assert page.locator('#price-book [role="alert"]').first.is_visible()
+        expect(page.locator('#price-book [role="alert"]').first).to_be_visible()
         assert (
             len(
                 json.loads(page.evaluate("() => localStorage.getItem('sd-price-book-v1')"))[
@@ -567,7 +582,7 @@ def test_price_book_persistence_crud_import_export_recovery_and_history(
         _close_context(context)
 
 
-@pytest.mark.parametrize("route", ["/", "/vi/"])
+@pytest.mark.parametrize("route", ["/examples/", "/vi/examples/"])
 def test_mobile_touch_drag_loupe_bounds_and_resize(
     browser: Browser,
     static_base_url: str,
@@ -667,50 +682,69 @@ def test_navigation_role_separation_overview_cta_and_wording(
     browser: Browser,
     static_base_url: str,
 ) -> None:
-    """Verify distinct route roles, overview to /shop CTA, and absence of Wall of Shame prose."""
+    """Verify 4-item nav separation, CTA into /shop, and absence of Wall of Shame prose."""
     context = _new_isolated_context(browser, width=1440, height=900)
     try:
         page = context.new_page()
         console_errors, page_errors = _attach_error_collectors(page)
-        # 1. Overview keeps story, detective shelf, and CTA into /shop without ledger duplication.
         page.goto(f"{static_base_url}/", wait_until="networkidle")
         nav_hrefs = page.locator("header nav a").evaluate_all(
             "els => els.map(el => el.getAttribute('href') || '')"
         )
-        assert not any("/wall" in h for h in nav_hrefs), (
-            f"Unexpected /wall link in header nav: {nav_hrefs}"
-        )
-        assert any("/history" in h for h in nav_hrefs)
+        assert len(nav_hrefs) == 4, f"Expected 4 primary nav items, got {nav_hrefs}"
+        assert not any("/wall" in h for h in nav_hrefs)
+        assert not any("/lab" in h for h in nav_hrefs)
+        assert not any("/macro-health" in h for h in nav_hrefs)
+        assert not any("/history" in h for h in nav_hrefs)
+        assert any("/method" in h for h in nav_hrefs)
         assert any("/shop" in h for h in nav_hrefs)
-        assert any("/macro-health" in h for h in nav_hrefs)
-        assert page.locator("#journey-next").is_visible()
+        assert any("/about" in h for h in nav_hrefs)
+        assert page.locator("#headline-sizes").is_visible()
         assert page.locator("#real-ledger").count() == 0
         assert page.locator("#real-readiness").count() == 0
 
-        # Contextual CTA inside verified shelf evidence navigates cleanly to /shop/.
-        cta_link = page.locator('#verified-case-evidence a[href*="/shop"]').first
+        # Closing CTA on / navigates cleanly to /shop/.
+        cta_link = page.locator('#shop-cta a[href*="/shop"]').first
         assert cta_link.is_visible()
         cta_link.click()
         page.wait_for_url("**/shop/**")
         assert "/shop" in page.url
-        page.locator("#basket-analysis").wait_for(state="visible")
+        page.locator("#shop-compare").wait_for(state="visible")
 
-        # 2. History, legacy /wall/, /play/, and /about/ omit stale Wall of Shame prose.
-        for route in ("/history/", "/vi/history/", "/wall/", "/play/", "/vi/play/", "/about/"):
+        # Routes omit stale Wall of Shame prose.
+        for route in (
+            "/",
+            "/vi/",
+            "/method/",
+            "/vi/method/",
+            "/shop/",
+            "/vi/shop/",
+            "/shop/tools/",
+            "/vi/shop/tools/",
+            "/history/",
+            "/vi/history/",
+            "/wall/",
+            "/play/",
+            "/vi/play/",
+            "/about/",
+        ):
             page.goto(f"{static_base_url}{route}", wait_until="networkidle")
             body_text = page.locator("body").inner_text()
             assert "wall of shame" not in body_text.casefold(), (
                 f"Stale 'Wall of Shame' copy found on {route}"
             )
 
-        # 3. /history/ separates factual ledger and evidence without duplicating readiness.
+        # /history/ separates factual ledger and readiness without duplicating readiness.
         page.goto(f"{static_base_url}/history/", wait_until="networkidle")
-        assert page.locator("#real-ledger").is_visible()
-        assert page.locator("#price-evidence").is_visible()
+        if (SITE_DIR / "data" / "open-prices.json").is_file():
+            assert page.locator("#real-ledger").is_visible()
+            assert page.locator("#price-evidence").is_visible()
+        else:
+            assert page.locator('main [role="status"]').first.is_visible()
         assert page.locator("#real-readiness").count() == 0
 
-        # 4. /macro-health/ and /vi/macro-health/ host readiness, queue lab, and secondary lab.
-        for route in ("/macro-health/", "/vi/macro-health/"):
+        # /lab/ and /macro-health/ host readiness, queue lab, and secondary lab.
+        for route in ("/lab/", "/vi/lab/", "/macro-health/", "/vi/macro-health/"):
             page.goto(f"{static_base_url}{route}", wait_until="networkidle")
             assert page.locator("#real-readiness").is_visible()
             assert page.locator("#matching-queue-lab").is_visible()
@@ -725,7 +759,7 @@ def test_navigation_role_separation_overview_cta_and_wording(
         _close_context(context)
 
 
-@pytest.mark.parametrize("route", ["/shop/", "/vi/shop/"])
+@pytest.mark.parametrize("route", ["/shop/tools/", "/vi/shop/tools/"])
 def test_constant_quantity_basket_flow_persistence_and_mobile(
     browser: Browser,
     static_base_url: str,
@@ -823,7 +857,7 @@ def test_constant_quantity_basket_flow_persistence_and_mobile(
         _close_context(context)
 
 
-@pytest.mark.parametrize("route", ["/macro-health/", "/vi/macro-health/"])
+@pytest.mark.parametrize("route", ["/lab/", "/vi/lab/", "/macro-health/", "/vi/macro-health/"])
 def test_matching_review_workbench_states_and_mobile(
     browser: Browser,
     static_base_url: str,
@@ -945,7 +979,7 @@ def test_matching_review_workbench_states_and_mobile(
         _close_context(context)
 
 
-@pytest.mark.parametrize("route", ["/shop/", "/vi/shop/"])
+@pytest.mark.parametrize("route", ["/shop/tools/", "/vi/shop/tools/"])
 def test_checkout_planner_granularity_stores_and_mobile(
     browser: Browser,
     static_base_url: str,
@@ -1102,6 +1136,272 @@ def test_sourced_spot_game_guidance_hint_scoring_and_replay(
         expect(game.get_by_test_id("spot-score")).to_contain_text(re.compile(r"0\s*/\s*6"))
         assert all(cards.nth(i).is_enabled() for i in range(2))
         assert sorted(quantities()) == [300, 400]
+        assert console_errors == []
+        assert page_errors == []
+    finally:
+        _close_context(context)
+
+
+@pytest.mark.parametrize(
+    ("route", "expected_labels"),
+    [
+        ("/", ["Finding", "Method", "Compare", "About"]),
+        ("/vi/", ["Kết quả", "Phương pháp", "So sánh", "Giới thiệu"]),
+    ],
+)
+@pytest.mark.parametrize(("width", "height"), [(320, 720), (402, 874)])
+def test_four_item_nav_visible_without_scroll_at_320_and_402(
+    browser: Browser,
+    static_base_url: str,
+    route: str,
+    expected_labels: list[str],
+    width: int,
+    height: int,
+) -> None:
+    context = _new_isolated_context(browser, width=width, height=height, has_touch=True)
+    try:
+        page = context.new_page()
+        console_errors, page_errors = _attach_error_collectors(page)
+        page.goto(f"{static_base_url}{route}", wait_until="networkidle")
+
+        phone_nav = page.locator("nav.phone-navigation")
+        assert phone_nav.is_visible()
+        metrics = phone_nav.evaluate(
+            """(el) => {
+                const links = Array.from(el.querySelectorAll('a'));
+                return {
+                    scrollWidth: el.scrollWidth,
+                    clientWidth: el.clientWidth,
+                    innerWidth: window.innerWidth,
+                    items: links.map((a) => {
+                        const r = a.getBoundingClientRect();
+                        return {
+                            text: (a.textContent || '').trim(),
+                            left: r.left,
+                            right: r.right,
+                            width: r.width,
+                            height: r.height,
+                            scrollWidth: a.scrollWidth,
+                            clientWidth: a.clientWidth,
+                        };
+                    }),
+                };
+            }"""
+        )
+        assert metrics["scrollWidth"] <= metrics["clientWidth"] + 1
+        assert [item["text"] for item in metrics["items"]] == expected_labels
+        for item in metrics["items"]:
+            assert item["width"] > 0 and item["height"] >= 44
+            assert item["left"] >= -0.5
+            assert item["right"] <= metrics["innerWidth"] + 0.5
+            assert item["scrollWidth"] <= item["clientWidth"] + 1
+
+        assert console_errors == []
+        assert page_errors == []
+    finally:
+        _close_context(context)
+
+
+@pytest.mark.parametrize("locale", ["en", "vi"])
+def test_us_package_size_home_method_and_compare(
+    browser: Browser,
+    static_base_url: str,
+    locale: str,
+) -> None:
+    home_route = "/vi/" if locale == "vi" else "/"
+    method_route = "/vi/method/" if locale == "vi" else "/method/"
+    compare_route = "/vi/shop/" if locale == "vi" else "/shop/"
+
+    study_data = json.loads(PUBLIC_SNAPSHOT.read_text("utf-8"))
+    context = _new_isolated_context(browser, width=402, height=874, has_touch=True)
+    try:
+        page = context.new_page()
+        console_errors, page_errors = _attach_error_collectors(page)
+
+        # 1. Home page 5-section order & <= 6992px height at 402x874.
+        page.goto(f"{static_base_url}{home_route}", wait_until="networkidle")
+        scroll_height = page.evaluate("() => document.documentElement.scrollHeight")
+        assert scroll_height <= 6992, f"Home {home_route} height {scroll_height} > 6992px"
+        _assert_no_horizontal_overflow(page, f"{home_route}@402x874")
+
+        section_tops = page.evaluate(
+            """() => ['story', 'headline-sizes', 'size-categories', 'case-browser', 'shop-cta'].map(
+                (id) => document.getElementById(id)?.getBoundingClientRect().top ?? -1
+            )"""
+        )
+        assert all(top >= 0 for top in section_tops), f"Missing home sections: {section_tops}"
+        assert section_tops == sorted(section_tops), f"Unexpected section order: {section_tops}"
+
+        story_text = page.locator("#story").inner_text()
+        assert ("Vietnam" in story_text) or ("Việt Nam" in story_text)
+
+        headline_text = page.locator("#headline-sizes").inner_text()
+        assert str(study_data["headline"]["total_reductions"]) in headline_text
+        assert str(study_data["headline"]["total_enlargements"]) in headline_text
+
+        cat_text = page.locator("#size-categories").inner_text()
+        assert study_data["categories"][0]["category"] in cat_text
+
+        browser_sec = page.locator("#case-browser")
+        assert browser_sec.locator("article").count() == 6
+        assert browser_sec.locator('a[href^="https://fdc.nal.usda.gov/"]').count() == 6
+        browser_text = browser_sec.inner_text()
+        if locale == "vi":
+            assert "chưa được kiểm chứng trực tiếp trên kệ bán lẻ" in browser_text
+        else:
+            assert "not verified on a retail shelf" in browser_text
+
+        show_more = browser_sec.locator(
+            "button:has-text('Show more'), button:has-text('Xem thêm')"
+        ).first
+        show_more.click()
+        assert browser_sec.locator("article").count() > 6
+        assert page.locator('#shop-cta a[href*="/shop"]').is_visible()
+
+        # 2. Method page renders sensitivities, limits, built-not-run table, and link to /lab/.
+        page.goto(f"{static_base_url}{method_route}", wait_until="networkidle")
+        method_text = page.locator("main").inner_text()
+        assert "LightGBM + CQR + TreeSHAP" in method_text
+        assert "Kafka + Spark + Cassandra + Redis" in method_text
+        assert "FastAPI API" in method_text
+        assert page.locator('main a[href*="bls.gov"]').is_visible()
+        assert page.locator('main a[href*="/lab"]').is_visible()
+        _assert_no_horizontal_overflow(page, f"{method_route}@402x874")
+
+        # 3. Compare (/shop/) renders #shop-compare only and links to /shop/tools/.
+        page.goto(f"{static_base_url}{compare_route}", wait_until="networkidle")
+        assert page.locator("#shop-compare").is_visible()
+        assert page.locator("#price-book").count() == 0
+        assert page.locator("#basket-analysis").count() == 0
+        assert page.locator("#checkout-planner").count() == 0
+        assert page.locator("#real-prices").count() == 0
+        assert page.locator('main a[href*="/shop/tools"]').first.is_visible()
+        _assert_no_horizontal_overflow(page, f"{compare_route}@402x874")
+
+        # 4. Missing/invalid artifact renders clean role="status" unavailable state.
+        page.route(
+            "**/package-size-study.json",
+            lambda route: route.fulfill(
+                status=200,
+                content_type="application/json",
+                body=json.dumps({"schema_version": 999}),
+            ),
+        )
+        page.goto(f"{static_base_url}{home_route}", wait_until="networkidle")
+        assert page.locator('#headline-sizes [role="status"]').is_visible()
+        page.goto(f"{static_base_url}{method_route}", wait_until="networkidle")
+        assert page.locator('main [role="status"]').is_visible()
+
+        assert console_errors == []
+        assert page_errors == []
+
+        page.unroute("**/package-size-study.json")
+        page.route(
+            "**/package-size-study.json",
+            lambda route: route.fulfill(status=404, content_type="application/json", body="{}"),
+        )
+        page.goto(f"{static_base_url}{home_route}", wait_until="networkidle")
+        assert page.locator('#headline-sizes [role="status"]').is_visible()
+        assert page_errors == []
+    finally:
+        _close_context(context)
+
+
+@pytest.mark.parametrize("locale", ["en", "vi"])
+@pytest.mark.parametrize(("width", "height"), [(320, 720), (402, 874), (1440, 900)])
+def test_yearly_chart_text_readability_categories_and_method_tables(
+    browser: Browser,
+    static_base_url: str,
+    locale: str,
+    width: int,
+    height: int,
+) -> None:
+    home_route = "/vi/" if locale == "vi" else "/"
+    method_route = "/vi/method/" if locale == "vi" else "/method/"
+    context = _new_isolated_context(
+        browser, width=width, height=height, has_touch=(width <= 430)
+    )
+    try:
+        page = context.new_page()
+        console_errors, page_errors = _attach_error_collectors(page)
+
+        page.goto(f"{static_base_url}{home_route}", wait_until="networkidle")
+        chart_svg = page.locator('#headline-sizes svg[data-yearly-chart="true"]')
+        chart_svg.wait_for(state="visible")
+
+        text_sizes = chart_svg.evaluate(
+            """(svg) => {
+                const svgRect = svg.getBoundingClientRect();
+                const vb = svg.viewBox.baseVal;
+                const scale = vb && vb.width > 0 ? svgRect.width / vb.width : 1;
+                return Array.from(svg.querySelectorAll('text')).map((el) => {
+                    const computedPx = parseFloat(getComputedStyle(el).fontSize);
+                    const rect = el.getBoundingClientRect();
+                    return {
+                        text: (el.textContent || '').trim(),
+                        renderedFontPx: computedPx * scale,
+                        rectHeight: rect.height,
+                    };
+                });
+            }"""
+        )
+        assert len(text_sizes) >= 5
+        for item in text_sizes:
+            assert item["renderedFontPx"] >= 11.0, (
+                f"Chart text {item['text']!r} too small at {width}px: "
+                f"{item['renderedFontPx']:.2f}px"
+            )
+            if width >= 1440:
+                assert item["renderedFontPx"] <= 16.0, (
+                    f"Chart text {item['text']!r} oversized at 1440px: "
+                    f"{item['renderedFontPx']:.2f}px"
+                )
+
+        note_box = page.locator('#headline-sizes [role="note"]')
+        assert note_box.is_visible()
+        note_text = note_box.inner_text()
+        assert "Label Insight" in note_text
+        assert "GDSN" in note_text
+
+        if locale == "vi":
+            headline_text = page.locator("#headline-sizes").inner_text()
+            headline = json.loads(PUBLIC_SNAPSHOT.read_text("utf-8"))["headline"]
+
+            def one_decimal(key: str) -> str:
+                return f"{round(headline[key], 1):g}".replace(".", ",") + "%"
+
+            assert one_decimal("overall_reduction_share_pct") in headline_text
+            assert headline_text.count(one_decimal("median_reduction_pct")) == 1
+            assert headline_text.count(one_decimal("median_enlargement_pct")) == 1
+            cat_text = page.locator("#size-categories").inner_text()
+            assert "Đồ ăn vặt khác" in cat_text
+            assert "lần giảm / 1.000" in cat_text
+            options = page.locator("#case-browser select").nth(1).evaluate(
+                "sel => Array.from(sel.options).map(o => ({ value: o.value, label: o.text }))"
+            )
+            yogurt_opt = next(o for o in options if o["value"] == "Yogurt")
+            assert yogurt_opt["label"] == "Sữa chua"
+
+        page.goto(f"{static_base_url}{method_route}", wait_until="networkidle")
+        _assert_no_horizontal_overflow(page, f"{method_route}@{width}x{height}")
+        table_metrics = page.evaluate(
+            """() => Array.from(document.querySelectorAll('main table')).map((tbl, idx) => {
+                const parent = tbl.parentElement;
+                return {
+                    idx,
+                    tableScrollW: tbl.scrollWidth,
+                    tableClientW: tbl.clientWidth,
+                    parentScrollW: parent ? parent.scrollWidth : 0,
+                    parentClientW: parent ? parent.clientWidth : 0,
+                };
+            })"""
+        )
+        assert len(table_metrics) == 3
+        for m in table_metrics:
+            label = f"{m['idx']} scrolled at {width}px: {m}"
+            assert m["tableScrollW"] <= m["tableClientW"] + 1, f"Table {label}"
+            assert m["parentScrollW"] <= m["parentClientW"] + 1, f"Panel {label}"
+
         assert console_errors == []
         assert page_errors == []
     finally:

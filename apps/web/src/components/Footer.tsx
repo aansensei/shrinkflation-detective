@@ -10,11 +10,10 @@ import { withBasePath } from "@/lib/basePath";
 const REPO_URL = "https://github.com/aansensei/shrinkflation-detective";
 
 const EXPLORE_LINKS = [
-  { href: "/", label: "real.nav.home" },
-  { href: "/shop", label: "nav.realPrices" },
-  { href: "/history", label: "real.nav.history" },
-  { href: "/wall", label: "real.nav.ledger" },
-  { href: "/macro-health", label: "real.nav.model" },
+  { href: "/", label: "nav.finding" },
+  { href: "/method", label: "nav.method" },
+  { href: "/shop", label: "nav.compare" },
+  { href: "/shop/tools", label: "nav.shopTools" },
   { href: "/examples", label: "real.examples" },
   { href: "/play", label: "real.nav.games" },
   { href: "/about", label: "footer.link.about" },
@@ -22,19 +21,19 @@ const EXPLORE_LINKS = [
 
 const DATA_SOURCES = [
   {
+    name: "USDA FoodData Central",
+    href: "https://fdc.nal.usda.gov/",
+    role: "footer.source.fdc.role",
+  },
+  {
+    name: "US Bureau of Labor Statistics",
+    href: "https://www.bls.gov/opub/btn/volume-12/measuring-shrinkflation-and-its-impact-on-inflation.htm",
+    role: "footer.source.bls.role",
+  },
+  {
     name: "Open Prices",
     href: "https://prices.openfoodfacts.org/",
     role: "footer.source.openPrices.role",
-  },
-  {
-    name: "Open Food Facts",
-    href: "https://world.openfoodfacts.org/",
-    role: "footer.source.openFoodFacts.role",
-  },
-  {
-    name: "FRED",
-    href: "https://fred.stlouisfed.org/",
-    role: "footer.source.fred.role",
   },
 ] as const;
 
@@ -48,8 +47,8 @@ export function Footer() {
   const { t, href } = useI18n();
   const path = stripLocalePrefix(usePathname());
   return (
-    <footer className="mt-16 border-t border-[var(--hairline)] bg-[var(--surface)] text-sm text-[var(--muted)]">
-      <div className="mx-auto max-w-7xl px-4 py-12">
+    <footer className="mt-10 border-t border-[var(--hairline)] bg-[var(--surface)] text-sm text-[var(--muted)] sm:mt-16">
+      <div className="mx-auto max-w-7xl px-4 py-8 sm:py-12">
         <div className="grid grid-cols-2 gap-x-6 gap-y-8 sm:grid-cols-3 lg:grid-cols-[minmax(0,1.5fr)_repeat(3,minmax(0,1fr))] lg:gap-10">
           <div className="col-span-2 sm:col-span-3 lg:col-span-1">
             <Link
@@ -80,7 +79,7 @@ export function Footer() {
                 className="h-2 w-2 rounded-full bg-[var(--aqua-deep)]"
                 aria-hidden="true"
               />
-              <span>{t(["/", "/wall", "/history", "/shop", "/macro-health", "/about"].includes(path) ? "real.footerPill" : "brand.previewPill")}</span>
+              <span>{t(["/", "/method", "/shop", "/shop/tools", "/about"].includes(path) ? "footer.fdcPill" : [" /wall", "/wall", "/history", "/lab", "/macro-health"].includes(path) ? "real.footerPill" : "brand.previewPill")}</span>
             </p>
             <div className="mt-4 flex items-center gap-2">
               {PROFILE_LINKS.map((item) => (
@@ -160,7 +159,7 @@ export function Footer() {
                   </li>
                   <li>
                     <Link
-                      href={href("/about")}
+                      href={href("/method")}
                       className="inline-flex min-h-[44px] items-center text-sm text-[var(--ink)] underline-offset-4 hover:text-[var(--aqua-deep)] hover:underline"
                     >
                       {t("footer.project.method")}

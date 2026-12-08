@@ -111,13 +111,17 @@ export function RealPriceHistory({ view = "overview" }: { view?: View }) {
   const [selected, setSelected] = useState("");
   const [visible, setVisible] = useState(view === "overview" ? 8 : 18);
   useEffect(() => {
+    if (view === "readiness") {
+      setFailed(true);
+      return;
+    }
     const controller = new AbortController();
     fetch(withBasePath("/data/open-prices.json"), { signal: controller.signal })
       .then((response) => { if (!response.ok) throw new Error("History unavailable"); return response.json(); })
       .then((value: unknown) => { if (!isHistoryCatalog(value)) throw new Error("Invalid history"); setCatalog(value); })
       .catch(() => { if (!controller.signal.aborted) setFailed(true); });
     return () => controller.abort();
-  }, []);
+  }, [view]);
   const countries = useMemo(() => [...new Set(catalog?.history.series.map((s) => s.country))].sort(), [catalog]);
   const currencies = useMemo(() => [...new Set(catalog?.history.series.map((s) => s.currency))].sort(), [catalog]);
   const filtered = useMemo(() => {
@@ -163,19 +167,53 @@ export function RealPriceHistory({ view = "overview" }: { view?: View }) {
         </>}
       </div>
     </header>
-    {!catalog && <p role="status" className="rounded-xl border border-[var(--hairline)] p-5">{t(failed ? "real.unavailable" : "shop.loading")}</p>}
-    {catalog && <>
-      <section id="real-summary" className="space-y-3">
-        <h2 className="font-serif text-2xl font-semibold">{t("real.summary")}</h2>
-        <p className="text-sm text-[var(--muted)]">{t("shop.snapshot", { date: formatDate(catalog.generated_at) })}</p>
-        <div className="grid gap-3 sm:grid-cols-3">
-          {([["real.sourceCount", catalog.source_observations], ["real.comparableCount", catalog.history.eligible_series],
-            ["real.publishedCount", catalog.history.series.length]] as const).map(([label, value]) => <div key={label} className="rounded-xl border border-[var(--hairline)] bg-[var(--surface)] p-4">
-              <p className="num text-2xl font-semibold">{formatNumber(value)}</p><p className="mt-1 text-sm text-[var(--muted)]">{t(label)}</p>
-            </div>)}
-        </div>
-        <p className="text-xs leading-5 text-[var(--muted)]">{t("real.selection", { series: catalog.history.total_limit, country: catalog.history.per_country_limit, points: catalog.history.per_series_limit })}</p>
-      </section>
+      {!catalog && !isReadiness && <p role="status" className="rounded-xl border border-[var(--hairline)] p-5">{t(failed ? "real.unavailable" : "shop.loading")}</p>}
+      {catalog && (
+        <section id="real-summary" className="space-y-3">
+          <h2 className="font-serif text-2xl font-semibold">{t("real.summary")}</h2>
+          <p className="text-sm text-[var(--muted)]">{t("shop.snapshot", { date: formatDate(catalog.generated_at) })}</p>
+          <div className="grid gap-3 sm:grid-cols-3">
+            {([["real.sourceCount", catalog.source_observations], ["real.comparableCount", catalog.history.eligible_series],
+              ["real.publishedCount", catalog.history.series.length]] as const).map(([label, value]) => <div key={label} className="rounded-xl border border-[var(--hairline)] bg-[var(--surface)] p-4">
+                <p className="num text-2xl font-semibold">{formatNumber(value)}</p><p className="mt-1 text-sm text-[var(--muted)]">{t(label)}</p>
+              </div>)}
+          </div>
+          <p className="text-xs leading-5 text-[var(--muted)]">{t("real.selection", { series: catalog.history.total_limit, country: catalog.history.per_country_limit, points: catalog.history.per_series_limit })}</p>
+        </section>
+      )}
+      {isReadiness && <>
+        <section id="real-readiness" className="space-y-3 rounded-2xl border border-[var(--hairline)] p-4 sm:p-6">
+          <h2 className="font-serif text-2xl font-semibold">{t("real.readiness")}</h2>
+          <p className="text-sm leading-6">{t("real.readinessIntro")}</p>
+          {catalog ? (
+            <>
+              <dl className="grid gap-4 sm:grid-cols-3">
+                {([["real.normalizedWindows", catalog.readiness.complete_normalized_windows], ["real.screeningSeries", catalog.readiness.series_with_130_day_run],
+                  ["real.knownSnapshots", catalog.readiness.snapshot_availability_days]] as const).map(([label, value]) => <div key={label}>
+                    <dt className="text-sm text-[var(--muted)]">{t(label)}</dt><dd className="num text-2xl font-semibold">{formatNumber(value)}</dd>
+                  </div>)}
+              </dl>
+              <ul className="list-disc space-y-2 pl-5 text-sm">{catalog.readiness.reasons.map((reason) => <li key={reason}>{t(`real.reason.${reason}`)}</li>)}</ul>
+            </>
+          ) : (
+            <p role="status" className="rounded-xl border border-[var(--hairline)] bg-[var(--surface-2)] p-4 text-sm text-[var(--muted)]">
+              {t("real.unavailable")}
+            </p>
+          )}
+          <p className="text-sm text-[var(--muted)]">{t("real.shrinkMissing")}</p>
+        </section>
+        <MatchingQueueLab />
+        <section id="secondary-lab" className="space-y-3 rounded-2xl border border-[var(--hairline)] bg-[var(--surface-2)] p-4 sm:p-5">
+          <p className="text-xs font-semibold uppercase tracking-wider text-[var(--aqua-deep)]">{t("journey.secondaryLabBadge")}</p>
+          <h2 className="font-serif text-xl font-semibold">{t("journey.secondaryLabTitle")}</h2>
+          <p className="text-sm leading-6 text-[var(--muted)]">{t("journey.secondaryLabBody")}</p>
+          <div className="flex flex-wrap gap-3">
+            <Link className="btn-flat" href={href("/examples")}>{t("real.examples")}</Link>
+            <Link className="btn-flat" href={href("/play")}>{t("real.nav.games")}</Link>
+          </div>
+        </section>
+      </>}
+      {catalog && <>
       {isOverview && <section id="journey-next" className="space-y-4">
         <h2 className="font-serif text-2xl font-semibold">{t("journey.heading")}</h2>
         <div className="grid gap-4 md:grid-cols-3">
@@ -235,30 +273,6 @@ export function RealPriceHistory({ view = "overview" }: { view?: View }) {
           {filtered.length > visible && <button className="btn-flat" type="button" onClick={() => setVisible((n) => n + 18)}>{t("shop.more")}</button>}
         </section>
         {active && <Evidence key={active.id} series={active} />}
-      </>}
-      {isReadiness && <>
-        <section id="real-readiness" className="space-y-3 rounded-2xl border border-[var(--hairline)] p-4 sm:p-6">
-          <h2 className="font-serif text-2xl font-semibold">{t("real.readiness")}</h2>
-          <p className="text-sm leading-6">{t("real.readinessIntro")}</p>
-          <dl className="grid gap-4 sm:grid-cols-3">
-            {([["real.normalizedWindows", catalog.readiness.complete_normalized_windows], ["real.screeningSeries", catalog.readiness.series_with_130_day_run],
-              ["real.knownSnapshots", catalog.readiness.snapshot_availability_days]] as const).map(([label, value]) => <div key={label}>
-                <dt className="text-sm text-[var(--muted)]">{t(label)}</dt><dd className="num text-2xl font-semibold">{formatNumber(value)}</dd>
-              </div>)}
-          </dl>
-          <ul className="list-disc space-y-2 pl-5 text-sm">{catalog.readiness.reasons.map((reason) => <li key={reason}>{t(`real.reason.${reason}`)}</li>)}</ul>
-          <p className="text-sm text-[var(--muted)]">{t("real.shrinkMissing")}</p>
-        </section>
-        <MatchingQueueLab />
-        <section id="secondary-lab" className="space-y-3 rounded-2xl border border-[var(--hairline)] bg-[var(--surface-2)] p-4 sm:p-5">
-          <p className="text-xs font-semibold uppercase tracking-wider text-[var(--aqua-deep)]">{t("journey.secondaryLabBadge")}</p>
-          <h2 className="font-serif text-xl font-semibold">{t("journey.secondaryLabTitle")}</h2>
-          <p className="text-sm leading-6 text-[var(--muted)]">{t("journey.secondaryLabBody")}</p>
-          <div className="flex flex-wrap gap-3">
-            <Link className="btn-flat" href={href("/examples")}>{t("real.examples")}</Link>
-            <Link className="btn-flat" href={href("/play")}>{t("real.nav.games")}</Link>
-          </div>
-        </section>
       </>}
     </>}
     <section id="real-source" className="space-y-2 border-t border-[var(--hairline)] pt-5 text-sm leading-6">

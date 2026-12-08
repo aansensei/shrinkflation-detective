@@ -1,19 +1,20 @@
 import type { Metadata } from "next";
+import { BowlStory } from "@/components/story/BowlStory";
+import { RealDetectiveShelf } from "@/components/lens/RealDetectiveShelf";
 import { buildLocaleAlternates } from "@/i18n/routes";
-import { LensShelf } from "@/components/lens/LensShelf";
-import { buildMockWallOfShame } from "@/mocks/sampleData";
 import messages from "@/i18n/en.json";
 
 export const metadata: Metadata = {
   title: messages["real.examples"],
-  description: messages["real.sampleNotice"],
+  description: messages["detective.intro"],
   alternates: buildLocaleAlternates("/examples", "en"),
 };
 
 export default function Examples() {
-  const data = buildMockWallOfShame();
-  return <div className="space-y-4">
-    <p role="note" className="rounded-xl border border-[var(--hairline)] p-4 text-sm">{messages["real.sampleNotice"]}</p>
-    <LensShelf items={data.items} />
-  </div>;
+  return (
+    <div className="space-y-8">
+      <BowlStory variant="examples" />
+      <RealDetectiveShelf />
+    </div>
+  );
 }

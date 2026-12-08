@@ -60,7 +60,7 @@ export default function VietnameseAbout() {
     </section>
     <nav aria-label="Xem tiếp" className="flex flex-wrap gap-3">
       <Link href="/vi" className="btn-flat btn-accent">{tr("about.ctaStory")}</Link>
-      <Link href="/vi/wall" className="btn-flat">{tr("about.ctaWall")}</Link>
+      <Link href="/vi/method" className="btn-flat">{tr("nav.method")}</Link>
     </nav>
   </article>;
 }

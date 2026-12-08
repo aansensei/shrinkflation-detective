@@ -28,17 +28,29 @@ def verify_static_site_snapshot(site_dir: Path, expected_snapshot: Path | None =
         raise FileNotFoundError(f"Static export directory not found: {site_dir}")
     if not (site_dir / "index.html").is_file():
         raise FileNotFoundError(f"Missing root index.html in static export: {site_dir}")
-    deployed_snapshot = site_dir / "data" / "open-prices.json"
-    if not deployed_snapshot.is_file():
-        raise FileNotFoundError(f"Missing deployed snapshot in static export: {deployed_snapshot}")
     if expected_snapshot is not None:
         if not expected_snapshot.is_file():
             raise FileNotFoundError(f"Expected snapshot file not found: {expected_snapshot}")
+        deployed_snapshot = site_dir / "data" / expected_snapshot.name
+        if not deployed_snapshot.is_file():
+            raise FileNotFoundError(
+                f"Missing deployed snapshot in static export: {deployed_snapshot}"
+            )
         expected_hash = hashlib.sha256(expected_snapshot.read_bytes()).hexdigest()
         deployed_hash = hashlib.sha256(deployed_snapshot.read_bytes()).hexdigest()
         if expected_hash != deployed_hash:
             raise ValueError(
-                "Static export data/open-prices.json does not match supplied public snapshot"
+                f"Static export data/{expected_snapshot.name} does not match "
+                "supplied public snapshot"
+            )
+    else:
+        candidates = [
+            site_dir / "data" / "package-size-study.json",
+            site_dir / "data" / "open-prices.json",
+        ]
+        if not any(candidate.is_file() for candidate in candidates):
+            raise FileNotFoundError(
+                f"Missing deployed snapshot in static export: {candidates[0]}"
             )
 
 

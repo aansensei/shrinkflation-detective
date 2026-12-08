@@ -270,16 +270,15 @@ html.theme-switching *::after {
   position: fixed;
   z-index: 31;
   inset: auto 0 0;
-  display: flex;
-  justify-content: flex-start;
-  gap: .375rem;
-  overflow-x: auto;
-  scrollbar-width: none;
-  padding: .125rem max(.5rem, env(safe-area-inset-right)) env(safe-area-inset-bottom) max(.5rem, env(safe-area-inset-left));
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  align-items: stretch;
+  gap: .25rem;
+  overflow-x: visible;
+  padding: .125rem max(.35rem, env(safe-area-inset-right)) env(safe-area-inset-bottom) max(.35rem, env(safe-area-inset-left));
   border-top: 1px solid var(--hairline-strong);
   background: var(--bg);
 }
-.phone-navigation::-webkit-scrollbar { display: none; }
 .head-navigation a, .phone-navigation a {
   display: inline-flex;
   min-width: 44px;
@@ -290,16 +289,28 @@ html.theme-switching *::after {
   font-size: .78rem;
 }
 .phone-navigation a {
-  flex: 0 0 auto;
+  min-width: 0;
+  width: 100%;
   white-space: nowrap;
-  padding: .25rem .6rem;
+  padding: .25rem .2rem;
   border-radius: var(--radius-sm);
   text-align: center;
   line-height: 1.2;
-  font-size: .78rem;
+  font-size: .72rem;
+}
+@media (max-width: 359px) {
+  .phone-navigation {
+    gap: .125rem;
+    padding-inline: max(.2rem, env(safe-area-inset-left)) max(.2rem, env(safe-area-inset-right));
+  }
+  .phone-navigation a {
+    padding: .25rem .1rem;
+    font-size: .68rem;
+  }
 }
 @media (min-width: 640px) {
-  .phone-navigation { justify-content: center; gap: .5rem; }
+  .phone-navigation { gap: .5rem; padding-inline: max(.75rem, env(safe-area-inset-left)) max(.75rem, env(safe-area-inset-right)); }
+  .phone-navigation a { font-size: .8rem; }
 }
 .head-navigation a[aria-current], .phone-navigation a[aria-current] {
   background: var(--surface-2);
@@ -353,7 +364,7 @@ html.theme-switching *::after {
 .receipt-live { position: sticky; top: calc(56px + env(safe-area-inset-top)); z-index: 12; }
 @media (max-width: 1023px) {
   .site-head[data-hidden="true"]:not(:focus-within) { transform: translateY(-100%); }
-  body { padding-bottom: calc(168px + env(safe-area-inset-bottom)); }
+  body { padding-bottom: calc(96px + env(safe-area-inset-bottom)); }
   select, input:not([type="range"]):not([type="checkbox"]):not([type="radio"]) { font-size: max(1rem, 16px); }
 }
 @media (hover: none), (pointer: coarse) {
