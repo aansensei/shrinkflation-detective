@@ -18,6 +18,9 @@ html[data-theme="light"] {
   --accent-2: #38B2AC;
   --alert: #B4232F;
   --alert-fill: #FF5A5F;
+  --study-cut: #0A6F63;
+  --study-rise: #7FFFD4;
+  --study-rise-edge: #0A6F63;
   --warn: #92400E;
   --hairline: rgba(10, 111, 99, 0.16);
   --border: rgba(10, 111, 99, 0.16);
@@ -51,6 +54,9 @@ html[data-theme="dark"] {
   --accent-2: #38B2AC;
   --alert: #FF7A7E;
   --alert-fill: #FF5A5F;
+  --study-cut: #7FFFD4;
+  --study-rise: #1E5F5A;
+  --study-rise-edge: #7FFFD4;
   --warn: #F6AD55;
   --hairline: rgba(127, 255, 212, 0.14);
   --border: rgba(127, 255, 212, 0.14);

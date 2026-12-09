@@ -123,11 +123,14 @@ function YearlyTrendChart({
         </h3>
         <div className="flex flex-wrap items-center gap-3 text-xs text-[var(--muted)]">
           <span className="inline-flex items-center gap-1.5">
-            <span className="inline-block h-2.5 w-2.5 rounded-[2px] bg-[var(--alert)]" aria-hidden="true" />
+            <span className="inline-block h-2.5 w-2.5 rounded-[2px] bg-[var(--study-cut)]" aria-hidden="true" />
             {t("study.chart.legendReductions")}
           </span>
           <span className="inline-flex items-center gap-1.5">
-            <span className="inline-block h-2.5 w-2.5 rounded-[2px] bg-[var(--aqua-deep)]" aria-hidden="true" />
+            <span
+              className="inline-block h-2.5 w-2.5 rounded-[2px] border border-[var(--study-rise-edge)] bg-[var(--study-rise)]"
+              aria-hidden="true"
+            />
             {t("study.chart.legendEnlargements")}
           </span>
           <span className="inline-flex items-center gap-1.5">
@@ -232,9 +235,9 @@ function YearlyTrendChart({
                   width={barWidth}
                   height={Math.max(row.reductions > 0 ? 2 : 0, redH)}
                   rx="2"
-                  fill="var(--alert)"
+                  fill="var(--study-cut)"
                   opacity={isThinOrSupp ? 0.52 : 0.95}
-                  stroke={isThinOrSupp ? "var(--alert)" : undefined}
+                  stroke={isThinOrSupp ? "var(--study-cut)" : undefined}
                   strokeDasharray={isThinOrSupp ? "2 2" : undefined}
                 />
                 <rect
@@ -243,9 +246,10 @@ function YearlyTrendChart({
                   width={barWidth}
                   height={Math.max(row.enlargements > 0 ? 2 : 0, enlH)}
                   rx="2"
-                  fill="var(--aqua-deep)"
-                  opacity={isThinOrSupp ? 0.52 : 0.9}
-                  stroke={isThinOrSupp ? "var(--aqua-deep)" : undefined}
+                  fill="var(--study-rise)"
+                  opacity={isThinOrSupp ? 0.6 : 1}
+                  stroke="var(--study-rise-edge)"
+                  strokeWidth={1}
                   strokeDasharray={isThinOrSupp ? "2 2" : undefined}
                 />
                 <text
@@ -507,7 +511,7 @@ function StudyBody({ study }: { study: PackageSizeStudy }) {
                     after: formatNumber(riseTo.reduction_share_pct, { maximumFractionDigits: 1 }),
                   })}
                 </p>
-                <p className="mt-0.5 text-xs leading-4 text-[var(--alert)] sm:leading-5">
+                <p className="mt-0.5 text-xs leading-4 text-[var(--aqua-deep)] sm:leading-5">
                   {t("study.headline.providerRise", {
                     points: formatNumber(rise.points, { maximumFractionDigits: 1 }),
                     low: formatNumber(rise.ci_low, { maximumFractionDigits: 1 }),
@@ -614,7 +618,7 @@ function StudyBody({ study }: { study: PackageSizeStudy }) {
                   </div>
                   <div className="h-1.5 w-full overflow-hidden rounded-[2px] bg-[var(--surface-2)] sm:h-2">
                     <div
-                      className="h-full rounded-[2px] bg-[var(--alert)]"
+                      className="h-full rounded-[2px] bg-[var(--study-cut)]"
                       style={{ width: `${barPct}%` }}
                     />
                   </div>
@@ -734,8 +738,8 @@ function StudyBody({ study }: { study: PackageSizeStudy }) {
                     <span
                       className={`num rounded-[2px] border px-1.5 py-0.5 text-[11px] font-semibold ${
                         isReduction
-                          ? "border-[var(--alert)] bg-[var(--surface-2)] text-[var(--alert)]"
-                          : "border-[var(--aqua-deep)] bg-[var(--surface-2)] text-[var(--aqua-deep)]"
+                          ? "border-[var(--study-cut)] bg-[var(--study-cut)] text-[var(--bg)]"
+                          : "border-[var(--study-rise-edge)] bg-[var(--study-rise)] text-[var(--ink)]"
                       }`}
                     >
                       {t(
