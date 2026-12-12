@@ -22,6 +22,7 @@ from services.package_sizes.rates import (
     StudyRateSummary,
     compute_study_rates,
 )
+from services.package_sizes.robustness import compute_robustness
 from services.package_sizes.storage import load_events_to_postgres, save_events_to_sqlite
 from services.package_sizes.verification import FDC_NUTRIENT_URL_TEMPLATE, write_verification_csv
 from services.streaming.unit_normalizer import BaseUnit
@@ -232,6 +233,7 @@ def build_study_payload(
             for s in [*rates.sensitivities, rates.deduplicated_summary]
         ],
         "cases": select_browser_cases(result.primary_events, limit=cases_limit),
+        "robustness": compute_robustness(result.primary_events),
     }
 
 

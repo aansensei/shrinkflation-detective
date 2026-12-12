@@ -196,6 +196,75 @@ export interface PackageSizeStudy {
   sensitivities: SensitivitySpec[];
   cases: PackageSizeCase[];
   unconfirmed_new_barcode_candidates?: UnconfirmedCandidateSection;
+  robustness?: StudyRobustness;
+}
+
+interface TrendInterval {
+  ci_low: number;
+  ci_high: number;
+  conclusion: string;
+}
+
+interface TrendRobustnessVariant {
+  name: string;
+  removed_brands?: string[];
+  label_insight: TrendInterval;
+  second_seed: {
+    seed: number;
+    bootstrap_replicates: number;
+    label_insight_ci_low: number;
+    label_insight_ci_high: number;
+  };
+}
+
+interface StudyRobustness {
+  status: "post_hoc";
+  bootstrap_replicates: number;
+  variants: TrendRobustnessVariant[];
+}
+
+function validTrendInterval(low: unknown, high: unknown): boolean {
+  return isFiniteNum(low) && isFiniteNum(high) && low >= -100 && high <= 100 && low <= high;
+}
+
+function isValidRobustness(value: unknown): value is StudyRobustness {
+  if (!isObject(value) || value.status !== "post_hoc" ||
+      !isNonNegativeInt(value.bootstrap_replicates) || value.bootstrap_replicates === 0 ||
+      !Array.isArray(value.variants)) return false;
+  const names = new Set<string>();
+  for (const row of value.variants) {
+    if (!isObject(row) || !isNonEmptyStr(row.name) || names.has(row.name) ||
+        !isObject(row.label_insight) || !isObject(row.second_seed)) return false;
+    names.add(row.name);
+    if (!validTrendInterval(row.label_insight.ci_low, row.label_insight.ci_high) ||
+        !isNonEmptyStr(row.label_insight.conclusion) ||
+        !validTrendInterval(row.second_seed.label_insight_ci_low,
+                            row.second_seed.label_insight_ci_high) ||
+        !isNonNegativeInt(row.second_seed.seed) ||
+        !isNonNegativeInt(row.second_seed.bootstrap_replicates) ||
+        row.second_seed.bootstrap_replicates === 0) return false;
+    if (row.removed_brands !== undefined &&
+        (!Array.isArray(row.removed_brands) || !row.removed_brands.every(isNonEmptyStr))) return false;
+  }
+  return names.has("without_largest_10") && names.has("equal_brand_owner");
+}
+
+export function trendRobustnessLimits(study: PackageSizeStudy): {
+  ownerCount: number;
+  largest: TrendInterval;
+  equal: TrendInterval;
+} | null {
+  if (!study.robustness) return null;
+  const largest = study.robustness.variants.find((row) => row.name === "without_largest_10");
+  const equal = study.robustness.variants.find((row) => row.name === "equal_brand_owner");
+  if (!largest?.removed_brands?.length || !equal) return null;
+  const includesZero = (row: TrendRobustnessVariant) =>
+    row.label_insight.conclusion === "includes_threshold" &&
+    row.label_insight.ci_low <= 0 && row.label_insight.ci_high >= 0 &&
+    row.second_seed.label_insight_ci_low <= 0 && row.second_seed.label_insight_ci_high >= 0;
+  if (!includesZero(largest) || !includesZero(equal)) return null;
+  return { ownerCount: largest.removed_brands.length,
+    largest: largest.label_insight, equal: equal.label_insight };
 }
 
 function isObject(value: unknown): value is Record<string, unknown> {
@@ -456,6 +525,7 @@ export function isPackageSizeStudy(value: unknown): value is PackageSizeStudy {
   if (value.schema_version !== 1) return false;
   if (!isValidProvenance(value.provenance)) return false;
   if (!isValidHeadline(value.headline)) return false;
+  if (value.robustness !== undefined && !isValidRobustness(value.robustness)) return false;
   if (!Array.isArray(value.yearly) || value.yearly.length === 0 || !value.yearly.every(isValidYearly)) {
     return false;
   }

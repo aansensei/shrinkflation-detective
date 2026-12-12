@@ -37,6 +37,112 @@ REQUIRED_WIDTHS = (320, 360, 390, 430, 768, 1440)
 BROWSER_UTC = timezone.utc  # noqa: UP017
 
 
+@pytest.mark.parametrize("locale", ["en", "vi"])
+def test_study_without_robustness_shows_no_extra_warning(
+    browser: Browser, static_base_url: str, locale: str,
+) -> None:
+    study = json.loads(
+        (REPO_ROOT / "apps/web/public/data/package-size-study.json").read_text("utf-8")
+    )
+    study.pop("robustness")
+    context = _new_isolated_context(browser)
+    try:
+        page = context.new_page()
+        page.route("**/data/package-size-study.json", lambda route: route.fulfill(
+            content_type="application/json", body=json.dumps(study),
+        ))
+        for route, selector in (("/", "#headline-sizes"), ("/method/", "#method-limits")):
+            localized = f"/vi{route}" if locale == "vi" else route
+            page.goto(static_base_url + localized, wait_until="networkidle")
+            expect(page.locator(selector)).to_be_visible()
+            expect(page.locator('[data-study-trend-limit="true"]')).to_have_count(0)
+    finally:
+        _close_context(context)
+
+
+@pytest.mark.parametrize("locale", ["en", "vi"])
+@pytest.mark.parametrize("width,height", [(402, 874), (1440, 900)])
+@pytest.mark.parametrize("theme", ["light", "dark"])
+def test_study_time_trend_warning_uses_artifact_intervals(
+    browser: Browser,
+    static_base_url: str,
+    locale: str,
+    width: int,
+    height: int,
+    theme: str,
+) -> None:
+    study = json.loads(
+        (REPO_ROOT / "apps/web/public/data/package-size-study.json").read_text("utf-8")
+    )
+    variants = {row["name"]: row for row in study["robustness"]["variants"]}
+    largest, equal = variants["without_largest_10"], variants["equal_brand_owner"]
+    template = json.loads((REPO_ROOT / f"apps/web/src/i18n/{locale}.json").read_text("utf-8"))[
+        "study.trendLimit.body"
+    ]
+    context = _new_isolated_context(browser, width=width, height=height, color_scheme=theme)
+    context.add_init_script(f"localStorage.setItem('sd-theme', {json.dumps(theme)});")
+    try:
+        page = context.new_page()
+        for route in ("/", "/method/"):
+            localized = f"/vi{route}" if locale == "vi" else route
+            page.goto(static_base_url + localized, wait_until="networkidle")
+            expect(page.locator("html")).to_have_attribute("data-theme", theme)
+            warning = page.locator('[data-study-trend-limit="true"]')
+            expect(warning).to_have_count(1)
+            arguments = {
+                "ownerCount": len(largest["removed_brands"]),
+                "largeLow": largest["label_insight"]["ci_low"],
+                "largeHigh": largest["label_insight"]["ci_high"],
+                "equalLow": equal["label_insight"]["ci_low"],
+                "equalHigh": equal["label_insight"]["ci_high"],
+            }
+            expected = template
+            for key, value in arguments.items():
+                rendered = page.evaluate(
+                    "([locale, value, integer]) => new Intl.NumberFormat("
+                    "locale === 'vi' ? 'vi-VN' : 'en-US', integer ? {} : "
+                    "{minimumFractionDigits: 2, maximumFractionDigits: 2}).format(value)",
+                    [locale, value, key == "ownerCount"],
+                )
+                expected = expected.replace("{" + key + "}", rendered)
+            expect(warning).to_have_text(expected)
+            assert "without_largest_10" not in warning.inner_text()
+            assert "equal_brand_owner" not in warning.inner_text()
+            _assert_no_horizontal_overflow(page, f"{localized}@{width}-{theme}")
+            warning.scroll_into_view_if_needed()
+            contrast = warning.evaluate(
+                """el => {
+                    const style = getComputedStyle(el);
+                    const canvas = document.createElement('canvas');
+                    canvas.width = canvas.height = 1;
+                    const context = canvas.getContext('2d');
+                    const luminance = color => {
+                        context.fillStyle = color;
+                        context.fillRect(0, 0, 1, 1);
+                        const rgb = [...context.getImageData(0, 0, 1, 1).data].slice(0, 3)
+                            .map(value => value / 255)
+                            .map(value => value <= 0.04045 ? value / 12.92 :
+                                ((value + 0.055) / 1.055) ** 2.4);
+                        return rgb[0] * 0.2126 + rgb[1] * 0.7152 + rgb[2] * 0.0722;
+                    };
+                    const text = luminance(style.color);
+                    const background = luminance(style.backgroundColor);
+                    return (Math.max(text, background) + .05) /
+                        (Math.min(text, background) + .05);
+                }"""
+            )
+            assert contrast >= 4.5
+            ARTIFACT_DIR.mkdir(parents=True, exist_ok=True)
+            page.screenshot(
+                path=str(
+                    ARTIFACT_DIR
+                    / f"trend-{locale}-{width}-{theme}-{route.strip('/') or 'home'}.png"
+                )
+            )
+    finally:
+        _close_context(context)
+
+
 @pytest.mark.parametrize("route", ["/lab/", "/vi/lab/", "/macro-health/", "/vi/macro-health/"])
 @pytest.mark.parametrize(
     "state", ["ready", "unavailable", "invalid", "drift", "expired", "future", "missing"]
@@ -1358,7 +1464,8 @@ def test_yearly_chart_text_readability_categories_and_method_tables(
                     f"{item['renderedFontPx']:.2f}px"
                 )
 
-        note_box = page.locator('#headline-sizes [role="note"]')
+        note_box = page.locator('#headline-sizes [role="note"]').filter(has_text="GDSN")
+        expect(note_box).to_have_count(1)
         assert note_box.is_visible()
         note_text = note_box.inner_text()
         assert "Label Insight" in note_text

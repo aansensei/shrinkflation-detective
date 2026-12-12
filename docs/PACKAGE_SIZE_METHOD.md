@@ -130,3 +130,51 @@ Each entry was made after inspecting full outputs. Sections 1 to 7 keep the froz
 | `2023` reductions per 1,000 | 2.48 | 2.95 |
 | Reversions removed | 794 | 610 |
 | Brand-size deduplicated | 347 / 215 (61.74%) | 332 / 198 (62.64%) |
+
+### 8.5 Event reconciliation and machine text audit (2026-12-12)
+
+The second implementation was aligned to the primary rules after reconciliation. It exposes event IDs and retains metric-token origin. It treats slash-equivalent pound/ounce forms as alternatives, sums non-equivalent quart/pint plus fluid ounces, and reads mixed fractions. Physical candidates control both the overlap veto and pair selection, with both-metric then any-metric priority. These implement section 3 and the existing deviations rather than altering the primary method. Eight events unique to the second implementation disappear; all 719 primary event IDs and values match. The primary extraction is unchanged.
+
+The machine audit flags written-form risks, not precision. A broad large-imperial-token trigger includes simple pound declarations; other rules cover count/multipack syntax, fractions, net/drained keywords, multiple raw numbers, changed dimension sets and same-dimension candidates more than 5% apart. Raw strings for all flagged events were read. Source contradictions remain unresolved and do not authorize invented corrections. No owner verdict or note is assigned.
+
+| Measure | Before reconciliation | After reconciliation |
+| --- | ---: | ---: |
+| Primary reductions / enlargements | 468 / 251 | 468 / 251 |
+| Second implementation reductions / enlargements | 471 / 256 | 468 / 251 |
+| Primary reduction share | 65.09% | 65.09% |
+| Event IDs unique to one implementation | 8 | 0 |
+| Original sampled IDs removed or changed | 0 | 0 |
+
+### 8.6 Post hoc robustness (2026-12-12)
+
+These specifications were selected after looking at the full results and are explicitly post hoc. They do not replace the frozen sensitivities. The new top-level `robustness` object reports removal of the largest 1, 5 and 10 owners, every leave-one-owner-out result and its extreme overall shares, equal-owner weighting, removal of single-form imperial/metric switches within 3%, and removal of every cross-provider event. Each retained set reports the overall share and the LI 2021 versus 2022 to 2023 difference with brand-clustered intervals (400 replicates, seed 42). Largest means primary event count; ties use normalized owner key. Missing owners remain barcode singleton clusters.
+
+Equal-owner weighting means the arithmetic mean of within-owner reduction fractions, among owners present in the relevant set or period. Joint resampling uses the union of owners and keeps both periods together, omitting absent period contributions in each draw. The 3% relabel filter requires exactly one parsed physical representation on each side, opposite metric flags, the same dimension, and absolute relative difference at most 0.03. It does not infer an intent to relabel.
+
+The reduction majority survives all these stress checks. The LI difference does not: its interval includes zero after removing the ten largest owners, with equal-owner weighting. These are descriptive results for the observed voluntary records.
+
+### 8.7 Frozen stratified precision scoring (2026-12-12)
+
+The original 60-event sample and the original top-five category tier are retained. A versioned manifest freezes all immutable sample columns, population size, archive hash, population fingerprint and each populated stratum size. No owner annotations enter this manifest. A completed downloaded sheet must match its full ID set and immutable values and contain only real, false or unsure verdicts. Both treatments of unsure are reported. The estimator is the sum of stratum population proportions times within-stratum sampled precision.
+
+For each scenario, exact hypergeometric population-success intervals use two-sided tail probability 0.05 divided by twice the number of populated strata. Their population-count bounds are summed and divided by total population. Bonferroni gives a conservative simultaneous 95% interval conditional on random sampling within each frozen stratum. Fully observed strata have exact bounds. The interval addresses sampling uncertainty, not grading validity. Test sheets are synthetic only, and event precision remains unmeasured.
+
+### 8.8 Bootstrap Monte Carlo stability (2026-12-12)
+
+This deviation replaces section 6's 400-draw setting for published intervals with the shared 10,000-draw constant in rates.py, also used by robustness.py. Main variants and the baseline use seeds 42 and 43. Leave-one-owner-out rows may start at 400, but any interval endpoint within 3 points of zero for a difference or 50 for a share is recomputed at 10,000 with the second seed. The two extrema quoted in the findings also use 10,000. Conclusions are labeled only when both seeds agree; otherwise they are marked seed_sensitive. The earlier Stonyfield statement is withdrawn as Monte Carlo noise.
+
+| Interval | 400 draws, seed 42 | 10,000 draws, seed 42 | 10,000 draws, seed 43 |
+| --- | --- | --- | --- |
+| Overall share | [59.45, 71.05] | [58.91, 71.48] | [58.73, 71.50] |
+| LI difference | [3.43, 35.27] | [3.50, 36.05] | [3.41, 35.48] |
+| LI difference without largest 10 | [-2.74, 32.07] | [-2.55, 34.79] | [-2.35, 34.27] |
+| LI difference with equal owner weight | [-6.05, 30.69] | [-4.91, 30.60] | [-5.00, 30.96] |
+| LI difference without Stonyfield Farm | [-0.33, 34.12] | [1.97, 34.52] | [2.20, 34.39] |
+
+### 8.9 Decimal commas (2026-12-12)
+
+One or two digits after a comma are decimals (`2,55 kg` means 2,550 g, `1,5 L` means 1,500 ml); comma-separated three-digit groups retain thousands semantics (`1,000 g` means 1,000 g). Both parser implementations handle this in their own preprocessing. The earlier reconciliation misclassified this as a source error. The literal 0Z typo is not reinterpreted; the accompanying metric form still supplies the size. The primary 468 reductions, 251 enlargements and all 719 IDs and values are unchanged. Only the no-ceiling sensitivity loses one reduction, from 1,750 to 1,749. The original 60 sampled IDs and immutable metadata remain unchanged.
+
+### 8.10 Display of the time-pattern limit (2026-12-12)
+
+The home-page rise card and method-page data limits show English and Vietnamese warnings for the two specifications whose LI intervals include zero under both seeds: removing the ten largest brand owners and equal owner weighting. Bounds and the excluded owner count come from validated robustness data, never numeric UI literals. Missing robustness produces no extra warning. This display does not imply a new precision measurement.

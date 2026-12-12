@@ -1431,5 +1431,6 @@
   "matchingStudy.sessionCleared": "Đã xóa phiên nghiên cứu làm mù cục bộ.",
   "matchingStudy.privacyNotice": "Lưu cục bộ dưới khóa sd-matching-blind-study-v1. Không bao giờ gửi tới máy chủ công khai.",
   "matchingStudy.errorRationaleShort": "Hãy nhập lý do tối thiểu 5 ký tự.",
-  "matchingStudy.errorEmptyPaste": "Hãy dán nội dung JSON BlindReviewPack trước khi tải."
+  "matchingStudy.errorEmptyPaste": "Hãy dán nội dung JSON BlindReviewPack trước khi tải.",
+  "study.trendLimit.body": "Mức tăng của Label Insight không bền qua các đặc tả. Khoảng tin cậy 95% chứa 0 khi loại {ownerCount} chủ thương hiệu lớn nhất ({largeLow} đến {largeHigh} điểm phần trăm) hoặc cho mỗi chủ thương hiệu trọng số bằng nhau ({equalLow} đến {equalHigh} điểm phần trăm)."
 }

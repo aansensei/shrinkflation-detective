@@ -49,6 +49,18 @@ def _period_bucket(year: int | None) -> str:
     return "2024_plus"
 
 
+def verification_strata(events: list[PackageSizeEvent]) -> dict[str, list[PackageSizeEvent]]:
+    """Use the original top-five category and period definition for sampling and scoring."""
+    cat_counts = Counter(ev.category for ev in events)
+    top_categories = {cat for cat, _ in cat_counts.most_common(5)}
+    strata: dict[str, list[PackageSizeEvent]] = defaultdict(list)
+    for ev in sorted(events, key=lambda e: e.event_id):
+        period = _period_bucket(ev.modified_year)
+        cat_tier = "top5_cat" if ev.category in top_categories else "other_cat"
+        strata[f"{period}|{cat_tier}|{ev.direction}"].append(ev)
+    return dict(strata)
+
+
 def build_verification_sample(
     events: list[PackageSizeEvent],
     *,
@@ -59,15 +71,7 @@ def build_verification_sample(
     if not events or sample_size <= 0:
         return []
 
-    cat_counts = Counter(ev.category for ev in events)
-    top_categories = {cat for cat, _ in cat_counts.most_common(5)}
-
-    strata: dict[str, list[PackageSizeEvent]] = defaultdict(list)
-    for ev in sorted(events, key=lambda e: e.event_id):
-        period = _period_bucket(ev.modified_year)
-        cat_tier = "top5_cat" if ev.category in top_categories else "other_cat"
-        stratum = f"{period}|{cat_tier}|{ev.direction}"
-        strata[stratum].append(ev)
+    strata = verification_strata(events)
 
     target_n = min(sample_size, len(events))
     rng = random.Random(seed)

@@ -1,8 +1,8 @@
-"""Second implementation of the written US package size method.
+"""Parser comparison aligned to the primary US package size rules after reconciliation.
 
 Uses its own regex size parser and a NumPy cluster bootstrap against the raw USDA
-FDC zip without importing `services.package_sizes`. It follows the same rules, so
-it catches coding mistakes, not mistakes in the method itself.
+FDC zip without importing `services.package_sizes`. Event agreement describes this
+alignment; it does not confirm the method or establish event precision.
 
 Usage: python scripts/recheck_package_sizes.py path/to/FoodData_Central_branded_food_csv.zip
 """
@@ -19,8 +19,6 @@ import zipfile
 from collections import defaultdict
 from pathlib import Path
 from statistics import median
-
-import numpy as np
 
 ROOT = Path(__file__).resolve().parents[1]
 SQLITE_PATH = ROOT / "data" / "package_sizes" / "fdc_package_sizes.sqlite3"
@@ -105,73 +103,111 @@ def convert_unit(amt: float, u: str) -> tuple[float, str] | None:
     return None
 
 
-def extract_forms(raw: str) -> list[tuple[float, str]]:
-    if not raw or not raw.strip():
-        return []
-    txt = raw.strip().lower()
+METRIC_TOKENS = set(G_FACTORS) - {
+    "oz", "ozs", "onz", "ounce", "ounces", "lb", "lbs", "lbr", "pound", "pounds"
+} | {u for u in ML_FACTORS if u.startswith(("ml", "mill", "lit")) or u in {"l", "ltr"}}
+VOLUME_COMPOUND = re.compile(
+    r"(\d+(?:\.\d+)?)\s*(quarts?|qts?|pints?|pts?)\s*(/|\s)\s*"
+    r"(\d+(?:\.\d+)?)\s*(?:fl\.?\s*ozs?|fluid\s+ozs?|oza)(?=$|[^a-z])", re.I
+)
+
+
+def extract_forms(raw: str) -> list[tuple[float, str, bool]]:
+    """Parse in aligned code, retaining the metric origin required by the protocol."""
+    txt = re.sub(r"\s+", " ", raw.strip().lower())
+    txt = re.sub(r"(?<![\d,])\d+,\d{1,2}(?![\d,])",
+                 lambda match: match[0].replace(",", "."), txt)
+    txt = re.sub(r"(?<![\d,])\d{1,3}(?:,\d{3})+(?![\d,])",
+                 lambda match: match[0].replace(",", ""), txt)
+    txt = re.sub(
+        r"(?<![\d./])(\d+)[ -]([1-9])/(2|3|4|8|16)(?=\s*[a-z])",
+        lambda m: str(int(m[1]) + int(m[2]) / int(m[3]))
+        if int(m[2]) < int(m[3]) else m[0], txt,
+    )
+    for words, numeric in (("half gallon", "0.5 gallon"), ("half gal", "0.5 gal"),
+                           ("one gallon", "1 gallon"), ("one quart", "1 quart"),
+                           ("one pint", "1 pint")):
+        txt = re.sub(r"\b" + words + r"\b", numeric, txt)
     if re.search(r"(?:^|\s)-\s*\d|\be[+\-]?\d", txt):
         return []
-    out: list[tuple[float, str]] = []
+    out: list[tuple[float, str, bool]] = []
     masked = txt
     for m in COMPOUND_LB_OZ_RE.finditer(txt):
-        val = float(m.group(1)) * 453.592 + float(m.group(2)) * 28.3495
-        if val > 0:
-            out.append((val, "g"))
-        masked = masked.replace(m.group(0), " ")
+        pounds, ounces = float(m[1]), float(m[2])
+        slash = "/" in m[0]
+        if pounds <= 0 or ounces <= 0:
+            continue
+        if slash and not (ounces < 16 and abs(pounds * 16 - ounces) / (pounds * 16) > .05):
+            continue
+        out.append((round((pounds * 16 + ounces) * 28.3495, 4), "g", False))
+        masked = masked.replace(m[0], " ")
+    for m in VOLUME_COMPOUND.finditer(masked):
+        big, small = float(m[1]), float(m[4])
+        factor = 32 if m[2].startswith("q") else 16
+        if big <= 0 or small <= 0:
+            continue
+        if m[3] == "/" and not (
+            small < factor and abs(big * factor - small) / (big * factor) > .05
+        ):
+            continue
+        out.append((round((big * factor + small) * 29.5735, 4), "ml", False))
+        masked = masked.replace(m[0], " ")
     for regex in (MULTIPACK_X_RE, SLASH_PACK_RE):
         for m in regex.finditer(masked):
-            n = float(m.group(1))
-            amt = to_num(m.group(2))
+            n, amt = float(m[1]), to_num(m[2])
             if amt is not None and n > 0:
-                conv = convert_unit(n * amt, m.group(3).lower())
+                conv = convert_unit(n * amt, m[3].lower())
                 if conv:
-                    out.append(conv)
-            masked = masked.replace(m.group(0), " ")
+                    out.append((round(conv[0], 4), conv[1], m[3].lower() in METRIC_TOKENS))
+            masked = masked.replace(m[0], " ")
     for m in PACK_OF_SUFFIX_RE.finditer(masked):
-        amt = to_num(m.group(1))
-        n = float(m.group(3))
+        amt, n = to_num(m[1]), float(m[3])
         if amt is not None and n > 0:
-            conv = convert_unit(n * amt, m.group(2).lower())
+            conv = convert_unit(n * amt, m[2].lower())
             if conv:
-                out.append(conv)
-        masked = masked.replace(m.group(0), " ")
+                out.append((round(conv[0], 4), conv[1], m[2].lower() in METRIC_TOKENS))
+        masked = masked.replace(m[0], " ")
     for m in SIMPLE_RE.finditer(masked):
-        amt = to_num(m.group(1))
+        amt = to_num(m[1])
         if amt is None:
             continue
-        conv = convert_unit(amt, m.group(2).lower())
+        conv = convert_unit(amt, m[2].lower())
         if conv:
-            out.append(conv)
+            out.append((round(conv[0], 4), conv[1], m[2].lower() in METRIC_TOKENS))
     return out
 
 
 def compare_forms(
-    a: list[tuple[float, str]], b: list[tuple[float, str]]
+    a: list[tuple[float, str, bool]], b: list[tuple[float, str, bool]]
 ) -> tuple[bool, bool, float | None]:
-    """Return (comparable, changed, pct_change)."""
-    shared_pairs = [
-        (va, vb, ua) for va, ua in a for vb, ub in b if ua == ub and va > 0 and vb > 0
-    ]
-    if not shared_pairs:
-        return (False, False, None)
-    for va, vb, _ in shared_pairs:
-        if abs((vb - va) / va) < 0.02:
-            return (True, False, None)
-    phys_pairs = [(va, vb) for va, vb, u in shared_pairs if u in ("g", "ml")]
-    candidates = phys_pairs if phys_pairs else [(va, vb) for va, vb, _ in shared_pairs]
-    va, vb = min(candidates, key=lambda pair: abs((pair[1] - pair[0]) / pair[0]))
-    return (True, True, (vb - va) / va)
+    """Return comparable, changed and signed change using physical and metric priority."""
+    pairs = [(x, y) for x in a for y in b if x[1] == y[1] and x[0] > 0 and y[0] > 0]
+    if not pairs:
+        return False, False, None
+    physical = [(x, y) for x, y in pairs if x[1] in ("g", "ml")]
+    pairs = physical or pairs
+    if any(abs(y[0] / x[0] - 1) < .02 for x, y in pairs):
+        return True, False, None
+    x, y = min(pairs, key=lambda pair: (
+        not (pair[0][2] and pair[1][2]), not (pair[0][2] or pair[1][2]),
+        abs((pair[1][0] - pair[0][0]) / pair[0][0]),
+    ))
+    return True, True, (y[0] - x[0]) / x[0]
 
 
 def main() -> None:
+    import numpy as np
+
     cli = argparse.ArgumentParser(description="Recompute the package size headline numbers.")
     cli.add_argument("zip_path", type=Path)
-    zip_path = cli.parse_args().zip_path
+    cli.add_argument("--events-json", type=Path)
+    args = cli.parse_args()
+    zip_path = args.zip_path
     us_rows = 0
     empty_w = 0
     readable_w = 0
     all_barcodes: set[str] = set()
-    needed_ids: dict[int, tuple[str, str, str, str, str, list[tuple[float, str]]]] = {}
+    needed_ids: dict[int, tuple[str, str, str, str, str, list[tuple[float, str, bool]]]] = {}
 
     with zipfile.ZipFile(zip_path) as zf:
         bf_name = next(n for n in zf.namelist() if n.endswith("branded_food.csv"))
@@ -211,12 +247,13 @@ def main() -> None:
                     pub_dates[fid] = row["publication_date"].strip()
 
     by_gtin: dict[
-        str, list[tuple[str, str, str, int, str, list[tuple[float, str]]]]
+        str, list[tuple[str, str, str, int, str, list[tuple[float, str, bool]]]]
     ] = defaultdict(list)
     for fid, (gtin, mod_d, avail_d, bo, _, forms) in needed_ids.items():
         by_gtin[gtin].append((mod_d, avail_d, pub_dates.get(fid, ""), fid, bo, forms))
 
     events: list[tuple[int, str, str, float]] = []
+    event_details: list[dict] = []
     for gtin, recs in by_gtin.items():
         # One record per modified date: the newest publication, since copies are not updates.
         newest = {r[0]: r for r in sorted(recs, key=lambda r: (r[0], r[2], r[3]))}
@@ -236,12 +273,23 @@ def main() -> None:
                     stack.pop()
                     continue
             stack.append((prev, cur, pct))
-        for _, cur, pct in stack:
+        for prev, cur, pct in stack:
             if 0.02 <= abs(pct) <= 0.25 and len(cur[0]) >= 4 and cur[0][:4].isdigit():
                 yr = int(cur[0][:4])
                 cluster = cur[4] if cur[4] else f"__missing__:{gtin}"
                 direction = "reduction" if pct < 0 else "enlargement"
                 events.append((yr, cluster, direction, abs(pct) * 100.0))
+                event_details.append({
+                    "event_id": f"{gtin}:{prev[3]}:{cur[3]}",
+                    "raw_before": needed_ids[prev[3]][4],
+                    "raw_after": needed_ids[cur[3]][4],
+                    "pct_change": pct,
+                    "direction": direction,
+                })
+
+    if args.events_json:
+        args.events_json.parent.mkdir(parents=True, exist_ok=True)
+        args.events_json.write_text(json.dumps(event_details, indent=2) + "\n", encoding="utf-8")
 
     by_year: dict[int, list[int]] = defaultdict(lambda: [0, 0])
     med_22_23: list[float] = []
@@ -254,7 +302,7 @@ def main() -> None:
                 med_22_23.append(ap)
 
     print(
-        f"Independent US rows: {us_rows:,}, barcodes: {len(all_barcodes):,}, "
+        f"Aligned US rows: {us_rows:,}, barcodes: {len(all_barcodes):,}, "
         f"readable: {readable_w:,}"
     )
     for yr in sorted(by_year):
@@ -266,11 +314,11 @@ def main() -> None:
     r22_23 = by_year[2022][0] + by_year[2023][0]
     e22_23 = by_year[2022][1] + by_year[2023][1]
     print(
-        f"Independent total: red={tot_r}, enl={tot_e}, "
+        f"Aligned total: red={tot_r}, enl={tot_e}, "
         f"share={100.0 * tot_r / (tot_r + tot_e):.2f}%, median_red={median(med_all):.2f}%"
     )
     print(
-        f"Independent 2022-2023: red={r22_23}, enl={e22_23}, "
+        f"Aligned 2022-2023: red={r22_23}, enl={e22_23}, "
         f"share={100.0 * r22_23 / (r22_23 + e22_23):.2f}%, "
         f"median_red={median(med_22_23):.2f}%"
     )

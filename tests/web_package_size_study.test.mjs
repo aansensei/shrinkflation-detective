@@ -11,12 +11,41 @@ import {
   formatStudyCategory,
   isPackageSizeStudy,
   partitionStudyYears,
+  trendRobustnessLimits,
   USDA_CATEGORY_VI,
 } from "../apps/web/src/lib/packageSizeStudy.ts";
 
 const studyArtifact = JSON.parse(
   readFileSync(resolve("apps/web/public/data/package-size-study.json"), "utf8"),
 );
+
+test("trend limits use validated artifact intervals and require agreement across seeds", () => {
+  assert.equal(isPackageSizeStudy(studyArtifact), true);
+  const limits = trendRobustnessLimits(studyArtifact);
+  assert.ok(limits);
+  const largest = studyArtifact.robustness.variants.find((row) => row.name === "without_largest_10");
+  const equal = studyArtifact.robustness.variants.find((row) => row.name === "equal_brand_owner");
+  assert.equal(limits.ownerCount, largest.removed_brands.length);
+  assert.deepEqual(limits.largest, largest.label_insight);
+  assert.deepEqual(limits.equal, equal.label_insight);
+  const absent = structuredClone(studyArtifact);
+  delete absent.robustness;
+  assert.equal(isPackageSizeStudy(absent), true);
+  assert.equal(trendRobustnessLimits(absent), null);
+  for (const damage of ["nonfinite", "reversed", "missingSecond", "duplicate"]) {
+    const invalid = structuredClone(studyArtifact);
+    const row = invalid.robustness.variants[0];
+    if (damage === "nonfinite") row.label_insight.ci_low = Infinity;
+    if (damage === "reversed") row.label_insight.ci_low = row.label_insight.ci_high + 1;
+    if (damage === "missingSecond") delete row.second_seed;
+    if (damage === "duplicate") invalid.robustness.variants.push(row);
+    assert.equal(isPackageSizeStudy(invalid), false, damage);
+  }
+  const unstable = structuredClone(studyArtifact);
+  const row = unstable.robustness.variants.find((item) => item.name === "without_largest_10");
+  row.label_insight.conclusion = "seed_sensitive";
+  assert.equal(trendRobustnessLimits(unstable), null);
+});
 
 test("isPackageSizeStudy accepts the generated Phase A US FDC study artifact", () => {
   assert.equal(isPackageSizeStudy(studyArtifact), true);

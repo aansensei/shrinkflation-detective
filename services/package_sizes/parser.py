@@ -214,6 +214,13 @@ def _join_mixed_fraction(match: re.Match[str]) -> str:
 
 def _preprocess_text(weight_raw: str) -> str:
     text = re.sub(r"\s+", " ", weight_raw.lower().strip())
+    # One or two trailing digits denote a decimal; three-digit groups denote thousands.
+    text = re.sub(r"(?<![\d,])(\d+),(\d{1,2})(?![\d,])", r"\1.\2", text)
+    text = re.sub(
+        r"(?<![\d,])\d{1,3}(?:,\d{3})+(?![\d,])",
+        lambda match: match.group(0).replace(",", ""),
+        text,
+    )
     text = re.sub(r"(\d+)\s+/\s+(\d+)", r"\1/\2", text)
     text = _MIXED_FRACTION_RE.sub(_join_mixed_fraction, text)
     for pattern, repl in _WORD_NUMBERS:

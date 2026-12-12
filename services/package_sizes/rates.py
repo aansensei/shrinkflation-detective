@@ -17,7 +17,7 @@ from services.package_sizes.events import (
 MIN_TOTAL_CHANGES = 15
 MIN_UPDATED_PAIRS = 500
 THIN_YEAR_START = 2024
-DEFAULT_BOOTSTRAP_REPLICATES = 400
+DEFAULT_BOOTSTRAP_REPLICATES = 10_000
 DEFAULT_BOOTSTRAP_SEED = 42
 PERIODS: tuple[tuple[str, tuple[int, ...]], ...] = (
     ("2021", (2021,)),

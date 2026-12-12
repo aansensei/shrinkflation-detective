@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { Icon } from "@/components/Icon";
 import { usePackageSizeStudy } from "@/hooks/usePackageSizeStudy";
+import { StudyTrendLimit } from "@/components/StudyTrendLimit";
 import { useI18n } from "@/i18n/context";
 import {
   computeChartLayout,
@@ -518,6 +519,7 @@ function StudyBody({ study }: { study: PackageSizeStudy }) {
                     high: formatNumber(rise.ci_high, { maximumFractionDigits: 1 }),
                   })}
                 </p>
+                <StudyTrendLimit study={study} />
               </div>
             )}
 

@@ -16,14 +16,16 @@ question is how much more someone pays for the same quantity.
 
 In USDA FoodData Central Branded Foods (release 2026-10-29, CC0), among records
 whose declared net contents changed by 2 to 25 percent under the same barcode,
-468 got smaller and 251 got larger: 65.1 percent reductions (brand clustered 95
-percent interval 59.5 to 71.1), with a median cut of 9.2 percent. Changes are
+468 got smaller and 251 got larger: 65.09 percent reductions (brand clustered 95
+percent interval 58.91 to 71.48), with a median cut of 9.20 percent. Changes are
 rare, about 3 reductions per 1,000 record updates at the 2022 to 2023 peak.
 
-Inside one data provider (Label Insight) the reduction share rose from 50.0
-percent in 2021 to 69.6 percent in 2022 to 2023. The other provider does not
+Inside one data provider (Label Insight) the reduction share rose from 50.00
+percent in 2021 to 69.55 percent in 2022 to 2023. The other provider does not
 show the same pattern, so this is not a statement about the whole market. These
-are record changes rather than shelf observations, event precision is not yet
+are record changes rather than shelf observations. Post hoc checks retain the
+reduction majority, but the Label Insight increase has an interval containing zero
+when the ten largest owners are removed or owners receive equal weight. Event precision is not yet
 measured, and no price or inflation effect is computed.
 
 Read the [findings](docs/PACKAGE_SIZE_FINDINGS.md) and the
@@ -31,7 +33,7 @@ Read the [findings](docs/PACKAGE_SIZE_FINDINGS.md) and the
 the downloaded archive:
 
 ```
-python -m services.package_sizes.study --zip <path to the FoodData Central zip>
+python -m services.package_sizes.study --zip <path to the FoodData Central zip> --verification-csv handoff/focus/sample_rebuild.csv
 ```
 
 ## The wider project

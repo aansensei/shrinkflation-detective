@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { Icon } from "@/components/Icon";
+import { StudyTrendLimit } from "@/components/StudyTrendLimit";
 import { usePackageSizeStudy } from "@/hooks/usePackageSizeStudy";
 import { useI18n } from "@/i18n/context";
 import { formatStudyCategory, type PackageSizeStudy } from "@/lib/packageSizeStudy";
@@ -165,6 +166,7 @@ function MethodBody({ study }: { study: PackageSizeStudy }) {
         <h2 id="method-limits-heading" className="font-serif text-2xl font-semibold text-[var(--ink)]">
           {t("methodStudy.limitsTitle")}
         </h2>
+        <StudyTrendLimit study={study} />
         <div className="grid gap-3 sm:grid-cols-2">
           <div className="panel p-4">
             <h3 className="text-sm font-semibold text-[var(--ink)]">

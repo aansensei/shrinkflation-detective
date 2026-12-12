@@ -1431,5 +1431,6 @@
   "matchingStudy.sessionCleared": "Cleared local blind study session.",
   "matchingStudy.privacyNotice": "Stored locally under sd-matching-blind-study-v1. Never transmitted to any public endpoint.",
   "matchingStudy.errorRationaleShort": "Enter a rationale of at least 5 characters.",
-  "matchingStudy.errorEmptyPaste": "Paste a BlindReviewPack JSON object before loading."
+  "matchingStudy.errorEmptyPaste": "Paste a BlindReviewPack JSON object before loading.",
+  "study.trendLimit.body": "The Label Insight rise is not robust. Its 95% interval includes zero after removing the {ownerCount} largest brand owners ({largeLow} to {largeHigh} percentage points) or giving every owner equal weight ({equalLow} to {equalHigh} percentage points)."
 }
