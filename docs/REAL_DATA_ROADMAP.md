@@ -23,20 +23,22 @@ relationship must remain distinct.
 
 ## Current foundation and status
 
-Planning baseline: committed source `0e48b7f` (December 6, 2026). The latest
-independent local review passed 348 Python checks (3 optional skips), 46 Node
-checks and 17 browser checks. This planning update does not assert a new remote
-workflow run, model result or deployment.
+Released source: `f80ea34` (December 12, 2026). Its CI and Pages publication
+succeeded, and the English and Vietnamese live findings show the package-size
+study's time-pattern limit. The release passed 496 Python checks (7 existing
+skips), 114 Node checks and 89 browser checks locally. Working-tree follow-up
+changes are explicitly separate from that published state.
 
 | Area | Existing evidence | Work still required |
 | --- | --- | --- |
 | Licensed batch collection | Open Prices archive, SQLite recovery state, retryable Neon outbox, bounded public export and CI/publication gates | Continue source-availability capture and publish actual coverage/freshness |
 | Source-reviewed shrink cases | Six canonical historical cases, Python/TypeScript validation, raw units, prices, distinct SVGs and source checks | Acquire confirmed identities, store scope and dated package evidence for more real cases |
 | History matching boundary | Scope, currency, date, price and conflict checks; no invented quantities | The current six cases have zero eligible joins to ordinary public histories |
-| Personal Price Book | Local schema v1, purchase comparison, recovery and unrounded price/quantity/unit-cost changes | Explicit basket configuration, period selection and matched-item coverage |
-| Browser and release integrity | EN/VI, native touch and geometry checks, byte verification and source/evidence manifests | Preserve these gates through every product increment |
-| Forecasting research | Quantile LightGBM, CQR, TreeSHAP and synthetic evaluation | Real daily normalized forecasting remains NO GO; synthetic LightGBM did not beat last-value |
+| Personal Price Book and decisions | Local schema v1, purchase history, explicit-period basket accounting, matched-item coverage and whole-package checkout optimizer | Measure shopper comprehension and task completion with human users |
+| Browser and release integrity | EN/VI, native touch and geometry checks, byte verification and source/evidence manifests | Review the working-tree same-source CI deploy gate and readiness loading fix before release |
+| Forecasting research | Quantile LightGBM, CQR, TreeSHAP and synthetic evaluation | Real forecasting remains gated. The local audit has 0 complete normalized 45-day windows and 0 130-day runs, on a snapshot with prices only through December 2. These are not claimed as latest production counts |
 | Streaming and API modules | Kafka/Spark/SCD2/Cassandra/Redis/API implementations and contracts | Demonstrate a real operational workflow with replay, late events, query needs and measured cost |
+| US package-size study | 719 primary changes, reconciled parser rules, post hoc robustness checks and a stratum-weighted precision scorer | Original 60-event grading sheet has 60 blank verdicts. Do not infer event precision from parser agreement |
 
 ## Workstreams and acceptance
 
@@ -270,3 +272,30 @@ infrastructure or remote release is completed by this document.
 6. The 14-day forecasting NO GO gate is unchanged. Macro Bridge ablations,
    change-point detection, live streaming integration and MLOps promotion each
    retain their own evidence gates and remain incomplete.
+
+## Progress check on December 12, 2026
+
+The factual shopping MVP and the same-barcode package-size study are published.
+The original 60-event manual sheet remains ungraded. Matching has an inspected
+pilot and review tooling, but no completed prospective independent adjudication
+or measured human review-time advantage. It stays shadow_only. No production
+forecast, buy/wait recommendation or automatic successor approval is authorized
+by these results.
+
+The local read-only readiness audit covers prices through December 2, 2026 and
+one source-availability day. It reports 331,935 eligible rows and 261,540 series,
+but no complete normalized 45-day windows or 130-day screening runs. The latest
+production collection succeeded on December 12; the older local audit is not a
+measurement of that newer archive. The readiness page's unconditional fetch skip
+is corrected in the working tree so its published snapshot metrics can load.
+
+Live streaming integration remains unverified. Docker is not available in the
+current execution environment, so no live Kafka/Postgres/Cassandra/Redis result
+is claimed. Do not replace missing human labels, time coverage or live-system
+verification with synthetic metrics.
+
+Next human-dependent work: grade the package-size sample; run the blinded
+matching review with independent adjudication and timing; conduct the shopper
+pilot. Continue collection while the required observed temporal coverage grows.
+The owner separately authorizes a follow-up commit and push for the same-source
+CI deployment gate and readiness fix. The prior authorization was used by f80ea34.

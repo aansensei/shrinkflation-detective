@@ -41,13 +41,16 @@ python -m services.package_sizes.study --zip <path to the FoodData Central zip> 
 A retail price integrity engine that compares package sizes and prices per unit.
 The project combines store-aware collection, traceable raw observations, package
 history and a local streaming stack. Forecasting has fixture tests and a native
-synthetic evaluation. No model is fitted on real data or deployed.
+synthetic evaluation. Forecasting remains undeployed. Product matching has a
+frozen real-data pilot and a published review queue, with its promotion gate
+remaining `shadow_only` until independent prospective evaluation is complete.
 
 The [decision roadmap](docs/REAL_DATA_ROADMAP.md) makes learned product-version
-matching the first planned real-data ML task: rank evidence candidates, review
+matching the first real-data ML workstream: rank evidence candidates, review
 their identity and quantities, then explain constant-quantity basket costs.
 Forecasting, statistical investigation and streaming retain separate data,
-evaluation and operational gates. These plans are not deployed capabilities.
+evaluation and operational gates. The pilot does not authorize automatic
+successor links or forecast-based purchase recommendations.
 
 The [website](https://aansensei.dev/shrinkflation-detective/) publishes real Open
 Prices observations and manual package comparison. Main `fc41e65` deployed the
@@ -87,12 +90,19 @@ assert a new remote deployment.
 | Forecasting core | Point-in-time features, expanding window validation, split conformal calibration, attribution grouping, price guidance, a hash chained ledger and Wilson monitoring | Fixture tests and native synthetic evaluation pass; no real-data model exists |
 | Native synthetic evaluation | LightGBM, Optuna, TreeSHAP, Evidently and local MLflow on fictional data | Measured coverage 79.37 percent on 252 rows; last-value baseline coverage 82.14 percent and lower pinball loss. See the model card. Historical artifacts are expired, not live forecasts. |
 
-Local verification (December 8, 2026 UTC): **445 passed, 7 skipped** Python
-tests, **113 passed** Node web tests, **79 passed** Playwright browser checks
-across EN/VI and mobile breakpoints, TypeScript, Ruff, Mypy (`84` source files),
-`check_no_emoji.mjs`, static Pages webpack build (`46` pages) and
-`web_publication` (`5000` observations, `200` histories, `16` routes). Optional
-MinHash, sklearn in `.venv`, and live database checks remain skipped.
+Released source `f80ea34` (December 12, 2026): **496 passed, 7 skipped** Python
+checks, **114 passed** Node web checks, **89 passed** browser checks, TypeScript,
+Ruff, Mypy (`87` source files), emoji policy and a static Pages build (`46` pages).
+[CI succeeded](https://github.com/aansensei/shrinkflation-detective/actions/runs/48991482663)
+and [publication succeeded](https://github.com/aansensei/shrinkflation-detective/actions/runs/48991482637).
+The English and Vietnamese live home pages show the time-trend robustness warning.
+Optional dependency and live database checks remain separate from these passing gates.
+
+The follow-up restores readiness-data loading on `/macro-health` and adds
+a deployment check requiring successful CI for the exact selected source commit.
+Those follow-up fixes are not part of the released source
+identified above. The package-size sample still needs the owner's manual grading.
+
 GitHub Actions uses Python 3.11 and performs a release build before deployment.
 Docker, Spark, real Cassandra and Redis writes and the end-to-end streaming
 smoke check remain separate unverified checks.

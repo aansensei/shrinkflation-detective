@@ -38,6 +38,52 @@ BROWSER_UTC = timezone.utc  # noqa: UP017
 
 
 @pytest.mark.parametrize("locale", ["en", "vi"])
+def test_readiness_loads_a_valid_snapshot_and_handles_unavailable_data(
+    browser: Browser, static_base_url: str, locale: str,
+) -> None:
+    fixture = {
+        "schema_version": 1, "is_sample": False, "license": "ODbL-1.0",
+        "generated_at": "2026-12-12T00:00:00Z", "source_observations": 321,
+        "eligible_observations": 300,
+        "history": {"schema_version": 1, "eligible_series": 0, "conflicting_days": 0,
+                    "total_limit": 200, "per_country_limit": 20,
+                    "per_series_limit": 60, "series": []},
+        "readiness": {"status": "not_ready", "decision": "NO GO",
+                      "reasons": ["no_complete_normalized_45_day_window",
+                                  "no_130_day_screening_streak"],
+                      "series": 200, "unambiguous_series_dates": 300,
+                      "conflicting_series_dates": 0, "complete_normalized_windows": 0,
+                      "series_with_130_day_run": 0, "snapshot_availability_days": 7},
+    }
+    translations = json.loads((REPO_ROOT / f"apps/web/src/i18n/{locale}.json").read_text("utf-8"))
+    context = _new_isolated_context(browser, width=402, height=874)
+    try:
+        page = context.new_page()
+        page.route("**/data/open-prices.json", lambda route: route.fulfill(
+            content_type="application/json", body=json.dumps(fixture),
+        ))
+        path = "/vi/macro-health/" if locale == "vi" else "/macro-health/"
+        page.goto(static_base_url + path, wait_until="networkidle")
+        panel = page.locator("#real-readiness")
+        expect(panel.locator("dd")).to_have_text([
+            str(fixture["readiness"]["complete_normalized_windows"]),
+            str(fixture["readiness"]["series_with_130_day_run"]),
+            str(fixture["readiness"]["snapshot_availability_days"]),
+        ])
+        for reason in fixture["readiness"]["reasons"]:
+            expect(panel).to_contain_text(translations[f"real.reason.{reason}"])
+        assert translations["real.unavailable"] not in panel.inner_text()
+        _assert_no_horizontal_overflow(page, f"{path}@402-readiness")
+        page.unroute("**/data/open-prices.json")
+        page.route("**/data/open-prices.json", lambda route: route.fulfill(status=404, body=""))
+        page.reload(wait_until="networkidle")
+        expect(panel.locator('[role="status"]')).to_have_text(translations["real.unavailable"])
+        expect(panel.locator("dd")).to_have_count(0)
+    finally:
+        _close_context(context)
+
+
+@pytest.mark.parametrize("locale", ["en", "vi"])
 def test_study_without_robustness_shows_no_extra_warning(
     browser: Browser, static_base_url: str, locale: str,
 ) -> None:

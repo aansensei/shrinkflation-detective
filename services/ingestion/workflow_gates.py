@@ -13,6 +13,7 @@ from __future__ import annotations
 import re
 from collections.abc import Sequence
 from dataclasses import dataclass
+from typing import Literal
 
 TRUSTED_COLLECTION_WORKFLOW = "Daily Open Data Collection"
 TRUSTED_COLLECTION_EVENTS = frozenset({"schedule", "workflow_dispatch"})
@@ -39,6 +40,54 @@ class WorkflowRunCandidate:
     event: str
     head_sha: str = ""
     artifacts: tuple[ArtifactCandidate, ...] = ()
+    workflow_path: str = ""
+    run_attempt: int = 1
+
+
+@dataclass(frozen=True)
+class SourceCiDecision:
+    status: Literal["passed", "pending", "failed", "missing"]
+    run_id: str | None
+    reason: str
+
+
+def evaluate_source_ci(
+    runs: Sequence[WorkflowRunCandidate],
+    *,
+    repository: str,
+    source_sha: str,
+) -> SourceCiDecision:
+    """Require the latest trusted CI attempt for the exact source selected for deployment."""
+    source_sha = source_sha.strip().lower()
+    if not _SHA_RE.fullmatch(source_sha):
+        raise ValueError("source_sha must be a 40-character hex SHA.")
+    trusted = [
+        run
+        for run in runs
+        if (
+            run.workflow_name == "CI"
+            and run.workflow_path == ".github/workflows/ci.yml"
+            and run.head_repository == repository
+            and run.head_branch == "main"
+            and run.event == "push"
+            and run.head_sha.lower() == source_sha
+            and run.run_id.isdigit()
+            and int(run.run_id) > 0
+            and run.run_attempt > 0
+        )
+    ]
+    if not trusted:
+        return SourceCiDecision(
+            "missing", None, "No trusted CI push run for the selected main source."
+        )
+    latest = max(trusted, key=lambda run: (int(run.run_id), run.run_attempt))
+    if latest.status != "completed":
+        return SourceCiDecision("pending", latest.run_id, "Source CI is still running or waiting.")
+    if latest.conclusion != "success":
+        return SourceCiDecision("failed", latest.run_id, "Source CI did not complete successfully.")
+    return SourceCiDecision(
+        "passed", latest.run_id, "Source CI passed for the exact selected source."
+    )
 
 
 @dataclass(frozen=True)
@@ -179,7 +228,10 @@ def main() -> int:
     from pathlib import Path
 
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--purpose", choices=["publication", "restore", "deploy"], required=True)
+    parser.add_argument(
+        "--purpose", choices=["publication", "restore", "deploy", "source-ci"], required=True
+    )
+    parser.add_argument("--runs-file", type=Path)
     parser.add_argument("--run-file", type=Path)
     parser.add_argument("--artifacts-file", type=Path)
     parser.add_argument("--repository", default="")
@@ -188,6 +240,37 @@ def main() -> int:
     parser.add_argument("--source-sha", default="")
     parser.add_argument("--main-sha", default="")
     args = parser.parse_args()
+    if args.purpose == "source-ci":
+        if args.runs_file is None or not args.repository:
+            parser.error("Runs file and repository are required for source CI")
+        payload = json.loads(args.runs_file.read_text(encoding="utf-8"))
+        runs = [
+            WorkflowRunCandidate(
+                run_id=str(raw["id"]),
+                workflow_name=raw["name"],
+                head_branch=raw["head_branch"],
+                head_repository=raw["head_repository"]["full_name"],
+                status=raw["status"],
+                conclusion=raw["conclusion"],
+                event=raw["event"],
+                head_sha=raw["head_sha"],
+                workflow_path=raw["path"],
+                run_attempt=raw.get("run_attempt", 1),
+            )
+            for raw in payload["workflow_runs"]
+        ]
+        decision = evaluate_source_ci(runs, repository=args.repository, source_sha=args.source_sha)
+        print("ci_status=" + decision.status)
+        if decision.run_id is not None:
+            print("ci_run_id=" + decision.run_id)
+        print(decision.reason, file=sys.stderr)
+        return (
+            0
+            if decision.status == "passed"
+            else 3
+            if decision.status in ("pending", "missing")
+            else 1
+        )
     if args.purpose == "deploy":
         allowed, reason = evaluate_main_deploy_gate(args.source_sha, args.main_sha)
         print("deploy=" + str(allowed).lower())

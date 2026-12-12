@@ -111,10 +111,6 @@ export function RealPriceHistory({ view = "overview" }: { view?: View }) {
   const [selected, setSelected] = useState("");
   const [visible, setVisible] = useState(view === "overview" ? 8 : 18);
   useEffect(() => {
-    if (view === "readiness") {
-      setFailed(true);
-      return;
-    }
     const controller = new AbortController();
     fetch(withBasePath("/data/open-prices.json"), { signal: controller.signal })
       .then((response) => { if (!response.ok) throw new Error("History unavailable"); return response.json(); })
@@ -197,7 +193,7 @@ export function RealPriceHistory({ view = "overview" }: { view?: View }) {
             </>
           ) : (
             <p role="status" className="rounded-xl border border-[var(--hairline)] bg-[var(--surface-2)] p-4 text-sm text-[var(--muted)]">
-              {t("real.unavailable")}
+              {t(failed ? "real.unavailable" : "shop.loading")}
             </p>
           )}
           <p className="text-sm text-[var(--muted)]">{t("real.shrinkMissing")}</p>

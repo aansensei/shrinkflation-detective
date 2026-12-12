@@ -192,9 +192,10 @@ jobs:
   deploy:
     needs: build
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 20
     permissions:
       contents: read
+      actions: read
       pages: write
       id-token: write
     environment:
@@ -208,6 +209,34 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
+      - name: Require passing CI for the selected source
+        id: source_ci
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EXPECTED_SHA: ${{ needs.build.outputs.source_sha }}
+        run: |
+          for attempt in {1..30}; do
+            gh api "repos/$GITHUB_REPOSITORY/actions/workflows/ci.yml/runs?branch=main&event=push&per_page=100" > "$RUNNER_TEMP/source-ci-runs.json"
+            set +e
+            python -m services.ingestion.workflow_gates --purpose source-ci \
+              --repository "$GITHUB_REPOSITORY" --source-sha "$EXPECTED_SHA" \
+              --runs-file "$RUNNER_TEMP/source-ci-runs.json" > "$RUNNER_TEMP/source-ci-result.txt"
+            result=$?
+            set -e
+            if [ "$result" = 0 ]; then
+              cat "$RUNNER_TEMP/source-ci-result.txt" >> "$GITHUB_OUTPUT"
+              run_id=$(sed -n 's/^ci_run_id=//p' "$RUNNER_TEMP/source-ci-result.txt")
+              echo "Source CI: https://github.com/$GITHUB_REPOSITORY/actions/runs/$run_id" >> "$GITHUB_STEP_SUMMARY"
+              exit 0
+            fi
+            if [ "$result" != 3 ]; then
+              echo "::error::Source CI failed. The existing site is retained."
+              exit 1
+            fi
+            sleep 20
+          done
+          echo "::error::Source CI did not pass within 10 minutes. The existing site is retained."
+          exit 1
       - name: Skip source superseded on main
         id: current
         env:
@@ -218,6 +247,6 @@ jobs:
           python -m services.ingestion.workflow_gates --purpose deploy \
             --source-sha "$EXPECTED_SHA" --main-sha "$latest_sha" >> "$GITHUB_OUTPUT"
       - name: Publish the verified static website
-        if: steps.current.outputs.deploy == 'true'
+        if: steps.current.outputs.deploy == 'true' && steps.source_ci.outputs.ci_status == 'passed'
         id: deployment
         uses: actions/deploy-pages@v4

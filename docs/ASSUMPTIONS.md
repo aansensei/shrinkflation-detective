@@ -462,3 +462,11 @@ The equal-owner joint bootstrap samples the full observed owner universe, retain
 3. One or two comma-following digits denote decimal amounts, while three-digit comma groups denote thousands. This is a parser correction, not an assumed source correction. The literal 0Z typo remains uninterpreted because the metric amount suffices. The original 60-event sample and its immutable metadata must stay identical.
 4. The second implementation was aligned to the primary rules after reconciliation. Matching records document that alignment and do not confirm the method or measure precision.
 5. The only front end scope is the bilingual time-trend warning. It reads validated robustness intervals, requires agreement across both seeds, uses theme tokens and renders nothing extra when robustness is absent. No interval bounds are embedded in UI copy.
+
+## 38. Project progress follow-up (2026-12-12)
+
+1. Released f80ea34 is the published baseline checked during the progress audit. GitHub CI and Pages publication succeeded and live EN/VI warnings were observed. The owner separately authorizes a follow-up commit and push for the readiness and deployment fixes after their gates pass.
+2. Readiness views use the same validated Open Prices catalog as the history view. An unconditional readiness fetch skip is a UI bug, not proof that production data is unavailable. Loading and fetch failure remain distinct; the forecast gate itself is unchanged.
+3. Pages deployment requires the latest trusted CI push attempt for the exact source SHA, repository, main branch and CI workflow path. Missing or pending metadata may wait for up to ten minutes; failed, cancelled, skipped or timed-out CI cannot authorize publication. The current-main check remains after the wait to reject superseded builds.
+4. The local readiness archive ends on December 2 and has one availability day. Its NO GO result is not described as an audit of the newer December 12 production collection. Human grading and independent matching adjudication are not substituted with generated labels.
+5. Docker is unavailable here. Local integration code and replay tests do not establish live Kafka, Postgres, Cassandra or Redis operation. No new package, account, paid service or production infrastructure is introduced.
