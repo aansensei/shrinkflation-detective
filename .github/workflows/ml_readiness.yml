@@ -1,6 +1,10 @@
 name: ML Readiness Assessment
 
 on:
+  workflow_run:
+    workflows: [Daily Open Data Collection]
+    branches: [main]
+    types: [completed]
   workflow_dispatch:
     inputs:
       collection_run_id:
@@ -14,8 +18,8 @@ permissions:
   actions: read
 
 concurrency:
-  group: ml-readiness-assessment
-  cancel-in-progress: true
+  group: ml-readiness-${{ github.event.workflow_run.id || inputs.collection_run_id || 'latest' }}
+  cancel-in-progress: false
 
 defaults:
   run:
@@ -23,11 +27,20 @@ defaults:
 
 jobs:
   assess:
+    if: >-
+      github.ref == 'refs/heads/main' &&
+      (github.event_name != 'workflow_run' ||
+       (github.event.workflow_run.conclusion == 'success' &&
+        github.event.workflow_run.head_branch == 'main' &&
+        github.event.workflow_run.head_repository.full_name == github.repository &&
+        (github.event.workflow_run.event == 'schedule' ||
+         github.event.workflow_run.event == 'workflow_dispatch')))
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
         with:
+          ref: main
           persist-credentials: false
       - uses: actions/setup-python@v5
         with:
@@ -41,13 +54,14 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           INPUT_COLLECTION_RUN_ID: ${{ inputs.collection_run_id }}
+          TRIGGER_COLLECTION_RUN_ID: ${{ github.event.workflow_run.id }}
+          ASSESSMENT_EVENT: ${{ github.event_name }}
         run: |
-          if [ -n "$INPUT_COLLECTION_RUN_ID" ]; then
-            if [[ ! "$INPUT_COLLECTION_RUN_ID" =~ ^[0-9]+$ ]]; then
-              echo "::error::collection_run_id must be numeric."
-              exit 1
-            fi
-            run_id=$(gh run view "$INPUT_COLLECTION_RUN_ID" --repo "$GITHUB_REPOSITORY" --json databaseId,workflowName,headBranch,status,conclusion,event --jq 'select(.workflowName == "Daily Open Data Collection" and .headBranch == "main" and .status == "completed" and .conclusion == "success" and (.event == "schedule" or .event == "workflow_dispatch")) | .databaseId // empty')
+          requested_id=$(python -m services.ingestion.workflow_gates --purpose readiness-source \
+            --event-name "$ASSESSMENT_EVENT" --trigger-run-id "$TRIGGER_COLLECTION_RUN_ID" \
+            --requested-run-id "$INPUT_COLLECTION_RUN_ID")
+          if [ -n "$requested_id" ]; then
+            run_id="$requested_id"
           else
             run_id=$(gh run list --repo "$GITHUB_REPOSITORY" --workflow daily_crawl.yml --branch main --status success --limit 20 --json databaseId,event --jq '[.[] | select(.event == "schedule" or .event == "workflow_dispatch")] | .[0].databaseId // empty')
           fi
@@ -59,22 +73,33 @@ jobs:
           gh api "repos/$GITHUB_REPOSITORY/actions/runs/$run_id/artifacts" > "$RUNNER_TEMP/selected-artifacts.json"
           python -m services.ingestion.workflow_gates --purpose publication \
             --repository "$GITHUB_REPOSITORY" --run-file "$RUNNER_TEMP/selected-run.json" \
-            --artifacts-file "$RUNNER_TEMP/selected-artifacts.json"
+            --artifacts-file "$RUNNER_TEMP/selected-artifacts.json" \
+            --requested-run-id "$run_id" > "$RUNNER_TEMP/collection-source.json"
           gh run download "$run_id" --repo "$GITHUB_REPOSITORY" --name open-prices-state --dir data/open_prices
+          mkdir -p data/open_prices/silver
+          cp "$RUNNER_TEMP/collection-source.json" data/open_prices/silver/collection-source.json
+          git rev-parse HEAD > data/open_prices/silver/analysis-source-sha.txt
           state_sha256=$(sha256sum data/open_prices/state.sqlite3 | awk '{print $1}')
           {
             echo "run_id=$run_id"
             echo "state_sha256=$state_sha256"
           } >> "$GITHUB_OUTPUT"
       - name: Run read-only ML readiness audit
+        env:
+          EXPECTED_STATE_SHA256: ${{ steps.collection.outputs.state_sha256 }}
         run: |
           python -m services.ml.readiness \
             --state data/open_prices/state.sqlite3 \
+            --expected-state-sha256 "$EXPECTED_STATE_SHA256" \
             --output data/open_prices/silver/readiness.json \
             --report data/open_prices/silver/readiness.md
           {
             echo "Collection run: https://github.com/$GITHUB_REPOSITORY/actions/runs/${{ steps.collection.outputs.run_id }}"
             echo "State SHA-256: ${{ steps.collection.outputs.state_sha256 }}"
+            echo "Analysis source: $(cat data/open_prices/silver/analysis-source-sha.txt)"
+            echo '```json'
+            cat data/open_prices/silver/collection-source.json
+            echo '```'
             echo ""
             cat data/open_prices/silver/readiness.md
           } >> "$GITHUB_STEP_SUMMARY"
@@ -87,3 +112,5 @@ jobs:
           path: |
             data/open_prices/silver/readiness.json
             data/open_prices/silver/readiness.md
+            data/open_prices/silver/collection-source.json
+            data/open_prices/silver/analysis-source-sha.txt

@@ -10,7 +10,8 @@ import { withBasePath } from "@/lib/basePath";
 const REPO_URL = "https://github.com/aansensei/shrinkflation-detective";
 
 const EXPLORE_LINKS = [
-  { href: "/", label: "nav.finding" },
+  { href: "/", label: "nav.overview" },
+  { href: "/findings", label: "nav.finding" },
   { href: "/method", label: "nav.method" },
   { href: "/shop", label: "nav.compare" },
   { href: "/shop/tools", label: "nav.shopTools" },

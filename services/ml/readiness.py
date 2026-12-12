@@ -6,6 +6,7 @@ import argparse
 import csv
 import hashlib
 import json
+import re
 import sqlite3
 import sys
 from collections.abc import Sequence
@@ -76,6 +77,20 @@ class FeasibilitySummary(BaseModel):
     longest_daily_run: NumericSummary
 
 
+class CollectionCoverage(BaseModel):
+    """Retained price-snapshot clocks do not reconstruct record-level revision availability."""
+
+    model_config = ConfigDict(frozen=True, extra="forbid")
+
+    retained_price_snapshots: int = Field(ge=0)
+    retained_snapshot_days: int = Field(ge=0)
+    active_price_snapshots: int = Field(ge=0)
+    invalid_snapshot_metadata: int = Field(ge=0)
+    future_price_snapshots: int = Field(ge=0)
+    first_retained_download_at: datetime | None
+    last_retained_download_at: datetime | None
+
+
 class ReadinessReport(BaseModel):
     """Structured readiness contract for CI gating without fake model metrics."""
 
@@ -92,6 +107,7 @@ class ReadinessReport(BaseModel):
     reasons: tuple[str, ...]
     eligibility: EligibilityCounts
     summary: FeasibilitySummary
+    collection: CollectionCoverage | None = None
 
     @model_validator(mode="after")
     def validate_gate_consistency(self) -> ReadinessReport:
@@ -167,6 +183,45 @@ def _run_audit(
     return result
 
 
+def _collection_snapshot_coverage(state_path: Path, cutoff: datetime) -> CollectionCoverage:
+    """Count valid retained price metadata separately from the latest projection pointers."""
+    clocks: list[datetime] = []
+    snapshots: set[str] = set()
+    invalid = future = 0
+    with closing(
+        sqlite3.connect(state_path.resolve().as_uri() + "?mode=ro", uri=True)
+    ) as connection:
+        connection.execute("BEGIN")
+        for snapshot, raw in connection.execute(
+            "SELECT sha256,metadata FROM source_snapshots WHERE kind='prices'"
+        ):
+            try:
+                clock = ensure_utc(datetime.fromisoformat(json.loads(raw)["downloaded_at"]))
+            except (KeyError, TypeError, ValueError):
+                invalid += 1
+                continue
+            if clock > cutoff:
+                future += 1
+                continue
+            snapshots.add(snapshot)
+            clocks.append(clock)
+        active = {
+            row[0]
+            for row in connection.execute(
+                "SELECT DISTINCT snapshot FROM current_records WHERE kind='prices' AND active=1"
+            )
+        }
+    return CollectionCoverage(
+        retained_price_snapshots=len(snapshots),
+        retained_snapshot_days=len({clock.date() for clock in clocks}),
+        active_price_snapshots=len(active & snapshots),
+        invalid_snapshot_metadata=invalid,
+        future_price_snapshots=future,
+        first_retained_download_at=min(clocks) if clocks else None,
+        last_retained_download_at=max(clocks) if clocks else None,
+    )
+
+
 def assess_readiness(
     state_path: Path = DEFAULT_STATE_PATH,
     *,
@@ -174,6 +229,7 @@ def assess_readiness(
     output_path: Path | None = None,
     report_path: Path | None = None,
     series_output_path: Path | None = None,
+    expected_state_sha256: str | None = None,
 ) -> ReadinessReport:
     """Assess real-data training feasibility in read-only mode without invoking training."""
     outputs = [
@@ -185,14 +241,21 @@ def assess_readiness(
         raise ReadinessOperationalError(
             "Report outputs must differ from source state and each other"
         )
+    if expected_state_sha256 is not None and not re.fullmatch(
+        r"[0-9a-f]{64}", expected_state_sha256
+    ):
+        raise ReadinessOperationalError("Expected state digest must be a lowercase SHA-256")
     try:
         cutoff = ensure_utc(as_of if as_of is not None else datetime.now(UTC))
     except ValueError as exc:
         raise ReadinessOperationalError(f"Invalid audit clock: {exc}") from exc
 
     digest = _validate_and_digest_state(state_path)
+    if expected_state_sha256 is not None and digest != expected_state_sha256:
+        raise ReadinessOperationalError("State digest differs from the restored collection state")
     try:
         result = _run_audit(state_path, cutoff, series_output_path)
+        collection = _collection_snapshot_coverage(state_path, cutoff)
     except (
         sqlite3.DatabaseError,
         OSError,
@@ -245,10 +308,42 @@ def assess_readiness(
             gaps_days=NumericSummary(**result["gaps_days"]),
             longest_daily_run=NumericSummary(**result["longest_daily_run"]),
         ),
+        collection=collection,
     )
 
     if report_path is not None:
-        _write_text_atomic(report_path, render_report(result, cutoff, digest))
+        collection_lines = [
+            "",
+            "## Retained collection snapshots",
+            "",
+            "| Metric | Computed value |",
+            "| --- | --- |",
+            f"| Retained price snapshots by cutoff | {collection.retained_price_snapshots} |",
+            f"| Retained price snapshot dates | {collection.retained_snapshot_days} |",
+            f"| Active price snapshot pointers by cutoff | {collection.active_price_snapshots} |",
+            f"| Invalid retained metadata | {collection.invalid_snapshot_metadata} |",
+            f"| Future price snapshots excluded | {collection.future_price_snapshots} |",
+        ]
+        for label, clock in (
+            ("First retained download", collection.first_retained_download_at),
+            ("Last retained download", collection.last_retained_download_at),
+        ):
+            collection_lines.append(
+                f"| {label} | {clock.isoformat() if clock else 'unavailable'} |"
+            )
+        collection_lines.extend(
+            [
+                "",
+                "These are retained snapshot metadata, not a record-level revision history.",
+                "The latest import updates current projection pointers even for unchanged facts.",
+                "Identical-digest re-downloads do not create another retained timestamp.",
+                "These counts do not verify historical availability or unlock model training.",
+                "",
+            ]
+        )
+        _write_text_atomic(
+            report_path, render_report(result, cutoff, digest) + "\n".join(collection_lines)
+        )
     if output_path is not None:
         payload = json.dumps(report.model_dump(mode="json"), allow_nan=False, indent=2) + "\n"
         _write_text_atomic(output_path, payload)
@@ -272,6 +367,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser.add_argument("--report", type=Path, default=DEFAULT_REPORT_PATH)
     parser.add_argument("--series-output", type=Path, default=None)
     parser.add_argument("--as-of", type=_parse_as_of, default=None)
+    parser.add_argument("--expected-state-sha256", default=None)
     args = parser.parse_args(argv)
 
     try:
@@ -281,6 +377,7 @@ def main(argv: Sequence[str] | None = None) -> int:
             output_path=args.output,
             report_path=args.report,
             series_output_path=args.series_output,
+            expected_state_sha256=args.expected_state_sha256,
         )
     except ReadinessOperationalError as exc:
         print(f"Operational readiness failure: {exc}", file=sys.stderr)

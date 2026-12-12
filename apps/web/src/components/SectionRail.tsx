@@ -23,6 +23,11 @@ const sectionsByPage: Record<string, Section[]> = {
   ],
   "/": [
     { id: "story", label: "Story" },
+    { id: "project-overview", label: "The project" },
+    { id: "shelf", label: "Lens shelf" },
+    { id: "overview-explore", label: "Explore" },
+  ],
+  "/findings": [
     { id: "headline-sizes", label: "Yearly pattern" },
     { id: "size-categories", label: "Categories" },
     { id: "case-browser", label: "Case browser" },
@@ -166,6 +171,8 @@ export function SectionRail() {
     "real-prices": t("shop.catalogTitle"),
     "shop-source": t("shop.sourceTitle"),
     "headline-sizes": t("study.headline.title"),
+    "project-overview": t("overview.sectionProject"),
+    "overview-explore": t("overview.explore.title"),
     "size-categories": t("study.categories.title"),
     "case-browser": t("study.cases.title"),
     "shop-cta": t("study.shopCta.button"),

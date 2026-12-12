@@ -219,6 +219,22 @@ def evaluate_main_deploy_gate(checked_out_sha: str, current_main_sha: str) -> tu
     return (True, f"Source {expected} matches current main.")
 
 
+def resolve_readiness_run_id(
+    event_name: str, *, trigger_run_id: str = "", requested_run_id: str | None = None
+) -> str | None:
+    """Pin automatic assessment to its trigger; only an unpinned manual run selects newest."""
+    if event_name not in ("workflow_run", "workflow_dispatch"):
+        raise ValueError("Unsupported readiness workflow event")
+    selected = trigger_run_id if event_name == "workflow_run" else requested_run_id
+    if not selected:
+        if event_name == "workflow_run":
+            raise ValueError("Missing triggering collection run ID")
+        return None
+    if not re.fullmatch(r"[1-9][0-9]*", selected):
+        raise ValueError("Collection run ID must be a positive numeric ID")
+    return selected
+
+
 def main() -> int:
     """Validate actual GitHub run/artifact metadata or the final source deploy gate."""
     import argparse
@@ -229,17 +245,32 @@ def main() -> int:
 
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
-        "--purpose", choices=["publication", "restore", "deploy", "source-ci"], required=True
+        "--purpose",
+        choices=["publication", "restore", "deploy", "source-ci", "readiness-source"],
+        required=True,
     )
     parser.add_argument("--runs-file", type=Path)
     parser.add_argument("--run-file", type=Path)
     parser.add_argument("--artifacts-file", type=Path)
+    parser.add_argument("--requested-run-id", default=None)
+    parser.add_argument("--event-name", default="")
+    parser.add_argument("--trigger-run-id", default="")
     parser.add_argument("--repository", default="")
     parser.add_argument("--ref", default="refs/heads/main")
     parser.add_argument("--ref-name", default="main")
     parser.add_argument("--source-sha", default="")
     parser.add_argument("--main-sha", default="")
     args = parser.parse_args()
+    if args.purpose == "readiness-source":
+        print(
+            resolve_readiness_run_id(
+                args.event_name,
+                trigger_run_id=args.trigger_run_id,
+                requested_run_id=args.requested_run_id,
+            )
+            or ""
+        )
+        return 0
     if args.purpose == "source-ci":
         if args.runs_file is None or not args.repository:
             parser.error("Runs file and repository are required for source CI")
@@ -296,7 +327,9 @@ def main() -> int:
     )
     selected: SelectedArtifact | None
     if args.purpose == "publication":
-        selected = select_publication_collection_state([run], repository=args.repository)
+        selected = select_publication_collection_state(
+            [run], repository=args.repository, requested_run_id=args.requested_run_id
+        )
     else:
         selected = select_retryable_collection_state(
             [run], repository=args.repository, github_ref=args.ref, github_ref_name=args.ref_name

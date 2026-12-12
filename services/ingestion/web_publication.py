@@ -30,6 +30,8 @@ from services.ml.matching.schema import MatchingQueueArtifact, QueueUnavailableP
 PUBLIC_ROUTES: tuple[str, ...] = (
     "",
     "vi",
+    "findings",
+    "vi/findings",
     "wall",
     "vi/wall",
     "history",

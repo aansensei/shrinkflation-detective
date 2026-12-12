@@ -15,7 +15,8 @@ interface CommandPaletteProps {
 }
 
 const ROUTE_ITEMS = [
-  { label: "nav.finding", href: "/" },
+  { label: "nav.overview", href: "/" },
+  { label: "nav.finding", href: "/findings" },
   { label: "nav.method", href: "/method" },
   { label: "nav.compare", href: "/shop" },
   { label: "nav.shopTools", href: "/shop/tools" },

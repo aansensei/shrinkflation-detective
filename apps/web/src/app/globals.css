@@ -277,7 +277,7 @@ html.theme-switching *::after {
   z-index: 31;
   inset: auto 0 0;
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(5, minmax(0, 1fr));
   align-items: stretch;
   gap: .25rem;
   overflow-x: visible;
@@ -297,7 +297,7 @@ html.theme-switching *::after {
 .phone-navigation a {
   min-width: 0;
   width: 100%;
-  white-space: nowrap;
+  white-space: normal;
   padding: .25rem .2rem;
   border-radius: var(--radius-sm);
   text-align: center;

@@ -1,20 +1,14 @@
 import type { Metadata } from "next";
 import { buildLocaleAlternates } from "@/i18n/routes";
-import { PackageSizeStudySections } from "@/components/PackageSizeStudySections";
-import { BowlStory } from "@/components/story/BowlStory";
+import { OverviewPage } from "@/components/OverviewPage";
 import messages from "@/i18n/en.json";
 
 export const metadata: Metadata = {
-  title: messages["study.meta.homeTitle"],
-  description: messages["study.meta.homeDescription"],
+  title: messages["overview.meta.title"],
+  description: messages["overview.meta.description"],
   alternates: buildLocaleAlternates("/", "en"),
 };
 
 export default function Page() {
-  return (
-    <div className="space-y-6">
-      <BowlStory variant="home" />
-      <PackageSizeStudySections />
-    </div>
-  );
+  return <OverviewPage />;
 }

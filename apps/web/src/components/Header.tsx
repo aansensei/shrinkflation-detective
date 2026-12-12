@@ -11,7 +11,8 @@ import { LanguageSwitch, useI18n } from "@/i18n/context";
 import { stripLocalePrefix } from "@/i18n/routes";
 
 const nav = [
-  { href: "/", path: "/", label: "nav.finding" },
+  { href: "/", path: "/", label: "nav.overview" },
+  { href: "/findings", path: "/findings", label: "nav.finding" },
   { href: "/method", path: "/method", label: "nav.method" },
   { href: "/shop", path: "/shop", label: "nav.compare" },
   { href: "/about", path: "/about", label: "nav.about" },

@@ -38,6 +38,74 @@ BROWSER_UTC = timezone.utc  # noqa: UP017
 
 
 @pytest.mark.parametrize("locale", ["en", "vi"])
+@pytest.mark.parametrize("width,height", [(402, 874), (1440, 900)])
+@pytest.mark.parametrize("theme", ["light", "dark"])
+def test_home_overview_preserves_story_interactive_loupe_and_separate_findings(
+    browser: Browser, static_base_url: str, locale: str, width: int, height: int, theme: str,
+) -> None:
+    translations = json.loads((REPO_ROOT / f"apps/web/src/i18n/{locale}.json").read_text("utf-8"))
+    context = _new_isolated_context(
+        browser, width=width, height=height, color_scheme=theme,
+        has_touch=width <= 430, reduced_motion="reduce",
+    )
+    context.add_init_script(f"localStorage.setItem('sd-theme', {json.dumps(theme)});")
+    try:
+        page = context.new_page()
+        page.goto(static_base_url + ("/vi/" if locale == "vi" else "/"), wait_until="networkidle")
+        expect(page.locator("html")).to_have_attribute("data-theme", theme)
+        story = page.locator("#story")
+        expect(story).to_be_visible()
+        assert "55" in story.inner_text() and "70" in story.inner_text()
+        slider = story.locator('input[type="range"]')
+        slider.fill("100")
+        slider.dispatch_event("input")
+        assert "bowl=100" in page.url
+        expect(page.locator("#project-overview")).to_contain_text(translations["overview.status"])
+        order = page.evaluate("""() => ['story','project-overview','shelf','overview-explore'].map(
+            id => document.getElementById(id)?.getBoundingClientRect().top ?? -1)""")
+        assert all(top >= 0 for top in order) and order == sorted(order)
+        assert page.locator("#headline-sizes").count() == 0
+        story.locator('a[href="#shelf"]').click()
+        shelf = page.locator("#shelf")
+        expect(shelf).to_be_visible()
+        jumps = shelf.locator('[role="group"] button')
+        expect(jumps).to_have_count(6)
+        titles = set()
+        for index in range(6):
+            jumps.nth(index).click()
+            expect(jumps.nth(index)).to_have_attribute("aria-pressed", "true")
+            titles.add(page.locator("#verified-case-evidence h3").inner_text())
+        assert len(titles) == 6
+        loupe = shelf.locator('[data-loupe-handle="true"]')
+        loupe.focus()
+        page.keyboard.press("1")
+        expect(jumps.first).to_have_attribute("aria-pressed", "true")
+        _assert_no_horizontal_overflow(page, f"overview-{locale}-{width}-{theme}")
+        page.locator('#overview-explore a[href*="/findings"]').click()
+        expect(page.locator("#headline-sizes")).to_be_visible()
+        expect(page.locator('[data-study-trend-limit="true"]')).to_have_count(1)
+        assert page.locator("#shelf").count() == 0
+    finally:
+        _close_context(context)
+
+
+@pytest.mark.parametrize("locale", ["en", "vi"])
+def test_published_study_fragment_links_resolve_to_findings(
+    browser: Browser, static_base_url: str, locale: str,
+) -> None:
+    context = _new_isolated_context(browser)
+    try:
+        page = context.new_page()
+        prefix = "/vi" if locale == "vi" else ""
+        page.goto(f"{static_base_url}{prefix}/#headline-sizes", wait_until="networkidle")
+        page.wait_for_url("**/findings/#headline-sizes")
+        assert f"{prefix}/findings/" in page.url
+        expect(page.locator("#headline-sizes")).to_be_visible()
+    finally:
+        _close_context(context)
+
+
+@pytest.mark.parametrize("locale", ["en", "vi"])
 def test_readiness_loads_a_valid_snapshot_and_handles_unavailable_data(
     browser: Browser, static_base_url: str, locale: str,
 ) -> None:
@@ -97,7 +165,7 @@ def test_study_without_robustness_shows_no_extra_warning(
         page.route("**/data/package-size-study.json", lambda route: route.fulfill(
             content_type="application/json", body=json.dumps(study),
         ))
-        for route, selector in (("/", "#headline-sizes"), ("/method/", "#method-limits")):
+        for route, selector in (("/findings/", "#headline-sizes"), ("/method/", "#method-limits")):
             localized = f"/vi{route}" if locale == "vi" else route
             page.goto(static_base_url + localized, wait_until="networkidle")
             expect(page.locator(selector)).to_be_visible()
@@ -129,7 +197,7 @@ def test_study_time_trend_warning_uses_artifact_intervals(
     context.add_init_script(f"localStorage.setItem('sd-theme', {json.dumps(theme)});")
     try:
         page = context.new_page()
-        for route in ("/", "/method/"):
+        for route in ("/findings/", "/method/"):
             localized = f"/vi{route}" if locale == "vi" else route
             page.goto(static_base_url + localized, wait_until="networkidle")
             expect(page.locator("html")).to_have_attribute("data-theme", theme)
@@ -835,7 +903,7 @@ def test_navigation_role_separation_overview_cta_and_wording(
     browser: Browser,
     static_base_url: str,
 ) -> None:
-    """Verify 4-item nav separation, CTA into /shop, and absence of Wall of Shame prose."""
+    """Overview retains the story and shelf, with Findings and shopping on distinct routes."""
     context = _new_isolated_context(browser, width=1440, height=900)
     try:
         page = context.new_page()
@@ -844,7 +912,7 @@ def test_navigation_role_separation_overview_cta_and_wording(
         nav_hrefs = page.locator("header nav a").evaluate_all(
             "els => els.map(el => el.getAttribute('href') || '')"
         )
-        assert len(nav_hrefs) == 4, f"Expected 4 primary nav items, got {nav_hrefs}"
+        assert len(nav_hrefs) == 5, f"Expected 5 primary nav items, got {nav_hrefs}"
         assert not any("/wall" in h for h in nav_hrefs)
         assert not any("/lab" in h for h in nav_hrefs)
         assert not any("/macro-health" in h for h in nav_hrefs)
@@ -852,17 +920,20 @@ def test_navigation_role_separation_overview_cta_and_wording(
         assert any("/method" in h for h in nav_hrefs)
         assert any("/shop" in h for h in nav_hrefs)
         assert any("/about" in h for h in nav_hrefs)
-        assert page.locator("#headline-sizes").is_visible()
+        assert page.locator("#story").is_visible()
+        assert page.locator("#shelf").is_visible()
+        assert page.locator("#headline-sizes").count() == 0
+        assert any("/findings" in h for h in nav_hrefs)
         assert page.locator("#real-ledger").count() == 0
         assert page.locator("#real-readiness").count() == 0
 
-        # Closing CTA on / navigates cleanly to /shop/.
-        cta_link = page.locator('#shop-cta a[href*="/shop"]').first
+        # Overview links to the full shopping workspace.
+        cta_link = page.locator('#overview-explore a[href*="/shop/tools"]').first
         assert cta_link.is_visible()
         cta_link.click()
-        page.wait_for_url("**/shop/**")
-        assert "/shop" in page.url
-        page.locator("#shop-compare").wait_for(state="visible")
+        page.wait_for_url("**/shop/tools/**")
+        assert "/shop/tools" in page.url
+        page.locator("#price-book").wait_for(state="visible")
 
         # Routes omit stale Wall of Shame prose.
         for route in (
@@ -1298,12 +1369,12 @@ def test_sourced_spot_game_guidance_hint_scoring_and_replay(
 @pytest.mark.parametrize(
     ("route", "expected_labels"),
     [
-        ("/", ["Finding", "Method", "Compare", "About"]),
-        ("/vi/", ["Kết quả", "Phương pháp", "So sánh", "Giới thiệu"]),
+        ("/", ["Overview", "Findings", "Method", "Compare", "About"]),
+        ("/vi/", ["Tổng quan", "Kết quả", "Phương pháp", "So sánh", "Giới thiệu"]),
     ],
 )
 @pytest.mark.parametrize(("width", "height"), [(320, 720), (402, 874)])
-def test_four_item_nav_visible_without_scroll_at_320_and_402(
+def test_five_item_nav_visible_without_scroll_at_320_and_402(
     browser: Browser,
     static_base_url: str,
     route: str,
@@ -1356,12 +1427,12 @@ def test_four_item_nav_visible_without_scroll_at_320_and_402(
 
 
 @pytest.mark.parametrize("locale", ["en", "vi"])
-def test_us_package_size_home_method_and_compare(
+def test_us_package_size_findings_method_and_compare(
     browser: Browser,
     static_base_url: str,
     locale: str,
 ) -> None:
-    home_route = "/vi/" if locale == "vi" else "/"
+    findings_route = "/vi/findings/" if locale == "vi" else "/findings/"
     method_route = "/vi/method/" if locale == "vi" else "/method/"
     compare_route = "/vi/shop/" if locale == "vi" else "/shop/"
 
@@ -1371,22 +1442,19 @@ def test_us_package_size_home_method_and_compare(
         page = context.new_page()
         console_errors, page_errors = _attach_error_collectors(page)
 
-        # 1. Home page 5-section order & <= 6992px height at 402x874.
-        page.goto(f"{static_base_url}{home_route}", wait_until="networkidle")
+        # Findings preserve the chart, categories, case browser and comparison link.
+        page.goto(f"{static_base_url}{findings_route}", wait_until="networkidle")
         scroll_height = page.evaluate("() => document.documentElement.scrollHeight")
-        assert scroll_height <= 6992, f"Home {home_route} height {scroll_height} > 6992px"
-        _assert_no_horizontal_overflow(page, f"{home_route}@402x874")
+        assert scroll_height <= 6992, f"Findings {findings_route} height {scroll_height} > 6992px"
+        _assert_no_horizontal_overflow(page, f"{findings_route}@402x874")
 
         section_tops = page.evaluate(
-            """() => ['story', 'headline-sizes', 'size-categories', 'case-browser', 'shop-cta'].map(
+            """() => ['headline-sizes', 'size-categories', 'case-browser', 'shop-cta'].map(
                 (id) => document.getElementById(id)?.getBoundingClientRect().top ?? -1
             )"""
         )
-        assert all(top >= 0 for top in section_tops), f"Missing home sections: {section_tops}"
+        assert all(top >= 0 for top in section_tops), f"Missing findings sections: {section_tops}"
         assert section_tops == sorted(section_tops), f"Unexpected section order: {section_tops}"
-
-        story_text = page.locator("#story").inner_text()
-        assert ("Vietnam" in story_text) or ("Việt Nam" in story_text)
 
         headline_text = page.locator("#headline-sizes").inner_text()
         assert str(study_data["headline"]["total_reductions"]) in headline_text
@@ -1440,7 +1508,7 @@ def test_us_package_size_home_method_and_compare(
                 body=json.dumps({"schema_version": 999}),
             ),
         )
-        page.goto(f"{static_base_url}{home_route}", wait_until="networkidle")
+        page.goto(f"{static_base_url}{findings_route}", wait_until="networkidle")
         assert page.locator('#headline-sizes [role="status"]').is_visible()
         page.goto(f"{static_base_url}{method_route}", wait_until="networkidle")
         assert page.locator('main [role="status"]').is_visible()
@@ -1453,7 +1521,7 @@ def test_us_package_size_home_method_and_compare(
             "**/package-size-study.json",
             lambda route: route.fulfill(status=404, content_type="application/json", body="{}"),
         )
-        page.goto(f"{static_base_url}{home_route}", wait_until="networkidle")
+        page.goto(f"{static_base_url}{findings_route}", wait_until="networkidle")
         assert page.locator('#headline-sizes [role="status"]').is_visible()
         assert page_errors == []
     finally:
@@ -1469,7 +1537,7 @@ def test_yearly_chart_text_readability_categories_and_method_tables(
     width: int,
     height: int,
 ) -> None:
-    home_route = "/vi/" if locale == "vi" else "/"
+    findings_route = "/vi/findings/" if locale == "vi" else "/findings/"
     method_route = "/vi/method/" if locale == "vi" else "/method/"
     context = _new_isolated_context(
         browser, width=width, height=height, has_touch=(width <= 430)
@@ -1478,7 +1546,7 @@ def test_yearly_chart_text_readability_categories_and_method_tables(
         page = context.new_page()
         console_errors, page_errors = _attach_error_collectors(page)
 
-        page.goto(f"{static_base_url}{home_route}", wait_until="networkidle")
+        page.goto(f"{static_base_url}{findings_route}", wait_until="networkidle")
         chart_svg = page.locator('#headline-sizes svg[data-yearly-chart="true"]')
         chart_svg.wait_for(state="visible")
 

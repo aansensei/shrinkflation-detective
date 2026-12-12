@@ -90,18 +90,20 @@ assert a new remote deployment.
 | Forecasting core | Point-in-time features, expanding window validation, split conformal calibration, attribution grouping, price guidance, a hash chained ledger and Wilson monitoring | Fixture tests and native synthetic evaluation pass; no real-data model exists |
 | Native synthetic evaluation | LightGBM, Optuna, TreeSHAP, Evidently and local MLflow on fictional data | Measured coverage 79.37 percent on 252 rows; last-value baseline coverage 82.14 percent and lower pinball loss. See the model card. Historical artifacts are expired, not live forecasts. |
 
-Released source `f80ea34` (December 12, 2026): **496 passed, 7 skipped** Python
-checks, **114 passed** Node web checks, **89 passed** browser checks, TypeScript,
+Released source `cb04b9f` (December 12, 2026): **518 passed, 7 skipped** local Python
+checks, **114 passed** Node web checks, **91 passed** browser checks, TypeScript,
 Ruff, Mypy (`87` source files), emoji policy and a static Pages build (`46` pages).
-[CI succeeded](https://github.com/aansensei/shrinkflation-detective/actions/runs/48991482663)
-and [publication succeeded](https://github.com/aansensei/shrinkflation-detective/actions/runs/48991482637).
+[CI succeeded](https://github.com/aansensei/shrinkflation-detective/actions/runs/48999577993)
+and [publication succeeded](https://github.com/aansensei/shrinkflation-detective/actions/runs/48999577932).
 The English and Vietnamese live home pages show the time-trend robustness warning.
 Optional dependency and live database checks remain separate from these passing gates.
 
-The follow-up restores readiness-data loading on `/macro-health` and adds
+That release restores readiness-data loading on `/macro-health` and adds
 a deployment check requiring successful CI for the exact selected source commit.
-Those follow-up fixes are not part of the released source
-identified above. The package-size sample still needs the owner's manual grading.
+The working tree adds automatic read-only readiness monitoring after successful
+collection, exact collection/state bindings, and a formative shopper pilot protocol.
+See [next delivery steps](docs/NEXT_STEPS.md). Those changes need release verification.
+The package-size sample still needs the owner's manual grading.
 
 GitHub Actions uses Python 3.11 and performs a release build before deployment.
 Docker, Spark, real Cassandra and Redis writes and the end-to-end streaming
@@ -349,6 +351,13 @@ node scripts/check_no_emoji.mjs
 
 ## Research direction
 
+The home route is Overview in both languages. It opens with the owner's noodle
+story and includes the interactive sourced magnifying-glass shelf. Their
+illustrations and interactions are preserved. The package-size study has its
+own Findings route at `/findings/` and `/vi/findings/`, retaining its charts,
+source notes and robustness warnings. Legacy study fragments on the home route
+resolve to the corresponding Findings section.
+
 * H1: Test whether input-cost series such as PPIACO and WPSFD49207 lead observed
   package reductions. The direction and lead length are hypotheses to evaluate.
 * H2: Test whether category-level price salience is associated with package
@@ -374,6 +383,7 @@ These are research questions, not established findings from the current dataset.
 | [Web contract](docs/WEB_CONTRACT.md) | Forecast and model health responses and reason codes |
 | [Model card](docs/MODEL_CARD.md) | What is implemented, measured and unverified |
 | [Forecast feasibility](docs/FORECAST_FEASIBILITY.md) | What the real history can support |
+| [Economics research](docs/ECONOMIC_RESEARCH.md) | Package succession evidence and proposed shopper evaluation |
 | [Assumptions](docs/ASSUMPTIONS.md) | Existing project decisions |
 | [Phase 0 snippets](docs/phase0_merge_snippets.md) | Collection assumptions and contract additions |
 | [Phase 1 snippets](docs/phase1_merge_snippets.md) | Synthetic-generation assumptions |

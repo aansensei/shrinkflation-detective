@@ -23,10 +23,10 @@ relationship must remain distinct.
 
 ## Current foundation and status
 
-Released source: `f80ea34` (December 12, 2026). Its CI and Pages publication
+Released source: `cb04b9f` (December 12, 2026). Its CI and Pages publication
 succeeded, and the English and Vietnamese live findings show the package-size
-study's time-pattern limit. The release passed 496 Python checks (7 existing
-skips), 114 Node checks and 89 browser checks locally. Working-tree follow-up
+study's time-pattern limit. The release passed 518 Python checks (7 existing
+skips), 114 Node checks and 91 browser checks locally. Working-tree follow-up
 changes are explicitly separate from that published state.
 
 | Area | Existing evidence | Work still required |
@@ -35,7 +35,7 @@ changes are explicitly separate from that published state.
 | Source-reviewed shrink cases | Six canonical historical cases, Python/TypeScript validation, raw units, prices, distinct SVGs and source checks | Acquire confirmed identities, store scope and dated package evidence for more real cases |
 | History matching boundary | Scope, currency, date, price and conflict checks; no invented quantities | The current six cases have zero eligible joins to ordinary public histories |
 | Personal Price Book and decisions | Local schema v1, purchase history, explicit-period basket accounting, matched-item coverage and whole-package checkout optimizer | Measure shopper comprehension and task completion with human users |
-| Browser and release integrity | EN/VI, native touch and geometry checks, byte verification and source/evidence manifests | Review the working-tree same-source CI deploy gate and readiness loading fix before release |
+| Browser and release integrity | EN/VI, native touch and geometry checks, byte verification, source/evidence manifests, same-source CI deploy gate and readiness loading fix | Release and verify automatic readiness monitoring prepared in the working tree |
 | Forecasting research | Quantile LightGBM, CQR, TreeSHAP and synthetic evaluation | Real forecasting remains gated. The local audit has 0 complete normalized 45-day windows and 0 130-day runs, on a snapshot with prices only through December 2. These are not claimed as latest production counts |
 | Streaming and API modules | Kafka/Spark/SCD2/Cassandra/Redis/API implementations and contracts | Demonstrate a real operational workflow with replay, late events, query needs and measured cost |
 | US package-size study | 719 primary changes, reconciled parser rules, post hoc robustness checks and a stratum-weighted precision scorer | Original 60-event grading sheet has 60 blank verdicts. Do not infer event precision from parser agreement |
@@ -299,3 +299,26 @@ matching review with independent adjudication and timing; conduct the shopper
 pilot. Continue collection while the required observed temporal coverage grows.
 The owner separately authorizes a follow-up commit and push for the same-source
 CI deployment gate and readiness fix. The prior authorization was used by f80ea34.
+
+## Next delivery batch
+
+Source cb04b9f completed CI and Pages publication. The working tree prepares
+automatic read-only readiness reports pinned to each successful main collection,
+validates the restored database digest before audit, and retains source provenance.
+The [next delivery steps](NEXT_STEPS.md) specify acceptance for human grading,
+prospective matching, the [shopper pilot](SHOPPER_PILOT.md), forecasting and live
+streaming. New monitoring triggers have not executed on GitHub until released;
+no human pilot outcomes or model promotion are implied by the implementation.
+
+Readiness reports additionally distinguish retained price-snapshot metadata from
+the current-record snapshot pointers used for retirement detection. A projected
+single availability date is not evidence of a single collection job. Neither
+count verifies historical revisions. The [Ditto research note](MATCHING_RESEARCH.md)
+records a possible matching challenger while retaining the current model and
+independent evaluation gates.
+
+The working tree restores Overview as the home route in both languages, with
+the owner's noodle story and sourced interactive shelf. The complete study
+occupies a separate Findings route. Homepage acceptance now checks both story
+and shelf directly, alongside mobile navigation and study-fragment forwarding.
+These page changes are not published until separately released.
