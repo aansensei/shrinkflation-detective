@@ -223,6 +223,10 @@ def _validate_pack_and_manifest_binding(
         raise ReviewStudyAnalysisError(
             "study_mode_mismatch", "Manifest study_mode differs from pack"
         )
+    if manifest.cutoff_at != pack.cutoff_at:
+        raise ReviewStudyAnalysisError(
+            "cutoff_at_mismatch", "Manifest cutoff_at differs from pack"
+        )
     if manifest.cohort != pack.cohort:
         raise ReviewStudyAnalysisError("cohort_mismatch", "Manifest cohort differs from pack")
     if manifest.capture_id != pack.capture_id or manifest.capture_sha256 != pack.capture_sha256:
@@ -844,9 +848,20 @@ def analyze_blind_review_study(
         and arm_b_metrics.independent_adjudicated_pairs_count == budget
     )
 
+    now_utc = ensure_utc(as_of) if as_of is not None else datetime.now(UTC)
     reasons: list[str] = []
     if resolved_pack.study_mode != "prospective":
         reasons.append("practice_mode_non_inferential")
+    elif resolved_pack.cutoff_at is None:
+        reasons.append("missing_prospective_cutoff")
+    elif resolved_pack.cutoff_at > resolved_pack.created_at:
+        reasons.append("cutoff_after_pack_creation")
+    if resolved_pack.created_at > now_utc:
+        reasons.append("future_study_pack")
+    if any(ev.recorded_at > now_utc for ev in all_events):
+        reasons.append("future_review_events")
+    if any(ev.recorded_at < resolved_pack.created_at for ev in all_events):
+        reasons.append("review_event_before_pack")
     if not loaded_sessions and not adj_events:
         reasons.append("missing_review_events")
     if any(status != "completed" for status in session_statuses if status != "review_bundle"):
@@ -882,7 +897,6 @@ def analyze_blind_review_study(
         n_bootstrap=n_bootstrap,
     )
 
-    now_utc = ensure_utc(as_of) if as_of is not None else datetime.now(UTC)
     analysis = BlindReviewStudyAnalysis(
         study_id=resolved_pack.study_id,
         study_mode=resolved_pack.study_mode,

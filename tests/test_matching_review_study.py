@@ -57,6 +57,164 @@ _SNAP_SHA = "b" * 64
 _CAP_SHA = "c" * 64
 
 
+def test_temporal_guard_requires_cutoff_before_building_prospective_pack(tmp_path: Path) -> None:
+    now = datetime(2026, 12, 6, 20, 0, tzinfo=UTC)
+    products = _build_multi_component_products(available_at=now)
+    kwargs = dict(
+        study_id="temporal-missing-cutoff",
+        study_mode="prospective",
+        capture_manifest=_make_capture_manifest(
+            products, captured_at=now, source_fetched_at=now
+        ),
+        products=products,
+        bundle_path=_make_bundle_file(tmp_path / "bundle.json"),
+        pilot_labels_path=_make_pilot_labels(tmp_path / "pilot.jsonl", [(1, 2, "pilot")]),
+        as_of=now,
+    )
+    report = assess_study_readiness(**kwargs)
+    assert report.ready is False
+    assert "missing_prospective_cutoff" in report.reasons
+    output = tmp_path / "study"
+    with pytest.raises(ReviewStudyError, match="missing_prospective_cutoff"):
+        build_blind_review_study(**kwargs, budget_per_arm=3, out_dir=output)
+    assert not output.exists()
+
+
+@pytest.mark.parametrize(
+    "clock", ["unknown", "naive", "before", "boundary", "future", "after_capture"]
+)
+def test_temporal_guard_excludes_unproved_product_availability(tmp_path: Path, clock: str) -> None:
+    now = datetime(2026, 12, 6, 20, 0, tzinfo=UTC)
+    cutoff = now - timedelta(hours=2)
+    invalid_at = {
+        "unknown": None,
+        "naive": now.replace(tzinfo=None),
+        "before": cutoff - timedelta(seconds=1),
+        "boundary": cutoff,
+        "future": now + timedelta(seconds=1),
+        "after_capture": now,
+    }[clock]
+    captured_at = now - timedelta(minutes=1)
+    products = _build_multi_component_products(available_at=captured_at)
+    invalid = _build_multi_component_products(
+        num_components=1, start_id=90000, available_at=invalid_at
+    )
+    invalid = [p.model_copy(update={"family_id": "invalid-clock-family"}) for p in invalid]
+    report = assess_study_readiness(
+        study_mode="prospective",
+        capture_manifest=_make_capture_manifest(
+            products + invalid, captured_at=captured_at, source_fetched_at=captured_at
+        ),
+        products=products + invalid,
+        bundle_path=_make_bundle_file(tmp_path / "bundle.json"),
+        pilot_labels_path=_make_pilot_labels(tmp_path / "pilot.jsonl", [(1, 2, "pilot")]),
+        cutoff_at=cutoff,
+        as_of=now,
+    )
+    assert report.ready is True
+    assert report.eligible_products == 12
+    assert report.eligible_candidates == 6
+    assert report.exclusion_summary.excluded_product_count == 2
+    assert report.exclusion_summary.excluded_pair_count > 0
+
+
+@pytest.mark.parametrize("clock", ["captured_at", "source_fetched_at", "cutoff_at"])
+def test_temporal_guard_rejects_future_capture_clocks(tmp_path: Path, clock: str) -> None:
+    now = datetime(2026, 12, 6, 20, 0, tzinfo=UTC)
+    products = _build_multi_component_products(available_at=now)
+    manifest = _make_capture_manifest(products, captured_at=now, source_fetched_at=now)
+    report = assess_study_readiness(
+        study_mode="prospective",
+        capture_manifest=(
+            manifest if clock == "cutoff_at"
+            else manifest.model_copy(update={clock: now + timedelta(seconds=1)})
+        ),
+        products=products,
+        bundle_path=_make_bundle_file(tmp_path / "bundle.json"),
+        pilot_labels_path=_make_pilot_labels(tmp_path / "pilot.jsonl", [(1, 2, "pilot")]),
+        cutoff_at=(
+            now + timedelta(seconds=1) if clock == "cutoff_at" else now - timedelta(hours=2)
+        ),
+        as_of=now,
+    )
+    assert report.ready is False
+    reason = "future_prospective_cutoff" if clock == "cutoff_at" else f"future_{clock}"
+    assert reason in report.reasons
+
+
+@pytest.mark.parametrize(
+    "cutoff_kind",
+    ["missing", "future", "mismatch", "future_event", "pre_pack_event", "future_pack"],
+)
+def test_temporal_guard_blocks_inference_for_invalid_study_clocks(
+    tmp_path: Path, cutoff_kind: str
+) -> None:
+    now = datetime(2026, 12, 6, 20, 0, tzinfo=UTC)
+    products = _build_multi_component_products(available_at=now)
+    build = build_blind_review_study(
+        study_id="temporal-legacy",
+        study_mode="prospective",
+        budget_per_arm=3,
+        capture_manifest=_make_capture_manifest(
+            products, captured_at=now, source_fetched_at=now
+        ),
+        products=products,
+        bundle_path=_make_bundle_file(tmp_path / "bundle.json"),
+        pilot_labels_path=_make_pilot_labels(tmp_path / "pilot.jsonl", [(1, 2, "pilot")]),
+        cutoff_at=now - timedelta(hours=2),
+        as_of=now,
+    )
+    cutoff = build.pack.cutoff_at
+    if cutoff_kind == "missing":
+        cutoff = None
+    elif cutoff_kind in {"future", "mismatch"}:
+        cutoff = now + timedelta(seconds=1)
+    manifest = build.manifest.model_copy(update={"cutoff_at": cutoff})
+    pack = build.pack.model_copy(update={
+        "cutoff_at": build.pack.cutoff_at if cutoff_kind == "mismatch" else cutoff,
+        "evaluator_manifest_sha256": manifest.compute_manifest_sha256(),
+    })
+    pack = pack.model_copy(update={"pack_content_sha256": pack.compute_content_sha256()})
+    manifest = manifest.model_copy(update={"reviewer_pack_sha256": pack.pack_content_sha256})
+    if cutoff_kind == "mismatch":
+        with pytest.raises(ReviewStudyAnalysisError) as exc:
+            analyze_blind_review_study(pack=pack, manifest=manifest)
+        assert exc.value.code == "cutoff_at_mismatch"
+        return
+    recorded_at = now + timedelta(hours=1)
+    if cutoff_kind == "future_event":
+        recorded_at = now + timedelta(hours=3)
+    elif cutoff_kind == "pre_pack_event":
+        recorded_at = now - timedelta(seconds=1)
+    events = [
+        _make_event(
+            event_id=f"temporal-adj-{i}", pack=pack, pair_id=item.pair_id,
+            decision="comparable_variant", reviewer_role="adjudicator",
+            provenance="independent_adjudication", recorded_at=recorded_at,
+        )
+        for i, item in enumerate(pack.items)
+    ]
+    result = analyze_blind_review_study(
+        pack=pack, manifest=manifest, adjudication_events=events,
+        as_of=(
+            now - timedelta(seconds=1) if cutoff_kind == "future_pack" else now + timedelta(hours=2)
+        ),
+    )
+    assert result.independent_adjudication_complete is True
+    assert result.can_support_inference is False
+    reason = {
+        "missing": "missing_prospective_cutoff",
+        "future": "cutoff_after_pack_creation",
+        "future_event": "future_review_events",
+        "pre_pack_event": "review_event_before_pack",
+        "future_pack": "future_study_pack",
+    }[cutoff_kind]
+    assert reason in result.insufficiency_reasons
+    assert result.contrast.yield_ci_95 is None
+    assert result.contrast.yield_p_value is None
+    assert result.promotion_gate_status == "shadow_only"
+
+
 def _make_bundle_file(
     path: Path,
     *,
@@ -590,6 +748,7 @@ def test_union_find_clustering_arm_ranking_blinding_and_atomic_write(tmp_path: P
     res1 = build_blind_review_study(
         study_id="study-blind-01",
         study_mode="prospective",
+        cutoff_at=now - timedelta(hours=2),
         budget_per_arm=4,
         capture_manifest=manifest,
         products=prods,
@@ -602,6 +761,7 @@ def test_union_find_clustering_arm_ranking_blinding_and_atomic_write(tmp_path: P
     res2 = build_blind_review_study(
         study_id="study-blind-01",
         study_mode="prospective",
+        cutoff_at=now - timedelta(hours=2),
         budget_per_arm=4,
         capture_manifest=manifest,
         products=prods,
@@ -693,6 +853,7 @@ def test_analysis_rejects_tampered_cross_study_sessions_and_double_counting(
     build = build_blind_review_study(
         study_id="study-sec-01",
         study_mode="prospective",
+        cutoff_at=now - timedelta(hours=2),
         budget_per_arm=3,
         capture_manifest=manifest,
         products=prods,
@@ -703,6 +864,7 @@ def test_analysis_rejects_tampered_cross_study_sessions_and_double_counting(
     other_build = build_blind_review_study(
         study_id="study-sec-02",
         study_mode="prospective",
+        cutoff_at=now - timedelta(hours=2),
         budget_per_arm=3,
         capture_manifest=manifest,
         products=prods,
@@ -851,6 +1013,7 @@ def test_analysis_gates_practice_incomplete_adjudication_and_valid_prospective(
     prosp_build = build_blind_review_study(
         study_id="study-prosp-exact",
         study_mode="prospective",
+        cutoff_at=now - timedelta(hours=2),
         budget_per_arm=3,
         capture_manifest=manifest,
         products=prods,
@@ -965,6 +1128,7 @@ def test_analysis_gates_practice_incomplete_adjudication_and_valid_prospective(
     large_build = build_blind_review_study(
         study_id="study-prosp-mc",
         study_mode="prospective",
+        cutoff_at=now - timedelta(hours=2),
         budget_per_arm=9,
         capture_manifest=large_manifest,
         products=large_prods,
@@ -1084,6 +1248,7 @@ def test_arm_b_routing_priority_and_confirmed_successor_evidence_gates(tmp_path:
     built = build_blind_review_study(
         study_id="study-priority-gate",
         study_mode="prospective",
+        cutoff_at=now - timedelta(hours=2),
         budget_per_arm=2,
         capture_manifest=manifest,
         products=prods,

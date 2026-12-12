@@ -14,6 +14,7 @@ from typing import TYPE_CHECKING, Any, Literal
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
 from services.ingestion.quantity_evidence import DEFAULT_REGISTRY_PATH
+from services.ml.macro_bridge.interface import ensure_utc
 from services.ml.matching.cohort import COHORT_ID
 from services.ml.matching.experiment import (
     FEATURE_NAMES,
@@ -530,8 +531,10 @@ def validate_prospective_exclusions(
     products: Sequence[CohortProduct],
     events: Sequence[ReviewEvent],
     prospective_state_sha256: str,
+    as_of: datetime | None = None,
 ) -> None:
     """Reject any reuse of inspected pilot products, families, or pre-cutoff snapshots."""
+    now_utc = ensure_utc(as_of) if as_of is not None else datetime.now(UTC)
     if (
         manifest.evaluation_policy.require_post_cutoff_capture
         and prospective_state_sha256 == manifest.source_state_sha256
@@ -557,18 +560,29 @@ def validate_prospective_exclusions(
                 "inspected_pilot_family_reuse",
                 f"Inspected pilot family_id {prod.family_id!r} appeared in prospective cohort",
             )
-        if (
-            manifest.evaluation_policy.require_post_cutoff_capture
-            and prod.available_at is not None
-            and prod.available_at <= manifest.cutoff_at
-        ):
-            raise ProspectiveEvaluationError(
-                "pre_cutoff_product_capture",
-                f"Product {prod.product_id} has available_at <= manifest cutoff_at",
-            )
+        if manifest.evaluation_policy.require_post_cutoff_capture:
+            if prod.available_at is None or prod.available_at.utcoffset() is None:
+                raise ProspectiveEvaluationError(
+                    "unknown_product_availability",
+                    f"Product {prod.product_id} needs timezone-aware availability",
+                )
+            if prod.available_at <= manifest.cutoff_at:
+                raise ProspectiveEvaluationError(
+                    "pre_cutoff_product_capture",
+                    f"Product {prod.product_id} has available_at <= manifest cutoff_at",
+                )
+            if prod.available_at > now_utc:
+                raise ProspectiveEvaluationError(
+                    "future_product_availability",
+                    f"Product {prod.product_id} is unavailable at the assessment time",
+                )
         prod_by_id[prod.product_id] = prod
 
     for ev in events:
+        if ev.recorded_at > now_utc:
+            raise ProspectiveEvaluationError(
+                "future_review_event", f"Event {ev.event_id!r} follows the assessment time"
+            )
         if ev.left_product_id in excluded_products or ev.right_product_id in excluded_products:
             raise ProspectiveEvaluationError(
                 "inspected_pilot_product_reuse",
@@ -727,6 +741,7 @@ def run_prospective_evaluation(
         products=post_cutoff_products,
         events=post_cutoff_events,
         prospective_state_sha256=prospective_state_sha256,
+        as_of=now_utc,
     )
 
     prod_by_id = {p.product_id: p for p in post_cutoff_products}

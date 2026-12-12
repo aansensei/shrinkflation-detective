@@ -493,3 +493,20 @@ The equal-owner joint bootstrap samples the full observed owner universe, retain
 2. BowlStory, RealDetectiveShelf, JewellersLoupe and the package illustrations keep their source bytes and interactions. Overview uses the existing story variant with its shelf and comparison links. Only surrounding page composition, navigation and introductory copy change.
 3. Overview explains the motivation, implemented work and current research limits with concise, objective copy. No recruiter-facing labels, reading-time promises, invented outcomes, model promotion or promotional claims are shown. Existing theme tokens, fonts and illustrations remain the visual foundation.
 4. Findings retains the study artifact, charts, case browser and robustness warnings. Existing study fragment links from the home route resolve to the matching Findings fragment. Publication verification includes both new language routes. Regression checks assert the home story and loupe rather than accepting their presence only on the examples page.
+
+## 42. Prospective matching time boundaries (2026-12-12)
+
+1. A prospective two-arm study needs an explicit cutoff or the cutoff in a frozen
+   manifest. Omission is a blocking condition. Practice mode still permits no
+   cutoff and never supports inference. A timestamp alone does not establish
+   preregistration; the existing frozen manifest and independent review protocol
+   remain necessary evidence.
+2. Unknown or timezone-naive product availability cannot prove post-cutoff
+   availability. The study builder excludes these products and those beyond its
+   capture or assessment clock. The prospective evaluator rejects missing,
+   timezone-naive or future availability under its post-cutoff policy. Future
+   reviews cannot contribute to an assessment made before they were recorded.
+3. The blind pack and evaluator manifest must have the same cutoff. Legacy packs
+   without it remain readable for descriptive reporting but cannot yield inference.
+   Reviews before pack creation and clocks beyond the assessment also block
+   inference. No model, threshold, pilot exclusions or source capture is rewritten.

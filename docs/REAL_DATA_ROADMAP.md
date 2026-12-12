@@ -287,7 +287,7 @@ one source-availability day. It reports 331,935 eligible rows and 261,540 series
 but no complete normalized 45-day windows or 130-day screening runs. The latest
 production collection succeeded on December 12; the older local audit is not a
 measurement of that newer archive. The readiness page's unconditional fetch skip
-is corrected in the working tree so its published snapshot metrics can load.
+is corrected in source cb04b9f so its published snapshot metrics can load.
 
 Live streaming integration remains unverified. Docker is not available in the
 current execution environment, so no live Kafka/Postgres/Cassandra/Redis result
@@ -297,18 +297,18 @@ verification with synthetic metrics.
 Next human-dependent work: grade the package-size sample; run the blinded
 matching review with independent adjudication and timing; conduct the shopper
 pilot. Continue collection while the required observed temporal coverage grows.
-The owner separately authorizes a follow-up commit and push for the same-source
-CI deployment gate and readiness fix. The prior authorization was used by f80ea34.
+The source-CI deployment gate and readiness fix were released in cb04b9f.
 
 ## Next delivery batch
 
-Source cb04b9f completed CI and Pages publication. The working tree prepares
+Source 2134313 completed CI and Pages publication. It includes
 automatic read-only readiness reports pinned to each successful main collection,
 validates the restored database digest before audit, and retains source provenance.
 The [next delivery steps](NEXT_STEPS.md) specify acceptance for human grading,
 prospective matching, the [shopper pilot](SHOPPER_PILOT.md), forecasting and live
-streaming. New monitoring triggers have not executed on GitHub until released;
-no human pilot outcomes or model promotion are implied by the implementation.
+streaming. The next eligible collection must still verify the automatic monitoring
+trigger and report provenance. No human pilot outcomes or model promotion are
+implied by the implementation.
 
 Readiness reports additionally distinguish retained price-snapshot metadata from
 the current-record snapshot pointers used for retirement detection. A projected
@@ -317,8 +317,15 @@ count verifies historical revisions. The [Ditto research note](MATCHING_RESEARCH
 records a possible matching challenger while retaining the current model and
 independent evaluation gates.
 
-The working tree restores Overview as the home route in both languages, with
+Source 2134313 restores Overview as the home route in both languages, with
 the owner's noodle story and sourced interactive shelf. The complete study
 occupies a separate Findings route. Homepage acceptance now checks both story
 and shelf directly, alongside mobile navigation and study-fragment forwarding.
-These page changes are not published until separately released.
+The successful publication is verified through GitHub workflow metadata. Direct
+live-page browser inspection was unavailable during this follow-up.
+
+The next local correction enforces prospective matching time boundaries. It
+requires a cutoff, excludes unknown or invalid availability and blocks inference
+for invalid pack or review clocks. A read-only audit of the retained local cohort
+has zero eligible post-cutoff products. New captures and human adjudication are
+still required; the cutoff and frozen model remain unchanged.

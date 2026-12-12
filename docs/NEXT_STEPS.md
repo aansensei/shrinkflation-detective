@@ -1,10 +1,13 @@
 # Next delivery steps
 
-Planning baseline: December 12, 2026. Source `cb04b9f` is on main and both
-[CI](https://github.com/aansensei/shrinkflation-detective/actions/runs/48999577993)
-and [Pages publication](https://github.com/aansensei/shrinkflation-detective/actions/runs/48999577932)
-succeeded. The shopping MVP, package-size study and shadow matching workbench
-exist. Remaining milestones require evidence rather than additional model families.
+Planning baseline: December 12, 2026. Source `2134313` is on main and both
+[CI](https://github.com/aansensei/shrinkflation-detective/actions/runs/49029847328)
+and [Pages publication](https://github.com/aansensei/shrinkflation-detective/actions/runs/49029847292)
+succeeded. Publication checked the added Findings routes and completed its
+exact-source CI gate. The shopping MVP, Overview, package-size study and shadow
+matching workbench exist. Remaining milestones require evidence rather than
+additional model families. Direct live-page inspection was unavailable during
+this check, so workflow success is not described as a fresh browser observation.
 
 Live EN/VI readiness pages were also inspected after that release. Their December
 12 public snapshot reports 358,012 source price records, 32,319 eligible named
@@ -14,9 +17,9 @@ published report, not a fresh local recomputation on the production SQLite file.
 
 | Order | Deliverable | Acceptance | Current work |
 | --- | --- | --- | --- |
-| 1 | Automatic readiness monitoring | Every trusted successful main collection gets an assessment of its exact state, with run, artifact, database digest and analysis-source provenance | Implemented locally. Requires release before automatic runs can be observed |
+| 1 | Automatic readiness monitoring | Every trusted successful main collection gets an assessment of its exact state, with run, artifact, database digest and analysis-source provenance | Released in 2134313. Verify the next eligible collection trigger and its report; the source push alone does not trigger assessment |
 | 2 | Package-event precision | Complete the original 60-event sheet, verify its immutable sample, then report stratum-weighted bounds with unsure counted both ways | Scorer exists. Human verdicts remain missing |
-| 3 | Prospective matching evaluation | Freeze study scope before outcomes, exclude inspected products and families, obtain independent adjudications and execute the blinded timed comparison | Existing capture, study and analysis tools remain shadow_only. Human results are missing |
+| 3 | Prospective matching evaluation | Freeze study scope before outcomes, exclude inspected products and families, obtain independent adjudications and execute the blinded timed comparison | Tools remain shadow_only. Temporal gate corrections are local. Current retained capture has no post-cutoff eligible products; human results are missing |
 | 4 | Shopping usability pilot | Execute three predefined tasks and record correctness, help required, active time and understanding of coverage limits | [Pilot protocol](SHOPPER_PILOT.md) prepared. No sessions have been run |
 | 5 | Real forecasting | Required historical quantities, availability clocks, complete normalized windows and independent temporal evaluation all pass | NO GO on the older local archive. Monitor the newest collection rather than assuming that audit describes it |
 | 6 | Live streaming validation | Isolated service stack proves replay, deduplication, late-event behavior, backlog, query latency and resource cost against batch | Local contracts and replay checks exist. Docker and live service verification are unavailable here |
@@ -82,9 +85,17 @@ adjudication requires another human, not another operator handle. Follow
 [the study protocol](MATCHING_REVIEW_STUDY.md) and analyze actual session exports.
 Even an inferential study result does not automatically promote the model.
 
-[Ditto research notes](MATCHING_RESEARCH.md) describe one potential text-model
-challenger after the evaluation foundation is ready. Its entity-identity task
-must be adapted to our comparability labels; no pretrained model is adopted here.
+The [economics research reference](ECONOMIC_RESEARCH.md) describes transferable
+ideas for package-succession evidence and shopper evaluation. The optional
+[Ditto research notes](MATCHING_RESEARCH.md) concern a later text-model challenger;
+its entity-identity task differs from our comparability labels.
+
+The retained local matching capture was created on December 7 at 01:22:03 UTC,
+before the frozen cutoff at 01:22:10 UTC. Its source was downloaded December 6.
+The read-only study audit excludes all 1,600 products and 3,699 candidate pairs,
+leaving no equal-arm budget. This is a local archive result, not a current
+production-cohort measurement. Keep the cutoff and inspected-pilot exclusions;
+obtain new eligible captures rather than moving the date or filling missing clocks.
 
 ## Deferred work
 

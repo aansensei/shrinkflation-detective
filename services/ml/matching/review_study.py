@@ -682,6 +682,11 @@ def _prepare_study_context(
             effective_cutoff = manifest_cutoff
         elif effective_cutoff != manifest_cutoff:
             reasons.append("cutoff_at_mismatch")
+    if study_mode == "prospective":
+        if effective_cutoff is None:
+            reasons.append("missing_prospective_cutoff")
+        elif effective_cutoff > now_utc:
+            reasons.append("future_prospective_cutoff")
 
     cap_manifest, loaded_products, cap_reasons = _load_capture_inputs(
         capture_dir=capture_dir,
@@ -692,6 +697,10 @@ def _prepare_study_context(
 
     cohort_name = cap_manifest.cohort if cap_manifest is not None else COHORT_ID
     if cap_manifest is not None:
+        if cap_manifest.captured_at > now_utc:
+            reasons.append("future_captured_at")
+        if cap_manifest.source_fetched_at is not None and cap_manifest.source_fetched_at > now_utc:
+            reasons.append("future_source_fetched_at")
         if (
             expected_source_state_sha256 is not None
             and cap_manifest.source_state_sha256 != expected_source_state_sha256
@@ -767,10 +776,14 @@ def _prepare_study_context(
         def _is_product_excluded(prod: CohortProduct) -> bool:
             if prod.product_id in excluded_product_ids or prod.family_id in excluded_family_ids:
                 return True
-            return bool(
-                effective_cutoff is not None
-                and prod.available_at is not None
-                and prod.available_at <= effective_cutoff
+            # Unknown availability cannot establish that a product follows the frozen cutoff.
+            return (
+                effective_cutoff is None
+                or prod.available_at is None
+                or prod.available_at.utcoffset() is None
+                or prod.available_at <= effective_cutoff
+                or prod.available_at > now_utc
+                or (cap_manifest is not None and prod.available_at > cap_manifest.captured_at)
             )
 
         excluded_products_in_capture = [p for p in loaded_products if _is_product_excluded(p)]

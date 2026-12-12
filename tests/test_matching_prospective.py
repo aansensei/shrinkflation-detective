@@ -47,6 +47,48 @@ _PROSPECTIVE_STATE_SHA = "d" * 64
 _PROSPECTIVE_ART_SHA = "e" * 64
 
 
+@pytest.mark.parametrize(
+    ("clock", "code"),
+    [
+        ("unknown", "unknown_product_availability"),
+        ("naive", "unknown_product_availability"),
+        ("future_product", "future_product_availability"),
+        ("future_event", "future_review_event"),
+    ],
+)
+def test_temporal_guard_prospective_runner_rejects_unproved_clocks(
+    tmp_path: Path, clock: str, code: str
+) -> None:
+    bundle_path = _make_test_bundle(tmp_path / "bundle.json")
+    now = datetime(2026, 12, 12, 1, 0, tzinfo=UTC)
+    manifest = build_prospective_manifest(
+        manifest_id="temporal-prospective",
+        source_state_sha256=_PILOT_STATE_SHA,
+        bundle_path=bundle_path,
+        pilot_labels_path=DEFAULT_PILOT_LABELS_PATH,
+        created_at=datetime(2026, 12, 6, 10, 0, tzinfo=UTC),
+        cutoff_at=datetime(2026, 12, 7, 0, 0, tzinfo=UTC),
+    )
+    left = _make_prospective_product(90001, family_id="temporal-fresh")
+    right = _make_prospective_product(90002, family_id="temporal-fresh")
+    if clock == "unknown":
+        left = left.model_copy(update={"available_at": None})
+    elif clock == "naive":
+        left = left.model_copy(update={"available_at": datetime(2026, 12, 10)})
+    elif clock == "future_product":
+        left = left.model_copy(update={"available_at": now + timedelta(seconds=1)})
+    event = _make_adjudicated_event("temporal-adj", left, right)
+    if clock == "future_event":
+        event = event.model_copy(update={"recorded_at": now + timedelta(seconds=1)})
+    with pytest.raises(ProspectiveEvaluationError) as exc:
+        run_prospective_evaluation(
+            manifest, post_cutoff_products=[left, right], post_cutoff_events=[event],
+            prospective_state_sha256=_PROSPECTIVE_STATE_SHA,
+            bundle_path=bundle_path, as_of=now,
+        )
+    assert exc.value.code == code
+
+
 def _make_test_bundle(path: Path) -> Path:
     placeholder = "0" * 64
     split_assignments = {

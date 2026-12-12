@@ -9,6 +9,14 @@ This document defines the backend workflow, split-artifact contracts, and statis
 - `prospective`: Excludes all pairs referencing inspected pilot products (`inspected_product_ids`) or inspected pilot families across `pair.family_id`, `left.family_id`, and `right.family_id`. When `cutoff_at` or a `ProspectiveManifest` is provided, requires `captured_at >= cutoff_at`, excludes products with `available_at <= cutoff_at`, and rejects pilot `source_state_sha256` reuse (`pilot_state_reuse`).
 - `practice`: Uses real frozen capture products and baseline candidates for operator workflow dry runs and active-timing practice while excluding `train_tune` and `calibration` pilot pairs. Analysis always marks `study_mode = "practice"`, `can_support_inference = False`, and `promotion_gate_status = "shadow_only"`.
 
+Prospective readiness requires an explicit `cutoff_at` or a frozen manifest that
+provides it. A missing or future cutoff blocks pack generation. Eligible products
+need timezone-aware availability strictly after the cutoff, no later than capture
+or assessment. Unknown availability is excluded, not inferred from a later local
+capture. Future capture and source-download clocks block readiness even when
+freshness checks are relaxed. Practice mode does not require a cutoff and remains
+non-inferential.
+
 Readiness requires at least 2 disjoint connected components across arms (default `min_components_per_arm = 3` for inference readiness) and non-zero `max_equal_budget_per_arm`. Insufficient support yields `StudyReadinessReport(ready=False, reasons=...)` and `build_blind_review_study` raises `ReviewStudyError` without padding or relaxing criteria.
 
 ## 2. Connected-Component Clustering and Pre-Outcome Randomization
@@ -42,6 +50,12 @@ Building a study writes three files atomically when `out_dir` is provided:
 `analyze_blind_review_study` loads the `BlindReviewPack`, `EvaluatorAssignmentManifest`, one or more `BlindReviewSessionExport` (`kind = "matching_blind_study_session"`) or `ReviewEventBundle` JSON files, and optional independent adjudications (`load_review_log_jsonl` or JSON bundles).
 
 - **Hash and pair validation**: Rejects mismatched `study_id`, `study_mode`, `cohort`, `pack_content_sha256`, `evaluator_manifest_sha256`, `source_state_sha256`, unassigned `pair_id`s, or mismatched Open Food Facts product codes.
+- **Temporal binding**: Pack and evaluator manifest cutoffs must agree. A legacy
+  prospective pack without a cutoff remains readable but cannot support inference.
+  A cutoff after pack creation, a future pack, future review events or reviews
+  preceding pack creation also block inference. Descriptive counts remain
+  available; confidence intervals and p-values stay absent. These clock checks do
+  not independently prove preregistration or reviewer independence.
 - **Single-decision resolution**: Uses `ReviewLog.resolve_all` so superseding revisions (`supersedes_event_id`) never double-count yields or timings. Operator and independent adjudicator logs are validated independently when no cross-role `supersedes_event_id` link is present, with `independent_adjudication` taking outcome precedence and operator active duration preserved for timing metrics.
 - **Primary estimands per arm** (denominator `budget_per_arm`):
   - `usable_comparable_yield`: resolved `is_comparable is True` pairs divided by `budget_per_arm` (requiring verified dated evidence for `confirmed_successor`).
