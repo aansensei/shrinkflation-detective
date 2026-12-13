@@ -140,7 +140,7 @@ export function ConstantQuantityBasket({ entries, formatMoney }: ConstantQuantit
     }
     setConfig(suggested);
     if (!sampleMode) writeBasketConfig(safeStorage(), suggested);
-    setDateSuggestionStatus(t("basket.autoDatesSuccess"));
+    setDateSuggestionStatus(t(sampleMode ? "basket.sampleDatesSuccess" : "basket.autoDatesSuccess"));
   }
 
   function loadSample() {

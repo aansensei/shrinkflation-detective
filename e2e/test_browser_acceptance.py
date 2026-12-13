@@ -729,6 +729,8 @@ def test_constant_quantity_date_suggestion_and_sample_product(
             "Đã chọn hai giai đoạn" if locale == "vi" else "Two periods were selected"
         )
         page.get_by_text(success_message, exact=False).wait_for()
+        own_data_claim = "trong sổ của bạn" if locale == "vi" else "dates in your book"
+        assert page.get_by_text(own_data_claim, exact=False).count() == 0
         assert page.locator("#basket-p0-start").input_value() == "2026-01-10"
         assert page.locator("#basket-p1-start").input_value() == "2026-02-10"
 

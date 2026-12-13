@@ -960,6 +960,7 @@
   "basket.sampleReturnBtn": "Return to my data",
   "basket.sampleBanner": "Illustrative sample data: fictional oats shrink from 400 g to 350 g while the price stays at $4. This is not observed data and is not saved to your purchase book.",
   "basket.autoDatesSuccess": "Two periods were selected from purchase dates in your book.",
+  "basket.sampleDatesSuccess": "Two periods were selected from the example's purchase dates.",
   "basket.autoDatesUnavailable": "There is not enough data to suggest two periods. Add dated purchases from two different times, or open the one-product example.",
   "basket.methodHeading": "Accounting contract and limits",
   "basket.methodBody": "B0 = sum(n_i * p_i0) and B1 = sum(n_i * p_i1 * Q_i0 / Q_i1). Symmetric two-factor Shapley accounting splits B1 minus B0 into shelf-price and package-size contributions. This is deterministic accounting, not TreeSHAP, causal inflation attribution, or an official CPI.",

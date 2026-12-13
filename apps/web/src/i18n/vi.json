@@ -960,6 +960,7 @@
   "basket.sampleReturnBtn": "Quay lại dữ liệu của mình",
   "basket.sampleBanner": "Dữ liệu mẫu minh họa: yến mạch giả định giảm từ 400 g xuống 350 g trong khi giá vẫn là 4 USD. Đây không phải dữ liệu quan sát thực tế và không được lưu vào sổ mua hàng của bạn.",
   "basket.autoDatesSuccess": "Đã chọn hai giai đoạn từ các ngày mua trong sổ của bạn.",
+  "basket.sampleDatesSuccess": "Đã chọn hai giai đoạn từ các ngày mua của ví dụ.",
   "basket.autoDatesUnavailable": "Chưa đủ dữ liệu để gợi ý hai giai đoạn. Hãy thêm các lần mua có ngày ở hai thời điểm khác nhau, hoặc mở ví dụ một sản phẩm.",
   "basket.methodHeading": "Quy ước tính toán và giới hạn",
   "basket.methodBody": "B0 = tổng(n_i * p_i0) và B1 = tổng(n_i * p_i1 * Q_i0 / Q_i1). Phép phân rã Shapley đối xứng hai nhân tố chia B1 trừ B0 thành phần do giá kệ và phần do kích cỡ gói. Đây là kế toán xác định, không phải TreeSHAP, phân tích nhân quả hay chỉ số CPI chính thức.",
