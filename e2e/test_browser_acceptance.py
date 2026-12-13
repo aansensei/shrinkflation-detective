@@ -84,7 +84,36 @@ def test_home_overview_preserves_story_interactive_loupe_and_separate_findings(
         page.locator('#overview-explore a[href*="/findings"]').click()
         expect(page.locator("#headline-sizes")).to_be_visible()
         expect(page.locator('[data-study-trend-limit="true"]')).to_have_count(1)
+        assert page.locator(".sample-badge").count() == 0
         assert page.locator("#shelf").count() == 0
+    finally:
+        _close_context(context)
+
+
+@pytest.mark.parametrize("locale", ["en", "vi"])
+def test_sample_banner_only_appears_on_fictional_sample_routes(
+    browser: Browser, static_base_url: str, locale: str,
+) -> None:
+    prefix = "/vi" if locale == "vi" else ""
+    context = _new_isolated_context(browser)
+    try:
+        page = context.new_page()
+        for real_route in (
+            f"{prefix}/",
+            f"{prefix}/findings/",
+            f"{prefix}/method/",
+            f"{prefix}/shop/",
+            f"{prefix}/shop/tools/",
+            f"{prefix}/lab/",
+            f"{prefix}/about/",
+        ):
+            page.goto(static_base_url + real_route, wait_until="networkidle")
+            assert page.locator(".sample-badge").count() == 0, (
+                f"Unexpected sample banner on real route {real_route}"
+            )
+        for sample_route in (f"{prefix}/play/", f"{prefix}/products/sku-nv-001/"):
+            page.goto(static_base_url + sample_route, wait_until="networkidle")
+            expect(page.locator(".sample-badge")).to_be_visible()
     finally:
         _close_context(context)
 

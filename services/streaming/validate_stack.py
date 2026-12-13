@@ -1,4 +1,4 @@
-"""Deterministic contract and live-service validation runner for the streaming stack."""
+"""Deterministic offline contract checks and partial live-service probes for the streaming stack."""
 
 from __future__ import annotations
 
@@ -25,7 +25,7 @@ DEFAULT_POSTGRES_DIR = Path(__file__).resolve().parents[2] / "db" / "postgres"
 
 
 class StreamingValidationError(RuntimeError):
-    """Raised when live infrastructure is unavailable or a stack contract fails."""
+    """Raised when required probe endpoints are unreachable or a stack contract fails."""
 
 
 class _MemoryCursor:
@@ -336,9 +336,18 @@ def validate_offline_contracts(fixtures_dir: Path = DEFAULT_FIXTURES_DIR) -> dic
 
     duration_ms = round((time.perf_counter() - t0) * 1000.0, 2)
     return {
-        "schema_version": 1,
+        "schema_version": 2,
         "mode": "offline_contracts",
+        "full_stack_verified": False,
+        "complete_live_services_verified": False,
         "live_services_verified": False,
+        "summary": (
+            "Offline deterministic processor contracts verified with in-memory fakes. "
+            "Complete live services were not verified."
+        ),
+        "services_tcp_probed": [],
+        "services_operations_exercised": [],
+        "services_not_tested": ["kafka", "spark", "postgresql", "cassandra", "redis"],
         "fixtures_verified": list(batch_fixtures) + ["invalid_and_conflicting.json"],
         "batch_equivalence_verified": True,
         "sink_repair_verified": True,
@@ -358,11 +367,11 @@ def _check_tcp(host: str, port: int, label: str, timeout_seconds: float = 2.0) -
             return
     except OSError as exc:
         raise StreamingValidationError(
-            f"Live {label} endpoint {host}:{port} is unreachable: {exc}"
+            f"Service {label} endpoint {host}:{port} is unreachable: {exc}"
         ) from exc
 
 
-def validate_live_stack(
+def validate_partial_service_probes(
     *,
     database_url: str | None = None,
     redis_url: str | None = None,
@@ -370,14 +379,19 @@ def validate_live_stack(
     cassandra_host: str | None = None,
     postgres_dir: Path = DEFAULT_POSTGRES_DIR,
 ) -> dict[str, Any]:
-    """Validate running Docker Compose Postgres, Redis, and Kafka services with clean teardown."""
+    """Run TCP probes plus direct PostgreSQL/Redis checks with a no-op Cassandra adapter.
+
+    This probe does not send or consume Kafka messages, does not execute Spark
+    streaming, and does not write to Cassandra. Complete live services are never
+    claimed as verified by this mode.
+    """
     t0 = time.perf_counter()
     db_url = (database_url or os.getenv("DATABASE_URL") or "").strip()
     rd_url = (redis_url or os.getenv("REDIS_URL") or "").strip()
     kf_servers = (kafka_bootstrap_servers or os.getenv("KAFKA_BOOTSTRAP_SERVERS") or "").strip()
     if not db_url or not rd_url or not kf_servers:
         raise StreamingValidationError(
-            "Live stack validation requires DATABASE_URL, REDIS_URL, and KAFKA_BOOTSTRAP_SERVERS."
+            "Partial service probes require DATABASE_URL, REDIS_URL, and KAFKA_BOOTSTRAP_SERVERS."
         )
 
     parsed_pg = urlparse(db_url)
@@ -390,12 +404,18 @@ def validate_live_stack(
     if ":" not in kf_first:
         raise StreamingValidationError("KAFKA_BOOTSTRAP_SERVERS must include host:port")
     kf_host, kf_port_str = kf_first.rsplit(":", 1)
+    try:
+        kf_port = int(kf_port_str)
+    except ValueError as exc:
+        raise StreamingValidationError("KAFKA_BOOTSTRAP_SERVERS port must be an integer") from exc
 
+    tcp_probed = ["postgresql", "redis", "kafka"]
     _check_tcp(parsed_pg.hostname, parsed_pg.port, "PostgreSQL")
     _check_tcp(parsed_rd.hostname, parsed_rd.port, "Redis")
-    _check_tcp(kf_host, int(kf_port_str), "Kafka")
+    _check_tcp(kf_host, kf_port, "Kafka")
     if cassandra_host:
         _check_tcp(cassandra_host, 9042, "Cassandra")
+        tcp_probed.append("cassandra")
 
     try:
         import psycopg
@@ -403,14 +423,15 @@ def validate_live_stack(
         from psycopg import sql
     except ImportError as exc:
         raise StreamingValidationError(
-            f"Required live validation client driver is missing: {exc}"
+            f"Required service client driver is missing: {exc}"
         ) from exc
 
     run_schema = f"stream_val_{uuid4().hex[:12]}"
     scd2_sql = (postgres_dir / "001_scd2_schema.sql").read_text(encoding="utf-8")
     obs_sql = (postgres_dir / "003_stream_observations.sql").read_text(encoding="utf-8")
 
-    class _NoopCass:
+    # Intentional no-op adapter: Cassandra writes are not exercised in partial probe mode.
+    class _NoopCassandraAdapter:
         def prepare(self, query: str) -> str:
             return query
 
@@ -449,7 +470,8 @@ def validate_live_stack(
         offset=1,
     )
 
-    created_product_id: int | None = None
+    created_product_ids: list[int] = []
+    redis_readback_verified = False
     with psycopg.connect(db_url, autocommit=True) as conn:
         try:
             with conn.transaction():
@@ -459,32 +481,55 @@ def validate_live_stack(
                 )
                 conn.execute(scd2_sql)
                 conn.execute(obs_sql)
-                written, rejected = process_batch(
-                    [sample],
-                    conn,
-                    CassandraSink(_NoopCass()),
-                    RedisFeatureSink(redis_client),
-                    _RecordingDlq(),
-                    allow_synthetic=True,
-                )
-                row = conn.execute(
-                    "SELECT product_id FROM products WHERE external_sku = %s",
-                    (f"stack-check-{run_schema}",),
-                ).fetchone()
-                created_product_id = int(row[0]) if row else None
+                try:
+                    written, rejected = process_batch(
+                        [sample],
+                        conn,
+                        CassandraSink(_NoopCassandraAdapter()),
+                        RedisFeatureSink(redis_client),
+                        _RecordingDlq(),
+                        allow_synthetic=True,
+                    )
+                finally:
+                    product_rows = conn.execute("SELECT product_id FROM products").fetchall()
+                    created_product_ids = [int(row[0]) for row in product_rows]
+                if created_product_ids:
+                    redis_state = redis_client.hgetall(f"sd:feat:v1:{created_product_ids[0]}")
+                    redis_readback_verified = (
+                        isinstance(redis_state, dict) and "as_of_utc" in redis_state
+                    )
                 raise psycopg.Rollback()
         finally:
             conn.execute(
                 sql.SQL("DROP SCHEMA IF EXISTS {} CASCADE").format(sql.Identifier(run_schema))
             )
-            if created_product_id is not None:
-                redis_client.delete(f"sd:feat:v1:{created_product_id}")
+            if created_product_ids:
+                redis_client.delete(*(f"sd:feat:v1:{pid}" for pid in created_product_ids))
+
+    not_tested = ["kafka_round_trip", "spark_streaming"]
+    not_tested.append("cassandra_operations" if cassandra_host else "cassandra")
 
     duration_ms = round((time.perf_counter() - t0) * 1000.0, 2)
     return {
-        "schema_version": 1,
-        "mode": "live_stack",
-        "live_services_verified": True,
+        "schema_version": 2,
+        "mode": "partial_service_probes",
+        "full_stack_verified": False,
+        "complete_live_services_verified": False,
+        "live_services_verified": False,
+        "summary": (
+            "Partial service probes only: complete live services were not verified. "
+            "PostgreSQL and Redis operations were exercised via direct process_batch calls "
+            "with a no-op Cassandra adapter; Kafka received a TCP probe only, and no Kafka "
+            "message round trip, Spark job, or Cassandra write/read ran."
+        ),
+        "services_tcp_probed": tcp_probed,
+        "services_operations_exercised": ["postgresql", "redis"],
+        "services_not_tested": not_tested,
+        "noop_adapters_used": ["cassandra"],
+        "kafka_round_trip_verified": False,
+        "spark_streaming_verified": False,
+        "cassandra_operations_verified": False,
+        "redis_readback_verified": redis_readback_verified,
         "written": written,
         "rejected": rejected,
         "dlq_count": len(dlq_records),
@@ -496,9 +541,13 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
         "--mode",
-        choices=("contracts", "live"),
+        choices=("contracts", "service-probes"),
         default="contracts",
-        help="Run deterministic offline fixture contracts or live Docker service validation",
+        help=(
+            "contracts: deterministic offline processor checks with fakes; "
+            "service-probes: TCP probes plus direct PostgreSQL/Redis checks with a no-op "
+            "Cassandra adapter (does not verify complete live services)"
+        ),
     )
     parser.add_argument("--fixtures-dir", type=Path, default=DEFAULT_FIXTURES_DIR)
     parser.add_argument("--cassandra-host", default=None)
@@ -508,7 +557,7 @@ def main(argv: list[str] | None = None) -> int:
         result = (
             validate_offline_contracts(args.fixtures_dir)
             if args.mode == "contracts"
-            else validate_live_stack(cassandra_host=args.cassandra_host)
+            else validate_partial_service_probes(cassandra_host=args.cassandra_host)
         )
     except StreamingValidationError as exc:
         print(f"Streaming validation error: {exc}", file=sys.stderr)

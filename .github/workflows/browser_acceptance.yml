@@ -4,24 +4,29 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths:
-      - apps/web/**
-      - e2e/**
-      - services/ingestion/quantity_evidence.py
-      - services/ingestion/web_catalog.py
-      - services/ingestion/web_history.py
-      - services/ml/matching/**
-      - .github/workflows/browser_acceptance.yml
   pull_request:
     branches: [main]
     paths:
       - apps/web/**
       - e2e/**
-      - services/ingestion/quantity_evidence.py
       - services/ingestion/web_catalog.py
+      - services/ingestion/open_prices.py
       - services/ingestion/web_history.py
+      - services/ingestion/open_prices_silver.py
+      - services/ml/forecast_feasibility.py
+      - services/ml/macro_bridge/**
       - services/ml/matching/**
+      - services/ingestion/web_publication.py
+      - services/ingestion/quantity_evidence.py
+      - services/ingestion/workflow_gates.py
+      - scripts/check_web_snapshot.mjs
+      - scripts/check_no_emoji.mjs
+      - tests/web_*.test.mjs
+      - .github/workflows/publish_web.yml
+      - .github/workflows/ci.yml
       - .github/workflows/browser_acceptance.yml
+      - .github/workflows/live_web.yml
+      - pyproject.toml
 
 permissions:
   contents: read
@@ -29,7 +34,7 @@ permissions:
 
 concurrency:
   group: browser-acceptance-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
 jobs:
   browser-acceptance:

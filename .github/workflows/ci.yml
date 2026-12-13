@@ -99,8 +99,10 @@ jobs:
           const out = path.resolve("apps/web/out");
           const base = "/shrinkflation-detective";
           const routes = [
-            "", "vi", "findings", "vi/findings", "wall", "vi/wall", "history", "vi/history",
-            "macro-health", "vi/macro-health", "shop", "vi/shop",
+            "", "vi", "findings", "vi/findings", "method", "vi/method",
+            "wall", "vi/wall", "history", "vi/history",
+            "macro-health", "vi/macro-health", "lab", "vi/lab",
+            "shop", "vi/shop", "shop/tools", "vi/shop/tools",
             "examples", "vi/examples", "about", "vi/about", "play", "vi/play"
           ];
           const attrRe = /(?:href|src)=["\x27](\/(?!\/)[^"\x27#?]*)["\x27]/g;

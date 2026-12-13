@@ -364,8 +364,9 @@ pipelines now include non-destructive blank worksheet generators and validators
 resolves per-product snapshot download clocks directly from each row's own
 `current_records.snapshot` while keeping hash-frozen `cohort.py` unchanged, `readiness.py` and `ml_readiness.yml` support run-to-run
 delta comparisons without altering `NO GO` gates, `services/streaming/validate_stack.py`
-and [isolated streaming validation](STREAMING_VALIDATION.md) package offline
-equivalence/repair verification plus live Docker verification steps (live Docker
-remains unverified locally because `docker` is absent), and `publish_web.yml` plus
-`workflow_gates.py` close the `e2e/**` path filter and passing-CI recovery gap so
-frontend changes cannot stay stranded behind earlier CI failures.
+and [isolated streaming validation](STREAMING_VALIDATION.md) separate deterministic
+offline contract checks from partial service probes (no Kafka round trip, Spark job,
+or Cassandra writes; live Docker remains unverified locally because `docker` is absent),
+and `publish_web.yml`, `browser_acceptance.yml`, `web_publication.py`, plus
+`workflow_gates.py` enforce passing CI and Browser Acceptance for the exact `main`
+source SHA across all 24 EN/VI routes.

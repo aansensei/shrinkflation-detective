@@ -6,9 +6,9 @@ import { useEffect, useId, useRef, useState } from "react";
 const GLOSSARY: Record<string, string> = {
   P10: "10th percentile forecast: expected lower bound (likely promotional floor) over the next 14 days.",
   P50: "50th percentile forecast: median expected unit price over the next 14 days.",
-  P90: "90th percentile forecast. A price above P90 can be flagged for review.",
-  CQR: "Conformalized Quantile Regression adjusts quantile forecasts using a calibration set. Its coverage guarantee depends on exchangeability.",
-  TreeSHAP: "Exact game theoretic attribution for tree ensembles, splitting unit price movement into macro, shrinkage, and repricing drivers.",
+  P90: "90th percentile forecast. An observed price above P90 can be flagged for review; it is not proof of an anomaly or deception.",
+  CQR: "Conformalized Quantile Regression adjusts quantile forecasts using a calibration set. Finite-sample marginal coverage depends on exchangeability and does not automatically apply to changing time series.",
+  TreeSHAP: "Attributes a tree model's predicted unit price (relative to its baseline) across input features. Feature attribution describes model predictions only; it does not establish causal effects or prove what caused an observed price change.",
   SCD2: "Slowly Changing Dimension Type 2: stores versioned package sizes with valid_from and valid_to windows in PostgreSQL.",
   SFI: "Shrinkflation Index: share of evaluated SKU pairs in a category and month with a weight drop above 1 percent and non falling shelf price.",
   ODbL: "Open Database License: share-alike license used by Open Food Facts and Open Prices. The real-price workspace provides a dated snapshot with source attribution.",

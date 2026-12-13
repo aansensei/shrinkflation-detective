@@ -26,7 +26,8 @@ export default function AboutPage() {
         <p className="mt-4 max-w-[68ch] text-base leading-7 text-[var(--muted)]">
           Grocery inflation often hides inside unchanged packaging. Instead of raising the shelf
           sticker alone, a product sheds ounces, milliliters, or sheet counts while the front
-          label stays calm. This project puts a calibrated unit price lens over that quiet edit.
+          label stays calm. This project examines unit prices alongside package sizes to make
+          those changes visible.
         </p>
         <Link href="#author" className="btn-flat mt-4">Author</Link>
       </header>
@@ -49,8 +50,8 @@ export default function AboutPage() {
           <p className="text-[var(--muted)]">
             <strong className="text-[var(--ink)]">Fictional sample catalog:</strong> Every
             packaged grocery product, brand name, retailer, weight history, forecast series, and
-            attribution figure in the secondary lab (Sample Lens Shelf, Case Files, Spot the Shrink,
-            and Annual Receipt) is deterministic fictional sample data generated for this preview.
+            attribution figure in the secondary lab (fictional Case Files and Annual Receipt) is
+            deterministic fictional sample data generated for demonstration.
           </p>
         </div>
       </section>
@@ -76,20 +77,23 @@ export default function AboutPage() {
               Conformal quantile bounds (<GlossaryTerm term="CQR" />)
             </h3>
             <p className="mt-2 text-sm leading-6 text-[var(--muted)]">
-              LightGBM quantile forecasts (<GlossaryTerm term="P10" />,{" "}
-              <GlossaryTerm term="P50" />, <GlossaryTerm term="P90" />) are calibrated on holdout
-              residuals. Observed unit prices above <GlossaryTerm term="P90" /> flag a Price
-              Integrity Anomaly.
+              Split conformal adjustment adjusts raw LightGBM quantile forecasts (
+              <GlossaryTerm term="P10" />, <GlossaryTerm term="P50" />,{" "}
+              <GlossaryTerm term="P90" />) using a calibration set. Finite-sample marginal coverage
+              depends on exchangeability and does not automatically apply to changing time series.
+              Observed unit prices above <GlossaryTerm term="P90" /> can be flagged for review.
+              Real-data forecasting remains gated (NO GO).
             </p>
           </div>
           <div className="panel p-5">
             <h3 className="text-base font-medium text-[var(--ink)]">
-              Exact additive attribution (<GlossaryTerm term="TreeSHAP" />)
+              Additive feature attribution (<GlossaryTerm term="TreeSHAP" />)
             </h3>
             <p className="mt-2 text-sm leading-6 text-[var(--muted)]">
-              Predicted unit price movement decomposes additively from the model baseline into
-              macro cost push, package shrinkage, and retailer repricing so the three drivers sum
-              exactly to the gap.
+              TreeSHAP attributes a tree model&apos;s predicted unit price relative to its baseline
+              across feature groups so their contributions sum to the prediction gap. Feature
+              attribution describes model predictions only; it does not establish causal effects or
+              prove what caused an observed price change.
             </p>
           </div>
           <div className="panel p-5">
@@ -122,7 +126,7 @@ export default function AboutPage() {
             <p className="mt-2 text-sm leading-6 text-[var(--muted)]">
               Crowdsourced shelf tags and receipts under the Open Database License (ODbL). Shopping
               tools and Public Price History show a dated, limited snapshot of recorded
-              observations. The secondary fictional Sample Lens Shelf and Case Files do not use it.
+              observations. The fictional Case Files and Annual Receipt do not use it.
             </p>
           </div>
           <div className="p-5">
@@ -146,8 +150,9 @@ export default function AboutPage() {
             <p className="mt-2 text-sm leading-6 text-[var(--muted)]">
               Food at Home CPI (<code className="num text-xs text-[var(--ink)]">CUSR0000SAF11</code>
               ) and Finished Goods PPI (<code className="num text-xs text-[var(--ink)]">WPSFD49207</code>
-              ) anchor the Macro Health comparison. Sample values are shown until the live FastAPI
-              bridge is connected.
+              ) are macroeconomic reference series for the experimental forecasting bridge. Sample
+              values are used only in offline demo fixtures; real-data forecasting remains gated
+              (NO GO).
             </p>
           </div>
         </div>
@@ -170,8 +175,8 @@ export default function AboutPage() {
             observations and 200 price series.
           </li>
           <li>
-            Scheduled multi retailer LightGBM quantile retraining and online Wilson coverage
-            monitoring on live feeds instead of deterministic seed outputs.
+            Validated real-data quantile forecasts, calibration and feature attributions remain
+            unready until data readiness and baseline evaluation gates pass.
           </li>
         </ul>
       </section>

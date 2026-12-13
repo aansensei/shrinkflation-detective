@@ -27,7 +27,7 @@ export function CounterfactualAssay({
   expectedSavingsPct,
   forecast14d,
 }: CounterfactualAssayProps) {
-  const { t: translate } = useI18n();
+  const { t: translate, tRich } = useI18n();
   const hatchId = useId();
   const isWait = verdict === "WAIT";
 
@@ -406,7 +406,7 @@ export function CounterfactualAssay({
             </div>
             <div className="flex items-center justify-between">
               <dt className="text-[var(--muted)]">
-                Interval Calibration (<GlossaryTerm term="CQR" />)
+                {tRich("assay.calibration", { cqr: <GlossaryTerm term="CQR" /> })}
               </dt>
               <dd className="num text-xs text-[var(--ink)]">{translate("assay.nominalTarget")}</dd>
             </div>

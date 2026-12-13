@@ -1,15 +1,11 @@
 # Next delivery steps
 
-Planning baseline: December 13, 2026. Main `dc25942` passed
-[CI](https://github.com/aansensei/shrinkflation-detective/actions/runs/49162070762)
-and [Browser Acceptance](https://github.com/aansensei/shrinkflation-detective/actions/runs/49162070670)
-after earlier polish release `79b6da1` failed CI (`49161597227`) and skipped deployment
-(`49161596998`, [Live Website Health](https://github.com/aansensei/shrinkflation-detective/actions/runs/49161776683)).
-The newest verified live Pages deployment remains `3ad4ea7` via
-[Pages publication](https://github.com/aansensei/shrinkflation-detective/actions/runs/49085779530)
-and [Live Website Health](https://github.com/aansensei/shrinkflation-detective/actions/runs/49085974006)
-because `dc25942` changed only `e2e/test_browser_acceptance.py` outside the
-publication path filter. Newest scheduled [collection](https://github.com/aansensei/shrinkflation-detective/actions/runs/49068030030)
+Planning baseline: December 13, 2026. Latest pushed `main` commit `e2091e1` passed
+[CI](https://github.com/aansensei/shrinkflation-detective/actions/runs/49167218180),
+[Browser Acceptance](https://github.com/aansensei/shrinkflation-detective/actions/runs/49167218172),
+[Pages publication](https://github.com/aansensei/shrinkflation-detective/actions/runs/49167218192),
+and [Live Website Health](https://github.com/aansensei/shrinkflation-detective/actions/runs/49167418622),
+and is the active live Pages deployment (`publication_run_id: 49167218192`). Newest scheduled [collection](https://github.com/aansensei/shrinkflation-detective/actions/runs/49068030030)
 (`81e3df9`) and [ML Readiness Assessment](https://github.com/aansensei/shrinkflation-detective/actions/runs/49068114112)
 passed alongside remote [Candidate Training Verification](https://github.com/aansensei/shrinkflation-detective/actions/runs/49068748817)
 (`b201ef1`). The shopping MVP, Overview, package-size study and shadow matching
@@ -29,7 +25,7 @@ published report, not a fresh local recomputation on the production SQLite file.
 | 3 | Prospective matching evaluation | Freeze study scope before outcomes, exclude inspected products and families, obtain independent adjudications and execute the blinded timed comparison | Time gates released in `c2c5e51`, with per-row snapshot clock alignment in `captures.py` (preserving hash-frozen `cohort.py`) plus blinded `export-adjudication-sheet` / `import-adjudication-sheet` intake. Run `49068114112` (from `49068030030`) prepared `prospective-cap-20261213T035139Z-7cd283cd3eea` with 63 eligible components and 24 blinded pairs; the older local Dec 7 archive had zero post-cutoff products. Human review sessions and independent adjudications remain missing |
 | 4 | Shopping usability pilot | Execute three predefined tasks and record correctness, help required, active time and understanding of coverage limits | [Pilot protocol](SHOPPER_PILOT.md), `--init-csv` sheet generator, and offline validator exist. No sessions have been run |
 | 5 | Real forecasting | Required historical quantities, availability clocks, complete normalized windows and independent temporal evaluation all pass | NO GO in `49068114112` (`no_complete_normalized_45_day_window`, `no_130_day_screening_streak`, `historical_revision_availability_unverified`); readiness supports `--previous-report` comparison |
-| 6 | Live streaming validation | Isolated service stack proves replay, deduplication, late-event behavior, backlog, query latency and resource cost against batch | Local contracts, batch equivalence, sink repair, and `services.streaming.validate_stack --mode contracts` pass offline. Docker and live service verification are unavailable here |
+| 6 | Live streaming validation | Isolated service stack proves replay, deduplication, late-event behavior, backlog, query latency and resource cost against batch | Local contracts, batch equivalence, sink repair, and `services.streaming.validate_stack --mode contracts` pass offline. Partial `--mode service-probes` checks TCP reachability plus direct Postgres/Redis only; Docker and complete live service verification are unavailable here |
 
 Released source `81e3df9` onward activates [routine automation](AUTOMATION.md):
 automatic full browser acceptance on relevant main pushes (`49162070670` on `dc25942`),
@@ -117,7 +113,7 @@ ideas for package-succession evidence and shopper evaluation. The optional
 [Ditto research notes](MATCHING_RESEARCH.md) concern a later text-model challenger;
 its entity-identity task differs from our comparability labels.
 
-Python tools now harden the offline preparation and validation of these workflows without generating fake human outcomes: see the [human evidence runbook](HUMAN_EVIDENCE_RUNBOOK.md) for `--export-blank-sheet` (`precision.py`), `--init-csv` (`shopper_pilot.py`), and `export-adjudication-sheet` / `import-adjudication-sheet` (`services.ml.matching.cli`), plus [isolated streaming validation](STREAMING_VALIDATION.md) (`services.streaming.validate_stack`). On the release path, `publish_web.yml` now includes `e2e/**`, workflow gates, and a passing `CI` completion recovery check in `workflow_gates.py` so non-web CI fixes no longer strand unpublished frontend changes, while `readiness.py` and `ml_readiness.yml` support read-only run-to-run delta comparison via `--previous-report`.
+Python tools now harden the offline preparation and validation of these workflows without generating fake human outcomes: see the [human evidence runbook](HUMAN_EVIDENCE_RUNBOOK.md) for `--export-blank-sheet` (`precision.py`), `--init-csv` (`shopper_pilot.py`), and `export-adjudication-sheet` / `import-adjudication-sheet` (`services.ml.matching.cli`), plus [isolated streaming validation](STREAMING_VALIDATION.md) (`services.streaming.validate_stack`). On the release path, `publish_web.yml`, `browser_acceptance.yml`, `web_publication.py`, and `workflow_gates.py` enforce passing `CI` and `Browser Acceptance` for the same trusted `main` source SHA, support Browser Acceptance retry recovery, and verify all 24 EN/VI static routes, while `readiness.py` and `ml_readiness.yml` support read-only run-to-run delta comparison via `--previous-report`.
 
 Note on archive distinction: the retained older local matching capture was
 created on December 7 at 01:22:03 UTC, before the frozen cutoff at 01:22:10 UTC,

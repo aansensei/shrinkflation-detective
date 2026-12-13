@@ -2,7 +2,7 @@ name: Publish Real Price Website
 
 on:
   workflow_run:
-    workflows: [Daily Open Data Collection, CI]
+    workflows: [Daily Open Data Collection, CI, Browser Acceptance]
     branches: [main]
     types: [completed]
   push:
@@ -63,7 +63,10 @@ jobs:
          github.event.workflow_run.event == 'schedule' ||
          github.event.workflow_run.event == 'workflow_dispatch') &&
         (github.event.workflow_run.name != 'CI' ||
-         github.event.workflow_run.event == 'push')))
+         github.event.workflow_run.event == 'push') &&
+        (github.event.workflow_run.name != 'Browser Acceptance' ||
+         github.event.workflow_run.event == 'push' ||
+         github.event.workflow_run.event == 'workflow_dispatch')))
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -74,7 +77,7 @@ jobs:
       - name: Record the checked-out source
         id: source
         run: echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
-      - name: Check whether CI completion requires recovery publication
+      - name: Check whether completed check requires recovery publication
         id: recovery_gate
         env:
           GH_TOKEN: ${{ github.token }}
@@ -82,7 +85,7 @@ jobs:
           EVENT_NAME: ${{ github.event_name }}
           TRIGGER_WORKFLOW: ${{ github.event.workflow_run.name }}
         run: |
-          if [ "$EVENT_NAME" = "workflow_run" ] && [ "$TRIGGER_WORKFLOW" = "CI" ]; then
+          if [ "$EVENT_NAME" = "workflow_run" ] && { [ "$TRIGGER_WORKFLOW" = "CI" ] || [ "$TRIGGER_WORKFLOW" = "Browser Acceptance" ]; }; then
             gh api "repos/$GITHUB_REPOSITORY/actions/workflows/publish_web.yml/runs?branch=main&per_page=30" > "$RUNNER_TEMP/publish-runs.json"
             last_sha=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/publish_web.yml/runs?branch=main&status=success&per_page=10" \
               --jq '.workflow_runs[0].head_sha // empty')
@@ -90,6 +93,7 @@ jobs:
               --purpose ci-recovery-gate
               --repository "$GITHUB_REPOSITORY"
               --source-sha "$EXPECTED_SHA"
+              --current-run-id "$GITHUB_RUN_ID"
               --runs-file "$RUNNER_TEMP/publish-runs.json"
             )
             if [ -n "$last_sha" ]; then
@@ -245,7 +249,7 @@ jobs:
     needs: build
     if: needs.build.outputs.should_publish == 'true'
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 25
     permissions:
       contents: read
       actions: read
@@ -262,33 +266,39 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
-      - name: Require passing CI for the selected source
-        id: source_ci
+      - name: Require passing CI and Browser Acceptance for the selected source
+        id: source_gates
         env:
           GH_TOKEN: ${{ github.token }}
           EXPECTED_SHA: ${{ needs.build.outputs.source_sha }}
         run: |
-          for attempt in {1..30}; do
+          for attempt in {1..45}; do
             gh api "repos/$GITHUB_REPOSITORY/actions/workflows/ci.yml/runs?branch=main&event=push&per_page=100" > "$RUNNER_TEMP/source-ci-runs.json"
+            gh api "repos/$GITHUB_REPOSITORY/actions/workflows/browser_acceptance.yml/runs?branch=main&per_page=100" > "$RUNNER_TEMP/source-browser-runs.json"
             set +e
-            python -m services.ingestion.workflow_gates --purpose source-ci \
+            python -m services.ingestion.workflow_gates --purpose source-release-gates \
               --repository "$GITHUB_REPOSITORY" --source-sha "$EXPECTED_SHA" \
-              --runs-file "$RUNNER_TEMP/source-ci-runs.json" > "$RUNNER_TEMP/source-ci-result.txt"
+              --runs-file "$RUNNER_TEMP/source-ci-runs.json" \
+              --browser-runs-file "$RUNNER_TEMP/source-browser-runs.json" > "$RUNNER_TEMP/source-gates-result.txt"
             result=$?
             set -e
             if [ "$result" = 0 ]; then
-              cat "$RUNNER_TEMP/source-ci-result.txt" >> "$GITHUB_OUTPUT"
-              run_id=$(sed -n 's/^ci_run_id=//p' "$RUNNER_TEMP/source-ci-result.txt")
-              echo "Source CI: https://github.com/$GITHUB_REPOSITORY/actions/runs/$run_id" >> "$GITHUB_STEP_SUMMARY"
+              cat "$RUNNER_TEMP/source-gates-result.txt" >> "$GITHUB_OUTPUT"
+              ci_run_id=$(sed -n 's/^ci_run_id=//p' "$RUNNER_TEMP/source-gates-result.txt")
+              browser_run_id=$(sed -n 's/^browser_acceptance_run_id=//p' "$RUNNER_TEMP/source-gates-result.txt")
+              {
+                echo "Source CI: https://github.com/$GITHUB_REPOSITORY/actions/runs/$ci_run_id"
+                echo "Source Browser Acceptance: https://github.com/$GITHUB_REPOSITORY/actions/runs/$browser_run_id"
+              } >> "$GITHUB_STEP_SUMMARY"
               exit 0
             fi
             if [ "$result" != 3 ]; then
-              echo "::error::Source CI failed. The existing site is retained."
+              echo "::error::Source CI or Browser Acceptance failed. The existing site is retained."
               exit 1
             fi
             sleep 20
           done
-          echo "::error::Source CI did not pass within 10 minutes. The existing site is retained."
+          echo "::error::Source CI or Browser Acceptance did not pass within 15 minutes. The existing site is retained."
           exit 1
       - name: Skip source superseded on main
         id: current
@@ -300,6 +310,6 @@ jobs:
           python -m services.ingestion.workflow_gates --purpose deploy \
             --source-sha "$EXPECTED_SHA" --main-sha "$latest_sha" >> "$GITHUB_OUTPUT"
       - name: Publish the verified static website
-        if: steps.current.outputs.deploy == 'true' && steps.source_ci.outputs.ci_status == 'passed'
+        if: steps.current.outputs.deploy == 'true' && steps.source_gates.outputs.ci_status == 'passed' && steps.source_gates.outputs.browser_acceptance_status == 'passed'
         id: deployment
         uses: actions/deploy-pages@v4

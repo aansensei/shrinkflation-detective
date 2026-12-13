@@ -128,3 +128,37 @@ test("release polish keeps author links in one mobile row, result before method,
   assert.match(studySections, /useScrollReveal\(chartRevealRef,\s*"\[data-chart-reveal\]"\)/);
   assert.match(studySections, /yearly-chart-bar/);
 });
+
+test("sample banner stays off findings/real pages and ML claims stay bounded in EN and VI", () => {
+  const banner = readFileSync("apps/web/src/components/SampleBanner.tsx", "utf8");
+  assert.match(banner, /pathname === "\/play" \|\| pathname\.startsWith\("\/products\/"\)/);
+  assert.doesNotMatch(banner, /\[".*"\]\.includes\(pathname\)/);
+
+  const glossary = readFileSync("apps/web/src/components/GlossaryTerm.tsx", "utf8");
+  const enAbout = readFileSync("apps/web/src/app/(en)/about/page.tsx", "utf8");
+  const en = JSON.parse(readFileSync("apps/web/src/i18n/en.json", "utf8"));
+  const vi = JSON.parse(readFileSync("apps/web/src/i18n/vi.json", "utf8"));
+
+  assert.doesNotMatch(glossary, /guarantee finite sample coverage/i);
+  assert.match(glossary, /exchangeability/i);
+  assert.match(glossary, /changing time series/i);
+  assert.match(glossary, /does not establish causal effects/i);
+
+  assert.doesNotMatch(enAbout, /Price Integrity Anomaly/i);
+  assert.doesNotMatch(enAbout, /calibrated unit price lens/i);
+  assert.match(enAbout, /exchangeability/i);
+  assert.match(enAbout, /does not establish causal effects/i);
+
+  for (const key of ["glossary.CQR", "about.method.cqr.body"]) {
+    assert.match(en[key], /exchangeability/i);
+    assert.match(en[key], /changing time series/i);
+    assert.match(vi[key], /hoán đổi được/i);
+    assert.match(vi[key], /chuỗi thời gian/i);
+  }
+  for (const key of ["glossary.TreeSHAP", "about.method.treeshap.body", "scale.lead"]) {
+    assert.match(en[key], /does not establish causal effects/i);
+    assert.match(vi[key], /không xác lập quan hệ nhân quả/i);
+  }
+  assert.doesNotMatch(en["glossary.CQR"], /guarantee finite sample coverage/i);
+  assert.doesNotMatch(en["glossary.P90"], /Price Integrity Anomaly/i);
+});

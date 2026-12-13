@@ -860,15 +860,15 @@ export function TapeMeasureScrubber({ product, history }: TapeMeasureScrubberPro
                     {translate("tape.event.p90Breach")}
                   </span>
                   <span className="num text-xs text-[var(--muted)]">
-                    {product.p90_anomaly ? "Flagged" : "Within band"}
+                    {translate(product.p90_anomaly ? "tape.stamp.p90Flagged" : "tape.stamp.p90Within")}
                   </span>
                 </div>
                 <p className="mt-1.5 text-xs text-[var(--muted)]">
                   {hasP90Breach
-                    ? "Observed unit price exceeded conformal 90th percentile upper bound."
+                    ? translate("tape.stamp.p90Active")
                     : product.p90_anomaly
-                      ? "Flagged at latest date; scrub to end to view breach."
-                      : "Observed unit price remains inside the conformal P90 bound."}
+                      ? translate("tape.stamp.p90Later")
+                      : translate("tape.stamp.p90Clear")}
                 </p>
               </div>
             </div>

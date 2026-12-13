@@ -394,3 +394,24 @@ def test_bare_root_link_fails_base_path_verification(publication):
     (site / "index.html").write_text('<html><a href="/">Home</a></html>', encoding="utf-8")
     with pytest.raises(ValueError, match="without basePath"):
         verify_web_export(snapshot, site, base_path="/shrinkflation-detective")
+
+
+def test_public_routes_cover_all_static_app_pages_and_ci_route_check():
+    required = {"method", "vi/method", "shop/tools", "vi/shop/tools", "lab", "vi/lab"}
+    assert required.issubset(set(PUBLIC_ROUTES))
+
+    app_dir = Path("apps/web/src/app")
+    discovered: set[str] = set()
+    for root, prefix in ((app_dir / "(en)", ""), (app_dir / "vi", "vi")):
+        for page in root.rglob("page.tsx"):
+            rel = page.parent.relative_to(root).as_posix()
+            if "[" in rel:
+                continue
+            route = prefix if rel == "." else (f"{prefix}/{rel}" if prefix else rel)
+            discovered.add(route)
+
+    assert discovered == set(PUBLIC_ROUTES)
+
+    ci_text = Path(".github/workflows/ci.yml").read_text(encoding="utf-8")
+    for route in PUBLIC_ROUTES:
+        assert f'"{route}"' in ci_text

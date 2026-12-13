@@ -17,6 +17,10 @@ from typing import Literal
 
 TRUSTED_COLLECTION_WORKFLOW = "Daily Open Data Collection"
 TRUSTED_PUBLICATION_WORKFLOW = "Publish Real Price Website"
+TRUSTED_CI_WORKFLOW = "CI"
+TRUSTED_CI_WORKFLOW_PATH = ".github/workflows/ci.yml"
+TRUSTED_BROWSER_ACCEPTANCE_WORKFLOW = "Browser Acceptance"
+TRUSTED_BROWSER_ACCEPTANCE_WORKFLOW_PATH = ".github/workflows/browser_acceptance.yml"
 TRUSTED_COLLECTION_EVENTS = frozenset({"schedule", "workflow_dispatch"})
 STATE_ARTIFACT_NAME = "open-prices-state"
 _SHA_RE = re.compile(r"^[0-9a-fA-F]{40}$")
@@ -73,13 +77,25 @@ class SourceCiDecision:
     reason: str
 
 
-def evaluate_source_ci(
+@dataclass(frozen=True)
+class SourceReleaseGatesDecision:
+    status: Literal["passed", "pending", "failed", "missing"]
+    ci: SourceCiDecision
+    browser_acceptance: SourceCiDecision
+    reason: str
+
+
+def _evaluate_source_workflow(
     runs: Sequence[WorkflowRunCandidate],
     *,
     repository: str,
     source_sha: str,
+    workflow_name: str,
+    workflow_path: str,
+    allowed_events: frozenset[str],
+    label: str,
 ) -> SourceCiDecision:
-    """Require the latest trusted CI attempt for the exact source selected for deployment."""
+    """Require the latest trusted workflow attempt for the exact source selected for deployment."""
     source_sha = source_sha.strip().lower()
     if not _SHA_RE.fullmatch(source_sha):
         raise ValueError("source_sha must be a 40-character hex SHA.")
@@ -87,11 +103,11 @@ def evaluate_source_ci(
         run
         for run in runs
         if (
-            run.workflow_name == "CI"
-            and run.workflow_path == ".github/workflows/ci.yml"
+            run.workflow_name == workflow_name
+            and run.workflow_path == workflow_path
             and run.head_repository == repository
             and run.head_branch == "main"
-            and run.event == "push"
+            and run.event in allowed_events
             and run.head_sha.lower() == source_sha
             and run.run_id.isdigit()
             and int(run.run_id) > 0
@@ -100,15 +116,97 @@ def evaluate_source_ci(
     ]
     if not trusted:
         return SourceCiDecision(
-            "missing", None, "No trusted CI push run for the selected main source."
+            "missing", None, f"No trusted {label} run for the selected main source."
         )
     latest = max(trusted, key=lambda run: (int(run.run_id), run.run_attempt))
     if latest.status != "completed":
-        return SourceCiDecision("pending", latest.run_id, "Source CI is still running or waiting.")
+        return SourceCiDecision(
+            "pending", latest.run_id, f"Source {label} is still running or waiting."
+        )
     if latest.conclusion != "success":
-        return SourceCiDecision("failed", latest.run_id, "Source CI did not complete successfully.")
+        return SourceCiDecision(
+            "failed", latest.run_id, f"Source {label} did not complete successfully."
+        )
     return SourceCiDecision(
-        "passed", latest.run_id, "Source CI passed for the exact selected source."
+        "passed", latest.run_id, f"Source {label} passed for the exact selected source."
+    )
+
+
+def evaluate_source_ci(
+    runs: Sequence[WorkflowRunCandidate],
+    *,
+    repository: str,
+    source_sha: str,
+) -> SourceCiDecision:
+    """Require the latest trusted CI push attempt for the exact source selected for deployment."""
+    return _evaluate_source_workflow(
+        runs,
+        repository=repository,
+        source_sha=source_sha,
+        workflow_name=TRUSTED_CI_WORKFLOW,
+        workflow_path=TRUSTED_CI_WORKFLOW_PATH,
+        allowed_events=frozenset({"push"}),
+        label="CI",
+    )
+
+
+def evaluate_source_browser_acceptance(
+    runs: Sequence[WorkflowRunCandidate],
+    *,
+    repository: str,
+    source_sha: str,
+) -> SourceCiDecision:
+    """Require the latest trusted main Browser Acceptance attempt for the exact source SHA."""
+    return _evaluate_source_workflow(
+        runs,
+        repository=repository,
+        source_sha=source_sha,
+        workflow_name=TRUSTED_BROWSER_ACCEPTANCE_WORKFLOW,
+        workflow_path=TRUSTED_BROWSER_ACCEPTANCE_WORKFLOW_PATH,
+        allowed_events=frozenset({"push", "workflow_dispatch"}),
+        label="Browser Acceptance",
+    )
+
+
+def evaluate_source_release_gates(
+    ci_runs: Sequence[WorkflowRunCandidate],
+    browser_runs: Sequence[WorkflowRunCandidate],
+    *,
+    repository: str,
+    source_sha: str,
+) -> SourceReleaseGatesDecision:
+    """Require both CI and Browser Acceptance to pass for the exact main source SHA."""
+    ci = evaluate_source_ci(ci_runs, repository=repository, source_sha=source_sha)
+    browser = evaluate_source_browser_acceptance(
+        browser_runs, repository=repository, source_sha=source_sha
+    )
+    if ci.status == "failed" or browser.status == "failed":
+        failed = [
+            name
+            for name, dec in (("CI", ci), ("Browser Acceptance", browser))
+            if dec.status == "failed"
+        ]
+        return SourceReleaseGatesDecision(
+            "failed",
+            ci,
+            browser,
+            f"Required source gate(s) failed: {', '.join(failed)}.",
+        )
+    if ci.status == "passed" and browser.status == "passed":
+        return SourceReleaseGatesDecision(
+            "passed",
+            ci,
+            browser,
+            "Both CI and Browser Acceptance passed for the exact selected main source.",
+        )
+    status: Literal["pending", "missing"] = (
+        "pending" if (ci.status == "pending" or browser.status == "pending") else "missing"
+    )
+    return SourceReleaseGatesDecision(
+        status,
+        ci,
+        browser,
+        f"Waiting on required source gate(s): CI={ci.status}, Browser Acceptance={browser.status}.",
     )
 
 
@@ -255,17 +353,21 @@ def evaluate_ci_recovery_publish(
     repository: str,
     source_sha: str,
     changed_files: Sequence[str] | None = None,
+    current_run_id: str | None = None,
 ) -> tuple[bool, str, str | None]:
-    """Decide whether a passing CI push run on main needs a recovery Pages build.
+    """Decide whether a passing CI or Browser Acceptance run on main needs recovery publication.
 
-    Prevents a frontend change whose initial CI attempt failed from staying unpublished
-    when a subsequent non-web fix commit or CI rerun succeeds, while avoiding duplicate
+    Prevents a frontend change whose initial CI or Browser Acceptance check failed from
+    staying unpublished when a subsequent retry or fix succeeds, while avoiding duplicate
     builds when a direct publication run is already active or succeeded for source_sha.
+    Excludes current_run_id so an active recovery workflow_run does not mask the prior
+    failed publication run in API listings.
     Returns (should_publish, reason, last_successful_head_sha).
     """
     target_sha = source_sha.strip().lower()
     if not _SHA_RE.fullmatch(target_sha):
         raise ValueError("source_sha must be a 40-character hex SHA.")
+    excluded_id = (current_run_id or "").strip()
 
     trusted = [
         run
@@ -276,6 +378,7 @@ def evaluate_ci_recovery_publish(
             and run.head_branch == "main"
             and run.run_id.isdigit()
             and int(run.run_id) > 0
+            and run.run_id != excluded_id
         )
     ]
     latest_success = max(
@@ -360,6 +463,24 @@ def resolve_readiness_run_id(
     return selected
 
 
+def _parse_workflow_runs(payload: dict) -> list[WorkflowRunCandidate]:
+    return [
+        WorkflowRunCandidate(
+            run_id=str(raw["id"]),
+            workflow_name=raw["name"],
+            head_branch=raw["head_branch"],
+            head_repository=raw["head_repository"]["full_name"],
+            status=raw["status"],
+            conclusion=raw["conclusion"],
+            event=raw["event"],
+            head_sha=raw["head_sha"],
+            workflow_path=raw.get("path", ""),
+            run_attempt=raw.get("run_attempt", 1),
+        )
+        for raw in payload["workflow_runs"]
+    ]
+
+
 def main() -> int:
     """Validate actual GitHub run/artifact metadata or the final source deploy gate."""
     import argparse
@@ -376,16 +497,19 @@ def main() -> int:
             "restore",
             "deploy",
             "source-ci",
+            "source-release-gates",
             "readiness-source",
             "ci-recovery-gate",
         ],
         required=True,
     )
     parser.add_argument("--runs-file", type=Path)
+    parser.add_argument("--browser-runs-file", type=Path)
     parser.add_argument("--run-file", type=Path)
     parser.add_argument("--artifacts-file", type=Path)
     parser.add_argument("--changed-files-file", type=Path)
     parser.add_argument("--requested-run-id", default=None)
+    parser.add_argument("--current-run-id", default=None)
     parser.add_argument("--event-name", default="")
     parser.add_argument("--trigger-run-id", default="")
     parser.add_argument("--repository", default="")
@@ -407,22 +531,7 @@ def main() -> int:
     if args.purpose == "source-ci":
         if args.runs_file is None or not args.repository:
             parser.error("Runs file and repository are required for source CI")
-        payload = json.loads(args.runs_file.read_text(encoding="utf-8"))
-        runs = [
-            WorkflowRunCandidate(
-                run_id=str(raw["id"]),
-                workflow_name=raw["name"],
-                head_branch=raw["head_branch"],
-                head_repository=raw["head_repository"]["full_name"],
-                status=raw["status"],
-                conclusion=raw["conclusion"],
-                event=raw["event"],
-                head_sha=raw["head_sha"],
-                workflow_path=raw["path"],
-                run_attempt=raw.get("run_attempt", 1),
-            )
-            for raw in payload["workflow_runs"]
-        ]
+        runs = _parse_workflow_runs(json.loads(args.runs_file.read_text(encoding="utf-8")))
         decision = evaluate_source_ci(runs, repository=args.repository, source_sha=args.source_sha)
         print("ci_status=" + decision.status)
         if decision.run_id is not None:
@@ -435,25 +544,37 @@ def main() -> int:
             if decision.status in ("pending", "missing")
             else 1
         )
+    if args.purpose == "source-release-gates":
+        if args.runs_file is None or args.browser_runs_file is None or not args.repository:
+            parser.error(
+                "CI runs file, Browser Acceptance runs file, and repository are required"
+            )
+        ci_runs = _parse_workflow_runs(json.loads(args.runs_file.read_text(encoding="utf-8")))
+        browser_runs = _parse_workflow_runs(
+            json.loads(args.browser_runs_file.read_text(encoding="utf-8"))
+        )
+        gate = evaluate_source_release_gates(
+            ci_runs, browser_runs, repository=args.repository, source_sha=args.source_sha
+        )
+        print("gate_status=" + gate.status)
+        print("ci_status=" + gate.ci.status)
+        if gate.ci.run_id is not None:
+            print("ci_run_id=" + gate.ci.run_id)
+        print("browser_acceptance_status=" + gate.browser_acceptance.status)
+        if gate.browser_acceptance.run_id is not None:
+            print("browser_acceptance_run_id=" + gate.browser_acceptance.run_id)
+        print(gate.reason, file=sys.stderr)
+        return (
+            0
+            if gate.status == "passed"
+            else 3
+            if gate.status in ("pending", "missing")
+            else 1
+        )
     if args.purpose == "ci-recovery-gate":
         if args.runs_file is None or not args.repository:
             parser.error("Runs file and repository are required for ci-recovery-gate")
-        payload = json.loads(args.runs_file.read_text(encoding="utf-8"))
-        pub_runs = [
-            WorkflowRunCandidate(
-                run_id=str(raw["id"]),
-                workflow_name=raw["name"],
-                head_branch=raw["head_branch"],
-                head_repository=raw["head_repository"]["full_name"],
-                status=raw["status"],
-                conclusion=raw["conclusion"],
-                event=raw["event"],
-                head_sha=raw["head_sha"],
-                workflow_path=raw.get("path", ""),
-                run_attempt=raw.get("run_attempt", 1),
-            )
-            for raw in payload["workflow_runs"]
-        ]
+        pub_runs = _parse_workflow_runs(json.loads(args.runs_file.read_text(encoding="utf-8")))
         changed: list[str] | None = None
         if args.changed_files_file is not None and args.changed_files_file.is_file():
             changed = [
@@ -466,6 +587,7 @@ def main() -> int:
             repository=args.repository,
             source_sha=args.source_sha,
             changed_files=changed,
+            current_run_id=args.current_run_id,
         )
         print("should_publish=" + str(should_publish).lower())
         if base_sha is not None:
