@@ -126,6 +126,28 @@ const ALLOWED_SESSION_KEYS: ReadonlySet<string> = new Set([
   "events",
 ]);
 
+const ALLOWED_UI_STATE_KEYS: ReadonlySet<string> = new Set([
+  "current_item_index",
+  "current_pair_id",
+  "is_manually_paused",
+  "in_flight_pair_timers",
+]);
+
+const ALLOWED_STORAGE_V1_KEYS: ReadonlySet<string> = new Set([
+  "schema_version",
+  "kind",
+  "pack",
+  "session",
+]);
+
+const ALLOWED_STORAGE_V2_KEYS: ReadonlySet<string> = new Set([
+  "schema_version",
+  "kind",
+  "pack",
+  "session",
+  "ui_state",
+]);
+
 const HEX64_RE = /^[0-9a-f]{64}$/;
 const DIGITS_RE = /^\d+$/;
 const CONTROL_RE = /[\u0000-\u001f\u007f]/;
@@ -178,10 +200,18 @@ export interface BlindReviewSessionExport {
   events: ReviewEvent[];
 }
 
+export interface BlindStudyUiState {
+  current_item_index: number;
+  current_pair_id: string | null;
+  is_manually_paused: boolean;
+  in_flight_pair_timers: Record<string, number>;
+}
+
 export interface BlindStudyState {
   pack: BlindReviewPack;
   started_at: string;
   log: ReviewLogState;
+  ui_state: BlindStudyUiState;
 }
 
 export interface BlindStudyProgress {
@@ -631,14 +661,169 @@ export function parseBlindReviewPackJson(raw: string): BlindReviewPack {
   };
 }
 
+export function getNextUnreviewedStudyIndex(
+  pack: BlindReviewPack,
+  log: ReviewLogState,
+): number {
+  if (pack.items.length === 0) return 0;
+  for (let idx = 0; idx < pack.items.length; idx += 1) {
+    const item = pack.items[idx];
+    const resolved = resolvePairDecision(
+      log,
+      item.pair_id,
+      pack.pack_content_sha256,
+      pack.source_state_sha256,
+    );
+    if (resolved.active_event === null || resolved.is_stale) {
+      return idx;
+    }
+  }
+  return pack.items.length - 1;
+}
+
+export function getMaxNavigableStudyIndex(
+  pack: BlindReviewPack,
+  log: ReviewLogState,
+): number {
+  return getNextUnreviewedStudyIndex(pack, log);
+}
+
+export function createDefaultBlindStudyUiState(
+  pack: BlindReviewPack,
+  log: ReviewLogState,
+): BlindStudyUiState {
+  const nextIdx = getNextUnreviewedStudyIndex(pack, log);
+  return {
+    current_item_index: nextIdx,
+    current_pair_id: pack.items[nextIdx]?.pair_id ?? null,
+    is_manually_paused: false,
+    in_flight_pair_timers: {},
+  };
+}
+
+function normalizeInFlightTimers(
+  rawTimers: unknown,
+  pack: BlindReviewPack,
+  strict: boolean,
+): Record<string, number> {
+  if (!rawTimers || typeof rawTimers !== "object" || Array.isArray(rawTimers)) {
+    if (strict) {
+      throw new BlindStudyError("invalid_session_schema", "Invalid stored in_flight_pair_timers");
+    }
+    return {};
+  }
+  const validPairs = new Set(pack.items.map((item) => item.pair_id));
+  const out: Record<string, number> = {};
+  for (const [pairId, ms] of Object.entries(rawTimers as Record<string, unknown>)) {
+    if (!validPairs.has(pairId)) {
+      if (strict) {
+        throw new BlindStudyError(
+          "invalid_session_schema",
+          `Unknown pair_id in stored in_flight_pair_timers: ${pairId}`,
+        );
+      }
+      continue;
+    }
+    if (
+      typeof ms !== "number" ||
+      !Number.isFinite(ms) ||
+      !Number.isInteger(ms) ||
+      ms < 0 ||
+      ms > MAX_ACTIVE_DURATION_MS
+    ) {
+      if (strict) {
+        throw new BlindStudyError(
+          "invalid_session_schema",
+          `Out-of-bounds timer ms for pair ${pairId}`,
+        );
+      }
+      continue;
+    }
+    if (ms > 0) {
+      out[pairId] = ms;
+    }
+  }
+  return out;
+}
+
+function validateBlindStudyUiState(
+  pack: BlindReviewPack,
+  log: ReviewLogState,
+  rawUi: unknown,
+): BlindStudyUiState {
+  if (!rawUi || typeof rawUi !== "object" || Array.isArray(rawUi)) {
+    throw new BlindStudyError("invalid_session_schema", "Stored ui_state must be an object");
+  }
+  const uiObj = rawUi as Record<string, unknown>;
+  assertAllowedKeys(uiObj, ALLOWED_UI_STATE_KEYS, "ui_state", "invalid_session_schema");
+
+  const maxIdx = getMaxNavigableStudyIndex(pack, log);
+  const idx = uiObj.current_item_index;
+  if (
+    !Number.isSafeInteger(idx) ||
+    (idx as number) < 0 ||
+    (idx as number) >= pack.items.length ||
+    (idx as number) > maxIdx
+  ) {
+    throw new BlindStudyError("invalid_session_schema", "Stored current_item_index is out of bounds");
+  }
+  const expectedPairId = pack.items[idx as number].pair_id;
+  if (uiObj.current_pair_id !== expectedPairId) {
+    throw new BlindStudyError(
+      "invalid_session_schema",
+      "Stored current_pair_id does not match current_item_index",
+    );
+  }
+  if (typeof uiObj.is_manually_paused !== "boolean") {
+    throw new BlindStudyError("invalid_session_schema", "Stored is_manually_paused must be boolean");
+  }
+  return {
+    current_item_index: idx as number,
+    current_pair_id: expectedPairId,
+    is_manually_paused: uiObj.is_manually_paused,
+    in_flight_pair_timers: normalizeInFlightTimers(uiObj.in_flight_pair_timers, pack, true),
+  };
+}
+
+export function updateBlindStudyUiState(
+  state: BlindStudyState,
+  updates: {
+    currentItemIndex?: number;
+    isManuallyPaused?: boolean;
+    inFlightPairTimers?: Record<string, number>;
+  },
+): BlindStudyState {
+  const maxIdx = getMaxNavigableStudyIndex(state.pack, state.log);
+  const rawIdx = updates.currentItemIndex ?? state.ui_state.current_item_index;
+  const clampedIdx =
+    state.pack.items.length === 0 ? 0 : Math.max(0, Math.min(maxIdx, Math.trunc(rawIdx)));
+  const pairId = state.pack.items[clampedIdx]?.pair_id ?? null;
+  const nextTimers = normalizeInFlightTimers(
+    updates.inFlightPairTimers ?? state.ui_state.in_flight_pair_timers,
+    state.pack,
+    false,
+  );
+  return {
+    ...state,
+    ui_state: {
+      current_item_index: clampedIdx,
+      current_pair_id: pairId,
+      is_manually_paused: updates.isManuallyPaused ?? state.ui_state.is_manually_paused,
+      in_flight_pair_timers: nextTimers,
+    },
+  };
+}
+
 export function createBlindStudySession(
   pack: BlindReviewPack,
   startedAt = new Date().toISOString(),
 ): BlindStudyState {
+  const emptyLog = createEmptyReviewLog();
   return {
     pack,
     started_at: startedAt,
-    log: createEmptyReviewLog(),
+    log: emptyLog,
+    ui_state: createDefaultBlindStudyUiState(pack, emptyLog),
   };
 }
 
@@ -763,10 +948,21 @@ export function recordBlindStudyDecision(
       expectedCodes: [params.item.left.code, params.item.right.code],
     });
 
+    const nextTimers = { ...(state.ui_state?.in_flight_pair_timers ?? {}) };
+    delete nextTimers[params.item.pair_id];
+    const maxIdx = getMaxNavigableStudyIndex(pack, appended.log);
+    const currentIdx = Math.max(0, Math.min(maxIdx, state.ui_state?.current_item_index ?? 0));
+
     return {
       state: {
         ...state,
         log: appended.log,
+        ui_state: {
+          current_item_index: currentIdx,
+          current_pair_id: pack.items[currentIdx]?.pair_id ?? null,
+          is_manually_paused: state.ui_state?.is_manually_paused ?? false,
+          in_flight_pair_timers: nextTimers,
+        },
       },
       event: appended.event,
     };
@@ -935,10 +1131,12 @@ export function importBlindStudySessionJson(
     }
   }
 
+  const uiState = createDefaultBlindStudyUiState(pack, importedOnlyLog);
   const importedProgress = computeBlindStudyProgress({
     pack,
     started_at: obj.started_at,
     log: importedOnlyLog,
+    ui_state: uiState,
   });
   if (importedProgress.completedUniquePairs !== obj.completed_unique_pairs) {
     throw new BlindStudyError(
@@ -947,11 +1145,29 @@ export function importBlindStudySessionJson(
     );
   }
 
+  const nextLog = stagedLog;
+  const maxIdx = getMaxNavigableStudyIndex(pack, nextLog);
+  const preservedUi =
+    existingState && existingState.pack.pack_content_sha256 === pack.pack_content_sha256
+      ? updateBlindStudyUiState(
+          {
+            pack,
+            started_at: existingState.started_at,
+            log: nextLog,
+            ui_state: existingState.ui_state,
+          },
+          {
+            currentItemIndex: Math.min(existingState.ui_state.current_item_index, maxIdx),
+          },
+        ).ui_state
+      : createDefaultBlindStudyUiState(pack, nextLog);
+
   return {
     state: {
       pack,
       started_at: existingState?.started_at ?? obj.started_at,
-      log: stagedLog,
+      log: nextLog,
+      ui_state: preservedUi,
     },
     appendedCount,
     replayedCount,
@@ -996,12 +1212,41 @@ export function loadBlindStudyFromStorage(
       throw new BlindStudyError("invalid_session_schema", "Stored blind study state must be an object");
     }
     const envelope = parsed as Record<string, unknown>;
-    if (envelope.schema_version !== 1 || envelope.kind !== "matching_blind_study_storage") {
+    if (envelope.kind !== "matching_blind_study_storage") {
       throw new BlindStudyError("invalid_session_schema", "Invalid stored blind study envelope");
     }
-    const pack = parseBlindReviewPackJson(JSON.stringify(envelope.pack));
-    const imported = importBlindStudySessionJson(JSON.stringify(envelope.session), pack);
-    return { state: imported.state, storageStatus: "ready", errorMessage: null };
+    const schemaVersion = envelope.schema_version;
+    if (schemaVersion === 1) {
+      assertAllowedKeys(
+        envelope,
+        ALLOWED_STORAGE_V1_KEYS,
+        "BlindStudyStorageV1",
+        "invalid_session_schema",
+      );
+      const pack = parseBlindReviewPackJson(JSON.stringify(envelope.pack));
+      const imported = importBlindStudySessionJson(JSON.stringify(envelope.session), pack);
+      return { state: imported.state, storageStatus: "ready", errorMessage: null };
+    }
+    if (schemaVersion === 2) {
+      assertAllowedKeys(
+        envelope,
+        ALLOWED_STORAGE_V2_KEYS,
+        "BlindStudyStorageV2",
+        "invalid_session_schema",
+      );
+      const pack = parseBlindReviewPackJson(JSON.stringify(envelope.pack));
+      const imported = importBlindStudySessionJson(JSON.stringify(envelope.session), pack);
+      const uiState = validateBlindStudyUiState(pack, imported.state.log, envelope.ui_state);
+      return {
+        state: {
+          ...imported.state,
+          ui_state: uiState,
+        },
+        storageStatus: "ready",
+        errorMessage: null,
+      };
+    }
+    throw new BlindStudyError("invalid_session_schema", "Unsupported blind study storage schema_version");
   } catch (err) {
     return {
       state: null,
@@ -1020,10 +1265,11 @@ export function saveBlindStudyToStorage(
   }
   try {
     const payload = {
-      schema_version: 1,
+      schema_version: 2,
       kind: "matching_blind_study_storage",
       pack: state.pack,
       session: buildBlindStudySessionExport(state, { mode: "in_progress" }),
+      ui_state: state.ui_state,
     };
     storage.setItem(BLIND_REVIEW_STUDY_STORAGE_KEY, JSON.stringify(payload));
     return { ok: true, storageStatus: "ready", errorMessage: null };

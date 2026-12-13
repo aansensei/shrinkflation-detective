@@ -264,8 +264,12 @@ infrastructure or remote release is completed by this document.
    `services/ml/matching/review_study_metrics.py`, `apps/web/src/lib/reviewStudy.ts`,
    `apps/web/src/components/matching/BlindReviewStudy.tsx`, and CLI subcommands
    `study-readiness`, `build-review-study`, `analyze-review-study`) now prepares
-   connected-component randomized packs, enforces masked browser review under
-   `sd-matching-blind-study-v1`, and runs cluster permutation analysis while keeping
+   paired-block connected-component randomized packs, requires verified
+   `ProspectiveManifest` (`schema_version = 2`), non-null `cutoff_at`, and known
+   post-cutoff `available_at` for prospective runs, enforces explicit outcome selection
+   and fixed first-review order under `sd-matching-blind-study-v1`, separates
+   `adjudicated_*` from `local_operator_*` outcomes and incremental effort timings,
+   and runs paired-block cluster permutation analysis while keeping
    `promotion_gate_status = shadow_only` until independent human adjudications complete.
 5. Offline replay and fault injection cover sink repair and identity conflicts.
    Exact replay is checked before current-package transitions. Live PostgreSQL

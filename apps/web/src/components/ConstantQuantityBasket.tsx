@@ -44,6 +44,37 @@ function safeStorage(): Storage | null {
   }
 }
 
+// Purchase history accepts digit barcodes only; the GS1 prefix 2 is reserved for
+// in-store use, so the sample cannot collide with a real product.
+const SAMPLE_ENTRIES: readonly PriceBookEntry[] = [
+  {
+    id: "sample-oats-2026-01",
+    source: "user",
+    name: "Example Oats (sample)",
+    barcode: "2000000000015",
+    store: "Sample Market",
+    purchased_on: "2026-01-10",
+    price: 4,
+    quantity: 400,
+    packs: 1,
+    unit: "g",
+    currency: "USD",
+  },
+  {
+    id: "sample-oats-2026-02",
+    source: "user",
+    name: "Example Oats (sample)",
+    barcode: "2000000000015",
+    store: "Sample Market",
+    purchased_on: "2026-02-10",
+    price: 4,
+    quantity: 350,
+    packs: 1,
+    unit: "g",
+    currency: "USD",
+  },
+];
+
 interface ConstantQuantityBasketProps {
   entries: readonly PriceBookEntry[];
   formatMoney: (amount: number, code: string) => string;
@@ -53,17 +84,21 @@ export function ConstantQuantityBasket({ entries, formatMoney }: ConstantQuantit
   const { t, formatNumber, formatDate } = useI18n();
   const [config, setConfig] = useState<BasketConfig>(() => suggestBasketConfig(entries));
   const [hydrated, setHydrated] = useState(false);
+  const [sampleMode, setSampleMode] = useState(false);
+  const [configBeforeSample, setConfigBeforeSample] = useState<BasketConfig | null>(null);
+  const [dateSuggestionStatus, setDateSuggestionStatus] = useState("");
+  const basketEntries = sampleMode ? SAMPLE_ENTRIES : entries;
 
-  const history = useMemo(() => buildPersonalPurchaseHistory(entries), [entries]);
+  const history = useMemo(() => buildPersonalPurchaseHistory(basketEntries), [basketEntries]);
 
   const availableCurrencies = useMemo(() => {
     const codes = new Set<string>();
     for (const g of history.groups) codes.add(g.currency);
-    for (const e of entries) {
+    for (const e of basketEntries) {
       if (/^[A-Z]{3}$/.test(e.currency)) codes.add(e.currency);
     }
     return [...codes].sort();
-  }, [entries, history.groups]);
+  }, [basketEntries, history.groups]);
 
   useEffect(() => {
     const stored = readBasketConfig(safeStorage());
@@ -88,9 +123,38 @@ export function ConstantQuantityBasket({ entries, formatMoney }: ConstantQuantit
   function updateConfig(updater: (prev: BasketConfig) => BasketConfig) {
     setConfig((prev) => {
       const next = updater(prev);
-      writeBasketConfig(safeStorage(), next);
+      if (!sampleMode) writeBasketConfig(safeStorage(), next);
       return next;
     });
+  }
+
+  function suggestDates() {
+    const suggested = suggestBasketConfig(basketEntries);
+    const hasTwoPeriods = Boolean(
+      suggested.period0.start && suggested.period0.end &&
+      suggested.period1.start && suggested.period1.end,
+    );
+    if (!hasTwoPeriods) {
+      setDateSuggestionStatus(t("basket.autoDatesUnavailable"));
+      return;
+    }
+    setConfig(suggested);
+    if (!sampleMode) writeBasketConfig(safeStorage(), suggested);
+    setDateSuggestionStatus(t("basket.autoDatesSuccess"));
+  }
+
+  function loadSample() {
+    setConfigBeforeSample(config);
+    setConfig(suggestBasketConfig(SAMPLE_ENTRIES));
+    setSampleMode(true);
+    setDateSuggestionStatus("");
+  }
+
+  function returnToMyData() {
+    setSampleMode(false);
+    setConfig(configBeforeSample ?? suggestBasketConfig(entries));
+    setConfigBeforeSample(null);
+    setDateSuggestionStatus("");
   }
 
   const currencyGroups = useMemo(
@@ -99,8 +163,8 @@ export function ConstantQuantityBasket({ entries, formatMoney }: ConstantQuantit
   );
 
   const analysis = useMemo(
-    () => analyzeConstantQuantityBasket(entries, config),
-    [entries, config],
+    () => analyzeConstantQuantityBasket(basketEntries, config),
+    [basketEntries, config],
   );
 
   const maxAbsContribution = useMemo(() => {
@@ -132,26 +196,41 @@ export function ConstantQuantityBasket({ entries, formatMoney }: ConstantQuantit
               {t("basket.title")}
             </h3>
             <span className="rounded-full border border-[var(--hairline-strong)] bg-[var(--surface-2)] px-2.5 py-0.5 text-xs font-semibold text-[var(--aqua-deep)]">
-              {t("priceBook.userBadge")}
+              {sampleMode ? t("macro.sampleBadge") : t("priceBook.userBadge")}
             </span>
           </div>
           <p className="max-w-[72ch] text-xs leading-5 text-[var(--muted)] sm:text-sm sm:leading-6">
             {t("basket.intro")}
           </p>
         </div>
-        <button
-          type="button"
-          className="btn-flat shrink-0"
-          onClick={() => {
-            const suggested = suggestBasketConfig(entries);
-            setConfig(suggested);
-            writeBasketConfig(safeStorage(), suggested);
-          }}
-        >
-          <Icon name="reset" size={16} />
-          <span>{t("basket.autoDatesBtn")}</span>
-        </button>
+        <div className="flex flex-wrap gap-2">
+          {sampleMode ? (
+            <button type="button" className="btn-flat" onClick={returnToMyData}>
+              <span>{t("basket.sampleReturnBtn")}</span>
+            </button>
+          ) : (
+            <button type="button" className="btn-flat" onClick={loadSample}>
+              <span>{t("basket.sampleBtn")}</span>
+            </button>
+          )}
+          <button type="button" className="btn-flat" onClick={suggestDates}>
+            <Icon name="reset" size={16} />
+            <span>{t("basket.autoDatesBtn")}</span>
+          </button>
+        </div>
       </div>
+
+      {dateSuggestionStatus && (
+        <p role="status" aria-live="polite" className="rounded-lg bg-[var(--surface-2)] px-3 py-2 text-xs text-[var(--muted)]">
+          {dateSuggestionStatus}
+        </p>
+      )}
+
+      {sampleMode && (
+        <p role="status" className="basket-mode-transition rounded-xl border border-[var(--warn)]/50 bg-[var(--surface-2)] p-3 text-xs leading-5 text-[var(--ink)]">
+          {t("basket.sampleBanner")}
+        </p>
+      )}
 
       <div className="rounded-xl border border-[var(--hairline)] bg-[var(--surface-2)] p-3.5 text-xs leading-5 text-[var(--muted)] space-y-1.5">
         <p className="font-semibold text-[var(--ink)]">{t("basket.methodHeading")}</p>
@@ -400,7 +479,7 @@ export function ConstantQuantityBasket({ entries, formatMoney }: ConstantQuantit
         </div>
       )}
 
-      <div role="status" aria-live="polite" className="space-y-4">
+      <div key={sampleMode ? "sample-result" : "personal-result"} role="status" aria-live="polite" className="basket-mode-transition space-y-4">
         {analysis.status === "not_ready" ? (
           <div className="rounded-xl border border-[var(--hairline-strong)] bg-[var(--surface-2)] p-4 space-y-2">
             <p className="text-sm font-semibold text-[var(--ink)]">

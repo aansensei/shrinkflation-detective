@@ -438,6 +438,7 @@ do not establish live database locking or global exactly-once behavior.
 1. **Append-only review authority boundary:** Operator annotations (`sd-matching-review-v1`) are stored strictly in browser localStorage with explicit JSON import/export and are never submitted to any public endpoint. Entering multiple reviewer handles locally never establishes independent second-human adjudication (`review_authority` stays `local_operator` unless externally adjudicated). Any `confirmed_successor` claim requires validated dated transition evidence (`services/ingestion/quantity_evidence.py` in Python or explicit evidence-case confirmation in browser); `unknown`, `skip`, and `disagreement` stay unresolved and never coerce to binary truth.
 2. **Prospective manifest exclusions and blocking audit:** `services/ml/matching/prospective_eval.py` freezes `source_state_sha256`, `pilot_labels_sha256`, `feature_schema_sha256`, `frozen_threshold`, and all inspected pilot `product_id` and `family_id` exclusions before evaluation. Reshuffling inspected pilot rows is rejected; absent post-cutoff captures or independent adjudications return `blocked`. Blocking predicate recall (`brand_block`) is tracked separately from `discovery_source` provenance so selected-sample diagnostics are not reported as general blind recall.
 3. **Whole-package integer checkout optimization:** `apps/web/src/lib/checkoutOptimizer.ts` uses `BigInt` scaled-integer money (`scale_1e4` default) and exact `Rational` unit factors matching `shopping.ts`, rejecting sub-precision inputs (`sub_precision_money`) and unconfirmed `package`/`unknown` public observations. Lossless pruning preserves store identity when `maxStores` or `visitCostByStore` constraints apply. Bounded branch-and-bound (`maxItems = 10`, `maxOffers = 40`, `maxNodes = 250000`, `maxMs = 2000`, cooperative `AbortSignal`) distinguishes `proven_optimum`, `feasible_incumbent`, `infeasible`, and `unknown_timeout`, keeping subjective trip costs separate from register cash totals and never mutating `sd-price-book-v1`.
+4. **Blinded study protocol and storage hardening (v2 contract):** Prospective studies require a verified v2 `ProspectiveManifest` with non-null `cutoff_at`, exclude products with `available_at is None`, reject immutable freeze overwrites, and separate `adjudicated_*` accuracy from `local_operator_*` outcomes plus incremental active effort (`sum` across deduplicated initial/correction attempts with zero adjudicator fallback). Browser storage uses `schema_version: 2` under `sd-matching-blind-study-v1` (migrating v1) to persist `ui_state` (`current_item_index`, `current_pair_id`, `is_manually_paused`, bounded `in_flight_pair_timers`) without charging offline wall-clock time; `BlindReviewStudy.tsx` starts with `decision = null` and restricts forward navigation to `getMaxNavigableStudyIndex` until each pair has an active decision. Global top-K truncation across components (`selection_truncation_active`) allows practice timing dry runs and descriptive yields while blocking causal arm inference (`ranking_dependent_global_truncation_unidentifiable`) because truncated pair inclusion mixes component composition with unrandomized score ordering. Paired-block inference permutes arm labels strictly within `randomization_block_id` (`2^B` exact flips for `B <= 13`) and suppresses degenerate zero-variance CIs (`hi - lo <= 1e-12`).
 
 ## 35. Package size study: revisions, providers, and published artifact
 
@@ -494,22 +495,26 @@ The equal-owner joint bootstrap samples the full observed owner universe, retain
 3. Overview explains the motivation, implemented work and current research limits with concise, objective copy. No recruiter-facing labels, reading-time promises, invented outcomes, model promotion or promotional claims are shown. Existing theme tokens, fonts and illustrations remain the visual foundation.
 4. Findings retains the study artifact, charts, case browser and robustness warnings. Existing study fragment links from the home route resolve to the matching Findings fragment. Publication verification includes both new language routes. Regression checks assert the home story and loupe rather than accepting their presence only on the examples page.
 
-## 42. Prospective matching time boundaries (2026-12-12)
+## 42. Prospective matching time boundaries (2026-12-13)
 
-1. A prospective two-arm study needs an explicit cutoff or the cutoff in a frozen
-   manifest. Omission is a blocking condition. Practice mode still permits no
-   cutoff and never supports inference. A timestamp alone does not establish
-   preregistration; the existing frozen manifest and independent review protocol
-   remain necessary evidence.
+1. A prospective two-arm study needs a frozen prospective manifest with a cutoff.
+   A cutoff passed by argument is accepted only when it matches that manifest.
+   This is the stricter of two designs: a bare timestamp does not establish
+   preregistration, and the only automated caller already supplies the manifest.
+   Practice mode needs no cutoff and never supports inference. Analysis requires a
+   pack and evaluator manifest built with paired randomization blocks, so a pack
+   prepared without them fails the manifest hash check and must be generated again
+   from the same frozen manifest before anyone reviews it. No human review session
+   exists that would be lost.
 2. Unknown or timezone-naive product availability cannot prove post-cutoff
    availability. The study builder excludes these products and those beyond its
    capture or assessment clock. The prospective evaluator rejects missing,
-   timezone-naive or future availability under its post-cutoff policy. Future
-   reviews cannot contribute to an assessment made before they were recorded.
-3. The blind pack and evaluator manifest must have the same cutoff. Legacy packs
-   without it remain readable for descriptive reporting but cannot yield inference.
-   Reviews before pack creation and clocks beyond the assessment also block
-   inference. No model, threshold, pilot exclusions or source capture is rewritten.
+   timezone-naive or future availability under its post-cutoff policy.
+3. Analysis rejects inputs whose clocks are impossible (a missing cutoff, a pack
+   or review from the future, a review older than its pack) with an error instead
+   of reporting on them. The blind pack and evaluator manifest must agree on cutoff
+   and creation time. No model, threshold, pilot exclusions or source capture is
+   rewritten.
 
 ## 43. Routine automation and candidate training (2026-12-12)
 

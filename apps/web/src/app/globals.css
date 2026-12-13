@@ -409,8 +409,14 @@ html.sheet-open .contents-pill {
 @keyframes screen-out { to { opacity: 0; } }
 @keyframes screen-in { from { opacity: 0; } }
 @keyframes case-in { from { opacity: 0; transform: translateX(var(--case-offset)); } }
+@keyframes basket-mode-in {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.basket-mode-transition { animation: basket-mode-in 180ms var(--ease-ui) both; }
 @media (prefers-reduced-motion: reduce) {
   ::view-transition-group(*), ::view-transition-new(*), ::view-transition-old(*) { animation: none !important; }
+  .basket-mode-transition { animation: none; }
 }
 
 @media (min-width: 1024px) and (max-width: 1279px) {

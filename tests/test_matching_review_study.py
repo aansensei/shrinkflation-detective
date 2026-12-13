@@ -29,10 +29,11 @@ from services.ml.matching.model_bundle import (
 from services.ml.matching.prospective_eval import (
     DEFAULT_PILOT_LABELS_PATH,
     FEATURE_VERSION,
+    ProspectiveManifest,
     build_prospective_manifest,
     compute_feature_schema_sha256,
 )
-from services.ml.matching.review_events import ReviewDecision, ReviewEvent
+from services.ml.matching.review_events import ReviewDecision, ReviewEvent, ReviewEventBundle
 from services.ml.matching.review_study import (
     BlindReviewPack,
     ReviewStudyError,
@@ -100,15 +101,19 @@ def test_temporal_guard_excludes_unproved_product_availability(tmp_path: Path, c
         num_components=1, start_id=90000, available_at=invalid_at
     )
     invalid = [p.model_copy(update={"family_id": "invalid-clock-family"}) for p in invalid]
+    bundle_path = _make_bundle_file(tmp_path / "bundle.json")
+    pilot_path = _make_pilot_labels(tmp_path / "pilot.jsonl", [(1, 2, "pilot")])
     report = assess_study_readiness(
         study_mode="prospective",
         capture_manifest=_make_capture_manifest(
             products + invalid, captured_at=captured_at, source_fetched_at=captured_at
         ),
         products=products + invalid,
-        bundle_path=_make_bundle_file(tmp_path / "bundle.json"),
-        pilot_labels_path=_make_pilot_labels(tmp_path / "pilot.jsonl", [(1, 2, "pilot")]),
-        cutoff_at=cutoff,
+        bundle_path=bundle_path,
+        pilot_labels_path=pilot_path,
+        prospective_manifest=_make_valid_prosp_manifest(
+            bundle_path=bundle_path, pilot_path=pilot_path, cutoff_at=cutoff
+        ),
         as_of=now,
     )
     assert report.ready is True
@@ -146,22 +151,26 @@ def test_temporal_guard_rejects_future_capture_clocks(tmp_path: Path, clock: str
     "cutoff_kind",
     ["missing", "future", "mismatch", "future_event", "pre_pack_event", "future_pack"],
 )
-def test_temporal_guard_blocks_inference_for_invalid_study_clocks(
+def test_temporal_guard_rejects_or_blocks_invalid_study_clocks(
     tmp_path: Path, cutoff_kind: str
 ) -> None:
     now = datetime(2026, 12, 6, 20, 0, tzinfo=UTC)
     products = _build_multi_component_products(available_at=now)
+    bundle_path = _make_bundle_file(tmp_path / "bundle.json")
+    pilot_path = _make_pilot_labels(tmp_path / "pilot.jsonl", [(1, 2, "pilot")])
     build = build_blind_review_study(
-        study_id="temporal-legacy",
+        study_id="temporal-clocks",
         study_mode="prospective",
         budget_per_arm=3,
         capture_manifest=_make_capture_manifest(
             products, captured_at=now, source_fetched_at=now
         ),
         products=products,
-        bundle_path=_make_bundle_file(tmp_path / "bundle.json"),
-        pilot_labels_path=_make_pilot_labels(tmp_path / "pilot.jsonl", [(1, 2, "pilot")]),
-        cutoff_at=now - timedelta(hours=2),
+        bundle_path=bundle_path,
+        pilot_labels_path=pilot_path,
+        prospective_manifest=_make_valid_prosp_manifest(
+            bundle_path=bundle_path, pilot_path=pilot_path, cutoff_at=now - timedelta(hours=2)
+        ),
         as_of=now,
     )
     cutoff = build.pack.cutoff_at
@@ -176,11 +185,6 @@ def test_temporal_guard_blocks_inference_for_invalid_study_clocks(
     })
     pack = pack.model_copy(update={"pack_content_sha256": pack.compute_content_sha256()})
     manifest = manifest.model_copy(update={"reviewer_pack_sha256": pack.pack_content_sha256})
-    if cutoff_kind == "mismatch":
-        with pytest.raises(ReviewStudyAnalysisError) as exc:
-            analyze_blind_review_study(pack=pack, manifest=manifest)
-        assert exc.value.code == "cutoff_at_mismatch"
-        return
     recorded_at = now + timedelta(hours=1)
     if cutoff_kind == "future_event":
         recorded_at = now + timedelta(hours=3)
@@ -194,22 +198,27 @@ def test_temporal_guard_blocks_inference_for_invalid_study_clocks(
         )
         for i, item in enumerate(pack.items)
     ]
+    as_of = now - timedelta(seconds=1) if cutoff_kind == "future_pack" else now + timedelta(hours=2)
+    rejected = {
+        "missing": "missing_cutoff",
+        "mismatch": "cutoff_at_mismatch",
+        "future_event": "future_review_event",
+        "pre_pack_event": "event_before_pack_creation",
+        "future_pack": "future_pack_created_at",
+    }
+    if cutoff_kind in rejected:
+        with pytest.raises(ReviewStudyAnalysisError) as exc:
+            analyze_blind_review_study(
+                pack=pack, manifest=manifest, adjudication_events=events, as_of=as_of
+            )
+        assert exc.value.code == rejected[cutoff_kind]
+        return
     result = analyze_blind_review_study(
-        pack=pack, manifest=manifest, adjudication_events=events,
-        as_of=(
-            now - timedelta(seconds=1) if cutoff_kind == "future_pack" else now + timedelta(hours=2)
-        ),
+        pack=pack, manifest=manifest, adjudication_events=events, as_of=as_of
     )
     assert result.independent_adjudication_complete is True
     assert result.can_support_inference is False
-    reason = {
-        "missing": "missing_prospective_cutoff",
-        "future": "cutoff_after_pack_creation",
-        "future_event": "future_review_events",
-        "pre_pack_event": "review_event_before_pack",
-        "future_pack": "future_study_pack",
-    }[cutoff_kind]
-    assert reason in result.insufficiency_reasons
+    assert "cutoff_after_pack_creation" in result.insufficiency_reasons
     assert result.contrast.yield_ci_95 is None
     assert result.contrast.yield_p_value is None
     assert result.promotion_gate_status == "shadow_only"
@@ -388,6 +397,24 @@ def _make_pilot_labels(path: Path, pairs: list[tuple[int, int, str]]) -> Path:
         lines.append(json.dumps(payload))
     path.write_text("\n".join(lines) + "\n", encoding="utf-8")
     return path
+
+
+def _make_valid_prosp_manifest(
+    *,
+    bundle_path: Path,
+    pilot_path: Path,
+    cutoff_at: datetime,
+    source_state_sha256: str = "f" * 64,
+    manifest_id: str = "prosp-manifest-v2",
+) -> ProspectiveManifest:
+    return build_prospective_manifest(
+        manifest_id=manifest_id,
+        source_state_sha256=source_state_sha256,
+        pilot_labels_path=pilot_path,
+        bundle_path=bundle_path,
+        created_at=cutoff_at - timedelta(hours=2),
+        cutoff_at=cutoff_at,
+    )
 
 
 def _build_multi_component_products(
@@ -614,6 +641,12 @@ def test_readiness_enforces_freshness_cutoff_pilot_exclusions_and_component_supp
         pre_cut_r,
     ]
     manifest = _make_capture_manifest(all_prods, captured_at=now, source_fetched_at=now)
+    prosp_manifest_valid = _make_valid_prosp_manifest(
+        bundle_path=bundle_path,
+        pilot_path=pilot_path,
+        cutoff_at=cutoff,
+        source_state_sha256="f" * 64,
+    )
 
     ready_report = assess_study_readiness(
         study_mode="prospective",
@@ -621,6 +654,7 @@ def test_readiness_enforces_freshness_cutoff_pilot_exclusions_and_component_supp
         products=all_prods,
         bundle_path=bundle_path,
         pilot_labels_path=pilot_path,
+        prospective_manifest=prosp_manifest_valid,
         cutoff_at=cutoff,
         as_of=now,
         budget_per_arm=3,
@@ -643,6 +677,7 @@ def test_readiness_enforces_freshness_cutoff_pilot_exclusions_and_component_supp
         products=all_prods,
         bundle_path=bundle_path,
         pilot_labels_path=pilot_path,
+        prospective_manifest=prosp_manifest_valid,
         cutoff_at=cutoff,
         as_of=now,
     )
@@ -656,6 +691,7 @@ def test_readiness_enforces_freshness_cutoff_pilot_exclusions_and_component_supp
         products=all_prods,
         bundle_path=bundle_path,
         pilot_labels_path=pilot_path,
+        prospective_manifest=prosp_manifest_valid,
         cutoff_at=cutoff,
         as_of=now + timedelta(days=31),
         max_capture_age_days=30,
@@ -672,6 +708,7 @@ def test_readiness_enforces_freshness_cutoff_pilot_exclusions_and_component_supp
         products=small_prods,
         bundle_path=bundle_path,
         pilot_labels_path=pilot_path,
+        prospective_manifest=prosp_manifest_valid,
         cutoff_at=cutoff,
         as_of=now,
     )
@@ -688,6 +725,7 @@ def test_readiness_enforces_freshness_cutoff_pilot_exclusions_and_component_supp
             products=all_prods,
             bundle_path=bundle_path,
             pilot_labels_path=pilot_path,
+            prospective_manifest=prosp_manifest_valid,
             cutoff_at=cutoff,
             as_of=now,
         )
@@ -743,17 +781,22 @@ def test_union_find_clustering_arm_ranking_blinding_and_atomic_write(tmp_path: P
     )
     prods.extend([bridge_a, bridge_b])
     manifest = _make_capture_manifest(prods, captured_at=now, source_fetched_at=now)
+    prosp_manifest = _make_valid_prosp_manifest(
+        bundle_path=bundle_path,
+        pilot_path=pilot_path,
+        cutoff_at=now - timedelta(hours=1),
+    )
     out_dir = tmp_path / "study_out"
 
     res1 = build_blind_review_study(
         study_id="study-blind-01",
         study_mode="prospective",
-        cutoff_at=now - timedelta(hours=2),
         budget_per_arm=4,
         capture_manifest=manifest,
         products=prods,
         bundle_path=bundle_path,
         pilot_labels_path=pilot_path,
+        prospective_manifest=prosp_manifest,
         as_of=now,
         seed=42,
         out_dir=out_dir,
@@ -761,12 +804,12 @@ def test_union_find_clustering_arm_ranking_blinding_and_atomic_write(tmp_path: P
     res2 = build_blind_review_study(
         study_id="study-blind-01",
         study_mode="prospective",
-        cutoff_at=now - timedelta(hours=2),
         budget_per_arm=4,
         capture_manifest=manifest,
         products=prods,
         bundle_path=bundle_path,
         pilot_labels_path=pilot_path,
+        prospective_manifest=prosp_manifest,
         as_of=now,
         seed=42,
     )
@@ -849,27 +892,32 @@ def test_analysis_rejects_tampered_cross_study_sessions_and_double_counting(
     now = datetime(2026, 12, 6, 20, 0, tzinfo=UTC)
     prods = _build_multi_component_products(num_components=6, start_id=8000, available_at=now)
     manifest = _make_capture_manifest(prods, captured_at=now, source_fetched_at=now)
+    prosp_manifest = _make_valid_prosp_manifest(
+        bundle_path=bundle_path,
+        pilot_path=pilot_path,
+        cutoff_at=now - timedelta(hours=1),
+    )
 
     build = build_blind_review_study(
         study_id="study-sec-01",
         study_mode="prospective",
-        cutoff_at=now - timedelta(hours=2),
         budget_per_arm=3,
         capture_manifest=manifest,
         products=prods,
         bundle_path=bundle_path,
         pilot_labels_path=pilot_path,
+        prospective_manifest=prosp_manifest,
         as_of=now,
     )
     other_build = build_blind_review_study(
         study_id="study-sec-02",
         study_mode="prospective",
-        cutoff_at=now - timedelta(hours=2),
         budget_per_arm=3,
         capture_manifest=manifest,
         products=prods,
         bundle_path=bundle_path,
         pilot_labels_path=pilot_path,
+        prospective_manifest=prosp_manifest,
         as_of=now,
         seed=99,
     )
@@ -906,6 +954,7 @@ def test_analysis_rejects_tampered_cross_study_sessions_and_double_counting(
         decision="unknown",
         reviewer_role="operator",
         provenance="local_operator_review",
+        recorded_at=now + timedelta(seconds=30),
         active_duration_ms=10000,
     )
     ev2 = _make_event(
@@ -991,6 +1040,7 @@ def test_analysis_gates_practice_incomplete_adjudication_and_valid_prospective(
             reviewer_role="adjudicator",
             provenance="independent_adjudication",
             reviewer_id="adj-1",
+            recorded_at=now + timedelta(minutes=1 + idx),
             active_duration_ms=3000 + idx * 100,
         )
         for idx, item in enumerate(practice_build.pack.items)
@@ -1010,15 +1060,20 @@ def test_analysis_gates_practice_incomplete_adjudication_and_valid_prospective(
     assert practice_analysis.contrast.permutation_method == "unavailable"
 
     # Prospective study with full independent adjudication across 3 components per arm.
+    prosp_manifest = _make_valid_prosp_manifest(
+        bundle_path=bundle_path,
+        pilot_path=pilot_path,
+        cutoff_at=now - timedelta(hours=1),
+    )
     prosp_build = build_blind_review_study(
         study_id="study-prosp-exact",
         study_mode="prospective",
-        cutoff_at=now - timedelta(hours=2),
         budget_per_arm=3,
         capture_manifest=manifest,
         products=prods,
         bundle_path=bundle_path,
         pilot_labels_path=pilot_path,
+        prospective_manifest=prosp_manifest,
         as_of=now,
     )
     prosp_map = {m.pair_id: m for m in prosp_build.manifest.item_mappings}
@@ -1026,6 +1081,7 @@ def test_analysis_gates_practice_incomplete_adjudication_and_valid_prospective(
     adj_events = []
     for idx, item in enumerate(prosp_build.pack.items):
         arm = prosp_map[item.pair_id].arm
+        ev_time = now + timedelta(minutes=1, seconds=idx * 10)
         op_events.append(
             _make_event(
                 event_id=f"op-{idx}",
@@ -1034,6 +1090,7 @@ def test_analysis_gates_practice_incomplete_adjudication_and_valid_prospective(
                 decision="comparable_variant",
                 reviewer_role="operator",
                 provenance="local_operator_review",
+                recorded_at=ev_time,
                 active_duration_ms=5000 if arm == "arm_a_rules" else 3000,
             )
         )
@@ -1049,6 +1106,7 @@ def test_analysis_gates_practice_incomplete_adjudication_and_valid_prospective(
                 reviewer_role="adjudicator",
                 provenance="independent_adjudication",
                 reviewer_id="adj-1",
+                recorded_at=ev_time + timedelta(minutes=2),
                 active_duration_ms=None,
             )
         )
@@ -1090,10 +1148,10 @@ def test_analysis_gates_practice_incomplete_adjudication_and_valid_prospective(
     assert exact_analysis.contrast.delta_usable_comparable_yield == 1.0
     assert exact_analysis.contrast.delta_median_active_duration_ms == -2000.0
     assert exact_analysis.contrast.permutation_method == "exact"
-    assert exact_analysis.contrast.permutation_count == 20
-    assert exact_analysis.contrast.yield_p_value == pytest.approx(0.1)
-    assert exact_analysis.contrast.yield_ci_95 == (1.0, 1.0)
-    assert exact_analysis.contrast.median_active_duration_ci_95 == (-2000.0, -2000.0)
+    assert exact_analysis.contrast.permutation_count == 8
+    assert exact_analysis.contrast.yield_p_value == pytest.approx(0.25)
+    assert exact_analysis.contrast.yield_ci_95 is None
+    assert exact_analysis.contrast.median_active_duration_ci_95 is None
 
     # Missing timings across arms set duration p-value and CI to None without fabricating savings.
     untimed_op_events = [
@@ -1104,6 +1162,7 @@ def test_analysis_gates_practice_incomplete_adjudication_and_valid_prospective(
             decision="comparable_variant",
             reviewer_role="operator",
             provenance="local_operator_review",
+            recorded_at=now + timedelta(minutes=1, seconds=idx * 10),
             active_duration_ms=None,
         )
         for idx, item in enumerate(prosp_build.pack.items)
@@ -1120,20 +1179,20 @@ def test_analysis_gates_practice_incomplete_adjudication_and_valid_prospective(
     assert untimed_analysis.contrast.median_active_duration_p_value is None
     assert untimed_analysis.contrast.median_active_duration_ci_95 is None
 
-    # > 16 components uses deterministic Monte Carlo permutation.
+    # > 13 blocks uses deterministic Monte Carlo block-flip permutation.
     large_prods = _build_multi_component_products(
-        num_components=18, start_id=12000, available_at=now
+        num_components=28, start_id=12000, available_at=now
     )
     large_manifest = _make_capture_manifest(large_prods, captured_at=now, source_fetched_at=now)
     large_build = build_blind_review_study(
         study_id="study-prosp-mc",
         study_mode="prospective",
-        cutoff_at=now - timedelta(hours=2),
-        budget_per_arm=9,
+        budget_per_arm=14,
         capture_manifest=large_manifest,
         products=large_prods,
         bundle_path=bundle_path,
         pilot_labels_path=pilot_path,
+        prospective_manifest=prosp_manifest,
         as_of=now,
     )
     large_map = {m.pair_id: m for m in large_build.manifest.item_mappings}
@@ -1150,6 +1209,7 @@ def test_analysis_gates_practice_incomplete_adjudication_and_valid_prospective(
             reviewer_role="adjudicator",
             provenance="independent_adjudication",
             reviewer_id="adj-1",
+            recorded_at=now + timedelta(minutes=1 + idx),
             active_duration_ms=3500,
         )
         for idx, item in enumerate(large_build.pack.items)
@@ -1165,6 +1225,8 @@ def test_analysis_gates_practice_incomplete_adjudication_and_valid_prospective(
     assert mc_analysis.contrast.permutation_method == "monte_carlo"
     assert mc_analysis.contrast.permutation_count == 200
     assert mc_analysis.contrast.yield_p_value is not None
+    # No operator timing -> adjudicator time does NOT fill operator timed_coverage_rate.
+    assert mc_analysis.arm_a_rules.timed_coverage_rate == 0.0
 
 
 def test_real_frozen_bundle_integrity_and_capture_smoke(tmp_path: Path) -> None:
@@ -1244,16 +1306,22 @@ def test_arm_b_routing_priority_and_confirmed_successor_evidence_gates(tmp_path:
     prods.extend([incompat_l, incompat_r])
     manifest = _make_capture_manifest(prods, captured_at=now, source_fetched_at=now)
 
+    prosp_manifest = _make_valid_prosp_manifest(
+        bundle_path=bundle_path,
+        pilot_path=pilot_path,
+        cutoff_at=now - timedelta(hours=1),
+    )
+
     # Build with min_components_per_arm=2 so we test analysis blocking on < 3 components too.
     built = build_blind_review_study(
         study_id="study-priority-gate",
         study_mode="prospective",
-        cutoff_at=now - timedelta(hours=2),
         budget_per_arm=2,
         capture_manifest=manifest,
         products=prods,
         bundle_path=bundle_path,
         pilot_labels_path=pilot_path,
+        prospective_manifest=prosp_manifest,
         as_of=now,
         min_components_per_arm=2,
     )
@@ -1281,6 +1349,7 @@ def test_arm_b_routing_priority_and_confirmed_successor_evidence_gates(tmp_path:
             reviewer_role="adjudicator",
             provenance="independent_adjudication",
             reviewer_id="adj-1",
+            recorded_at=now + timedelta(minutes=1 + idx),
         )
         for idx, item in enumerate(built.pack.items)
     ]
@@ -1305,6 +1374,7 @@ def test_arm_b_routing_priority_and_confirmed_successor_evidence_gates(tmp_path:
         reviewer_role="adjudicator",
         provenance="independent_adjudication",
         reviewer_id="adj-1",
+        recorded_at=now + timedelta(minutes=1),
         evidence_case_id="case-missing",
         evidence_confirmed=True,
     )
@@ -1331,11 +1401,11 @@ def test_arm_b_routing_priority_and_confirmed_successor_evidence_gates(tmp_path:
             "https://world.openfoodfacts.org/product/222",
         ),
         decision="comparable_variant",
-        reviewer_id="op-1",
-        reviewer_role="operator",
+        reviewer_id="adj-1",
+        reviewer_role="adjudicator",
         rationale="Attempt to inject an event for an unassigned pair.",
-        recorded_at=now,
-        provenance="local_operator_review",
+        recorded_at=now + timedelta(minutes=1),
+        provenance="independent_adjudication",
     )
     with pytest.raises(ReviewStudyAnalysisError) as un_exc:
         analyze_blind_review_study(
@@ -1345,3 +1415,475 @@ def test_arm_b_routing_priority_and_confirmed_successor_evidence_gates(tmp_path:
         )
     assert un_exc.value.code == "unassigned_pair_event"
 
+
+def test_prospective_gates_reject_missing_manifest_unknown_availability_and_model_drift(
+    tmp_path: Path,
+) -> None:
+    bundle_path = _make_bundle_file(tmp_path / "bundle.json", frozen_threshold=0.50)
+    pilot_path = _make_pilot_labels(tmp_path / "pilot.jsonl", [(1, 2, "fam-pilot")])
+    now = datetime(2026, 12, 6, 20, 0, tzinfo=UTC)
+    cutoff = now - timedelta(hours=1)
+    prods = _build_multi_component_products(
+        num_components=6,
+        pairs_per_component=1,
+        start_id=61000,
+        available_at=None,
+    )
+    manifest = _make_capture_manifest(prods, captured_at=now, source_fetched_at=now)
+    prosp_manifest = _make_valid_prosp_manifest(
+        bundle_path=bundle_path,
+        pilot_path=pilot_path,
+        cutoff_at=cutoff,
+    )
+
+    no_manifest = assess_study_readiness(
+        study_mode="prospective",
+        capture_manifest=manifest,
+        products=prods,
+        bundle_path=bundle_path,
+        pilot_labels_path=pilot_path,
+        cutoff_at=cutoff,
+        as_of=now,
+    )
+    assert no_manifest.ready is False
+    assert "missing_prospective_manifest" in no_manifest.reasons
+
+    no_cutoff_manifest = prosp_manifest.model_copy(update={"cutoff_at": None})
+    no_cutoff = assess_study_readiness(
+        study_mode="prospective",
+        capture_manifest=manifest,
+        products=prods,
+        bundle_path=bundle_path,
+        pilot_labels_path=pilot_path,
+        prospective_manifest=no_cutoff_manifest,
+        as_of=now,
+    )
+    assert no_cutoff.ready is False
+    assert "missing_cutoff" in no_cutoff.reasons
+
+    unknown_avail = assess_study_readiness(
+        study_mode="prospective",
+        capture_manifest=manifest,
+        products=prods,
+        bundle_path=bundle_path,
+        pilot_labels_path=pilot_path,
+        prospective_manifest=prosp_manifest,
+        as_of=now,
+    )
+    assert unknown_avail.ready is False
+    assert (
+        unknown_avail.exclusion_summary.unknown_availability_excluded_count == len(prods)
+    )
+    assert unknown_avail.eligible_components == 0
+    assert "insufficient_connected_components" in unknown_avail.reasons
+
+    post_cutoff_prods = _build_multi_component_products(
+        num_components=6,
+        pairs_per_component=1,
+        start_id=62000,
+        available_at=now,
+    )
+    post_manifest = _make_capture_manifest(
+        post_cutoff_prods,
+        captured_at=now,
+        source_fetched_at=now,
+    )
+    future_manifest = _make_capture_manifest(
+        post_cutoff_prods,
+        captured_at=now + timedelta(minutes=10),
+        source_fetched_at=now + timedelta(minutes=10),
+    )
+    future_readiness = assess_study_readiness(
+        study_mode="prospective",
+        capture_manifest=future_manifest,
+        products=post_cutoff_prods,
+        bundle_path=bundle_path,
+        pilot_labels_path=pilot_path,
+        prospective_manifest=prosp_manifest,
+        as_of=now,
+    )
+    assert future_readiness.ready is False
+    assert "future_capture_clock" in future_readiness.reasons
+
+    drifted_bundle_path = _make_bundle_file(
+        tmp_path / "bundle_drifted.json",
+        frozen_threshold=0.55,
+    )
+    with pytest.raises(ReviewStudyError) as drift_exc:
+        build_blind_review_study(
+            study_id="study-drift-blocked",
+            study_mode="prospective",
+            budget_per_arm=3,
+            capture_manifest=post_manifest,
+            products=post_cutoff_prods,
+            bundle_path=drifted_bundle_path,
+            pilot_labels_path=pilot_path,
+            prospective_manifest=prosp_manifest,
+            as_of=now,
+        )
+    assert drift_exc.value.code == "bundle_hash_mismatch"
+
+
+def test_immutable_freeze_blocks_overwrite_and_detects_partial_artifacts(
+    tmp_path: Path,
+) -> None:
+    bundle_path = _make_bundle_file(tmp_path / "bundle.json", frozen_threshold=0.50)
+    pilot_path = _make_pilot_labels(tmp_path / "pilot.jsonl", [(1, 2, "fam-pilot")])
+    now = datetime(2026, 12, 6, 20, 0, tzinfo=UTC)
+    prods = _build_multi_component_products(
+        num_components=6,
+        pairs_per_component=1,
+        start_id=63000,
+        available_at=now,
+    )
+    manifest = _make_capture_manifest(prods, captured_at=now, source_fetched_at=now)
+    prosp_manifest = _make_valid_prosp_manifest(
+        bundle_path=bundle_path,
+        pilot_path=pilot_path,
+        cutoff_at=now - timedelta(hours=1),
+    )
+    study_dir = tmp_path / "study_out"
+    first = build_blind_review_study(
+        study_id="study-immutable",
+        study_mode="prospective",
+        budget_per_arm=3,
+        capture_manifest=manifest,
+        products=prods,
+        bundle_path=bundle_path,
+        pilot_labels_path=pilot_path,
+        prospective_manifest=prosp_manifest,
+        as_of=now,
+        seed=101,
+        out_dir=study_dir,
+    )
+    assert first.pack_path is not None and first.manifest_path is not None
+    original_pack_bytes = first.pack_path.read_bytes()
+
+    # Exact replay reuses existing frozen files without rewriting them.
+    replayed = build_blind_review_study(
+        study_id="study-immutable",
+        study_mode="prospective",
+        budget_per_arm=3,
+        capture_manifest=manifest,
+        products=prods,
+        bundle_path=bundle_path,
+        pilot_labels_path=pilot_path,
+        prospective_manifest=prosp_manifest,
+        as_of=now,
+        seed=101,
+        out_dir=study_dir,
+    )
+    assert replayed.pack.pack_content_sha256 == first.pack.pack_content_sha256
+    assert first.pack_path.read_bytes() == original_pack_bytes
+
+    # Changing seed or parameters must fail instead of overwriting the frozen study.
+    with pytest.raises(ReviewStudyError) as overwrite_exc:
+        build_blind_review_study(
+            study_id="study-immutable",
+            study_mode="prospective",
+            budget_per_arm=3,
+            capture_manifest=manifest,
+            products=prods,
+            bundle_path=bundle_path,
+            pilot_labels_path=pilot_path,
+            prospective_manifest=prosp_manifest,
+            as_of=now,
+            seed=202,
+            out_dir=study_dir,
+        )
+    assert overwrite_exc.value.code == "immutable_study_freeze_conflict"
+    assert first.pack_path.read_bytes() == original_pack_bytes
+
+    # Missing companion freeze file is flagged explicitly as partial state.
+    first.manifest_path.unlink()
+    with pytest.raises(ReviewStudyError) as partial_exc:
+        build_blind_review_study(
+            study_id="study-immutable",
+            study_mode="prospective",
+            budget_per_arm=3,
+            capture_manifest=manifest,
+            products=prods,
+            bundle_path=bundle_path,
+            pilot_labels_path=pilot_path,
+            prospective_manifest=prosp_manifest,
+            as_of=now,
+            seed=101,
+            out_dir=study_dir,
+        )
+    assert partial_exc.value.code == "partial_existing_study_freeze"
+
+
+def test_authority_separation_chronology_effort_and_bundle_bypass_blocked(
+    tmp_path: Path,
+) -> None:
+    bundle_path = _make_bundle_file(tmp_path / "bundle.json", frozen_threshold=0.50)
+    pilot_path = _make_pilot_labels(tmp_path / "pilot.jsonl", [(1, 2, "fam-pilot")])
+    now = datetime(2026, 12, 6, 20, 0, tzinfo=UTC)
+    prods = _build_multi_component_products(
+        num_components=6,
+        pairs_per_component=1,
+        start_id=64000,
+        available_at=now,
+    )
+    manifest = _make_capture_manifest(prods, captured_at=now, source_fetched_at=now)
+    prosp_manifest = _make_valid_prosp_manifest(
+        bundle_path=bundle_path,
+        pilot_path=pilot_path,
+        cutoff_at=now - timedelta(hours=1),
+    )
+    built = build_blind_review_study(
+        study_id="study-auth-chronology",
+        study_mode="prospective",
+        budget_per_arm=3,
+        capture_manifest=manifest,
+        products=prods,
+        bundle_path=bundle_path,
+        pilot_labels_path=pilot_path,
+        prospective_manifest=prosp_manifest,
+        as_of=now,
+        seed=7,
+    )
+
+    # Zero reviews yield None contrast rather than a fabricated 0.0 difference.
+    empty_analysis = analyze_blind_review_study(
+        pack=built.pack,
+        manifest=built.manifest,
+        as_of=now + timedelta(minutes=1),
+    )
+    assert empty_analysis.contrast.delta_usable_comparable_yield is None
+    assert empty_analysis.contrast.yield_p_value is None
+
+    # Local operator reviews alone cannot populate adjudicated precision or enable inference.
+    op_events = []
+    for idx, item in enumerate(built.pack.items):
+        op_events.append(
+            _make_event(
+                event_id=f"op-{idx}",
+                pack=built.pack,
+                pair_id=item.pair_id,
+                decision="comparable_variant",
+                reviewer_role="operator",
+                provenance="local_operator_review",
+                recorded_at=now + timedelta(minutes=1, seconds=idx * 10),
+                active_duration_ms=4200 if idx == 0 else (0 if idx == 1 else 2000),
+            )
+        )
+    # Add an incremental 1000 ms correction and a duplicate replay of op-0.
+    op_events.append(
+        _make_event(
+            event_id="op-0-corr",
+            pack=built.pack,
+            pair_id=built.pack.items[0].pair_id,
+            decision="different_variant",
+            reviewer_role="operator",
+            provenance="local_operator_review",
+            recorded_at=now + timedelta(minutes=3),
+            supersedes_event_id="op-0",
+            active_duration_ms=1000,
+        )
+    )
+    op_events.append(op_events[0])
+
+    session = BlindReviewSessionExport(
+        study_id=built.pack.study_id,
+        study_mode=built.pack.study_mode,
+        cohort=built.pack.cohort,
+        source_state_sha256=built.pack.source_state_sha256,
+        pack_content_sha256=built.pack.pack_content_sha256,
+        evaluator_manifest_sha256=built.pack.evaluator_manifest_sha256,
+        session_status="completed",
+        assigned_total=len(built.pack.items),
+        completed_unique_pairs=len(built.pack.items),
+        started_at=now + timedelta(minutes=1),
+        exported_at=now + timedelta(minutes=5),
+        events=tuple(op_events),
+    )
+    local_only = analyze_blind_review_study(
+        pack=built.pack,
+        manifest=built.manifest,
+        sessions=[session],
+        as_of=now + timedelta(minutes=6),
+    )
+    assert local_only.arm_a_rules.adjudicated_precision_among_reviewed is None
+    assert local_only.arm_b_frozen_model.adjudicated_precision_among_reviewed is None
+    assert local_only.can_support_inference is False
+    assert "incomplete_independent_adjudication" in local_only.insufficiency_reasons
+    arm_0 = built.manifest.item_mappings[0].arm
+    arm_stat = (
+        local_only.arm_a_rules if arm_0 == "arm_a_rules" else local_only.arm_b_frozen_model
+    )
+    assert arm_stat.local_operator_precision_among_reviewed is not None
+    expected_item1_zero = 2000 if built.manifest.item_mappings[1].arm == arm_0 else 0
+    assert arm_stat.total_active_duration_ms == (
+        5200 + 2000 * (arm_stat.reviewed_pairs_count - 1) - expected_item1_zero
+    )
+    assert arm_stat.mean_active_duration_ms is not None
+    assert local_only.total_events_ingested == len(built.pack.items) + 1
+
+    # Adjudicator-only run keeps operator effort distinct (zero adjudicator fallback).
+    adj_only_events = [
+        _make_event(
+            event_id=f"adj-eff-{idx}",
+            pack=built.pack,
+            pair_id=item.pair_id,
+            decision="comparable_variant",
+            reviewer_role="adjudicator",
+            provenance="independent_adjudication",
+            recorded_at=now + timedelta(minutes=1, seconds=idx),
+            active_duration_ms=777,
+        )
+        for idx, item in enumerate(built.pack.items)
+    ]
+    adj_only = analyze_blind_review_study(
+        pack=built.pack,
+        manifest=built.manifest,
+        adjudication_events=adj_only_events,
+        as_of=now + timedelta(minutes=5),
+    )
+    assert adj_only.arm_a_rules.mean_active_duration_ms is None
+    assert adj_only.arm_b_frozen_model.mean_active_duration_ms is None
+    assert adj_only.arm_a_rules.adjudicated_precision_among_reviewed == pytest.approx(1.0)
+    assert adj_only.arm_a_rules.local_operator_precision_among_reviewed is None
+
+    # Future session export or event after exported_at is rejected.
+    with pytest.raises(ReviewStudyAnalysisError) as future_exc:
+        analyze_blind_review_study(
+            pack=built.pack,
+            manifest=built.manifest,
+            sessions=[session],
+            as_of=now + timedelta(minutes=2),
+        )
+    assert future_exc.value.code == "future_session_export"
+
+    bad_event_time = op_events[0].model_copy(
+        update={"recorded_at": session.exported_at + timedelta(seconds=1)}
+    )
+    bad_session = session.model_copy(update={"events": (bad_event_time, *op_events[1:])})
+    with pytest.raises(ReviewStudyAnalysisError) as after_exc:
+        analyze_blind_review_study(
+            pack=built.pack,
+            manifest=built.manifest,
+            sessions=[bad_session],
+            as_of=now + timedelta(minutes=10),
+        )
+    assert after_exc.value.code == "event_after_session_export"
+
+    # Generic ReviewEventBundle cannot sneak unvalidated adjudications or operator events.
+    bundle_path_ev = tmp_path / "events.json"
+    bundle_obj = ReviewEventBundle(
+        exported_at=now + timedelta(minutes=1),
+        events=(
+            _make_event(
+                event_id="bundle-fake-adj",
+                pack=built.pack,
+                pair_id=built.pack.items[0].pair_id,
+                decision="comparable_variant",
+                reviewer_role="operator",
+                provenance="local_operator_review",
+                recorded_at=now + timedelta(minutes=1),
+            ),
+        ),
+    )
+    bundle_path_ev.write_text(bundle_obj.model_dump_json(indent=2), encoding="utf-8")
+    with pytest.raises(ReviewStudyAnalysisError) as auth_exc:
+        analyze_blind_review_study(
+            pack=built.pack,
+            manifest=built.manifest,
+            adjudication_paths=(bundle_path_ev,),
+            as_of=now + timedelta(minutes=5),
+        )
+    assert auth_exc.value.code == "invalid_adjudication_authority"
+
+    # Incomplete session labeled completed is rejected cleanly.
+    bad_completed = session.model_copy(
+        update={"events": tuple(op_events[:2]), "completed_unique_pairs": 2}
+    )
+    with pytest.raises(ReviewStudyAnalysisError) as inc_exc:
+        analyze_blind_review_study(
+            pack=built.pack,
+            manifest=built.manifest,
+            sessions=[bad_completed],
+            as_of=now + timedelta(minutes=6),
+        )
+    assert inc_exc.value.code == "incomplete_session_marked_completed"
+
+    # First-review protocol order deviation and out-of-order correction chains fail cleanly.
+    swapped_events = list(op_events[: len(built.pack.items)])
+    swapped_events[0], swapped_events[1] = swapped_events[1], swapped_events[0]
+    swapped_events[0] = swapped_events[0].model_copy(
+        update={"recorded_at": now + timedelta(minutes=1, seconds=1)}
+    )
+    swapped_events[1] = swapped_events[1].model_copy(
+        update={"recorded_at": now + timedelta(minutes=1, seconds=20)}
+    )
+    order_session = session.model_copy(update={"events": tuple(swapped_events)})
+    order_analysis = analyze_blind_review_study(
+        pack=built.pack,
+        manifest=built.manifest,
+        sessions=[order_session],
+        as_of=now + timedelta(minutes=6),
+    )
+    assert order_analysis.first_review_order_follows_protocol is False
+    assert "protocol_order_deviation" in order_analysis.insufficiency_reasons
+
+
+def test_global_truncation_unidentifiable_and_degenerate_ci_suppressed(
+    tmp_path: Path,
+) -> None:
+    bundle_path = _make_bundle_file(tmp_path / "bundle.json", frozen_threshold=0.50)
+    pilot_path = _make_pilot_labels(tmp_path / "pilot.jsonl", [(1, 2, "fam-pilot")])
+    now = datetime(2026, 12, 6, 20, 0, tzinfo=UTC)
+    prods = _build_multi_component_products(
+        num_components=6,
+        pairs_per_component=3,
+        start_id=65000,
+        available_at=now,
+    )
+    manifest = _make_capture_manifest(prods, captured_at=now, source_fetched_at=now)
+    prosp_manifest = _make_valid_prosp_manifest(
+        bundle_path=bundle_path,
+        pilot_path=pilot_path,
+        cutoff_at=now - timedelta(hours=1),
+    )
+
+    # Budget 2 on 3 components per arm with 3 pairs/component triggers global truncation.
+    truncated = build_blind_review_study(
+        study_id="study-truncated-gate",
+        study_mode="prospective",
+        budget_per_arm=2,
+        capture_manifest=manifest,
+        products=prods,
+        bundle_path=bundle_path,
+        pilot_labels_path=pilot_path,
+        prospective_manifest=prosp_manifest,
+        as_of=now,
+        seed=13,
+    )
+    assert truncated.manifest.selection_truncation_active is True
+
+    adj_events = [
+        _make_event(
+            event_id=f"adj-trunc-{idx}",
+            pack=truncated.pack,
+            pair_id=item.pair_id,
+            decision="comparable_variant",
+            reviewer_role="adjudicator",
+            provenance="independent_adjudication",
+            recorded_at=now + timedelta(minutes=1, seconds=idx),
+        )
+        for idx, item in enumerate(truncated.pack.items)
+    ]
+    trunc_analysis = analyze_blind_review_study(
+        pack=truncated.pack,
+        manifest=truncated.manifest,
+        adjudication_events=adj_events,
+        as_of=now + timedelta(minutes=5),
+    )
+    assert trunc_analysis.selection_truncation_active is True
+    assert trunc_analysis.can_support_inference is False
+    assert (
+        "ranking_dependent_global_truncation_unidentifiable"
+        in trunc_analysis.insufficiency_reasons
+    )
+    assert trunc_analysis.contrast.yield_p_value is None
+    assert trunc_analysis.contrast.yield_ci_95 is None

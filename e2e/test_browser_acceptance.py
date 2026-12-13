@@ -687,6 +687,63 @@ def test_overview_story_loupe_keyboard_pointer_resize_and_back_to_top(
         _close_context(context)
 
 
+@pytest.mark.parametrize("locale", ["en", "vi"])
+def test_constant_quantity_date_suggestion_and_sample_product(
+    browser: Browser,
+    static_base_url: str,
+    locale: str,
+) -> None:
+    route = "/vi/shop/tools/" if locale == "vi" else "/shop/tools/"
+    context = _new_isolated_context(browser, width=402, height=874, has_touch=True)
+    try:
+        page = context.new_page()
+        console_errors, page_errors = _attach_error_collectors(page)
+        page.goto(f"{static_base_url}{route}", wait_until="networkidle")
+        price_book_before = page.evaluate("() => localStorage.getItem('sd-price-book-v1')")
+
+        suggest_button = page.get_by_role(
+            "button",
+            name="Gợi ý mốc thời gian" if locale == "vi" else "Suggest period dates",
+        )
+        suggest_button.click()
+        empty_message = (
+            "Chưa đủ dữ liệu để gợi ý hai giai đoạn"
+            if locale == "vi"
+            else "There is not enough data to suggest two periods"
+        )
+        page.get_by_text(empty_message, exact=False).wait_for()
+
+        sample_button = page.get_by_role(
+            "button",
+            name="Xem ví dụ một sản phẩm" if locale == "vi" else "Try a one-product example",
+        )
+        sample_button.click()
+        sample_notice = (
+            "Dữ liệu mẫu minh họa" if locale == "vi" else "Illustrative sample data"
+        )
+        page.get_by_text(sample_notice, exact=False).wait_for()
+        assert page.get_by_text("Example Oats (sample)").count() > 0
+
+        suggest_button.click()
+        success_message = (
+            "Đã chọn hai giai đoạn" if locale == "vi" else "Two periods were selected"
+        )
+        page.get_by_text(success_message, exact=False).wait_for()
+        assert page.locator("#basket-p0-start").input_value() == "2026-01-10"
+        assert page.locator("#basket-p1-start").input_value() == "2026-02-10"
+
+        page.get_by_role(
+            "button",
+            name="Quay lại dữ liệu của mình" if locale == "vi" else "Return to my data",
+        ).click()
+        assert page.get_by_text("Example Oats (sample)").count() == 0
+        assert page.evaluate("() => localStorage.getItem('sd-price-book-v1')") == price_book_before
+        assert console_errors == []
+        assert page_errors == []
+    finally:
+        _close_context(context)
+
+
 @pytest.mark.parametrize("route", ["/shop/tools/", "/vi/shop/tools/"])
 def test_price_book_persistence_crud_import_export_recovery_and_history(
     browser: Browser,
@@ -1781,10 +1838,14 @@ def test_blind_review_study_workflow_masking_and_mobile(
         ):
             assert forbidden_token not in study_html, f"Unblinded token {forbidden_token} in DOM"
 
-        successor = study.locator("button[disabled][title]")
+        successor = study.locator("fieldset button[disabled][title]")
         assert successor.count() == 1
         assert successor.is_disabled()
         assert study.locator('a[href^="https://world.openfoodfacts.org/product/"]').count() == 2
+
+        # No outcome is preselected, so recording stays locked until the reviewer picks one.
+        assert study.locator('form button[type="submit"]').is_disabled()
+        study.locator('fieldset button:has-text("1.")').click()
 
         # Record a decision, reload, confirm sd-matching-blind-study-v1 persists in isolation.
         study.locator('input[maxlength="1000"]').fill("Comparable beverage line and size.")

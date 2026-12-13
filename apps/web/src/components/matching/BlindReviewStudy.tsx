@@ -21,6 +21,7 @@ import {
   createReviewTimerState,
   exportBlindStudySessionJson,
   getActiveDurationMs,
+  getMaxNavigableStudyIndex,
   importBlindStudySessionJson,
   loadBlindStudyFromStorage,
   parseBlindReviewPackJson,
@@ -30,8 +31,8 @@ import {
   resolvePairDecision,
   resumeReviewTimer,
   saveBlindStudyToStorage,
-  switchReviewTimerPair,
   tickReviewTimer,
+  updateBlindStudyUiState,
   type BlindReviewPack,
   type BlindStudyState,
   type ReviewDecision,
@@ -132,6 +133,11 @@ const FALLBACK_EN: Record<string, string> = {
   "matchingStudy.sessionCleared": "Cleared local blind study session.",
   "matchingStudy.privacyNotice":
     "Stored locally under sd-matching-blind-study-v1. Never transmitted to any public endpoint.",
+  "matchingStudy.errorSelectDecision": "Select an outcome (keys 1 to 7) before recording a decision.",
+  "matchingStudy.decisionRequiredHint":
+    "Select one blinded outcome explicitly before submitting; no default outcome is preselected.",
+  "matchingStudy.nextLockedHint":
+    "Record a decision for the current pair before advancing to the next pair.",
   "matchingStudy.errorRationaleShort": "Enter a rationale of at least 5 characters.",
   "matchingStudy.errorEmptyPaste": "Paste a BlindReviewPack JSON object before loading.",
 };
@@ -226,6 +232,12 @@ const FALLBACK_VI: Record<string, string> = {
   "matchingStudy.sessionCleared": "Đã xóa phiên nghiên cứu làm mù cục bộ.",
   "matchingStudy.privacyNotice":
     "Lưu cục bộ dưới khóa sd-matching-blind-study-v1. Không bao giờ gửi tới máy chủ công khai.",
+  "matchingStudy.errorSelectDecision":
+    "Hãy chọn một kết quả (phím 1 đến 7) trước khi ghi nhận quyết định.",
+  "matchingStudy.decisionRequiredHint":
+    "Hãy chọn tường minh một kết quả làm mù trước khi gửi; giao diện không chọn sẵn đáp án mặc định.",
+  "matchingStudy.nextLockedHint":
+    "Hãy ghi nhận quyết định cho cặp hiện tại trước khi chuyển sang cặp tiếp theo.",
   "matchingStudy.errorRationaleShort": "Hãy nhập lý do tối thiểu 5 ký tự.",
   "matchingStudy.errorEmptyPaste": "Hãy dán nội dung JSON BlindReviewPack trước khi tải.",
 };
@@ -251,6 +263,24 @@ function makeEventId(): string {
   return `study-${Date.now()}-${Math.floor(Math.random() * 1_000_000)}`;
 }
 
+function buildTimerState(
+  pairId: string,
+  accumulatedMs: number,
+  isManuallyPaused: boolean,
+  isVisible: boolean,
+  nowMs: number,
+): ReviewTimerState {
+  return {
+    pairId,
+    accumulatedMs,
+    lastTickMs: nowMs,
+    lastActivityMs: nowMs,
+    isManuallyPaused,
+    isIdlePaused: false,
+    isVisible,
+  };
+}
+
 const fieldClass =
   "min-h-[44px] w-full min-w-0 rounded-xl border border-[var(--hairline-strong)] bg-[var(--surface)] px-3 py-2 text-sm text-[var(--ink)]";
 
@@ -271,7 +301,7 @@ export function BlindReviewStudy({ id = "blind-review-study" }: BlindReviewStudy
   const [studyState, setStudyState] = useState<BlindStudyState | null>(null);
   const [storageStatus, setStorageStatus] = useState<"ready" | "unavailable" | "corrupt">("ready");
   const [selectedIndex, setSelectedIndex] = useState(0);
-  const [decision, setDecision] = useState<ReviewDecision>("comparable_variant");
+  const [decision, setDecision] = useState<ReviewDecision | null>(null);
   const [reviewerId, setReviewerId] = useState("local-operator");
   const [rationale, setRationale] = useState("");
   const [pastedPackJson, setPastedPackJson] = useState("");
@@ -284,7 +314,12 @@ export function BlindReviewStudy({ id = "blind-review-study" }: BlindReviewStudy
 
   const activePack = studyState?.pack ?? null;
   const items = activePack?.items ?? [];
-  const currentItem = items.length > 0 ? items[Math.min(selectedIndex, items.length - 1)] : null;
+  const maxNavigableIndex = useMemo(
+    () => (studyState ? getMaxNavigableStudyIndex(studyState.pack, studyState.log) : 0),
+    [studyState],
+  );
+  const effectiveIndex = items.length === 0 ? 0 : Math.min(selectedIndex, items.length - 1);
+  const currentItem = items.length > 0 ? items[effectiveIndex] : null;
   const currentPairId = currentItem?.pair_id ?? "";
 
   const [timerState, setTimerState] = useState<ReviewTimerState>(() =>
@@ -292,46 +327,129 @@ export function BlindReviewStudy({ id = "blind-review-study" }: BlindReviewStudy
   );
   const [nowTickMs, setNowTickMs] = useState(() => Date.now());
 
+  const studyStateRef = useRef<BlindStudyState | null>(studyState);
+  studyStateRef.current = studyState;
+  const timerStateRef = useRef<ReviewTimerState>(timerState);
+  timerStateRef.current = timerState;
+  const selectedIndexRef = useRef<number>(effectiveIndex);
+  selectedIndexRef.current = effectiveIndex;
+
+  const commitUiCheckpoint = useCallback(
+    (overrideTimer?: ReviewTimerState, overrideIndex?: number) => {
+      const state = studyStateRef.current;
+      if (!state) return;
+      const tState = overrideTimer ?? timerStateRef.current;
+      const now = Date.now();
+      const visible =
+        typeof document === "undefined" ? true : document.visibilityState === "visible";
+      const nextTimers = { ...state.ui_state.in_flight_pair_timers };
+      if (tState.pairId) {
+        const flushed = getActiveDurationMs(tState, now, visible);
+        if (flushed > 0) {
+          nextTimers[tState.pairId] = flushed;
+        } else {
+          delete nextTimers[tState.pairId];
+        }
+      }
+      const nextState = updateBlindStudyUiState(state, {
+        currentItemIndex: overrideIndex ?? selectedIndexRef.current,
+        isManuallyPaused: tState.isManuallyPaused,
+        inFlightPairTimers: nextTimers,
+      });
+      studyStateRef.current = nextState;
+      setStudyState(nextState);
+      const saved = saveBlindStudyToStorage(nextState);
+      setStorageStatus(saved.storageStatus);
+    },
+    [],
+  );
+
   useEffect(() => {
     const loaded = loadBlindStudyFromStorage();
+    studyStateRef.current = loaded.state;
     setStudyState(loaded.state);
     setStorageStatus(loaded.storageStatus);
+    if (loaded.state) {
+      const idx = loaded.state.ui_state.current_item_index;
+      const pairId = loaded.state.pack.items[idx]?.pair_id ?? "";
+      const seedMs = loaded.state.ui_state.in_flight_pair_timers[pairId] ?? 0;
+      const now = Date.now();
+      const visible =
+        typeof document === "undefined" ? true : document.visibilityState === "visible";
+      const restoredTimer = buildTimerState(
+        pairId,
+        seedMs,
+        loaded.state.ui_state.is_manually_paused,
+        visible,
+        now,
+      );
+      selectedIndexRef.current = idx;
+      setSelectedIndex(idx);
+      setDecision(null);
+      timerStateRef.current = restoredTimer;
+      setTimerState(restoredTimer);
+      setNowTickMs(now);
+    }
   }, []);
 
   useEffect(() => {
-    setSelectedIndex((prev) => (items.length === 0 ? 0 : Math.min(prev, items.length - 1)));
-  }, [items.length]);
-
-  useEffect(() => {
-    const now = Date.now();
-    const visible = typeof document === "undefined" ? true : document.visibilityState === "visible";
-    setTimerState((prev) => switchReviewTimerPair(prev, now, currentPairId, visible));
-    setNowTickMs(now);
-  }, [currentPairId]);
+    if (items.length > 0) {
+      setSelectedIndex((prev) => Math.min(prev, maxNavigableIndex));
+    }
+  }, [items.length, maxNavigableIndex]);
 
   useEffect(() => {
     const interval = setInterval(() => {
       const now = Date.now();
       const visible = typeof document === "undefined" ? true : document.visibilityState === "visible";
-      setTimerState((prev) => tickReviewTimer(prev, now, visible));
+      const nextTimer = tickReviewTimer(timerStateRef.current, now, visible);
+      timerStateRef.current = nextTimer;
+      setTimerState(nextTimer);
       setNowTickMs(now);
+      const state = studyStateRef.current;
+      if (state && nextTimer.pairId && nextTimer.accumulatedMs > 0) {
+        const prevStored = state.ui_state.in_flight_pair_timers[nextTimer.pairId] ?? 0;
+        if (Math.abs(nextTimer.accumulatedMs - prevStored) >= 1000) {
+          commitUiCheckpoint(nextTimer);
+        }
+      }
     }, 1000);
     const onVisibility = () => {
       const now = Date.now();
       const visible = document.visibilityState === "visible";
-      setTimerState((prev) => tickReviewTimer(prev, now, visible));
+      const nextTimer = tickReviewTimer(timerStateRef.current, now, visible);
+      timerStateRef.current = nextTimer;
+      setTimerState(nextTimer);
       setNowTickMs(now);
+      if (!visible) {
+        commitUiCheckpoint(nextTimer);
+      }
+    };
+    const onPageHide = () => {
+      const now = Date.now();
+      const visible = typeof document === "undefined" ? false : document.visibilityState === "visible";
+      const nextTimer = tickReviewTimer(timerStateRef.current, now, visible);
+      timerStateRef.current = nextTimer;
+      commitUiCheckpoint(nextTimer);
     };
     if (typeof document !== "undefined") {
       document.addEventListener("visibilitychange", onVisibility);
+    }
+    if (typeof window !== "undefined") {
+      window.addEventListener("pagehide", onPageHide);
+      window.addEventListener("beforeunload", onPageHide);
     }
     return () => {
       clearInterval(interval);
       if (typeof document !== "undefined") {
         document.removeEventListener("visibilitychange", onVisibility);
       }
+      if (typeof window !== "undefined") {
+        window.removeEventListener("pagehide", onPageHide);
+        window.removeEventListener("beforeunload", onPageHide);
+      }
     };
-  }, []);
+  }, [commitUiCheckpoint]);
 
   const progress = useMemo(
     () => (studyState ? computeBlindStudyProgress(studyState) : null),
@@ -350,27 +468,75 @@ export function BlindReviewStudy({ id = "blind-review-study" }: BlindReviewStudy
 
   const navigateItem = useCallback(
     (delta: number) => {
-      if (items.length === 0) return;
-      setSelectedIndex((prev) => Math.max(0, Math.min(items.length - 1, prev + delta)));
+      const state = studyStateRef.current;
+      if (!state || state.pack.items.length === 0) return;
+      const maxIdx = getMaxNavigableStudyIndex(state.pack, state.log);
+      const nextIndex = Math.max(0, Math.min(maxIdx, selectedIndexRef.current + delta));
+      if (nextIndex === selectedIndexRef.current) return;
+
+      const now = Date.now();
+      const visible =
+        typeof document === "undefined" ? true : document.visibilityState === "visible";
+      const prevTimer = timerStateRef.current;
+      const nextTimers = { ...state.ui_state.in_flight_pair_timers };
+      if (prevTimer.pairId) {
+        const flushed = getActiveDurationMs(prevTimer, now, visible);
+        if (flushed > 0) {
+          nextTimers[prevTimer.pairId] = flushed;
+        } else {
+          delete nextTimers[prevTimer.pairId];
+        }
+      }
+
+      const nextState = updateBlindStudyUiState(state, {
+        currentItemIndex: nextIndex,
+        isManuallyPaused: prevTimer.isManuallyPaused,
+        inFlightPairTimers: nextTimers,
+      });
+      studyStateRef.current = nextState;
+      setStudyState(nextState);
+      const saved = saveBlindStudyToStorage(nextState);
+      setStorageStatus(saved.storageStatus);
+
+      const nextPairId = state.pack.items[nextIndex]?.pair_id ?? "";
+      const seedMs = nextTimers[nextPairId] ?? 0;
+      const nextTimer = buildTimerState(
+        nextPairId,
+        seedMs,
+        prevTimer.isManuallyPaused,
+        visible,
+        now,
+      );
+      selectedIndexRef.current = nextIndex;
+      setSelectedIndex(nextIndex);
+      setDecision(null);
+      timerStateRef.current = nextTimer;
+      setTimerState(nextTimer);
+      setNowTickMs(now);
       setErrorMessage(null);
       setStatusMessage(null);
     },
-    [items.length],
+    [],
   );
 
   const handleToggleTimer = useCallback(() => {
     const now = Date.now();
-    setTimerState((prev) =>
+    const prev = timerStateRef.current;
+    const nextTimer =
       prev.isManuallyPaused || prev.isIdlePaused
         ? resumeReviewTimer(prev, now)
-        : pauseReviewTimer(prev, now),
-    );
+        : pauseReviewTimer(prev, now);
+    timerStateRef.current = nextTimer;
+    setTimerState(nextTimer);
     setNowTickMs(now);
-  }, []);
+    commitUiCheckpoint(nextTimer);
+  }, [commitUiCheckpoint]);
 
   const touchActivity = useCallback(() => {
     const now = Date.now();
-    setTimerState((prev) => recordReviewActivity(prev, now));
+    const nextTimer = recordReviewActivity(timerStateRef.current, now);
+    timerStateRef.current = nextTimer;
+    setTimerState(nextTimer);
     setNowTickMs(now);
   }, []);
 
@@ -411,11 +577,21 @@ export function BlindReviewStudy({ id = "blind-review-study" }: BlindReviewStudy
 
   const activateLoadedPack = (pack: BlindReviewPack) => {
     const nextState = createBlindStudySession(pack);
+    const now = Date.now();
+    const visible = typeof document === "undefined" ? true : document.visibilityState === "visible";
+    const firstPairId = pack.items[0]?.pair_id ?? "";
+    const freshTimer = buildTimerState(firstPairId, 0, false, visible, now);
+    studyStateRef.current = nextState;
     setStudyState(nextState);
+    selectedIndexRef.current = 0;
     setSelectedIndex(0);
+    setDecision(null);
     setRationale("");
     setPastedPackJson("");
     setConfirmClear(false);
+    timerStateRef.current = freshTimer;
+    setTimerState(freshTimer);
+    setNowTickMs(now);
     const saved = saveBlindStudyToStorage(nextState);
     setStorageStatus(saved.storageStatus);
     setErrorMessage(null);
@@ -464,6 +640,10 @@ export function BlindReviewStudy({ id = "blind-review-study" }: BlindReviewStudy
     setErrorMessage(null);
     setStatusMessage(null);
     if (!studyState || !currentItem) return;
+    if (decision === null) {
+      setErrorMessage(tr("matchingStudy.errorSelectDecision"));
+      return;
+    }
     if (decision === "confirmed_successor") {
       setErrorMessage(tr("matchingStudy.successorUnavailable"));
       return;
@@ -475,7 +655,7 @@ export function BlindReviewStudy({ id = "blind-review-study" }: BlindReviewStudy
 
     const now = Date.now();
     const visible = typeof document === "undefined" ? true : document.visibilityState === "visible";
-    const activeDurationMs = getActiveDurationMs(timerState, now, visible);
+    const activeDurationMs = getActiveDurationMs(timerStateRef.current, now, visible);
 
     try {
       const recorded = recordBlindStudyDecision(studyState, {
@@ -486,11 +666,27 @@ export function BlindReviewStudy({ id = "blind-review-study" }: BlindReviewStudy
         rationale: rationale.trim(),
         activeDurationMs,
       });
-      setStudyState(recorded.state);
-      const saved = saveBlindStudyToStorage(recorded.state);
+      const updatedState = updateBlindStudyUiState(recorded.state, {
+        currentItemIndex: selectedIndex,
+        isManuallyPaused: timerStateRef.current.isManuallyPaused,
+        inFlightPairTimers: recorded.state.ui_state.in_flight_pair_timers,
+      });
+      studyStateRef.current = updatedState;
+      setStudyState(updatedState);
+      const saved = saveBlindStudyToStorage(updatedState);
       setStorageStatus(saved.storageStatus);
+      setDecision(null);
       setRationale("");
-      setTimerState(createReviewTimerState(now, currentItem.pair_id, visible));
+      const nextTimer = buildTimerState(
+        currentItem.pair_id,
+        0,
+        timerStateRef.current.isManuallyPaused,
+        visible,
+        now,
+      );
+      timerStateRef.current = nextTimer;
+      setTimerState(nextTimer);
+      setNowTickMs(now);
       setStatusMessage(
         tr("matchingStudy.decisionSaved", {
           decision: tr(`matchingStudy.decision.${recorded.event.decision}`),
@@ -525,7 +721,26 @@ export function BlindReviewStudy({ id = "blind-review-study" }: BlindReviewStudy
     try {
       const text = await file.text();
       const imported = importBlindStudySessionJson(text, studyState.pack, studyState);
+      studyStateRef.current = imported.state;
       setStudyState(imported.state);
+      const nextIdx = imported.state.ui_state.current_item_index;
+      selectedIndexRef.current = nextIdx;
+      setSelectedIndex(nextIdx);
+      setDecision(null);
+      const nextPairId = imported.state.pack.items[nextIdx]?.pair_id ?? "";
+      const seedMs = imported.state.ui_state.in_flight_pair_timers[nextPairId] ?? 0;
+      const now = Date.now();
+      const visible =
+        typeof document === "undefined" ? true : document.visibilityState === "visible";
+      const nextTimer = buildTimerState(
+        nextPairId,
+        seedMs,
+        timerStateRef.current.isManuallyPaused,
+        visible,
+        now,
+      );
+      timerStateRef.current = nextTimer;
+      setTimerState(nextTimer);
       const saved = saveBlindStudyToStorage(imported.state);
       setStorageStatus(saved.storageStatus);
       setStatusMessage(
@@ -547,10 +762,18 @@ export function BlindReviewStudy({ id = "blind-review-study" }: BlindReviewStudy
 
   const handleClearSession = () => {
     const cleared = clearBlindStudyStorage();
+    const now = Date.now();
+    const visible = typeof document === "undefined" ? true : document.visibilityState === "visible";
+    const freshTimer = buildTimerState("", 0, false, visible, now);
     setStorageStatus(cleared.storageStatus);
+    studyStateRef.current = null;
     setStudyState(null);
+    selectedIndexRef.current = 0;
     setSelectedIndex(0);
+    setDecision(null);
     setRationale("");
+    timerStateRef.current = freshTimer;
+    setTimerState(freshTimer);
     setConfirmClear(false);
     setErrorMessage(null);
     setStatusMessage(tr("matchingStudy.sessionCleared"));
@@ -770,7 +993,7 @@ export function BlindReviewStudy({ id = "blind-review-study" }: BlindReviewStudy
               <button
                 type="button"
                 onClick={() => navigateItem(-1)}
-                disabled={selectedIndex === 0}
+                disabled={effectiveIndex === 0}
                 className="btn-flat min-h-[44px] gap-1 px-3 py-2 text-xs font-semibold disabled:opacity-50"
               >
                 <Icon name="chevronLeft" size={16} />
@@ -791,7 +1014,12 @@ export function BlindReviewStudy({ id = "blind-review-study" }: BlindReviewStudy
               <button
                 type="button"
                 onClick={() => navigateItem(1)}
-                disabled={selectedIndex >= items.length - 1}
+                disabled={effectiveIndex >= maxNavigableIndex}
+                title={
+                  effectiveIndex >= maxNavigableIndex && effectiveIndex < items.length - 1
+                    ? tr("matchingStudy.nextLockedHint")
+                    : undefined
+                }
                 className="btn-flat min-h-[44px] gap-1 px-3 py-2 text-xs font-semibold disabled:opacity-50"
               >
                 <span>{tr("matchingStudy.nextItem")}</span>
@@ -924,6 +1152,14 @@ export function BlindReviewStudy({ id = "blind-review-study" }: BlindReviewStudy
             </fieldset>
 
             <p className="text-xs text-[var(--muted)]">{tr("matchingStudy.successorUnavailable")}</p>
+            {decision === null && (
+              <p className="text-xs font-medium text-[var(--warn)]">
+                {tr("matchingStudy.decisionRequiredHint")}
+              </p>
+            )}
+            {effectiveIndex >= maxNavigableIndex && effectiveIndex < items.length - 1 && (
+              <p className="text-xs text-[var(--muted)]">{tr("matchingStudy.nextLockedHint")}</p>
+            )}
 
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
               <label className="block space-y-1 text-xs font-semibold text-[var(--ink)]">
@@ -958,7 +1194,8 @@ export function BlindReviewStudy({ id = "blind-review-study" }: BlindReviewStudy
             <div className="flex flex-wrap items-center justify-between gap-2">
               <button
                 type="submit"
-                className="btn-flat btn-accent min-h-[44px] px-4 py-2 text-xs font-semibold"
+                disabled={decision === null}
+                className="btn-flat btn-accent min-h-[44px] px-4 py-2 text-xs font-semibold disabled:cursor-not-allowed disabled:opacity-50"
               >
                 {resolvedCurrent?.active_event
                   ? tr("matchingStudy.recordRevision")

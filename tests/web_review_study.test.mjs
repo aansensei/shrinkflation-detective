@@ -17,6 +17,8 @@ import {
   createReviewTimerState,
   exportBlindStudySessionJson,
   getActiveDurationMs,
+  getMaxNavigableStudyIndex,
+  getNextUnreviewedStudyIndex,
   importBlindStudySessionJson,
   loadBlindStudyFromStorage,
   parseBlindReviewPackJson,
@@ -28,6 +30,7 @@ import {
   sha256HexUtf8,
   switchReviewTimerPair,
   tickReviewTimer,
+  updateBlindStudyUiState,
 } from "../apps/web/src/lib/reviewStudy.ts";
 
 const CAPTURE_SHA = "1".repeat(64);
@@ -496,4 +499,93 @@ test("BlindReviewStudy component defines all used i18n keys in EN/VI and contain
       `BlindReviewStudy.tsx must not contain unblinded token ${token}`,
     );
   }
+
+  // Must not preselect a default outcome or enable submit when decision is null.
+  assert.ok(source.includes("useState<ReviewDecision | null>(null)"));
+  assert.ok(source.includes("disabled={decision === null}"));
+});
+
+test("storage schema v2 persists UI checkpoint, pause state, bounded timers, and migrates v1 safely", () => {
+  const pack = parseBlindReviewPackJson(JSON.stringify(makeSignedPackRaw()));
+  let session = createBlindStudySession(pack, "2026-12-06T20:05:00Z");
+
+  // Unreviewed item 0 locks forward navigation past index 0.
+  assert.equal(getNextUnreviewedStudyIndex(pack, session.log), 0);
+  assert.equal(getMaxNavigableStudyIndex(pack, session.log), 0);
+
+  // Record decision for pair 0 clears its in-flight timer and unlocks index 1.
+  session = updateBlindStudyUiState(session, {
+    currentItemIndex: 0,
+    isManuallyPaused: false,
+    inFlightPairTimers: { [pack.items[0].pair_id]: 4200 },
+  });
+  session = recordBlindStudyDecision(session, {
+    eventId: "study-v2-ev-1",
+    item: pack.items[0],
+    decision: "comparable_variant",
+    reviewerId: "op-an",
+    rationale: "Verified exact flavor and size match.",
+    recordedAt: "2026-12-06T20:06:00Z",
+    activeDurationMs: 4200,
+  }).state;
+  assert.equal(session.ui_state.in_flight_pair_timers[pack.items[0].pair_id], undefined);
+  assert.equal(getNextUnreviewedStudyIndex(pack, session.log), 1);
+  assert.equal(getMaxNavigableStudyIndex(pack, session.log), 1);
+
+  // Advance to index 1, accumulate 8500 ms, pause manually, and persist as v2 envelope.
+  session = updateBlindStudyUiState(session, {
+    currentItemIndex: 1,
+    isManuallyPaused: true,
+    inFlightPairTimers: { [pack.items[1].pair_id]: 8500 },
+  });
+  const mem = makeMemoryStorage();
+  const saved = saveBlindStudyToStorage(session, mem);
+  assert.equal(saved.ok, true);
+
+  const rawV2 = JSON.parse(mem.store.get(BLIND_REVIEW_STUDY_STORAGE_KEY));
+  assert.equal(rawV2.schema_version, 2);
+  assert.equal(rawV2.ui_state.current_item_index, 1);
+  assert.equal(rawV2.ui_state.current_pair_id, pack.items[1].pair_id);
+  assert.equal(rawV2.ui_state.is_manually_paused, true);
+  assert.equal(rawV2.ui_state.in_flight_pair_timers[pack.items[1].pair_id], 8500);
+
+  const reloaded = loadBlindStudyFromStorage(mem);
+  assert.equal(reloaded.storageStatus, "ready");
+  assert.equal(reloaded.state.ui_state.current_item_index, 1);
+  assert.equal(reloaded.state.ui_state.is_manually_paused, true);
+  assert.equal(reloaded.state.ui_state.in_flight_pair_timers[pack.items[1].pair_id], 8500);
+
+  // Legacy v1 storage migrates cleanly to next unreviewed index with pause=false.
+  const v1Envelope = {
+    schema_version: 1,
+    kind: rawV2.kind,
+    pack: rawV2.pack,
+    session: rawV2.session,
+  };
+  const v1Mem = makeMemoryStorage({
+    [BLIND_REVIEW_STUDY_STORAGE_KEY]: JSON.stringify(v1Envelope),
+  });
+  const migrated = loadBlindStudyFromStorage(v1Mem);
+  assert.equal(migrated.storageStatus, "ready");
+  assert.equal(migrated.state.ui_state.current_item_index, 1);
+  assert.equal(migrated.state.ui_state.is_manually_paused, false);
+  assert.deepEqual(migrated.state.ui_state.in_flight_pair_timers, {});
+
+  // Corrupted or out-of-bounds v2 ui_state must return corrupt rather than silently trusting it.
+  const badTimerEnv = structuredClone(rawV2);
+  badTimerEnv.ui_state.in_flight_pair_timers[pack.items[1].pair_id] = MAX_ACTIVE_DURATION_MS + 1;
+  const badMem = makeMemoryStorage({
+    [BLIND_REVIEW_STUDY_STORAGE_KEY]: JSON.stringify(badTimerEnv),
+  });
+  const corruptLoad = loadBlindStudyFromStorage(badMem);
+  assert.equal(corruptLoad.storageStatus, "corrupt");
+  assert.equal(corruptLoad.state, null);
+
+  // Unknown pair or mismatched current_pair_id is rejected as corrupt.
+  const badPairEnv = structuredClone(rawV2);
+  badPairEnv.ui_state.current_pair_id = pack.items[0].pair_id;
+  const badPairMem = makeMemoryStorage({
+    [BLIND_REVIEW_STUDY_STORAGE_KEY]: JSON.stringify(badPairEnv),
+  });
+  assert.equal(loadBlindStudyFromStorage(badPairMem).storageStatus, "corrupt");
 });

@@ -5,7 +5,9 @@ from __future__ import annotations
 import hashlib
 import json
 import math
+import os
 import random
+import uuid
 from collections import defaultdict
 from collections.abc import Mapping, Sequence
 from datetime import UTC, datetime, timedelta
@@ -23,7 +25,7 @@ from services.ml.matching.captures import (
     CaptureManifest,
     load_capture_products,
 )
-from services.ml.matching.cohort import COHORT_ID, _write_text_atomic
+from services.ml.matching.cohort import COHORT_ID
 from services.ml.matching.frozen_scoring import (
     DEFAULT_FROZEN_BUNDLE_PATH,
     FrozenScoringError,
@@ -38,6 +40,7 @@ from services.ml.matching.prospective_eval import (
     ProspectiveEvaluationError,
     ProspectiveManifest,
     load_prospective_manifest,
+    verify_prospective_manifest,
 )
 from services.ml.matching.queue_builder import _route_pair
 from services.ml.matching.schema import (
@@ -80,6 +83,8 @@ FORBIDDEN_PACK_KEYS: frozenset[str] = frozenset(
         "frozen_threshold",
         "seed",
         "component_id",
+        "randomization_block_id",
+        "randomization_role",
         "bundle_id",
         "model_version",
         "item_mappings",
@@ -188,6 +193,8 @@ class BlindReviewPack(BaseModel):
 
     @model_validator(mode="after")
     def _validate_pack(self) -> BlindReviewPack:
+        if self.study_mode == "prospective" and self.cutoff_at is None:
+            raise ValueError("prospective blind review pack requires cutoff_at")
         if self.total_assigned_items != 2 * self.budget_per_arm:
             raise ValueError("total_assigned_items must equal 2 * budget_per_arm")
         if len(self.items) != self.total_assigned_items:
@@ -258,6 +265,8 @@ class ComponentAssignment(BaseModel):
     product_ids: tuple[int, ...]
     family_ids: tuple[str, ...]
     max_baseline_score: float = Field(ge=0.0, le=1.0)
+    randomization_block_id: str | None = Field(default=None, min_length=3, max_length=64)
+    randomization_role: Literal["paired_block", "odd_unpaired"] = "paired_block"
 
 
 class ItemAssignmentMapping(BaseModel):
@@ -288,6 +297,7 @@ class ExclusionSummary(BaseModel):
     excluded_product_count: int = Field(ge=0)
     excluded_family_count: int = Field(ge=0)
     excluded_pair_count: int = Field(ge=0)
+    unknown_availability_excluded_count: int = Field(default=0, ge=0)
 
 
 class EvaluatorAssignmentManifest(BaseModel):
@@ -301,7 +311,12 @@ class EvaluatorAssignmentManifest(BaseModel):
     study_mode: StudyMode
     created_at: datetime
     cutoff_at: datetime | None = None
+    prospective_manifest_id: str | None = Field(default=None, min_length=2, max_length=120)
+    prospective_manifest_sha256: str | None = Field(default=None, pattern=_HEX64_RE)
     seed: int
+    odd_component_policy: Literal[
+        "coin_flip_balance_fallback", "even_paired_only"
+    ] = "coin_flip_balance_fallback"
     cohort: str = Field(min_length=1, max_length=120)
     capture_id: str = Field(min_length=4, max_length=120)
     capture_sha256: str = Field(pattern=_HEX64_RE)
@@ -317,6 +332,9 @@ class EvaluatorAssignmentManifest(BaseModel):
     feature_implementation_sha256: str = Field(pattern=_HEX64_RE)
     frozen_threshold: float = Field(ge=0.0, le=1.0)
     budget_per_arm: int = Field(ge=1)
+    arm_a_eligible_pairs: int = Field(default=0, ge=0)
+    arm_b_eligible_pairs: int = Field(default=0, ge=0)
+    selection_truncation_active: bool = False
     exclusion_policy: ExclusionSummary
     component_assignments: tuple[ComponentAssignment, ...]
     item_mappings: tuple[ItemAssignmentMapping, ...]
@@ -330,6 +348,8 @@ class EvaluatorAssignmentManifest(BaseModel):
 
     @model_validator(mode="after")
     def _validate_manifest(self) -> EvaluatorAssignmentManifest:
+        if self.study_mode == "prospective" and self.cutoff_at is None:
+            raise ValueError("prospective evaluator manifest requires cutoff_at")
         if len(self.item_mappings) != 2 * self.budget_per_arm:
             raise ValueError("item_mappings length must equal 2 * budget_per_arm")
         arm_a_comps = [c for c in self.component_assignments if c.arm == "arm_a_rules"]
@@ -567,6 +587,9 @@ def _randomize_components_paired(
     def _record(
         comp: tuple[str, list[CandidatePair], tuple[int, ...], tuple[str, ...], float],
         arm: StudyArm,
+        *,
+        block_id: str,
+        role: Literal["paired_block", "odd_unpaired"],
     ) -> None:
         comp_id, cands, pids, fids, max_base = comp
         assignments.append(
@@ -577,31 +600,35 @@ def _randomize_components_paired(
                 product_ids=pids,
                 family_ids=fids,
                 max_baseline_score=max_base,
+                randomization_block_id=block_id,
+                randomization_role=role,
             )
         )
         arm_cands[arm].extend(cands)
         arm_pair_counts[arm] += len(cands)
 
     limit = len(stratified) - (len(stratified) % 2)
-    for idx in range(0, limit, 2):
+    for block_idx, idx in enumerate(range(0, limit, 2)):
+        block_id = f"block-{block_idx:03d}"
         first = stratified[idx]
         second = stratified[idx + 1]
         if rng.random() < 0.5:
-            _record(first, "arm_a_rules")
-            _record(second, "arm_b_frozen_model")
+            _record(first, "arm_a_rules", block_id=block_id, role="paired_block")
+            _record(second, "arm_b_frozen_model", block_id=block_id, role="paired_block")
         else:
-            _record(first, "arm_b_frozen_model")
-            _record(second, "arm_a_rules")
+            _record(first, "arm_b_frozen_model", block_id=block_id, role="paired_block")
+            _record(second, "arm_a_rules", block_id=block_id, role="paired_block")
 
     if len(stratified) % 2 == 1:
         remainder = stratified[-1]
+        odd_block_id = f"block-odd-{len(stratified) // 2:03d}"
         if arm_pair_counts["arm_a_rules"] < arm_pair_counts["arm_b_frozen_model"]:
             rem_arm: StudyArm = "arm_a_rules"
         elif arm_pair_counts["arm_b_frozen_model"] < arm_pair_counts["arm_a_rules"]:
             rem_arm = "arm_b_frozen_model"
         else:
             rem_arm = rng.choice(("arm_a_rules", "arm_b_frozen_model"))
-        _record(remainder, rem_arm)
+        _record(remainder, rem_arm, block_id=odd_block_id, role="odd_unpaired")
 
     assignments.sort(key=lambda item: item.component_id)
 
@@ -653,6 +680,7 @@ def _prepare_study_context(
     dict[str, list[CandidatePair]],
     str,
     set[str],
+    ProspectiveManifest | None,
 ]:
     if max_capture_age_days < 0:
         raise ReviewStudyError("invalid_max_capture_age", "max_capture_age_days must be >= 0")
@@ -677,11 +705,14 @@ def _prepare_study_context(
 
     effective_cutoff = ensure_utc(cutoff_at) if cutoff_at is not None else None
     if loaded_prosp_manifest is not None:
-        manifest_cutoff = ensure_utc(loaded_prosp_manifest.cutoff_at)
-        if effective_cutoff is None:
-            effective_cutoff = manifest_cutoff
-        elif effective_cutoff != manifest_cutoff:
-            reasons.append("cutoff_at_mismatch")
+        if loaded_prosp_manifest.cutoff_at is None:
+            reasons.append("missing_cutoff")
+        else:
+            manifest_cutoff = ensure_utc(loaded_prosp_manifest.cutoff_at)
+            if effective_cutoff is None:
+                effective_cutoff = manifest_cutoff
+            elif effective_cutoff != manifest_cutoff:
+                reasons.append("cutoff_at_mismatch")
     if study_mode == "prospective":
         if effective_cutoff is None:
             reasons.append("missing_prospective_cutoff")
@@ -742,11 +773,50 @@ def _prepare_study_context(
     excluded_product_ids: set[int] = set(extra_excluded_product_ids)
     excluded_family_ids: set[str] = set(extra_excluded_family_ids)
     if study_mode == "prospective":
+        if loaded_prosp_manifest is None and "invalid_prospective_manifest" not in reasons:
+            reasons.append("missing_prospective_manifest")
+        if effective_cutoff is None:
+            reasons.append("missing_cutoff")
+
+        if cap_manifest is not None:
+            if cap_manifest.captured_at > now_utc or (
+                cap_manifest.source_fetched_at is not None
+                and cap_manifest.source_fetched_at > now_utc
+            ):
+                reasons.append("future_capture_clock")
+            if (
+                cap_manifest.source_fetched_at is not None
+                and cap_manifest.captured_at < cap_manifest.source_fetched_at
+            ):
+                reasons.append("inconsistent_capture_clocks")
+
         for pair in pilot_by_id.values():
             excluded_product_ids.add(pair.left_product_id)
             excluded_product_ids.add(pair.right_product_id)
             excluded_family_ids.add(pair.family_id)
         if loaded_prosp_manifest is not None:
+            if (
+                loaded_prosp_manifest.cutoff_at is not None
+                and loaded_prosp_manifest.created_at > loaded_prosp_manifest.cutoff_at
+            ):
+                reasons.append("inconsistent_manifest_clocks")
+            if loaded_prosp_manifest.created_at > now_utc or (
+                loaded_prosp_manifest.cutoff_at is not None
+                and loaded_prosp_manifest.cutoff_at > now_utc
+            ):
+                reasons.append("future_manifest_clock")
+            if loaded_prosp_manifest.cutoff_at is not None:
+                try:
+                    verify_prospective_manifest(
+                        loaded_prosp_manifest,
+                        pilot_labels_path=pilot_labels_path,
+                        bundle_path=bundle_path,
+                        verified_bundle=verified,
+                        verify_code_digests=verify_code_digests,
+                        repo_root=repo_root,
+                    )
+                except ProspectiveEvaluationError as exc:
+                    reasons.append(exc.code)
             excluded_product_ids.update(loaded_prosp_manifest.inspected_product_ids)
             excluded_family_ids.update(loaded_prosp_manifest.inspected_family_ids)
             if loaded_prosp_manifest.cohort != cohort_name:
@@ -760,7 +830,13 @@ def _prepare_study_context(
         if (
             cap_manifest is not None
             and effective_cutoff is not None
-            and cap_manifest.captured_at < effective_cutoff
+            and (
+                cap_manifest.captured_at < effective_cutoff
+                or (
+                    cap_manifest.source_fetched_at is not None
+                    and cap_manifest.source_fetched_at < effective_cutoff
+                )
+            )
         ):
             reasons.append("pre_cutoff_capture")
 
@@ -773,6 +849,8 @@ def _prepare_study_context(
         all_candidates = []
 
     if study_mode == "prospective":
+        unknown_avail_excluded = 0
+
         def _is_product_excluded(prod: CohortProduct) -> bool:
             if prod.product_id in excluded_product_ids or prod.family_id in excluded_family_ids:
                 return True
@@ -786,7 +864,13 @@ def _prepare_study_context(
                 or (cap_manifest is not None and prod.available_at > cap_manifest.captured_at)
             )
 
-        excluded_products_in_capture = [p for p in loaded_products if _is_product_excluded(p)]
+        excluded_products_in_capture: list[CohortProduct] = []
+        for prod in loaded_products:
+            if _is_product_excluded(prod):
+                excluded_products_in_capture.append(prod)
+                if prod.available_at is None:
+                    unknown_avail_excluded += 1
+
         excluded_families_in_capture = {
             p.family_id
             for p in excluded_products_in_capture
@@ -813,6 +897,7 @@ def _prepare_study_context(
             excluded_product_count=len(excluded_products_in_capture),
             excluded_family_count=len(excluded_families_in_capture),
             excluded_pair_count=len(all_candidates) - len(eligible_candidates),
+            unknown_availability_excluded_count=unknown_avail_excluded,
         )
         eligible_product_count = len(loaded_products) - len(excluded_products_in_capture)
     else:
@@ -825,6 +910,7 @@ def _prepare_study_context(
             excluded_product_count=0,
             excluded_family_count=0,
             excluded_pair_count=len(all_candidates) - len(eligible_candidates),
+            unknown_availability_excluded_count=0,
         )
         eligible_product_count = len(loaded_products)
 
@@ -900,6 +986,7 @@ def _prepare_study_context(
         arm_cands,
         candidate_pool_sha256,
         all_pilot_pair_ids,
+        loaded_prosp_manifest,
     )
 
 
@@ -958,6 +1045,105 @@ def assess_study_readiness(
     return readiness
 
 
+def _publish_study_artifacts(
+    *,
+    out_dir: Path,
+    pack: BlindReviewPack,
+    manifest: EvaluatorAssignmentManifest,
+    readiness: StudyReadinessReport,
+) -> tuple[Path, Path, Path]:
+    """Write blind study freeze artifacts atomically while rejecting conflicts or partial state."""
+    pack_path = out_dir / "blind_review_pack.json"
+    manifest_path = out_dir / "evaluator_manifest.json"
+    readiness_path = out_dir / "study_readiness.json"
+    targets = (pack_path, manifest_path, readiness_path)
+    existing = [path for path in targets if path.exists()]
+
+    if len(existing) == len(targets):
+        try:
+            existing_pack = load_blind_review_pack(pack_path)
+            existing_manifest = load_evaluator_manifest(manifest_path)
+            existing_readiness = StudyReadinessReport.model_validate_json(
+                readiness_path.read_text(encoding="utf-8")
+            )
+        except Exception as exc:
+            raise ReviewStudyError(
+                "corrupt_existing_study_freeze",
+                f"Existing study artifacts under {out_dir} failed validation: {exc}",
+            ) from exc
+
+        if (
+            existing_manifest.reviewer_pack_sha256 != existing_pack.pack_content_sha256
+            or existing_manifest.compute_manifest_sha256()
+            != existing_pack.evaluator_manifest_sha256
+            or existing_readiness.study_mode != existing_pack.study_mode
+        ):
+            raise ReviewStudyError(
+                "corrupt_existing_study_freeze",
+                f"Existing study artifacts under {out_dir} have inconsistent cross-bindings",
+            )
+
+        if (
+            existing_pack.pack_content_sha256 == pack.pack_content_sha256
+            and existing_manifest.compute_manifest_sha256() == manifest.compute_manifest_sha256()
+            and existing_manifest.reviewer_pack_sha256 == manifest.reviewer_pack_sha256
+            and existing_manifest.seed == manifest.seed
+            and existing_manifest.study_id == manifest.study_id
+            and existing_manifest.study_mode == manifest.study_mode
+            and existing_manifest.prospective_manifest_sha256
+            == manifest.prospective_manifest_sha256
+        ):
+            return pack_path, manifest_path, readiness_path
+
+        raise ReviewStudyError(
+            "immutable_study_freeze_conflict",
+            f"Refusing to overwrite immutable study freeze under {out_dir} with differing "
+            "seed, source, policy, model, or assignment",
+        )
+
+    if existing:
+        missing_names = ", ".join(path.name for path in targets if not path.exists())
+        raise ReviewStudyError(
+            "partial_existing_study_freeze",
+            f"Incomplete study directory under {out_dir}; missing {missing_names}",
+        )
+
+    out_dir.mkdir(parents=True, exist_ok=True)
+    nonce = uuid.uuid4().hex
+    staged = [
+        (
+            pack_path,
+            pack_path.with_name(f".{pack_path.name}.{nonce}.tmp"),
+            pack.model_dump_json(indent=2) + "\n",
+        ),
+        (
+            manifest_path,
+            manifest_path.with_name(f".{manifest_path.name}.{nonce}.tmp"),
+            manifest.model_dump_json(indent=2) + "\n",
+        ),
+        (
+            readiness_path,
+            readiness_path.with_name(f".{readiness_path.name}.{nonce}.tmp"),
+            readiness.model_dump_json(indent=2) + "\n",
+        ),
+    ]
+    try:
+        for _target, tmp_path, content in staged:
+            tmp_path.write_text(content, encoding="utf-8")
+        # Verify all staged payloads before committing any final path.
+        load_blind_review_pack(staged[0][1])
+        load_evaluator_manifest(staged[1][1])
+        StudyReadinessReport.model_validate_json(staged[2][1].read_text(encoding="utf-8"))
+        for target_path, tmp_path, _content in staged:
+            os.replace(tmp_path, target_path)
+    finally:
+        for _target, tmp_path, _content in staged:
+            if tmp_path.exists():
+                tmp_path.unlink(missing_ok=True)
+
+    return pack_path, manifest_path, readiness_path
+
+
 def _to_blind_product(product: CohortProduct) -> MatchingQueueProduct:
     return MatchingQueueProduct(
         product_id=product.product_id,
@@ -1010,6 +1196,7 @@ def build_blind_review_study(
         arm_cands,
         candidate_pool_sha256,
         all_pilot_pair_ids,
+        loaded_prosp_manifest,
     ) = _prepare_study_context(
         study_id=study_id,
         study_mode=study_mode,
@@ -1143,12 +1330,28 @@ def build_blind_review_study(
     b = verified.bundle
     placeholder_hash = "0" * 64
 
+    arm_a_eligible_pairs = len(arm_cands["arm_a_rules"])
+    arm_b_eligible_pairs = len(arm_cands["arm_b_frozen_model"])
+    odd_policy: Literal["coin_flip_balance_fallback", "even_paired_only"] = (
+        "coin_flip_balance_fallback"
+        if any(c.randomization_role == "odd_unpaired" for c in component_assignments)
+        else "even_paired_only"
+    )
     manifest_draft = EvaluatorAssignmentManifest(
         study_id=study_id,
         study_mode=study_mode,
         created_at=now_utc,
         cutoff_at=readiness.cutoff_at,
+        prospective_manifest_id=(
+            loaded_prosp_manifest.manifest_id if loaded_prosp_manifest is not None else None
+        ),
+        prospective_manifest_sha256=(
+            loaded_prosp_manifest.manifest_sha256()
+            if loaded_prosp_manifest is not None
+            else None
+        ),
         seed=seed,
+        odd_component_policy=odd_policy,
         cohort=cap_manifest.cohort,
         capture_id=cap_manifest.capture_id,
         capture_sha256=capture_sha,
@@ -1164,6 +1367,11 @@ def build_blind_review_study(
         feature_implementation_sha256=b.provenance.feature_implementation_sha256,
         frozen_threshold=b.frozen_threshold,
         budget_per_arm=budget_per_arm,
+        arm_a_eligible_pairs=arm_a_eligible_pairs,
+        arm_b_eligible_pairs=arm_b_eligible_pairs,
+        selection_truncation_active=(
+            arm_a_eligible_pairs > budget_per_arm or arm_b_eligible_pairs > budget_per_arm
+        ),
         exclusion_policy=readiness.exclusion_summary,
         component_assignments=tuple(component_assignments),
         item_mappings=tuple(item_mappings),
@@ -1196,12 +1404,12 @@ def build_blind_review_study(
     manifest_path: Path | None = None
     readiness_path: Path | None = None
     if out_dir is not None:
-        pack_path = out_dir / "blind_review_pack.json"
-        manifest_path = out_dir / "evaluator_manifest.json"
-        readiness_path = out_dir / "study_readiness.json"
-        _write_text_atomic(pack_path, pack.model_dump_json(indent=2) + "\n")
-        _write_text_atomic(manifest_path, manifest.model_dump_json(indent=2) + "\n")
-        _write_text_atomic(readiness_path, readiness.model_dump_json(indent=2) + "\n")
+        pack_path, manifest_path, readiness_path = _publish_study_artifacts(
+            out_dir=out_dir,
+            pack=pack,
+            manifest=manifest,
+            readiness=readiness,
+        )
 
     return BlindReviewStudyBuildResult(
         readiness=readiness,
