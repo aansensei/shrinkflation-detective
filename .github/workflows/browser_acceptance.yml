@@ -1,7 +1,15 @@
-name: Browser Acceptance (Opt-In)
+name: Browser Acceptance
 
 on:
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - apps/web/**
+      - e2e/**
+      - services/ingestion/quantity_evidence.py
+      - services/ml/matching/**
+      - .github/workflows/browser_acceptance.yml
   pull_request:
     branches: [main]
     paths:
@@ -21,7 +29,7 @@ concurrency:
 
 jobs:
   browser-acceptance:
-    if: github.event_name == 'workflow_dispatch' || github.event.pull_request.head.repo.full_name == github.repository
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:

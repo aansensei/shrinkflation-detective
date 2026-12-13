@@ -31,7 +31,7 @@ jobs:
       - name: Compile check
         run: python -m compileall -q services tests
       - name: Lint with ruff
-        run: ruff check services tests
+        run: ruff check services tests e2e scripts
       - name: Type check with mypy
         run: mypy services
       - name: Validate canonical quantity-evidence registry

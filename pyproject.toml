@@ -51,6 +51,10 @@ dev = [
 browser = [
     "playwright>=1.49,<2.0",
 ]
+matching-training = [
+    "numpy>=1.26,<3.0",
+    "scikit-learn>=1.5,<2.0",
+]
 
 [tool.ruff]
 line-length = 100

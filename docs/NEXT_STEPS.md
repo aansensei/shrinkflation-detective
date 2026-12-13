@@ -1,16 +1,16 @@
 # Next delivery steps
 
-Planning baseline: December 12, 2026. Source `2134313` is on main and both
-[CI](https://github.com/aansensei/shrinkflation-detective/actions/runs/49029847328)
-and [Pages publication](https://github.com/aansensei/shrinkflation-detective/actions/runs/49029847292)
+Planning baseline: December 12, 2026. Source `c2c5e51` is on main and both
+[CI](https://github.com/aansensei/shrinkflation-detective/actions/runs/49034136182)
+and [Pages publication](https://github.com/aansensei/shrinkflation-detective/actions/runs/49034136199)
 succeeded. Publication checked the added Findings routes and completed its
 exact-source CI gate. The shopping MVP, Overview, package-size study and shadow
 matching workbench exist. Remaining milestones require evidence rather than
 additional model families. Direct live-page inspection was unavailable during
 this check, so workflow success is not described as a fresh browser observation.
 
-Live EN/VI readiness pages were also inspected after that release. Their December
-12 public snapshot reports 358,012 source price records, 32,319 eligible named
+An earlier December 12 live EN/VI readiness inspection after cb04b9f reported
+358,012 source price records, 32,319 eligible named
 histories, 200 published histories, zero complete normalized 45-day windows,
 zero 130-day series and one availability day. This is an observation of the
 published report, not a fresh local recomputation on the production SQLite file.
@@ -19,10 +19,16 @@ published report, not a fresh local recomputation on the production SQLite file.
 | --- | --- | --- | --- |
 | 1 | Automatic readiness monitoring | Every trusted successful main collection gets an assessment of its exact state, with run, artifact, database digest and analysis-source provenance | Released in 2134313. Verify the next eligible collection trigger and its report; the source push alone does not trigger assessment |
 | 2 | Package-event precision | Complete the original 60-event sheet, verify its immutable sample, then report stratum-weighted bounds with unsure counted both ways | Scorer exists. Human verdicts remain missing |
-| 3 | Prospective matching evaluation | Freeze study scope before outcomes, exclude inspected products and families, obtain independent adjudications and execute the blinded timed comparison | Tools remain shadow_only. Temporal gate corrections are local. Current retained capture has no post-cutoff eligible products; human results are missing |
+| 3 | Prospective matching evaluation | Freeze study scope before outcomes, exclude inspected products and families, obtain independent adjudications and execute the blinded timed comparison | Time gates released in c2c5e51. Automatic pack preparation is implemented locally. Current retained capture has no post-cutoff eligible products; human results are missing |
 | 4 | Shopping usability pilot | Execute three predefined tasks and record correctness, help required, active time and understanding of coverage limits | [Pilot protocol](SHOPPER_PILOT.md) prepared. No sessions have been run |
 | 5 | Real forecasting | Required historical quantities, availability clocks, complete normalized windows and independent temporal evaluation all pass | NO GO on the older local archive. Monitor the newest collection rather than assuming that audit describes it |
 | 6 | Live streaming validation | Isolated service stack proves replay, deduplication, late-event behavior, backlog, query latency and resource cost against batch | Local contracts and replay checks exist. Docker and live service verification are unavailable here |
+
+The current local batch adds [routine automation](AUTOMATION.md): automatic full
+browser acceptance on relevant main pushes, post-publication and scheduled live
+web checks, prospective pack preparation and isolated matching candidate training
+for changed reviewed labels. It has not been released. Forecast gates, the public
+matching bundle and required human evidence remain unchanged.
 
 ## Readiness monitoring
 
@@ -36,7 +42,10 @@ are rejected. It does not silently substitute another run.
 
 The workflow checks out main analysis code with persisted credentials disabled.
 It has only contents and Actions read permissions. It restores existing artifacts,
-does not recollect prices, and never invokes training or writes database rows.
+does not recollect prices and writes no database rows. The readiness audit never
+trains a forecast. A separate conditional matching phase prepares reviewer packs
+and fits isolated diagnostic candidates only after changed-label checks. See
+[routine automation](AUTOMATION.md) for cache, blinding and promotion boundaries.
 Independent collection runs do not cancel each other's assessments.
 
 Each `ml-readiness-report-<run ID>` artifact contains:

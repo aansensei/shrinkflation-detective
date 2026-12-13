@@ -114,3 +114,70 @@ jobs:
             data/open_prices/silver/readiness.md
             data/open_prices/silver/collection-source.json
             data/open_prices/silver/analysis-source-sha.txt
+      - name: Assess frozen prospective matching study
+        env:
+          STATE_SHA256: ${{ steps.collection.outputs.state_sha256 }}
+        run: |
+          python -m services.automation.matching \
+            --capture-dir data/open_prices/matching/captures \
+            --state-sha256 "$STATE_SHA256"
+      - name: Plan isolated matching candidate
+        id: candidate
+        env:
+          STATE_SHA256: ${{ steps.collection.outputs.state_sha256 }}
+        run: |
+          python -m services.automation.candidate plan --state data/open_prices/state.sqlite3 \
+            --expected-state-sha256 "$STATE_SHA256"
+          {
+            echo "train=$(jq -r '.status == "train"' data/automation/candidate/plan.json)"
+            echo "fingerprint=$(jq -r '.fingerprint' data/automation/candidate/plan.json)"
+          } >> "$GITHUB_OUTPUT"
+      - name: Reuse identical candidate training inputs
+        id: candidate_cache
+        if: steps.candidate.outputs.train == 'true'
+        uses: actions/cache@v4
+        with:
+          path: data/automation/candidate/models/${{ steps.candidate.outputs.fingerprint }}
+          key: matching-candidate-v1-${{ runner.os }}-${{ steps.candidate.outputs.fingerprint }}
+      - name: Install bounded candidate training dependencies
+        if: steps.candidate.outputs.train == 'true' && steps.candidate_cache.outputs.cache-hit != 'true'
+        run: pip install -e ".[matching-training]"
+      - name: Train or report isolated matching candidate
+        env:
+          STATE_SHA256: ${{ steps.collection.outputs.state_sha256 }}
+        run: |
+          python -m services.automation.candidate train --state data/open_prices/state.sqlite3 \
+            --expected-state-sha256 "$STATE_SHA256"
+      - name: Keep matching decisions and candidate diagnostics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: matching-automation-${{ github.run_id }}
+          retention-days: 30
+          if-no-files-found: warn
+          path: |
+            data/automation/matching/study-readiness.json
+            data/automation/matching/study-summary.json
+            data/automation/candidate/
+      - name: Keep blinded reviewer pack separately
+        if: hashFiles('data/automation/matching/study/blind_review_pack.json') != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: matching-reviewer-pack-${{ github.run_id }}
+          path: data/automation/matching/study/blind_review_pack.json
+          retention-days: 30
+      - name: Keep evaluator assignments separately
+        if: hashFiles('data/automation/matching/study/evaluator_manifest.json') != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: matching-evaluator-${{ github.run_id }}
+          path: data/automation/matching/study/evaluator_manifest.json
+          retention-days: 30
+      - name: Summarize automation decisions
+        if: always()
+        run: |
+          for report in data/automation/matching/study-summary.json data/automation/candidate/candidate-report.json; do
+            if [ -f "$report" ]; then
+              cat "$report" >> "$GITHUB_STEP_SUMMARY"
+            fi
+          done

@@ -384,6 +384,7 @@ These are research questions, not established findings from the current dataset.
 | [Model card](docs/MODEL_CARD.md) | What is implemented, measured and unverified |
 | [Forecast feasibility](docs/FORECAST_FEASIBILITY.md) | What the real history can support |
 | [Economics research](docs/ECONOMIC_RESEARCH.md) | Package succession evidence and proposed shopper evaluation |
+| [Routine automation](docs/AUTOMATION.md) | Collection, readiness, isolated candidate training and live web checks |
 | [Assumptions](docs/ASSUMPTIONS.md) | Existing project decisions |
 | [Phase 0 snippets](docs/phase0_merge_snippets.md) | Collection assumptions and contract additions |
 | [Phase 1 snippets](docs/phase1_merge_snippets.md) | Synthetic-generation assumptions |

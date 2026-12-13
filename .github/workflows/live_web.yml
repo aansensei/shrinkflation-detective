@@ -1,0 +1,81 @@
+name: Live Website Health
+
+on:
+  workflow_run:
+    workflows: [Publish Real Price Website]
+    branches: [main]
+    types: [completed]
+  schedule:
+    - cron: "43 15 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: live-website-health
+  cancel-in-progress: false
+
+jobs:
+  smoke:
+    if: >-
+      github.ref == 'refs/heads/main' &&
+      (github.event_name != 'workflow_run' ||
+       (github.event.workflow_run.conclusion == 'success' &&
+        github.event.workflow_run.head_branch == 'main' &&
+        github.event.workflow_run.head_repository.full_name == github.repository))
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: pyproject.toml
+      - name: Install live browser checks
+        run: |
+          pip install -e ".[browser]"
+          python -m playwright install --with-deps chromium
+      - name: Bind checks to a completed deployment
+        id: deployment
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TRIGGER_RUN_ID: ${{ github.event.workflow_run.id }}
+        run: |
+          expected=""
+          if [ -n "$TRIGGER_RUN_ID" ]; then
+            deployed=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$TRIGGER_RUN_ID/jobs" \
+              --jq 'any(.jobs[]; .name == "deploy" and any(.steps[]; .name == "Publish the verified static website" and .conclusion == "success"))')
+            if [ "$deployed" = true ]; then
+              expected="$TRIGGER_RUN_ID"
+            fi
+          fi
+          echo "expected_run_id=$expected" >> "$GITHUB_OUTPUT"
+      - name: Check deployed release and original interactions
+        env:
+          EXPECTED_RUN_ID: ${{ steps.deployment.outputs.expected_run_id }}
+        run: |
+          args=()
+          if [ -n "$EXPECTED_RUN_ID" ]; then
+            args+=(--expected-run-id "$EXPECTED_RUN_ID")
+          fi
+          python -m services.automation.web "${args[@]}"
+      - name: Keep health report and screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: live-web-health-${{ github.run_id }}
+          path: data/automation/web/
+          if-no-files-found: error
+          retention-days: 14
+      - name: Summarize live website health
+        if: always()
+        run: |
+          if [ -f data/automation/web/web-health.json ]; then
+            cat data/automation/web/web-health.json >> "$GITHUB_STEP_SUMMARY"
+          fi
