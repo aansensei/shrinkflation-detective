@@ -1968,7 +1968,13 @@ def test_author_links_single_row_on_portrait_phone(
         boxes = links.evaluate_all(
             """els => els.map(el => {
                 const r = el.getBoundingClientRect();
-                return { top: r.top, left: r.left, right: r.right, width: r.width, height: r.height };
+                return {
+                    top: r.top,
+                    left: r.left,
+                    right: r.right,
+                    width: r.width,
+                    height: r.height,
+                };
             })"""
         )
         tops = [box["top"] for box in boxes]
@@ -1997,7 +2003,7 @@ def test_reduced_motion_and_polish_states_across_key_flows(
         page = context.new_page()
         console_errors, page_errors = _attach_error_collectors(page)
 
-        # 1. One-product basket example: result before method, reduced motion immediate bar state, visible focus.
+        # 1. Basket result order, reduced motion, and visible keyboard focus.
         page.goto(f"{static_base_url}{prefix}/shop/tools/", wait_until="networkidle")
         sample_btn = page.get_by_role(
             "button",
@@ -2010,20 +2016,25 @@ def test_reduced_motion_and_polish_states_across_key_flows(
             const basket = document.getElementById('basket-analysis');
             const visualEl = basket?.querySelector('[data-basket-shrink-visual="true"]');
             const methodEl = Array.from(basket?.querySelectorAll('p') || []).find(
-                p => p.textContent?.includes('Accounting contract') || p.textContent?.includes('Quy ước tính toán')
+                p => p.textContent?.includes('Accounting contract')
+                    || p.textContent?.includes('Quy ước tính toán')
             );
             return {
                 visualTop: visualEl?.getBoundingClientRect().top ?? -1,
                 methodTop: methodEl?.getBoundingClientRect().top ?? -1,
             };
         }""")
-        assert 0 < order["visualTop"] < order["methodTop"], f"Expected result before method: {order}"
+        assert 0 < order["visualTop"] < order["methodTop"], (
+            f"Expected result before method: {order}"
+        )
         bar_state = page.locator('[data-basket-quantity-bar="true"]').evaluate("""el => {
             const st = getComputedStyle(el);
             return { animationName: st.animationName, transform: st.transform };
         }""")
         assert bar_state["animationName"] == "none"
-        assert "0.875" in bar_state["transform"], f"Expected final 350/400 scaleX(0.875), got {bar_state}"
+        assert "0.875" in bar_state["transform"], (
+            f"Expected final 350/400 scaleX(0.875), got {bar_state}"
+        )
 
         # Visible keyboard focus ring on primary button via real keyboard navigation.
         return_btn = page.get_by_role(
@@ -2043,19 +2054,25 @@ def test_reduced_motion_and_polish_states_across_key_flows(
         }""")
         assert focus_outline["style"] != "none" and focus_outline["width"] >= 2.0
 
-        # 2. Findings yearly chart under reduced motion: bars visible immediately.
+        # 2. Findings chart bars are visible immediately under reduced motion.
         page.goto(f"{static_base_url}{prefix}/findings/", wait_until="networkidle")
-        chart_bar = page.locator('#headline-sizes svg[data-yearly-chart="true"] rect.yearly-chart-bar').first
+        chart_bar = page.locator(
+            '#headline-sizes svg[data-yearly-chart="true"] rect.yearly-chart-bar'
+        ).first
         expect(chart_bar).to_be_visible()
         chart_style = chart_bar.evaluate("""el => {
             const st = getComputedStyle(el);
-            return { opacity: st.opacity, transform: st.transform, reveal: el.closest('[data-chart-reveal]')?.getAttribute('data-reveal') };
+            return {
+                opacity: st.opacity,
+                transform: st.transform,
+                reveal: el.closest('[data-chart-reveal]')?.getAttribute('data-reveal'),
+            };
         }""")
         assert chart_style["reveal"] is None
         assert float(chart_style["opacity"]) == 1.0
         assert chart_style["transform"] == "none"
 
-        # 3. Blind review under reduced motion: immediate pair cards, immediate progress scaleX, inline lock hints.
+        # 3. Blind review shows pair cards, progress, and lock hints immediately.
         pack = _build_signed_blind_study_pack_fixture()
         page.goto(f"{static_base_url}{prefix}/macro-health/", wait_until="networkidle")
         study = page.locator("#blind-review-study")
@@ -2073,14 +2090,19 @@ def test_reduced_motion_and_polish_states_across_key_flows(
             const st = getComputedStyle(el);
             return { transform: st.transform, transitionProperty: st.transitionProperty };
         }""")
-        assert progress_fill["transitionProperty"] == "none" or "matrix(0," in progress_fill["transform"]
+        assert (
+            progress_fill["transitionProperty"] == "none"
+            or "matrix(0," in progress_fill["transform"]
+        )
 
         study.locator('fieldset button:has-text("1.")').click()
         expect(study.locator("#blind-decision-required-hint")).to_have_count(0)
         study.locator('input[maxlength="1000"]').fill("Reduced motion verification.")
         study.locator('form button[type="submit"]').click()
         expect(study.locator("#blind-next-locked-hint")).to_have_count(0)
-        pb_after = study.locator(".blind-progress-fill").evaluate("el => getComputedStyle(el).transform")
+        pb_after = study.locator(".blind-progress-fill").evaluate(
+            "el => getComputedStyle(el).transform"
+        )
         assert "0.5" in pb_after, f"Expected immediate 50% scaleX(0.5), got {pb_after}"
 
         assert console_errors == []
