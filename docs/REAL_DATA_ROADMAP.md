@@ -338,3 +338,13 @@ whereas production run `49063692146` (`81e3df9`, capture
 `cap-20261213T035139Z-7cd283cd3eea`) prepared a 24-pair prospective pack across
 63 eligible components. Human review sessions and independent adjudications are
 still required; the cutoff and frozen model remain unchanged.
+
+The follow-up EN/VI web audit repaired Overview/Macro metadata, navigation links
+to History and Macro Health, mobile `BottomSheet` and inline `SampleBanner`
+/ `contents-pill` placement, 44 px touch targets on `Findings` and mobile nav,
+Vietnamese basket date formatting, immediate clearing of stale checkout results
+when demand items are removed, `author-avatar.jpg` compression (65 KB vs 2.47 MB)
+and shared in-memory caching for `/data/open-prices.json`, verified in live
+headless Chromium across mobile and desktop viewports alongside scripted
+execution of the three pilot tasks (which does not substitute for human pilot
+sessions).

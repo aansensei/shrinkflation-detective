@@ -4,7 +4,9 @@ import { OverviewPage } from "@/components/OverviewPage";
 import messages from "@/i18n/en.json";
 
 export const metadata: Metadata = {
-  title: messages["overview.meta.title"],
+  title: {
+    absolute: `${messages["overview.meta.title"]} | Shrinkflation Detective`,
+  },
   description: messages["overview.meta.description"],
   alternates: buildLocaleAlternates("/", "en"),
 };

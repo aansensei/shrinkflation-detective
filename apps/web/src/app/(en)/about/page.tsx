@@ -166,8 +166,8 @@ export default function AboutPage() {
             when deployed as a static preview without the FastAPI backend.
           </li>
           <li>
-            Automatic refresh and publication of the real price snapshot, which is still exported by
-            hand.
+            Complete source-catalog search and longer product history beyond the top 5,000
+            observations and 200 price series.
           </li>
           <li>
             Scheduled multi retailer LightGBM quantile retraining and online Wilson coverage

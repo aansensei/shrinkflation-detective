@@ -4,10 +4,11 @@ import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { useI18n } from "@/i18n/context";
 import { withBasePath } from "@/lib/basePath";
+import { loadValidatedHistoryCatalog } from "@/lib/openPricesClient";
 import { Icon } from "@/components/Icon";
 import { MatchingQueueLab } from "@/components/MatchingQueueLab";
 import { RealDetectiveShelf } from "@/components/lens/RealDetectiveShelf";
-import { annualSpendingChange, compareHistoryPoints, isHistoryCatalog,
+import { annualSpendingChange, compareHistoryPoints,
   type HistoryCatalog, type PriceSeries } from "@/lib/priceHistory";
 
 type View = "overview" | "ledger" | "history" | "readiness";
@@ -111,12 +112,17 @@ export function RealPriceHistory({ view = "overview" }: { view?: View }) {
   const [selected, setSelected] = useState("");
   const [visible, setVisible] = useState(view === "overview" ? 8 : 18);
   useEffect(() => {
-    const controller = new AbortController();
-    fetch(withBasePath("/data/open-prices.json"), { signal: controller.signal })
-      .then((response) => { if (!response.ok) throw new Error("History unavailable"); return response.json(); })
-      .then((value: unknown) => { if (!isHistoryCatalog(value)) throw new Error("Invalid history"); setCatalog(value); })
-      .catch(() => { if (!controller.signal.aborted) setFailed(true); });
-    return () => controller.abort();
+    let cancelled = false;
+    loadValidatedHistoryCatalog()
+      .then((value) => {
+        if (!cancelled) setCatalog(value);
+      })
+      .catch(() => {
+        if (!cancelled) setFailed(true);
+      });
+    return () => {
+      cancelled = true;
+    };
   }, [view]);
   const countries = useMemo(() => [...new Set(catalog?.history.series.map((s) => s.country))].sort(), [catalog]);
   const currencies = useMemo(() => [...new Set(catalog?.history.series.map((s) => s.currency))].sort(), [catalog]);

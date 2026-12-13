@@ -585,3 +585,28 @@ The equal-owner joint bootstrap samples the full observed owner universe, retain
 5. Docker CLI and Docker Desktop are absent in this Windows workspace, so live
    isolated streaming stack smoke verification remains `blocked` without
    installing a VM or touching production Neon.
+
+## 46. Web EN/VI audit, shopper tasks, and metadata fixes (2026-12-13)
+
+1. `Overview` (`/` and `/vi/`) now uses explicit `absolute` Next.js metadata
+   titles (`Overview | Shrinkflation Detective` and `Tổng quan | Shrinkflation Detective`)
+   because segment-level `title.template` applies only to child routes, while
+   preserving `messages["overview.meta.title"]` references in `page.tsx`.
+2. `(en)/macro-health/page.tsx` and `vi/macro-health/page.tsx` use
+   `real.readinessPageIntro` instead of `real.intro`, and `SiteLayout.tsx`
+   sets `openGraph.locale` to `en_US`.
+3. `Footer.tsx` and `CommandPalette.tsx` include `/history` and `/macro-health`
+   directly; `Footer.tsx` removes `" /wall"` and maps `/findings` to
+   `footer.fdcPill` and `/shop`, `/shop/tools` to `shop.footerPill`.
+4. `SampleBanner` and `.contents-pill` render inline in layout flow (below
+   header and at the top of `<main>` under 1180 px, respectively) rather than as
+   fixed viewport overlays so buttons, cards and sliders at 320 px and 402 px
+   are never covered; `html.sheet-open` hides `.back-to-top` cleanly.
+5. `author-avatar.jpg` is stored as a 448x448 JPEG (under 65 KB for its 112 px
+   slot) instead of 2560x2560 (2.47 MB), and `/data/open-prices.json` uses a
+   shared in-memory promise cache (`openPricesClient.ts`) across client
+   navigations. The 3.07 MB public snapshot JSON stays whole to avoid changing
+   repository data schemas or snapshot hash verification contracts.
+6. Scripted browser execution of the three `docs/SHOPPER_PILOT.md` tasks (T1,
+   T2, T3) validates UI arithmetic, inputs and states only and is never treated
+   as human usability or comprehension evidence.

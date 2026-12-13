@@ -5,7 +5,7 @@ import messages from "@/i18n/vi.json";
 
 export const metadata: Metadata = {
   title: messages["real.title.readiness"],
-  description: messages["real.intro"],
+  description: messages["real.readinessPageIntro"],
   alternates: buildLocaleAlternates("/macro-health", "vi"),
 };
 

@@ -12,9 +12,11 @@ const REPO_URL = "https://github.com/aansensei/shrinkflation-detective";
 const EXPLORE_LINKS = [
   { href: "/", label: "nav.overview" },
   { href: "/findings", label: "nav.finding" },
+  { href: "/history", label: "footer.link.history" },
   { href: "/method", label: "nav.method" },
   { href: "/shop", label: "nav.compare" },
   { href: "/shop/tools", label: "nav.shopTools" },
+  { href: "/macro-health", label: "footer.link.macro" },
   { href: "/examples", label: "real.examples" },
   { href: "/play", label: "real.nav.games" },
   { href: "/about", label: "footer.link.about" },
@@ -80,7 +82,17 @@ export function Footer() {
                 className="h-2 w-2 rounded-full bg-[var(--aqua-deep)]"
                 aria-hidden="true"
               />
-              <span>{t(["/", "/method", "/shop", "/shop/tools", "/about"].includes(path) ? "footer.fdcPill" : [" /wall", "/wall", "/history", "/lab", "/macro-health"].includes(path) ? "real.footerPill" : "brand.previewPill")}</span>
+              <span>
+                {t(
+                  ["/shop", "/shop/tools"].includes(path)
+                    ? "shop.footerPill"
+                    : ["/", "/findings", "/method", "/about"].includes(path)
+                      ? "footer.fdcPill"
+                      : ["/wall", "/history", "/lab", "/macro-health"].includes(path)
+                        ? "real.footerPill"
+                        : "brand.previewPill",
+                )}
+              </span>
             </p>
             <div className="mt-4 flex items-center gap-2">
               {PROFILE_LINKS.map((item) => (

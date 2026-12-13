@@ -80,6 +80,8 @@ const FALLBACK_MESSAGES: Record<"en" | "vi", Record<string, string>> = {
     "checkout.recalculateBtn": "Recalculate plan",
     "checkout.cancelBtn": "Cancel search",
     "checkout.searchingStatus": "Checking whole-package combinations...",
+    "checkout.staleInputsNotice":
+      "Scenario inputs changed after this plan was calculated. Select Recalculate plan to update.",
     "checkout.status.proven_optimum": "Lowest whole-package cash plan found",
     "checkout.status.feasible_incumbent": "Best whole-package plan found within search limit",
     "checkout.status.infeasible": "Cannot satisfy all items under current limits",
@@ -180,6 +182,8 @@ const FALLBACK_MESSAGES: Record<"en" | "vi", Record<string, string>> = {
     "checkout.recalculateBtn": "Tính lại kế hoạch",
     "checkout.cancelBtn": "Dừng tìm kiếm",
     "checkout.searchingStatus": "Đang kiểm tra các cách kết hợp gói nguyên...",
+    "checkout.staleInputsNotice":
+      "Thông tin kịch bản đã thay đổi sau khi tính phương án này. Hãy nhấn Tính lại kế hoạch để cập nhật.",
     "checkout.status.proven_optimum": "Đã tìm thấy kế hoạch tiền mặt nguyên gói thấp nhất",
     "checkout.status.feasible_incumbent": "Đã tìm thấy kế hoạch tốt nhất trong giới hạn tìm kiếm",
     "checkout.status.infeasible": "Không thể đáp ứng đủ mọi món trong giới hạn hiện tại",
@@ -285,10 +289,34 @@ export function CheckoutPlanner({
   const [selectedBookId, setSelectedBookId] = useState<string>("");
   const [showPublicPicker, setShowPublicPicker] = useState<boolean>(false);
   const [result, setResult] = useState<CheckoutScenarioResult | null>(null);
+  const [solvedSignature, setSolvedSignature] = useState<string | null>(null);
   const [isSearching, setIsSearching] = useState<boolean>(false);
 
   const abortRef = useRef<AbortController | null>(null);
   const seqRef = useRef<number>(1);
+
+  const scenarioSignature = useMemo(
+    () =>
+      JSON.stringify({
+        currency,
+        referenceDate,
+        maxAgeDaysText,
+        maxStoresText,
+        demands,
+        offers,
+        visitCostInputs,
+      }),
+    [currency, referenceDate, maxAgeDaysText, maxStoresText, demands, offers, visitCostInputs],
+  );
+  const isResultStale =
+    result !== null && solvedSignature !== null && solvedSignature !== scenarioSignature;
+
+  useEffect(() => {
+    if (demands.length === 0 && result !== null) {
+      setResult(null);
+      setSolvedSignature(null);
+    }
+  }, [demands.length, result]);
 
   useEffect(() => {
     return () => {
@@ -487,9 +515,11 @@ export function CheckoutPlanner({
       },
     };
 
+    const runSignature = scenarioSignature;
     const solved = await solveCheckoutPlanAsync(request);
     if (abortRef.current === controller) {
       setResult(solved);
+      setSolvedSignature(runSignature);
       setIsSearching(false);
     }
   }
@@ -637,9 +667,9 @@ export function CheckoutPlanner({
             {demands.map((demand, idx) => (
               <div
                 key={demand.itemId}
-                className="grid grid-cols-1 gap-3 rounded-xl border border-[var(--hairline)] bg-[var(--surface-2)] p-3 sm:grid-cols-4"
+                className="grid grid-cols-1 gap-3 rounded-xl border border-[var(--hairline)] bg-[var(--surface-2)] p-3 sm:grid-cols-12"
               >
-                <div className="min-w-0 sm:col-span-2">
+                <div className="min-w-0 sm:col-span-5">
                   <label htmlFor={`demand-name-${idx}`} className="block text-xs text-[var(--muted)]">
                     {tr("checkout.demandNameLabel")}
                   </label>
@@ -654,7 +684,7 @@ export function CheckoutPlanner({
                     }
                   />
                 </div>
-                <div className="min-w-0">
+                <div className="min-w-0 sm:col-span-2">
                   <label htmlFor={`demand-qty-${idx}`} className="block text-xs text-[var(--muted)]">
                     {tr("checkout.demandTargetLabel")}
                   </label>
@@ -675,14 +705,14 @@ export function CheckoutPlanner({
                     }
                   />
                 </div>
-                <div className="flex items-end gap-2">
-                  <div className="min-w-0 flex-1">
+                <div className="flex flex-wrap items-end gap-2 sm:col-span-5 sm:flex-nowrap">
+                  <div className="min-w-[9rem] flex-1">
                     <label htmlFor={`demand-unit-${idx}`} className="block text-xs text-[var(--muted)]">
                       {tr("checkout.demandUnitLabel")}
                     </label>
                     <select
                       id={`demand-unit-${idx}`}
-                      className={fieldClass}
+                      className={`${fieldClass} whitespace-nowrap`}
                       value={demand.targetUnit}
                       onChange={(e) => {
                         const unit = e.target.value as ShoppingUnit;
@@ -1115,6 +1145,11 @@ export function CheckoutPlanner({
 
         {result && (
           <div className="space-y-4">
+            {isResultStale && (
+              <p className="rounded-xl border border-[var(--warn)]/60 bg-[var(--surface-2)] px-3.5 py-2 text-xs font-medium text-[var(--ink)]">
+                {tr("checkout.staleInputsNotice")}
+              </p>
+            )}
             <div className="rounded-xl border border-[var(--hairline-strong)] bg-[var(--surface-2)] p-3.5 space-y-1">
               <p className="text-sm font-semibold text-[var(--ink)]">
                 {tr(`checkout.status.${result.status}`)}

@@ -123,6 +123,13 @@ components, and produced a `prepared` 24-pair blinded pack
 inspected-pilot exclusions unchanged; human review sessions and independent
 adjudications are still required.
 
+The local web EN/VI static export (24 routes at 320 px, 402 px and 1440 px) and
+the three scripted tasks from [Pilot protocol](SHOPPER_PILOT.md) passed browser
+verification after fixing metadata, mobile pill overlaps, stale checkout output
+when clearing demands, untranslated Vietnamese basket date strings, 44 px touch
+targets and portrait asset sizing. These scripted browser checks validate UI
+behavior only and do not count as human usability sessions.
+
 ## Deferred work
 
 Do not add automatic buy/wait advice, another forecast model, synthetic history

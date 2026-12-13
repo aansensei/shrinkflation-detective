@@ -1,0 +1,102 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync, statSync } from "node:fs";
+
+test("home, macro-health, and SiteLayout metadata stay complete across EN and VI", () => {
+  for (const locale of ["(en)", "vi"]) {
+    const home = readFileSync(`apps/web/src/app/${locale}/page.tsx`, "utf8");
+    assert.match(home, /messages\["overview\.meta\.title"\]/);
+    assert.match(home, /Shrinkflation Detective/);
+
+    const macro = readFileSync(`apps/web/src/app/${locale}/macro-health/page.tsx`, "utf8");
+    assert.match(macro, /messages\["real\.readinessPageIntro"\]/);
+    assert.doesNotMatch(macro, /messages\["real\.intro"\]/);
+  }
+
+  const layout = readFileSync("apps/web/src/components/SiteLayout.tsx", "utf8");
+  assert.match(layout, /locale:\s*"en_US"/);
+  assert.ok(layout.indexOf("<Header />") < layout.indexOf("<SampleBanner"));
+
+  const enAbout = readFileSync("apps/web/src/app/(en)/about/page.tsx", "utf8");
+  assert.doesNotMatch(enAbout, /exported by hand/i);
+  assert.match(enAbout, /top 5,000/);
+});
+
+test("navigation surfaces history, macro-health, and clean footer status pills", () => {
+  const palette = readFileSync("apps/web/src/components/CommandPalette.tsx", "utf8");
+  assert.match(palette, /href:\s*"\/history"/);
+  assert.match(palette, /href:\s*"\/macro-health"/);
+
+  const footer = readFileSync("apps/web/src/components/Footer.tsx", "utf8");
+  assert.match(footer, /href:\s*"\/history"/);
+  assert.match(footer, /href:\s*"\/macro-health"/);
+  assert.doesNotMatch(footer, /" \/wall"/);
+  assert.match(footer, /"shop\.footerPill"/);
+  assert.match(footer, /"\/findings"/);
+});
+
+test("shopper tools localize date ranges, warn on stale checkout inputs, and meet touch sizing", () => {
+  const en = JSON.parse(readFileSync("apps/web/src/i18n/en.json", "utf8"));
+  const vi = JSON.parse(readFileSync("apps/web/src/i18n/vi.json", "utf8"));
+  for (const key of [
+    "priceBook.field.identityHint",
+    "basket.fixedQuantityNote",
+    "basket.dateRange",
+    "basket.pairGapDays",
+  ]) {
+    for (const dict of [en, vi]) {
+      assert.equal(typeof dict[key], "string");
+      assert.ok(dict[key].trim().length > 0);
+      assert.ok(!/[\u2013\u2014]|\s-\s/.test(dict[key]));
+    }
+  }
+
+  const basket = readFileSync("apps/web/src/components/ConstantQuantityBasket.tsx", "utf8");
+  assert.match(basket, /t\("basket\.dateRange"/);
+  assert.match(basket, /t\("basket\.pairGapDays"/);
+  assert.match(basket, /t\("basket\.fixedQuantityNote"/);
+  assert.doesNotMatch(basket, /formatDate\(.*\)\s*\}\s*to\s*\{/);
+
+  const checkout = readFileSync("apps/web/src/components/CheckoutPlanner.tsx", "utf8");
+  assert.match(checkout, /checkout\.staleInputsNotice/);
+  assert.match(checkout, /if\s*\(demands\.length === 0 && result !== null\)/);
+
+  const studySections = readFileSync("apps/web/src/components/PackageSizeStudySections.tsx", "utf8");
+  assert.doesNotMatch(studySections, /min-h-\[34px\]/);
+
+  const css = readFileSync("apps/web/src/app/globals.css", "utf8");
+  assert.match(css, /\.phone-navigation[\s\S]*minmax\(44px,\s*1fr\)/);
+  assert.match(css, /html\.sheet-open \.back-to-top/);
+});
+
+test("author portrait asset stays lightweight and Open Prices uses shared cached loader", async () => {
+  const avatarBytes = statSync("apps/web/public/author-avatar.jpg").size;
+  assert.ok(avatarBytes < 150_000, `Expected author-avatar.jpg < 150 KB, got ${avatarBytes}`);
+
+  const workspace = readFileSync("apps/web/src/components/RealPriceWorkspace.tsx", "utf8");
+  const history = readFileSync("apps/web/src/components/RealPriceHistory.tsx", "utf8");
+  assert.match(workspace, /loadValidatedRealCatalog/);
+  assert.match(history, /loadValidatedHistoryCatalog/);
+
+  let calls = 0;
+  const originalFetch = globalThis.fetch;
+  try {
+    const clientMod = await import("../apps/web/src/lib/openPricesClient.ts");
+    globalThis.fetch = async () => {
+      calls += 1;
+      return {
+        ok: true,
+        json: async () => ({ cached: true }),
+      };
+    };
+    const [a, b] = await Promise.all([
+      clientMod.loadOpenPricesSnapshotJson(),
+      clientMod.loadOpenPricesSnapshotJson(),
+    ]);
+    assert.deepEqual(a, { cached: true });
+    assert.deepEqual(b, { cached: true });
+    assert.equal(calls, 1);
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});

@@ -65,6 +65,7 @@ export const metadata: Metadata = {
   },
   manifest: withBasePath("/manifest.webmanifest"),
   openGraph: {
+    locale: "en_US",
     title: "Shrinkflation Detective",
     description:
       "Compare grocery prices and package sizes, and explore how price forecasts are evaluated.",
@@ -114,8 +115,8 @@ export function SiteLayout({
           {t(locale, "skipLink.label")}
         </a>
         <div className="paper-grain" aria-hidden="true" />
-        <SampleBanner visible />
         <Header />
+        <SampleBanner visible />
         <main id="main-content" tabIndex={-1} className="with-section-rail mx-auto w-full max-w-7xl flex-1 px-4 py-4 sm:py-8">
           <SectionRail />
           <div className="min-w-0">{children}</div>

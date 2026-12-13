@@ -31,8 +31,8 @@ export function ProductFace({ entry, revealed }: { entry: VerifiedShrinkCase; re
     <div className="flex justify-between gap-2 text-[10px] text-[var(--muted)] sm:text-xs">
       <span>{entry.brand}</span><span>{entry.country}</span>
     </div>
-    <h3 className="mt-2 line-clamp-2 h-10 text-xs font-semibold leading-5 sm:text-sm">{entry.name}</h3>
-    <div className="my-2 flex h-[126px] min-w-0 flex-1 items-center justify-center sm:h-[146px]">
+    <h3 className="mt-2 line-clamp-2 min-h-[2.625rem] pb-0.5 text-xs font-semibold leading-5 sm:text-sm">{entry.name}</h3>
+    <div className="my-1.5 flex h-[112px] min-w-0 flex-1 items-center justify-center sm:my-2 sm:h-[146px]">
       <VerifiedPackageIllustration entry={entry} revealed={revealed} />
     </div>
     <div className="border-t border-[var(--hairline)] pt-2">
@@ -107,7 +107,7 @@ export function RealDetectiveShelf() {
     if (index >= 0) setSelected(index);
   }
   const grid = "grid grid-cols-2 gap-2 sm:gap-4 lg:grid-cols-3";
-  const card = "h-[340px] min-w-0 rounded-[4px] border p-3 text-left sm:h-[370px] sm:p-4";
+  const card = "h-[360px] min-w-0 rounded-[4px] border p-3 text-left sm:h-[376px] sm:p-4";
 
   return <section id="shelf" aria-labelledby="real-shelf-heading" className="scroll-mt-20 space-y-4 border-t border-[var(--hairline)] pt-8">
     <div className="flex flex-wrap items-end justify-between gap-4">

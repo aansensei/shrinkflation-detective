@@ -789,6 +789,10 @@ export function PersonalPriceBook({ onUseEntry, formatMoney, onEntriesChange }: 
             )}
           </div>
 
+          <p className="text-xs leading-5 text-[var(--muted)] sm:col-span-2 lg:col-span-3">
+            {t("priceBook.field.identityHint")}
+          </p>
+
           <div className="min-w-0">
             <label htmlFor="pb-date" className="block text-sm">
               {t("priceBook.field.date")}

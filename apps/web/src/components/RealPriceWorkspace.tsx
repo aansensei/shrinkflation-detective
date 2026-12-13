@@ -8,7 +8,8 @@ import { Icon } from "@/components/Icon";
 import { PersonalPriceBook } from "@/components/PersonalPriceBook";
 import { useI18n } from "@/i18n/context";
 import { withBasePath } from "@/lib/basePath";
-import { compareOffers, filterPrices, isRealCatalog, observationQuantity, SHOPPING_UNITS,
+import { loadValidatedRealCatalog } from "@/lib/openPricesClient";
+import { compareOffers, filterPrices, observationQuantity, SHOPPING_UNITS,
   type PriceBookEntry, type RealCatalog, type RealPrice, type ShoppingUnit } from "@/lib/shopping";
 
 interface Entry {
@@ -113,18 +114,20 @@ export function RealPriceWorkspace({ mode = "all" }: { mode?: "all" | "compare" 
 
   useEffect(() => {
     if (!showTools) return;
-    const controller = new AbortController();
-    fetch(withBasePath("/data/open-prices.json"), { signal: controller.signal })
-      .then((response) => {
-        if (!response.ok) throw new Error("Snapshot unavailable");
-        return response.json() as Promise<unknown>;
-      })
+    let cancelled = false;
+    loadValidatedRealCatalog()
       .then((value) => {
-        if (!isRealCatalog(value)) throw new Error("Invalid snapshot");
-        setCatalog(value); setLoadState("ready");
+        if (!cancelled) {
+          setCatalog(value);
+          setLoadState("ready");
+        }
       })
-      .catch(() => { if (!controller.signal.aborted) setLoadState("error"); });
-    return () => controller.abort();
+      .catch(() => {
+        if (!cancelled) setLoadState("error");
+      });
+    return () => {
+      cancelled = true;
+    };
   }, [showTools]);
 
   const countries = useMemo(() => {

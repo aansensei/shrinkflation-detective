@@ -444,7 +444,10 @@ export function ConstantQuantityBasket({ entries, formatMoney }: ConstantQuantit
                   {formatMoney(analysis.baseTotal0, analysis.currency)}
                 </p>
                 <p className="mt-1 text-[11px] text-[var(--muted)]">
-                  {formatDate(analysis.period0.start)} to {formatDate(analysis.period0.end)}
+                  {t("basket.dateRange", {
+                    start: formatDate(analysis.period0.start),
+                    end: formatDate(analysis.period0.end),
+                  })}
                 </p>
               </div>
 
@@ -538,12 +541,23 @@ export function ConstantQuantityBasket({ entries, formatMoney }: ConstantQuantit
                         <div className="min-w-0">
                           <h5 className="break-words font-semibold text-[var(--ink)]">{item.name}</h5>
                           <p className="break-words text-xs text-[var(--muted)]">
-                            {item.store} ({item.barcode}). {formatDate(item.date0)} to {formatDate(item.date1)} ({formatNumber(item.gapDays)} d).{" "}
+                            {item.store} ({item.barcode}).{" "}
+                            {t("basket.dateRange", {
+                              start: formatDate(item.date0),
+                              end: formatDate(item.date1),
+                            })}{" "}
+                            ({t("basket.pairGapDays", { days: formatNumber(item.gapDays) })}).{" "}
                             {t("basket.refOffersLabel", {
                               offers: formatNumber(item.referenceOffers, { maximumFractionDigits: 2 }),
                               equiv: formatNumber(item.equivalentOffersNeeded * item.referenceOffers, {
                                 maximumFractionDigits: 3,
                               }),
+                            })}{" "}
+                            {t("basket.fixedQuantityNote", {
+                              amount: formatNumber(item.totalNormalized0 * item.referenceOffers, {
+                                maximumFractionDigits: 2,
+                              }),
+                              unit: t(`shop.measure.${item.dimension}` as Parameters<typeof t>[0]),
                             })}
                           </p>
                         </div>

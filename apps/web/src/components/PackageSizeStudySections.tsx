@@ -281,7 +281,7 @@ function YearlyTrendChart({
               type="button"
               onClick={() => onSelectYear(row.year)}
               aria-pressed={active}
-              className={`num min-h-[34px] rounded-[3px] border px-1.5 py-0.5 text-[11px] font-medium transition-colors sm:px-2.5 sm:py-1 sm:text-xs ${
+              className={`num min-h-[44px] rounded-[3px] border px-1.5 py-0.5 text-[11px] font-medium transition-colors sm:px-2.5 sm:py-1 sm:text-xs ${
                 active
                   ? "border-[var(--aqua-deep)] bg-[var(--surface-2)] text-[var(--aqua-deep)] font-semibold"
                   : "border-[var(--hairline)] bg-[var(--surface)] text-[var(--muted)] hover:border-[var(--hairline-strong)]"

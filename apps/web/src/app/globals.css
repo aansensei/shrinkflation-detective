@@ -76,7 +76,7 @@ html,
 body {
   margin: 0;
   padding: 0;
-  min-width: 320px;
+  min-width: 280px;
   overflow-x: clip;
   background-color: var(--bg);
   color: var(--ink);
@@ -277,7 +277,7 @@ html.theme-switching *::after {
   z-index: 31;
   inset: auto 0 0;
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-template-columns: repeat(5, minmax(44px, 1fr));
   align-items: stretch;
   gap: .25rem;
   overflow-x: visible;
@@ -295,7 +295,7 @@ html.theme-switching *::after {
   font-size: .78rem;
 }
 .phone-navigation a {
-  min-width: 0;
+  min-width: 44px;
   width: 100%;
   white-space: normal;
   padding: .25rem .2rem;
@@ -351,20 +351,21 @@ html.theme-switching *::after {
 .rail-tick { width: .8rem; height: 2px; background: var(--hairline-strong); flex-shrink: 0; }
 [data-read="true"] .rail-tick { background: var(--aqua-deep); }
 .section-rail { display: none; }
-.contents-pill, .sample-badge {
-  position: fixed;
-  z-index: 32;
-  bottom: calc(52px + env(safe-area-inset-bottom));
+.contents-pill {
+  display: inline-flex;
+  margin-left: auto;
+  margin-bottom: .75rem;
   background: var(--surface-2);
   border-radius: 999px;
 }
-.contents-pill { right: max(.65rem, env(safe-area-inset-right)); }
-@media (max-width: 1023px) {
-  body:has(.back-to-top) .contents-pill {
-    right: max(3.9rem, calc(env(safe-area-inset-right) + 3.9rem));
-  }
+.sample-badge {
+  background: var(--surface);
+  border-radius: 999px;
 }
-.sample-badge { left: max(.65rem, env(safe-area-inset-left)); }
+html.sheet-open .back-to-top,
+html.sheet-open .contents-pill {
+  display: none !important;
+}
 .author-dossier { display: grid; gap: 1rem; }
 .author-portrait { width: clamp(72px, 20vw, 112px); aspect-ratio: 1; object-fit: cover; border-radius: .5rem; }
 .receipt-live { position: sticky; top: calc(56px + env(safe-area-inset-top)); z-index: 12; }
@@ -380,7 +381,6 @@ html.theme-switching *::after {
   .head-navigation { display: flex; gap: .25rem; }
   .head-navigation a { padding-inline: .6rem; }
   .phone-navigation { display: none; }
-  .sample-badge, .contents-pill { bottom: 1rem; }
   .bottom-sheet { margin: auto; border-radius: 1rem; }
 }
 @media (min-width: 1180px) {

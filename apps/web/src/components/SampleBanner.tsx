@@ -14,12 +14,14 @@ export function SampleBanner({ visible }: { visible: boolean }) {
   const [open, setOpen] = useState(false);
   if (!visible || ["/", "/method", "/wall", "/history", "/shop", "/shop/tools", "/lab", "/macro-health", "/about"].includes(pathname)) return null;
 
-  return <>
-    <button className="sample-badge btn-flat" type="button" aria-haspopup="dialog" aria-expanded={open}
-      onClick={() => setOpen(true)}>
-      <Icon name="info" size={16} />
-      <span>{t("sampleBanner.collapsedLabel")}</span>
-    </button>
+  return <div className="border-b border-[var(--hairline)] bg-[var(--surface-2)]">
+    <div className="mx-auto flex w-full max-w-7xl items-center justify-between gap-2 px-4 py-1.5">
+      <button className="sample-badge btn-flat" type="button" aria-haspopup="dialog" aria-expanded={open}
+        onClick={() => setOpen(true)}>
+        <Icon name="info" size={16} />
+        <span>{t("sampleBanner.collapsedLabel")}</span>
+      </button>
+    </div>
     <BottomSheet open={open} onClose={() => setOpen(false)} label={t("sampleBanner.collapsedLabel")}>
       <div className="sheet-heading">
         <h2>{t("sampleBanner.collapsedLabel")}</h2>
@@ -29,5 +31,5 @@ export function SampleBanner({ visible }: { visible: boolean }) {
       <p className="px-4 pb-2 text-sm">{t("sampleBanner.body")}</p>
       <Link href={href("/about#disclaimer")} onClick={() => setOpen(false)} className="btn-flat mx-4 mb-4">{t("sampleBanner.link")}</Link>
     </BottomSheet>
-  </>;
+  </div>;
 }
