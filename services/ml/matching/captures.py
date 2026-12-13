@@ -451,19 +451,27 @@ def _extract_snapshot_consistent(
 
     with closing(sqlite3.connect(state_path.resolve().as_uri() + "?mode=ro", uri=True)) as conn:
         conn.execute("BEGIN")
-        prod_snap_row = conn.execute(
-            "SELECT sha256, metadata FROM source_snapshots WHERE kind='products' "
-            "ORDER BY rowid DESC LIMIT 1"
-        ).fetchone()
-        prod_snap_sha = str(prod_snap_row[0]) if prod_snap_row else ("0" * 64)
+        prod_snapshot_clocks: dict[str, datetime | None] = {}
+        prod_snap_sha = "0" * 64
         source_fetched_at: datetime | None = None
         source_provider_last_modified: str | None = None
-        if prod_snap_row and prod_snap_row[1]:
-            meta = json.loads(prod_snap_row[1])
-            source_fetched_at = _parse_optional_utc(meta.get("downloaded_at"))
-            raw_mod = meta.get("provider_last_modified")
-            if isinstance(raw_mod, str) and raw_mod.strip():
-                source_provider_last_modified = raw_mod.strip()
+        for sha_val, raw_meta in conn.execute(
+            "SELECT sha256, metadata FROM source_snapshots WHERE kind='products' ORDER BY rowid ASC"
+        ):
+            snap_key = str(sha_val)
+            snap_avail: datetime | None = None
+            raw_mod_val: str | None = None
+            if raw_meta:
+                meta = json.loads(raw_meta)
+                if isinstance(meta, dict):
+                    snap_avail = _parse_optional_utc(meta.get("downloaded_at"))
+                    raw_mod = meta.get("provider_last_modified")
+                    if isinstance(raw_mod, str) and raw_mod.strip():
+                        raw_mod_val = raw_mod.strip()
+            prod_snapshot_clocks[snap_key] = snap_avail
+            prod_snap_sha = snap_key
+            source_fetched_at = snap_avail
+            source_provider_last_modified = raw_mod_val
 
         us_locations: set[int] = set()
         for key, payload_str in conn.execute(
@@ -566,7 +574,7 @@ def _extract_snapshot_consistent(
                         else None
                     ),
                     snapshot_sha256=str(snap_sha),
-                    available_at=source_fetched_at,
+                    available_at=prod_snapshot_clocks.get(str(snap_sha)),
                 )
             )
 
@@ -788,15 +796,17 @@ def capture_cohort_snapshot(
                 snapshot_sha256=prod.snapshot_sha256,
                 source_last_synced=prod.source_last_synced,
                 source_provider_last_modified=source_provider_last_modified,
-                source_fetched_at=source_fetched_at,
-                first_known_available_at=source_fetched_at,
+                source_fetched_at=prod.available_at,
+                first_known_available_at=prod.available_at,
                 first_captured_at=captured_at,
                 last_captured_at=captured_at,
             )
             version_by_key[v_key] = ver
             new_versions.append(ver)
         else:
-            earliest = _earliest_known_datetime(prior.first_known_available_at, source_fetched_at)
+            earliest = _earliest_known_datetime(
+                prior.first_known_available_at, prod.available_at
+            )
             if earliest != prior.first_known_available_at:
                 updated = prior.model_copy(update={"first_known_available_at": earliest})
                 version_by_key[v_key] = updated

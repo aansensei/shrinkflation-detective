@@ -8,6 +8,10 @@ from pathlib import Path
 
 import pytest
 
+from services.ml.matching.adjudication_intake import (
+    export_adjudication_sheet,
+    import_adjudication_sheet,
+)
 from services.ml.matching.captures import DEFAULT_CAPTURE_DIR, CaptureManifest
 from services.ml.matching.cohort import COHORT_ID, normalize_brand_key
 from services.ml.matching.experiment import FEATURE_NAMES
@@ -1887,3 +1891,141 @@ def test_global_truncation_unidentifiable_and_degenerate_ci_suppressed(
     )
     assert trunc_analysis.contrast.yield_p_value is None
     assert trunc_analysis.contrast.yield_ci_95 is None
+
+
+def test_adjudication_sheet_roundtrip_stays_blinded_and_feeds_analysis(tmp_path: Path) -> None:
+    import csv
+
+    bundle_path = _make_bundle_file(tmp_path / "bundle.json", frozen_threshold=0.50)
+    pilot_path = _make_pilot_labels(tmp_path / "pilot.jsonl", [(1, 2, "fam-pilot")])
+    now = datetime(2026, 12, 6, 20, 0, tzinfo=UTC)
+    prods = _build_multi_component_products(
+        num_components=6,
+        pairs_per_component=1,
+        start_id=71000,
+        available_at=now,
+    )
+    cap_manifest = _make_capture_manifest(prods, captured_at=now, source_fetched_at=now)
+    prosp_manifest = _make_valid_prosp_manifest(
+        bundle_path=bundle_path,
+        pilot_path=pilot_path,
+        cutoff_at=now - timedelta(hours=1),
+    )
+
+    study_dir = tmp_path / "study_freeze"
+    built = build_blind_review_study(
+        study_id="adj-roundtrip-1",
+        study_mode="prospective",
+        budget_per_arm=3,
+        capture_manifest=cap_manifest,
+        products=prods,
+        bundle_path=bundle_path,
+        pilot_labels_path=pilot_path,
+        prospective_manifest=prosp_manifest,
+        as_of=now,
+        seed=9,
+        out_dir=study_dir,
+    )
+    assert built.pack_path is not None and built.manifest_path is not None
+
+    adj_csv = tmp_path / "private_adjudication.csv"
+    exported_count = export_adjudication_sheet(pack_path=built.pack_path, out_path=adj_csv)
+    assert exported_count == 6
+
+    raw_csv_text = adj_csv.read_text(encoding="utf-8")
+    assert "arm_a_rules" not in raw_csv_text
+    assert "arm_b_frozen_model" not in raw_csv_text
+    assert "model_score" not in raw_csv_text
+
+    # Incomplete CSV fails closed unless allow_partial=True.
+    with pytest.raises(ReviewStudyError) as inc_exc:
+        import_adjudication_sheet(pack_path=built.pack_path, sheet_path=adj_csv)
+    assert inc_exc.value.code == "incomplete_adjudication_sheet"
+
+    with adj_csv.open("r", encoding="utf-8", newline="") as handle:
+        rows = list(csv.DictReader(handle))
+
+    # Tampered metadata fails validation.
+    tampered_csv = tmp_path / "tampered.csv"
+    tampered_rows = [dict(r) for r in rows]
+    tampered_rows[0]["left_code"] = "9999999999999"
+    tampered_rows[0]["decision"] = "comparable_variant"
+    tampered_rows[0]["rationale"] = "Synthetic adjudicator note"
+    tampered_rows[0]["adjudicator_id"] = "adj-test"
+    tampered_rows[0]["recorded_at"] = (now + timedelta(minutes=2)).isoformat()
+    with tampered_csv.open("w", encoding="utf-8", newline="") as handle:
+        writer = csv.DictWriter(handle, fieldnames=list(rows[0].keys()))
+        writer.writeheader()
+        writer.writerows(tampered_rows)
+    with pytest.raises(ReviewStudyError) as tamper_exc:
+        import_adjudication_sheet(
+            pack_path=built.pack_path,
+            sheet_path=tampered_csv,
+            allow_partial=True,
+            as_of=now + timedelta(minutes=5),
+        )
+    assert tamper_exc.value.code == "tampered_adjudication_metadata"
+
+    # Completed sheet validates and yields independent adjudication metrics.
+    for idx, row in enumerate(rows):
+        row["decision"] = "comparable_variant" if idx % 2 == 0 else "different_variant"
+        row["rationale"] = "Synthetic check comparing size and variant labels."
+        row["adjudicator_id"] = "adj-independent-1"
+        row["recorded_at"] = (now + timedelta(minutes=1, seconds=idx + 1)).isoformat()
+        row["active_duration_ms"] = "4500"
+    with adj_csv.open("w", encoding="utf-8", newline="") as handle:
+        writer = csv.DictWriter(handle, fieldnames=list(rows[0].keys()))
+        writer.writeheader()
+        writer.writerows(rows)
+
+    bundle_out = tmp_path / "adjudication_bundle.json"
+    bundle = import_adjudication_sheet(
+        pack_path=built.pack_path,
+        sheet_path=adj_csv,
+        out_path=bundle_out,
+        as_of=now + timedelta(minutes=5),
+    )
+    assert len(bundle.events) == 6
+    assert all(ev.review_authority == "independent_adjudication" for ev in bundle.events)
+
+    op_events = [
+        _make_event(
+            event_id=f"op-roundtrip-{idx}",
+            pack=built.pack,
+            pair_id=item.pair_id,
+            decision="comparable_variant",
+            reviewer_role="operator",
+            provenance="local_operator_review",
+            recorded_at=now + timedelta(minutes=1, seconds=idx + 1),
+            active_duration_ms=3000,
+        )
+        for idx, item in enumerate(built.pack.items)
+    ]
+    op_session = BlindReviewSessionExport(
+        study_id=built.pack.study_id,
+        study_mode=built.pack.study_mode,
+        cohort=built.pack.cohort,
+        source_state_sha256=built.pack.source_state_sha256,
+        pack_content_sha256=built.pack.pack_content_sha256,
+        evaluator_manifest_sha256=built.pack.evaluator_manifest_sha256,
+        session_status="completed",
+        assigned_total=len(built.pack.items),
+        completed_unique_pairs=len(built.pack.items),
+        started_at=now + timedelta(minutes=1),
+        exported_at=now + timedelta(minutes=4),
+        events=tuple(op_events),
+    )
+    session_path = tmp_path / "operator_session.json"
+    session_path.write_text(op_session.model_dump_json(indent=2), encoding="utf-8")
+
+    analysis = analyze_blind_review_study(
+        pack_path=built.pack_path,
+        manifest_path=built.manifest_path,
+        session_paths=[session_path],
+        adjudication_paths=[bundle_out],
+        as_of=now + timedelta(minutes=5),
+    )
+    assert analysis.independent_adjudication_complete is True
+    assert analysis.can_support_inference is True
+    assert analysis.adjudication_events_ingested == 6
+    assert analysis.promotion_gate_status == "shadow_only"

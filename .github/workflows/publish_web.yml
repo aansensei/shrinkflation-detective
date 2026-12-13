@@ -2,13 +2,14 @@ name: Publish Real Price Website
 
 on:
   workflow_run:
-    workflows: [Daily Open Data Collection]
+    workflows: [Daily Open Data Collection, CI]
     branches: [main]
     types: [completed]
   push:
     branches: [main]
     paths:
       - apps/web/**
+      - e2e/**
       - services/ingestion/web_catalog.py
       - services/ingestion/open_prices.py
       - services/ingestion/web_history.py
@@ -18,10 +19,15 @@ on:
       - services/ml/matching/**
       - services/ingestion/web_publication.py
       - services/ingestion/quantity_evidence.py
+      - services/ingestion/workflow_gates.py
       - scripts/check_web_snapshot.mjs
       - scripts/check_no_emoji.mjs
       - tests/web_*.test.mjs
       - .github/workflows/publish_web.yml
+      - .github/workflows/ci.yml
+      - .github/workflows/browser_acceptance.yml
+      - .github/workflows/live_web.yml
+      - pyproject.toml
   workflow_dispatch:
     inputs:
       collection_run_id:
@@ -46,12 +52,18 @@ jobs:
   build:
     outputs:
       source_sha: ${{ steps.source.outputs.sha }}
+      should_publish: ${{ steps.recovery_gate.outputs.should_publish }}
     if: >-
       github.ref == 'refs/heads/main' &&
       (github.event_name != 'workflow_run' ||
        (github.event.workflow_run.conclusion == 'success' &&
         github.event.workflow_run.head_branch == 'main' &&
-        github.event.workflow_run.head_repository.full_name == github.repository))
+        github.event.workflow_run.head_repository.full_name == github.repository &&
+        (github.event.workflow_run.name != 'Daily Open Data Collection' ||
+         github.event.workflow_run.event == 'schedule' ||
+         github.event.workflow_run.event == 'workflow_dispatch') &&
+        (github.event.workflow_run.name != 'CI' ||
+         github.event.workflow_run.event == 'push')))
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -62,23 +74,53 @@ jobs:
       - name: Record the checked-out source
         id: source
         run: echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+      - name: Check whether CI completion requires recovery publication
+        id: recovery_gate
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EXPECTED_SHA: ${{ steps.source.outputs.sha }}
+          EVENT_NAME: ${{ github.event_name }}
+          TRIGGER_WORKFLOW: ${{ github.event.workflow_run.name }}
+        run: |
+          if [ "$EVENT_NAME" = "workflow_run" ] && [ "$TRIGGER_WORKFLOW" = "CI" ]; then
+            gh api "repos/$GITHUB_REPOSITORY/actions/workflows/publish_web.yml/runs?branch=main&per_page=30" > "$RUNNER_TEMP/publish-runs.json"
+            last_sha=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/publish_web.yml/runs?branch=main&status=success&per_page=10" \
+              --jq '.workflow_runs[0].head_sha // empty')
+            args=(
+              --purpose ci-recovery-gate
+              --repository "$GITHUB_REPOSITORY"
+              --source-sha "$EXPECTED_SHA"
+              --runs-file "$RUNNER_TEMP/publish-runs.json"
+            )
+            if [ -n "$last_sha" ]; then
+              if gh api "repos/$GITHUB_REPOSITORY/compare/${last_sha}...${EXPECTED_SHA}" --jq '.files[].filename' > "$RUNNER_TEMP/changed-files.txt"; then
+                args+=(--changed-files-file "$RUNNER_TEMP/changed-files.txt")
+              fi
+            fi
+            python3 -m services.ingestion.workflow_gates "${args[@]}" >> "$GITHUB_OUTPUT"
+          else
+            echo "should_publish=true" >> "$GITHUB_OUTPUT"
+          fi
       - uses: actions/setup-python@v5
+        if: steps.recovery_gate.outputs.should_publish == 'true'
         with:
           python-version: "3.11"
           cache: pip
           cache-dependency-path: pyproject.toml
       - uses: actions/setup-node@v4
+        if: steps.recovery_gate.outputs.should_publish == 'true'
         with:
           node-version: "22"
           cache: npm
           cache-dependency-path: apps/web/package-lock.json
       - name: Restore the newest successful main collection
+        if: steps.recovery_gate.outputs.should_publish == 'true'
         id: collection
         env:
           GH_TOKEN: ${{ github.token }}
           INPUT_COLLECTION_RUN_ID: ${{ inputs.collection_run_id }}
         run: |
-          if [ "${{ github.event_name }}" = "workflow_run" ]; then
+          if [ "${{ github.event_name }}" = "workflow_run" ] && [ "${{ github.event.workflow_run.name }}" = "Daily Open Data Collection" ]; then
             run_id="${{ github.event.workflow_run.id }}"
           elif [ -n "$INPUT_COLLECTION_RUN_ID" ]; then
             if [[ ! "$INPUT_COLLECTION_RUN_ID" =~ ^[0-9]+$ ]]; then
@@ -127,16 +169,20 @@ jobs:
             echo "State SHA-256: $state_sha256"
           } >> "$GITHUB_STEP_SUMMARY"
       - name: Install snapshot exporter
+        if: steps.recovery_gate.outputs.should_publish == 'true'
         run: pip install -e .
       - name: Export bounded real observations without database access
+        if: steps.recovery_gate.outputs.should_publish == 'true'
         run: python -m services.ingestion.web_catalog
       - name: Validate and export canonical quantity evidence without database access
+        if: steps.recovery_gate.outputs.should_publish == 'true'
         run: >-
           python -m services.ingestion.quantity_evidence
           --registry apps/web/src/data/quantity_evidence.v1.json
           --snapshot apps/web/public/data/open-prices.json
           --output apps/web/public/data/quantity-evidence.json
       - name: Capture matching cohort and build bounded review queue without retraining
+        if: steps.recovery_gate.outputs.should_publish == 'true'
         run: |
           python -m services.ml.matching.cli capture-cohort \
             --state data/open_prices/state.sqlite3 \
@@ -148,20 +194,25 @@ jobs:
             --verify-code-digests \
             --out data/open_prices/matching/matching-queue.json
       - name: Install web dependencies
+        if: steps.recovery_gate.outputs.should_publish == 'true'
         run: npm --prefix apps/web ci
       - name: Check price comparison, shelf rendering and text policy
+        if: steps.recovery_gate.outputs.should_publish == 'true'
         run: |
           node --experimental-strip-types --test tests/web_*.test.mjs
           node --experimental-strip-types scripts/check_web_snapshot.mjs apps/web/public/data/open-prices.json
           node scripts/check_no_emoji.mjs
       - name: Build the static website with the real snapshot
+        if: steps.recovery_gate.outputs.should_publish == 'true'
         env:
           GITHUB_PAGES: "true"
           NEXT_PUBLIC_USE_MOCK_DATA: "true"
         run: npm --prefix apps/web run build -- --webpack
       - name: Stage validated matching queue into static export
+        if: steps.recovery_gate.outputs.should_publish == 'true'
         run: cp data/open_prices/matching/matching-queue.json apps/web/out/matching-queue.json
       - name: Verify release snapshot bytes, routes, basePath and manifest
+        if: steps.recovery_gate.outputs.should_publish == 'true'
         run: |
           node --experimental-strip-types scripts/check_web_snapshot.mjs apps/web/public/data/open-prices.json apps/web/out/data/open-prices.json
           python -m services.ingestion.web_publication \
@@ -185,12 +236,14 @@ jobs:
             --queue-bundle services/ml/matching/pilot_logreg_bundle.v1.json \
             --require-traceability | tee -a "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-pages-artifact@v4
+        if: steps.recovery_gate.outputs.should_publish == 'true'
         with:
           path: apps/web/out
           retention-days: 1
 
   deploy:
     needs: build
+    if: needs.build.outputs.should_publish == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     permissions:

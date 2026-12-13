@@ -23,12 +23,17 @@ relationship must remain distinct.
 
 ## Current foundation and status
 
-Released source: `81e3df9` (December 13, 2026 UTC). Its collection
-(`49063563039`), CI (`49063564203`), ML Readiness Assessment (`49063692146`),
-Pages publication (`49063692157`), Live Website Health (`49063892028`, 4
-browser contexts) and Browser Acceptance (`49063564184`, 99 passed) all
-succeeded. Follow-up candidate training verification (`candidate_training.yml`)
-remains pending remote execution until released to main.
+Main commit `dc25942` (December 13, 2026 UTC) passed CI (`49162070762`) and
+Browser Acceptance (`49162070670`). The newest verified live Pages deployment
+remains `3ad4ea7` (publication `49085779530`, Live Website Health `49085974006`, 4
+browser contexts) because `79b6da1` failed CI (`49161597227`) and `dc25942` changed
+only `e2e/test_browser_acceptance.py` outside the publication path filter.
+Newest scheduled collection `49068030030` and ML Readiness Assessment `49068114112`
+succeeded on `81e3df9`, and Candidate Training Verification passed on `b201ef1`
+(`49068748817`). The `apps/web/src/hooks/useCountUp.ts` hook remains unused on
+Overview because Overview (`OverviewPage.tsx`) holds no factual summary statistic
+cards separate from the interactive noodle price story, step indices, and
+product case prices or package sizes.
 
 | Area | Existing evidence | Work still required |
 | --- | --- | --- |
@@ -36,10 +41,10 @@ remains pending remote execution until released to main.
 | Source-reviewed shrink cases | Six canonical historical cases, Python/TypeScript validation, raw units, prices, distinct SVGs and source checks | Acquire confirmed identities, store scope and dated package evidence for more real cases |
 | History matching boundary | Scope, currency, date, price and conflict checks; no invented quantities | The current six cases have zero eligible joins to ordinary public histories |
 | Personal Price Book and decisions | Local schema v1, purchase history, explicit-period basket accounting, matched-item coverage and whole-package checkout optimizer | Measure shopper comprehension and task completion with human users |
-| Browser and release integrity | EN/VI, native touch and geometry checks, byte verification, source/evidence manifests, same-source CI deploy gate, readiness loading fix, post-deploy live health checks (`49063892028`) and automatic readiness monitoring (`49063692146`) | Verify the first 15:43 UTC daily live health cron tick and release the path-filtered Linux `candidate_training.yml` check |
+| Browser and release integrity | EN/VI, native touch and geometry checks, byte verification, source/evidence manifests, same-source CI deploy gate, readiness loading fix, post-deploy live health checks (`49085974006`), Linux candidate training check (`49068748817`), and automatic readiness monitoring (`49068114112`) | Verify the first `43 15 * * *` UTC scheduled live health cron tick and publish `dc25942` / `79b6da1` frontend polish to Pages |
 | Forecasting research | Quantile LightGBM, CQR, TreeSHAP and synthetic evaluation | Real forecasting remains gated. The local audit has 0 complete normalized 45-day windows and 0 130-day runs, on a snapshot with prices only through December 2. These are not claimed as latest production counts |
 | Streaming and API modules | Kafka/Spark/SCD2/Cassandra/Redis/API implementations and contracts | Demonstrate a real operational workflow with replay, late events, query needs and measured cost |
-| US package-size study | 719 primary changes, reconciled parser rules, post hoc robustness checks and a stratum-weighted precision scorer | Original 60-event grading sheet has 60 blank verdicts. Do not infer event precision from parser agreement |
+| US package-size study | 719 primary changes, reconciled parser rules, post hoc robustness checks and a stratum-weighted precision scorer | Original 60-event grading sheet has `precision_status: unmeasured_pending_owner_review` and 60 blank verdicts. Do not infer event precision from parser agreement |
 
 ## Workstreams and acceptance
 
@@ -352,3 +357,15 @@ and shared in-memory caching for `/data/open-prices.json`, verified in live
 headless Chromium across mobile and desktop viewports alongside scripted
 execution of the three pilot tasks (which does not substitute for human pilot
 sessions).
+
+On the engineering and automation side after `dc25942`, all three human-evidence
+pipelines now include non-destructive blank worksheet generators and validators
+([human evidence runbook](HUMAN_EVIDENCE_RUNBOOK.md)), `captures.py`
+resolves per-product snapshot download clocks directly from each row's own
+`current_records.snapshot` while keeping hash-frozen `cohort.py` unchanged, `readiness.py` and `ml_readiness.yml` support run-to-run
+delta comparisons without altering `NO GO` gates, `services/streaming/validate_stack.py`
+and [isolated streaming validation](STREAMING_VALIDATION.md) package offline
+equivalence/repair verification plus live Docker verification steps (live Docker
+remains unverified locally because `docker` is absent), and `publish_web.yml` plus
+`workflow_gates.py` close the `e2e/**` path filter and passing-CI recovery gap so
+frontend changes cannot stay stranded behind earlier CI failures.

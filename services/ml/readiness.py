@@ -222,6 +222,136 @@ def _collection_snapshot_coverage(state_path: Path, cutoff: datetime) -> Collect
     )
 
 
+def compare_readiness_reports(
+    current: ReadinessReport, previous: ReadinessReport
+) -> dict[str, Any]:
+    """Compare current eligibility, snapshot coverage, and gate reasons with a prior run."""
+    curr_elig = current.eligibility
+    prev_elig = previous.eligibility
+    curr_cov = current.collection
+    prev_cov = previous.collection
+
+    def _retained_val(cov: CollectionCoverage | None, attr: str) -> int:
+        return int(getattr(cov, attr)) if cov is not None else 0
+
+    metrics = (
+        ("input_rows", curr_elig.input_rows, prev_elig.input_rows),
+        (
+            "eligible_barcode_rows",
+            curr_elig.eligible_barcode_rows,
+            prev_elig.eligible_barcode_rows,
+        ),
+        ("series", curr_elig.series, prev_elig.series),
+        (
+            "unambiguous_series_dates",
+            curr_elig.unambiguous_series_dates,
+            prev_elig.unambiguous_series_dates,
+        ),
+        (
+            "snapshot_availability_days",
+            curr_elig.snapshot_availability_days,
+            prev_elig.snapshot_availability_days,
+        ),
+        (
+            "complete_45_day_windows",
+            curr_elig.complete_45_day_windows,
+            prev_elig.complete_45_day_windows,
+        ),
+        (
+            "complete_normalized_45_day_windows",
+            curr_elig.complete_normalized_45_day_windows,
+            prev_elig.complete_normalized_45_day_windows,
+        ),
+        (
+            "series_with_complete_45_day_window",
+            curr_elig.series_with_complete_45_day_window,
+            prev_elig.series_with_complete_45_day_window,
+        ),
+        (
+            "series_with_130_day_run",
+            curr_elig.series_with_130_day_run,
+            prev_elig.series_with_130_day_run,
+        ),
+        (
+            "retained_price_snapshots",
+            _retained_val(curr_cov, "retained_price_snapshots"),
+            _retained_val(prev_cov, "retained_price_snapshots"),
+        ),
+        (
+            "retained_snapshot_days",
+            _retained_val(curr_cov, "retained_snapshot_days"),
+            _retained_val(prev_cov, "retained_snapshot_days"),
+        ),
+    )
+
+    deltas = {
+        name: {"previous": prev_val, "current": curr_val, "delta": curr_val - prev_val}
+        for name, curr_val, prev_val in metrics
+    }
+    return {
+        "schema_version": 1,
+        "previous_as_of": previous.as_of.isoformat(),
+        "current_as_of": current.as_of.isoformat(),
+        "previous_state_sha256": previous.state_sha256,
+        "current_state_sha256": current.state_sha256,
+        "state_changed": previous.state_sha256 != current.state_sha256,
+        "previous_decision": previous.decision,
+        "current_decision": current.decision,
+        "added_reasons": [r for r in current.reasons if r not in previous.reasons],
+        "resolved_reasons": [r for r in previous.reasons if r not in current.reasons],
+        "remaining_gates": {
+            "complete_normalized_45_day_windows_needed": max(
+                0, 1 - curr_elig.complete_normalized_45_day_windows
+            ),
+            "series_with_130_day_run_needed": max(0, 1 - curr_elig.series_with_130_day_run),
+            "snapshot_availability_days_remaining_for_130_day_horizon": max(
+                0, 130 - curr_elig.snapshot_availability_days
+            ),
+        },
+        "metric_deltas": deltas,
+    }
+
+
+def render_readiness_comparison(comparison: dict[str, Any]) -> str:
+    """Render a plain Markdown comparison section for run-to-run readiness tracking."""
+    lines = [
+        "",
+        "## Comparison with previous readiness report",
+        "",
+        "| Field | Value |",
+        "| --- | --- |",
+        f"| Previous audit clock | {comparison['previous_as_of']} |",
+        f"| Previous decision | {comparison['previous_decision']} |",
+        f"| State changed | {str(comparison['state_changed']).lower()} |",
+        f"| Added NO GO reasons | {', '.join(comparison['added_reasons']) or 'none'} |",
+        f"| Resolved NO GO reasons | {', '.join(comparison['resolved_reasons']) or 'none'} |",
+        "",
+        "| Metric | Previous | Current | Delta |",
+        "| --- | --- | --- | --- |",
+    ]
+    for metric, entry in comparison["metric_deltas"].items():
+        sign = "+" if entry["delta"] > 0 else ""
+        lines.append(
+            f"| {metric} | {entry['previous']} | {entry['current']} | {sign}{entry['delta']} |"
+        )
+    gates = comparison["remaining_gates"]
+    lines.extend(
+        [
+            "",
+            (
+                "Remaining gate minimums: "
+                "complete_normalized_45_day_windows_needed="
+                f"{gates['complete_normalized_45_day_windows_needed']}, "
+                f"series_with_130_day_run_needed={gates['series_with_130_day_run_needed']}, "
+                "snapshot_availability_days_remaining_for_130_day_horizon="
+                f"{gates['snapshot_availability_days_remaining_for_130_day_horizon']}."
+            ),
+            "",
+        ]
+    )
+    return "\n".join(lines)
+
+
 def assess_readiness(
     state_path: Path = DEFAULT_STATE_PATH,
     *,
@@ -230,17 +360,33 @@ def assess_readiness(
     report_path: Path | None = None,
     series_output_path: Path | None = None,
     expected_state_sha256: str | None = None,
+    previous_report_path: Path | None = None,
+    comparison_output_path: Path | None = None,
 ) -> ReadinessReport:
     """Assess real-data training feasibility in read-only mode without invoking training."""
     outputs = [
         path.resolve()
-        for path in (output_path, report_path, series_output_path)
+        for path in (output_path, report_path, series_output_path, comparison_output_path)
         if path is not None
     ]
     if state_path.resolve() in outputs or len(set(outputs)) != len(outputs):
         raise ReadinessOperationalError(
             "Report outputs must differ from source state and each other"
         )
+    if comparison_output_path is not None and previous_report_path is None:
+        raise ReadinessOperationalError(
+            "comparison_output_path requires previous_report_path"
+        )
+    previous_report: ReadinessReport | None = None
+    if previous_report_path is not None:
+        try:
+            previous_report = ReadinessReport.model_validate_json(
+                previous_report_path.read_text(encoding="utf-8")
+            )
+        except (OSError, ValidationError, ValueError) as exc:
+            raise ReadinessOperationalError(
+                f"Failed to read previous readiness report {previous_report_path}: {exc}"
+            ) from exc
     if expected_state_sha256 is not None and not re.fullmatch(
         r"[0-9a-f]{64}", expected_state_sha256
     ):
@@ -341,8 +487,21 @@ def assess_readiness(
                 "",
             ]
         )
+        comparison_section = ""
+        if previous_report is not None:
+            comparison = compare_readiness_reports(report, previous_report)
+            comparison_section = render_readiness_comparison(comparison)
         _write_text_atomic(
-            report_path, render_report(result, cutoff, digest) + "\n".join(collection_lines)
+            report_path,
+            render_report(result, cutoff, digest)
+            + "\n".join(collection_lines)
+            + comparison_section,
+        )
+    if comparison_output_path is not None and previous_report is not None:
+        comparison = compare_readiness_reports(report, previous_report)
+        _write_text_atomic(
+            comparison_output_path,
+            json.dumps(comparison, allow_nan=False, indent=2) + "\n",
         )
     if output_path is not None:
         payload = json.dumps(report.model_dump(mode="json"), allow_nan=False, indent=2) + "\n"
@@ -368,6 +527,8 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser.add_argument("--series-output", type=Path, default=None)
     parser.add_argument("--as-of", type=_parse_as_of, default=None)
     parser.add_argument("--expected-state-sha256", default=None)
+    parser.add_argument("--previous-report", type=Path, default=None)
+    parser.add_argument("--comparison-output", type=Path, default=None)
     args = parser.parse_args(argv)
 
     try:
@@ -378,6 +539,8 @@ def main(argv: Sequence[str] | None = None) -> int:
             report_path=args.report,
             series_output_path=args.series_output,
             expected_state_sha256=args.expected_state_sha256,
+            previous_report_path=args.previous_report,
+            comparison_output_path=args.comparison_output,
         )
     except ReadinessOperationalError as exc:
         print(f"Operational readiness failure: {exc}", file=sys.stderr)

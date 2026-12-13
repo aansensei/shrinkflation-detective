@@ -8,7 +8,13 @@ from pathlib import Path
 
 import pytest
 
-from services.ingestion.workflow_gates import WorkflowRunCandidate, evaluate_source_ci, main
+from services.ingestion.workflow_gates import (
+    TRUSTED_PUBLICATION_WORKFLOW,
+    WorkflowRunCandidate,
+    evaluate_ci_recovery_publish,
+    evaluate_source_ci,
+    main,
+)
 
 REPO = "example/project"
 SHA = "a" * 40
@@ -159,3 +165,78 @@ def test_publication_checks_ci_before_rechecking_main_and_deploying():
     assert "steps.source_ci.outputs.ci_status == 'passed'" in deploy
     assert "actions: read" in deploy
     assert 'if [ "$result" != 3 ]' in deploy
+    assert "e2e/**" in workflow
+    assert "Daily Open Data Collection, CI" in workflow
+    assert "workflow_run.name" in workflow
+
+
+def _pub_run(
+    run_id: str,
+    *,
+    head_sha: str,
+    status: str = "completed",
+    conclusion: str | None = "success",
+    event: str = "push",
+) -> WorkflowRunCandidate:
+    return WorkflowRunCandidate(
+        run_id=run_id,
+        workflow_name=TRUSTED_PUBLICATION_WORKFLOW,
+        head_branch="main",
+        head_repository=REPO,
+        status=status,
+        conclusion=conclusion,
+        event=event,
+        head_sha=head_sha,
+    )
+
+
+def test_ci_recovery_gate_recovers_unpublished_changes_without_duplicating_active_runs():
+    deployed_sha = "1" * 40
+    broken_fe_sha = "2" * 40
+    fix_sha = "3" * 40
+    docs_only_sha = "4" * 40
+
+    # Recover after a failed publication run on main even when fix_sha touches non-web files.
+    should_pub, reason, last_ok = evaluate_ci_recovery_publish(
+        [
+            _pub_run("100", head_sha=deployed_sha, conclusion="success"),
+            _pub_run("101", head_sha=broken_fe_sha, conclusion="failure"),
+        ],
+        repository=REPO,
+        source_sha=fix_sha,
+        changed_files=["tests/test_browser_acceptance.py"],
+    )
+    assert should_pub is True
+    assert last_ok == deployed_sha
+    assert "101" in reason
+
+    # Direct push already active/completed for target SHA must not trigger duplicate work.
+    for active_state in (
+        _pub_run("102", head_sha=fix_sha, status="in_progress", conclusion=None),
+        _pub_run("103", head_sha=fix_sha, status="completed", conclusion="success"),
+    ):
+        dup, _, _ = evaluate_ci_recovery_publish(
+            [active_state],
+            repository=REPO,
+            source_sha=fix_sha,
+            changed_files=["e2e/test_browser_acceptance.py"],
+        )
+        assert dup is False
+
+    # Pure docs commit after a clean deployment must skip rebuild.
+    skip_docs, _, _ = evaluate_ci_recovery_publish(
+        [_pub_run("100", head_sha=deployed_sha, conclusion="success")],
+        repository=REPO,
+        source_sha=docs_only_sha,
+        changed_files=["docs/NEXT_STEPS.md"],
+    )
+    assert skip_docs is False
+
+    # Unpublished frontend/test change since last successful deploy triggers recovery publish.
+    recover_fe, _, _ = evaluate_ci_recovery_publish(
+        [_pub_run("100", head_sha=deployed_sha, conclusion="success")],
+        repository=REPO,
+        source_sha=fix_sha,
+        changed_files=["docs/NEXT_STEPS.md", "e2e/test_browser_acceptance.py"],
+    )
+    assert recover_fe is True

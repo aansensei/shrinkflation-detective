@@ -515,3 +515,38 @@ def test_real_dec2_and_dec6_sqlite_capture_comparison(tmp_path: Path) -> None:
     assert len(added_ids) == 5
     for added_pid in added_ids:
         assert dec6_by_id[added_pid].available_at == cap_dec6.manifest.source_fetched_at
+
+
+def test_per_row_product_snapshot_clock_prevents_latest_snapshot_bleed(tmp_path: Path) -> None:
+    db_path = _create_mini_sqlite(
+        tmp_path / "mixed_snapshots.sqlite3",
+        downloaded_at="2026-12-01T00:00:00+00:00",
+    )
+    conn = sqlite3.connect(db_path)
+    newer_sha = "c" * 64
+    conn.execute(
+        "INSERT INTO source_snapshots VALUES (?, ?, ?)",
+        (
+            "products",
+            newer_sha,
+            json.dumps({"kind": "products", "downloaded_at": "2026-12-10T00:00:00+00:00"}),
+        ),
+    )
+    # Attach product 2 to the newer snapshot while leaving product 1 on the older snapshot.
+    conn.execute(
+        "UPDATE current_records SET snapshot = ? WHERE kind='products' AND record_key='2'",
+        (newer_sha,),
+    )
+    conn.commit()
+    conn.close()
+
+    capture_dir = tmp_path / "captures"
+    capture_cohort_snapshot(
+        db_path,
+        capture_dir=capture_dir,
+        as_of=datetime(2026, 12, 10, 1, 0, tzinfo=UTC),
+    )
+    _, captured = load_capture_products(capture_dir)
+    captured_by_id = {p.product_id: p for p in captured}
+    assert captured_by_id[1].available_at == datetime(2026, 12, 1, 0, 0, tzinfo=UTC)
+    assert captured_by_id[2].available_at == datetime(2026, 12, 10, 0, 0, tzinfo=UTC)

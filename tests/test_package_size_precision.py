@@ -6,12 +6,15 @@ import copy
 import csv
 import json
 from math import comb
+from pathlib import Path
 
 import pytest
 
 from services.package_sizes.events import FdcRecord, analyze_records
 from services.package_sizes.precision import (
+    DEFAULT_MANIFEST,
     build_precision_manifest,
+    export_blank_verification_sheet,
     finite_population_interval,
     main,
     read_sheet,
@@ -137,6 +140,35 @@ def test_precision_csv_command_and_schema_errors(tmp_path, capsys):
     frozen.write_text(json.dumps(manifest), encoding="utf-8")
     assert main(["--sheet", str(sheet), "--manifest", str(frozen)]) == 0
     assert json.loads(capsys.readouterr().out)["sample_size"] == 4
+    report_out = tmp_path / "score.json"
+    code = main(
+        ["--sheet", str(sheet), "--manifest", str(frozen), "--output", str(report_out)]
+    )
+    assert code == 0
+    capsys.readouterr()
+    assert json.loads(report_out.read_text("utf-8"))["sample_size"] == 4
+    with pytest.raises(ValueError, match="tracked path"):
+        export_blank_verification_sheet(Path("docs/blank_sheet.csv"), manifest_path=frozen)
     sheet.write_text("event_id,owner_verdict\na,real\n", encoding="utf-8")
     with pytest.raises(ValueError):
         read_sheet(sheet)
+
+
+def test_export_blank_sheet_preserves_60_row_manifest_and_refuses_clobber(tmp_path, capsys):
+    blank_copy = tmp_path / "verification_copy.csv"
+    assert main(["--export-blank-sheet", str(blank_copy)]) == 0
+    summary = json.loads(capsys.readouterr().out)
+    assert summary["exported_rows"] == 60
+    rows = read_sheet(blank_copy)
+    assert len(rows) == 60
+    assert all(row["owner_verdict"] == "" and row["owner_notes"] == "" for row in rows)
+    manifest = json.loads(DEFAULT_MANIFEST.read_text("utf-8"))
+    with pytest.raises(ValueError, match="real, false or unsure"):
+        score_precision(rows, manifest)
+    with pytest.raises(ValueError, match="Refusing to overwrite"):
+        export_blank_verification_sheet(blank_copy)
+    for row in rows:
+        row["owner_verdict"] = "real"
+    scored = score_precision(rows, manifest)
+    assert scored["sample_size"] == 60
+    assert scored["verdict_counts"] == {"real": 60}

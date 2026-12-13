@@ -13,6 +13,7 @@ from services.automation.shopper_pilot import (
     main,
     run_pilot_summary,
     summarize_pilot_attempts,
+    write_pilot_session_sheet,
 )
 
 
@@ -192,3 +193,41 @@ def test_duplicate_attempt_and_public_output_path_rejected(
     written = json.loads(out_path.read_text(encoding="utf-8"))
     assert written["status"] == "summarized"
     assert written["total_rows"] == 1
+
+
+def test_init_pilot_csv_creates_unmeasured_rows_and_refuses_overwrite(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    template_csv = tmp_path / "session_kit.csv"
+    monkeypatch.setattr(
+        "sys.argv",
+        [
+            "shopper_pilot",
+            "--init-csv",
+            str(template_csv),
+            "--sessions",
+            "fict-p01,fict-p02",
+            "--locale",
+            "vi",
+            "--viewport",
+            "402x874",
+            "--source-commit",
+            "dc25942",
+        ],
+    )
+    assert main() == 0
+    init_out = json.loads(capsys.readouterr().out)
+    assert init_out["status"] == "initialized"
+    assert init_out["rows"] == 6
+
+    summary = run_pilot_summary(template_csv)
+    assert summary["distinct_sessions"] == 2
+    assert summary["first_attempt_rows"] == 6
+    assert summary["first_attempts"]["completed_measured"] == 0
+    assert summary["first_attempts"]["completion_rate"] is None
+    assert summary["first_attempts"]["unassisted_correct_rate"] is None
+
+    with pytest.raises(ValueError, match="Refusing to overwrite"):
+        write_pilot_session_sheet(template_csv, source_commit="dc25942")
+    with pytest.raises(ValueError, match="tracked path"):
+        write_pilot_session_sheet(Path("docs/private_pilot.csv"), source_commit="dc25942")

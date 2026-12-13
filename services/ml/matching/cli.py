@@ -8,6 +8,10 @@ from datetime import datetime
 from pathlib import Path
 
 from services.ml.macro_bridge.interface import ensure_utc
+from services.ml.matching.adjudication_intake import (
+    export_adjudication_sheet,
+    import_adjudication_sheet,
+)
 from services.ml.matching.baseline import generate_baseline_candidates
 from services.ml.matching.captures import (
     DEFAULT_CAPTURE_DIR,
@@ -191,6 +195,23 @@ def main() -> int:
     p_study_analyze.add_argument("--permutations", type=int, default=2000)
     p_study_analyze.add_argument("--bootstrap", type=int, default=2000)
     p_study_analyze.add_argument("--out", type=Path, default=None)
+
+    p_adj_export = sub.add_parser(
+        "export-adjudication-sheet",
+        help="Export a blinded adjudication CSV worksheet strictly from blind_review_pack.json",
+    )
+    p_adj_export.add_argument("--pack", type=Path, required=True)
+    p_adj_export.add_argument("--out", type=Path, required=True)
+
+    p_adj_import = sub.add_parser(
+        "import-adjudication-sheet",
+        help="Validate a blinded adjudication CSV into a ReviewEventBundle",
+    )
+    p_adj_import.add_argument("--pack", type=Path, required=True)
+    p_adj_import.add_argument("--sheet", type=Path, required=True)
+    p_adj_import.add_argument("--out", type=Path, required=True)
+    p_adj_import.add_argument("--allow-partial", action="store_true")
+    p_adj_import.add_argument("--as-of", default=None)
 
     args = parser.parse_args()
 
@@ -429,6 +450,43 @@ def main() -> int:
             print(json.dumps({"error": exc.code, "message": str(exc)}, indent=2))
             return 1
         print(analysis.model_dump_json(indent=2))
+        return 0
+
+    if args.command == "export-adjudication-sheet":
+        try:
+            count = export_adjudication_sheet(pack_path=args.pack, out_path=args.out)
+        except ReviewStudyError as exc:
+            print(json.dumps({"error": exc.code, "message": str(exc)}, indent=2))
+            return 1
+        print(json.dumps({"exported_rows": count, "out": str(args.out)}, indent=2))
+        return 0
+
+    if args.command == "import-adjudication-sheet":
+        as_of_dt = (
+            ensure_utc(datetime.fromisoformat(args.as_of)) if args.as_of is not None else None
+        )
+        try:
+            bundle = import_adjudication_sheet(
+                pack_path=args.pack,
+                sheet_path=args.sheet,
+                out_path=args.out,
+                allow_partial=args.allow_partial,
+                as_of=as_of_dt,
+            )
+        except ReviewStudyError as exc:
+            print(json.dumps({"error": exc.code, "message": str(exc)}, indent=2))
+            return 1
+        print(
+            json.dumps(
+                {
+                    "status": "imported",
+                    "events": len(bundle.events),
+                    "exported_at": bundle.exported_at.isoformat(),
+                    "out": str(args.out),
+                },
+                indent=2,
+            )
+        )
         return 0
 
     return 1

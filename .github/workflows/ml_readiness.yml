@@ -84,15 +84,39 @@ jobs:
             echo "run_id=$run_id"
             echo "state_sha256=$state_sha256"
           } >> "$GITHUB_OUTPUT"
+      - name: Fetch newest prior readiness report for comparison
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          prev_id=$(gh run list --repo "$GITHUB_REPOSITORY" --workflow ml_readiness.yml --branch main --status success --limit 10 --json databaseId,event \
+            --jq "[.[] | select(.databaseId != ${{ github.run_id }})] | .[0].databaseId // empty")
+          if [ -z "$prev_id" ]; then
+            exit 0
+          fi
+          head_repo=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$prev_id" --jq '.head_repository.full_name // empty')
+          head_branch=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$prev_id" --jq '.head_branch // empty')
+          if [ "$head_repo" = "$GITHUB_REPOSITORY" ] && [ "$head_branch" = "main" ]; then
+            mkdir -p "$RUNNER_TEMP/prev-readiness"
+            gh run download "$prev_id" --repo "$GITHUB_REPOSITORY" --name "ml-readiness-report-$prev_id" --dir "$RUNNER_TEMP/prev-readiness" || true
+          fi
       - name: Run read-only ML readiness audit
         env:
           EXPECTED_STATE_SHA256: ${{ steps.collection.outputs.state_sha256 }}
         run: |
-          python -m services.ml.readiness \
-            --state data/open_prices/state.sqlite3 \
-            --expected-state-sha256 "$EXPECTED_STATE_SHA256" \
-            --output data/open_prices/silver/readiness.json \
+          args=(
+            --state data/open_prices/state.sqlite3
+            --expected-state-sha256 "$EXPECTED_STATE_SHA256"
+            --output data/open_prices/silver/readiness.json
             --report data/open_prices/silver/readiness.md
+          )
+          if [ -f "$RUNNER_TEMP/prev-readiness/readiness.json" ]; then
+            args+=(
+              --previous-report "$RUNNER_TEMP/prev-readiness/readiness.json"
+              --comparison-output data/open_prices/silver/readiness-comparison.json
+            )
+          fi
+          python -m services.ml.readiness "${args[@]}"
           {
             echo "Collection run: https://github.com/$GITHUB_REPOSITORY/actions/runs/${{ steps.collection.outputs.run_id }}"
             echo "State SHA-256: ${{ steps.collection.outputs.state_sha256 }}"
@@ -114,6 +138,14 @@ jobs:
             data/open_prices/silver/readiness.md
             data/open_prices/silver/collection-source.json
             data/open_prices/silver/analysis-source-sha.txt
+      - name: Upload optional readiness comparison artifact
+        if: hashFiles('data/open_prices/silver/readiness-comparison.json') != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: ml-readiness-comparison-${{ github.run_id }}
+          retention-days: 30
+          if-no-files-found: ignore
+          path: data/open_prices/silver/readiness-comparison.json
       - name: Assess frozen prospective matching study
         env:
           STATE_SHA256: ${{ steps.collection.outputs.state_sha256 }}

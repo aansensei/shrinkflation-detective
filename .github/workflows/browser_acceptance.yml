@@ -8,6 +8,8 @@ on:
       - apps/web/**
       - e2e/**
       - services/ingestion/quantity_evidence.py
+      - services/ingestion/web_catalog.py
+      - services/ingestion/web_history.py
       - services/ml/matching/**
       - .github/workflows/browser_acceptance.yml
   pull_request:
@@ -16,6 +18,8 @@ on:
       - apps/web/**
       - e2e/**
       - services/ingestion/quantity_evidence.py
+      - services/ingestion/web_catalog.py
+      - services/ingestion/web_history.py
       - services/ml/matching/**
       - .github/workflows/browser_acceptance.yml
 

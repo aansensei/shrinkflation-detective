@@ -19,6 +19,7 @@ from services.ml.readiness import (
     ReadinessOperationalError,
     ReadinessReport,
     assess_readiness,
+    compare_readiness_reports,
     main,
 )
 
@@ -354,3 +355,38 @@ def test_cli_script_runs_without_heavy_ml_imports(tmp_path: Path) -> None:
     )
     assert completed.returncode == 0, completed.stderr
     assert json.loads(output_path.read_text(encoding="utf-8"))["decision"] == "NO GO"
+
+
+def test_readiness_comparison_tracks_deltas_and_remaining_gates(tmp_path: Path) -> None:
+    prev_state = tmp_path / "prev_state.sqlite3"
+    curr_state = tmp_path / "curr_state.sqlite3"
+    base_records = _sample_records()
+    _create_state_db(prev_state, base_records[:1])
+    _create_state_db(curr_state, base_records)
+
+    prev_json = tmp_path / "prev.json"
+    prev_report = assess_readiness(prev_state, as_of=NOW - timedelta(days=1), output_path=prev_json)
+
+    curr_json = tmp_path / "curr.json"
+    curr_md = tmp_path / "curr.md"
+    comp_json = tmp_path / "comparison.json"
+    curr_report = assess_readiness(
+        curr_state,
+        as_of=NOW,
+        output_path=curr_json,
+        report_path=curr_md,
+        previous_report_path=prev_json,
+        comparison_output_path=comp_json,
+    )
+
+    comparison = compare_readiness_reports(curr_report, prev_report)
+    assert comparison["state_changed"] is True
+    assert comparison["metric_deltas"]["input_rows"]["delta"] == len(base_records) - 1
+    assert comparison["remaining_gates"]["complete_normalized_45_day_windows_needed"] == 1
+    assert comparison["remaining_gates"]["series_with_130_day_run_needed"] == 1
+    written_comp = json.loads(comp_json.read_text(encoding="utf-8"))
+    assert written_comp["metric_deltas"]["input_rows"]["current"] == len(base_records)
+    assert "## Comparison with previous readiness report" in curr_md.read_text(encoding="utf-8")
+
+    with pytest.raises(ReadinessOperationalError, match="requires previous_report_path"):
+        assess_readiness(curr_state, comparison_output_path=tmp_path / "bad_comp.json")

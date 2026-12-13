@@ -8,6 +8,8 @@ import json
 import math
 import re
 import statistics
+import subprocess
+from collections.abc import Sequence
 from pathlib import Path
 from tempfile import NamedTemporaryFile
 from typing import Any, Literal
@@ -33,7 +35,7 @@ VALID_LOCALES = frozenset({"en", "vi"})
 _COMMIT_RE = re.compile(r"^[0-9a-fA-F]{7,40}$")
 _TRUE_TOKENS = frozenset({"true", "yes", "1"})
 _FALSE_TOKENS = frozenset({"false", "no", "0"})
-_FORBIDDEN_OUTPUT_ROOTS = ("apps/web", "services", "docs", ".github")
+_FORBIDDEN_OUTPUT_ROOTS = ("apps/web", "services", "docs", ".github", "scripts", "tests", "e2e")
 
 
 class PilotAttemptRow(BaseModel):
@@ -286,6 +288,82 @@ def _write_text_atomic(path: Path, content: str) -> None:
             temporary.unlink(missing_ok=True)
 
 
+def _resolve_default_commit() -> str | None:
+    repo_root = Path(__file__).resolve().parents[2]
+    completed = subprocess.run(
+        ["git", "rev-parse", "--short", "HEAD"],
+        cwd=repo_root,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    sha = completed.stdout.strip()
+    if completed.returncode == 0 and _COMMIT_RE.fullmatch(sha):
+        return sha.lower()
+    return None
+
+
+def write_pilot_session_sheet(
+    out_path: Path,
+    *,
+    session_ids: Sequence[str] = ("pilot-01", "pilot-02", "pilot-03", "pilot-04", "pilot-05"),
+    locale: str = "en",
+    viewport: str = "402x874",
+    source_commit: str | None = None,
+) -> int:
+    """Create a blank private shopper pilot CSV pre-populated with task rows T1 to T3."""
+    _assert_private_output_path(out_path)
+    if out_path.exists():
+        raise ValueError(f"Refusing to overwrite existing shopper pilot CSV: {out_path}")
+    clean_ids = [sid.strip() for sid in session_ids if sid.strip()]
+    if not clean_ids or len(clean_ids) != len(set(clean_ids)):
+        raise ValueError("session_ids must be non-empty and distinct")
+    clean_locale = locale.strip().lower()
+    if clean_locale not in VALID_LOCALES:
+        raise ValueError(f"Unsupported pilot locale: {locale!r}")
+    clean_viewport = viewport.strip()
+    if not clean_viewport:
+        raise ValueError("viewport must be non-empty")
+    resolved_commit = (source_commit or _resolve_default_commit() or "").strip().lower()
+    if _COMMIT_RE.fullmatch(resolved_commit) is None:
+        raise ValueError("source_commit must be a valid 7 to 40 character git hex SHA")
+
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    temporary: Path | None = None
+    row_count = 0
+    try:
+        with NamedTemporaryFile(
+            mode="w", dir=out_path.parent, delete=False, encoding="utf-8", newline=""
+        ) as handle:
+            temporary = Path(handle.name)
+            writer = csv.DictWriter(handle, fieldnames=PILOT_CSV_COLUMNS)
+            writer.writeheader()
+            for session_id in clean_ids:
+                for task_id in ("T1", "T2", "T3"):
+                    writer.writerow(
+                        {
+                            "session_id": session_id,
+                            "task_id": task_id,
+                            "attempt": "1",
+                            "locale": clean_locale,
+                            "viewport": clean_viewport,
+                            "source_commit": resolved_commit,
+                            "completed": "",
+                            "answer_correct": "",
+                            "help_required": "",
+                            "active_seconds": "",
+                            "coverage_limit_understood": "",
+                            "notes": "",
+                        }
+                    )
+                    row_count += 1
+        temporary.replace(out_path)
+    finally:
+        if temporary is not None:
+            temporary.unlink(missing_ok=True)
+    return row_count
+
+
 def run_pilot_summary(csv_path: Path, *, output_path: Path | None = None) -> dict[str, Any]:
     """Validate private pilot CSV and optionally write an isolated private JSON report."""
     if output_path is not None:
@@ -299,9 +377,48 @@ def run_pilot_summary(csv_path: Path, *, output_path: Path | None = None) -> dic
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--csv", type=Path, required=True)
+    mode = parser.add_mutually_exclusive_group(required=True)
+    mode.add_argument("--csv", type=Path, help="Private shopper pilot CSV to validate and score")
+    mode.add_argument(
+        "--init-csv",
+        type=Path,
+        help="Write a blank private shopper pilot CSV pre-filled for T1 to T3",
+    )
     parser.add_argument("--output", type=Path, default=None)
+    parser.add_argument(
+        "--sessions",
+        default="pilot-01,pilot-02,pilot-03,pilot-04,pilot-05",
+        help="Comma-separated anonymous session IDs for --init-csv",
+    )
+    parser.add_argument("--locale", default="en", choices=sorted(VALID_LOCALES))
+    parser.add_argument("--viewport", default="402x874")
+    parser.add_argument("--source-commit", default=None)
     args = parser.parse_args()
+
+    if args.init_csv is not None:
+        if args.output is not None:
+            parser.error("--output applies only when summarizing --csv")
+        session_ids = [part.strip() for part in args.sessions.split(",")]
+        count = write_pilot_session_sheet(
+            args.init_csv,
+            session_ids=session_ids,
+            locale=args.locale,
+            viewport=args.viewport,
+            source_commit=args.source_commit,
+        )
+        print(
+            json.dumps(
+                {
+                    "status": "initialized",
+                    "rows": count,
+                    "sessions": session_ids,
+                    "csv_path": str(args.init_csv),
+                },
+                indent=2,
+            )
+        )
+        return 0
+
     report = run_pilot_summary(args.csv, output_path=args.output)
     print(json.dumps(report, indent=2))
     return 0

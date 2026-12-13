@@ -9,6 +9,7 @@ import json
 from collections import Counter, defaultdict
 from math import comb
 from pathlib import Path
+from tempfile import NamedTemporaryFile
 from typing import Any
 
 from services.package_sizes.events import PackageSizeEvent
@@ -24,6 +25,81 @@ IMMUTABLE_COLUMNS = tuple(
     }
 )
 DEFAULT_MANIFEST = Path(__file__).with_name("verification_manifest.json")
+_FORBIDDEN_EXPORT_ROOTS = ("apps/web", "services", "docs", ".github", "scripts", "tests", "e2e")
+
+
+def _assert_private_output_path(path: Path) -> None:
+    resolved = path.resolve()
+    repo_root = Path(__file__).resolve().parents[2]
+    for rel in _FORBIDDEN_EXPORT_ROOTS:
+        forbidden = (repo_root / rel).resolve()
+        if resolved.is_relative_to(forbidden):
+            raise ValueError(
+                f"Private verification sheets and reports cannot live inside tracked path: {rel}"
+            )
+
+
+def _write_text_atomic(path: Path, content: str) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    temporary: Path | None = None
+    try:
+        with NamedTemporaryFile(
+            mode="w", dir=path.parent, delete=False, encoding="utf-8", newline=""
+        ) as handle:
+            temporary = Path(handle.name)
+            handle.write(content)
+        temporary.replace(path)
+    finally:
+        if temporary is not None:
+            temporary.unlink(missing_ok=True)
+
+
+def export_blank_verification_sheet(
+    output_path: Path,
+    *,
+    manifest_path: Path = DEFAULT_MANIFEST,
+) -> int:
+    """Reconstruct an ungraded 60-event CSV copy from the frozen manifest."""
+    _assert_private_output_path(output_path)
+    if output_path.exists():
+        raise ValueError(
+            f"Refusing to overwrite existing sheet {output_path}; write to a new copy instead"
+        )
+    manifest = json.loads(manifest_path.read_text("utf-8"))
+    sample = manifest.get("sample")
+    populations = manifest.get("stratum_populations")
+    if (
+        manifest.get("schema_version") != 1
+        or not isinstance(sample, list)
+        or not isinstance(populations, dict)
+        or len(sample) != manifest.get("sample_size")
+        or sum(populations.values()) != manifest.get("population_size")
+    ):
+        raise ValueError("Invalid precision manifest")
+
+    output_path.parent.mkdir(parents=True, exist_ok=True)
+    temporary: Path | None = None
+    try:
+        with NamedTemporaryFile(
+            mode="w", dir=output_path.parent, delete=False, encoding="utf-8", newline=""
+        ) as handle:
+            temporary = Path(handle.name)
+            writer = csv.DictWriter(handle, fieldnames=VERIFICATION_COLUMNS)
+            writer.writeheader()
+            for row in sample:
+                if not isinstance(row, dict) or any(
+                    col not in row for col in IMMUTABLE_COLUMNS
+                ):
+                    raise ValueError("Manifest sample row is missing required metadata columns")
+                out_row = {col: str(row[col]) for col in IMMUTABLE_COLUMNS}
+                out_row["owner_verdict"] = ""
+                out_row["owner_notes"] = ""
+                writer.writerow(out_row)
+        temporary.replace(output_path)
+    finally:
+        if temporary is not None:
+            temporary.unlink(missing_ok=True)
+    return len(sample)
 
 
 def read_sheet(path: Path) -> list[dict[str, str]]:
@@ -209,15 +285,54 @@ def score_precision(rows: list[dict[str, str]], manifest: dict[str, Any]) -> dic
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description="Score a completed owner verification CSV.")
-    parser.add_argument("--sheet", type=Path, required=True)
+    parser = argparse.ArgumentParser(
+        description="Export a blank copy or score a completed owner verification CSV."
+    )
+    mode = parser.add_mutually_exclusive_group(required=True)
+    mode.add_argument("--sheet", type=Path, help="Completed verification CSV copy to score")
+    mode.add_argument(
+        "--export-blank-sheet",
+        type=Path,
+        help="Write a blank ungraded verification CSV copy from the frozen manifest",
+    )
     parser.add_argument("--manifest", type=Path, default=DEFAULT_MANIFEST)
+    parser.add_argument(
+        "--output",
+        type=Path,
+        default=None,
+        help="Optional private JSON path for scoring output",
+    )
     args = parser.parse_args(argv)
+    if args.export_blank_sheet is not None:
+        if args.output is not None:
+            parser.error("--output applies only when scoring --sheet")
+        try:
+            count = export_blank_verification_sheet(
+                args.export_blank_sheet, manifest_path=args.manifest
+            )
+        except (OSError, ValueError, KeyError) as error:
+            parser.error(str(error))
+        print(
+            json.dumps(
+                {
+                    "exported_rows": count,
+                    "manifest": str(args.manifest),
+                    "sheet_path": str(args.export_blank_sheet),
+                },
+                indent=2,
+            )
+        )
+        return 0
+
     try:
+        if args.output is not None:
+            _assert_private_output_path(args.output)
         result = score_precision(
             read_sheet(args.sheet), json.loads(args.manifest.read_text("utf-8"))
         )
-    except (ValueError, KeyError) as error:
+        if args.output is not None:
+            _write_text_atomic(args.output, json.dumps(result, indent=2) + "\n")
+    except (OSError, ValueError, KeyError) as error:
         parser.error(str(error))
     print(json.dumps(result, indent=2))
     return 0
