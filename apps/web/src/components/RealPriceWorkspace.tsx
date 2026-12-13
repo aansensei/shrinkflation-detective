@@ -39,7 +39,7 @@ function OfferEditor({ entry, slot, onChange, onClear }: {
     </div>
     <div className="grid grid-cols-2 gap-2.5 sm:gap-3">
       <label className="text-sm">{t("shop.price")}
-        <input className={fieldClass} type="number" inputMode="decimal" min="0" step="any"
+        <input className={`${fieldClass} num`} type="number" inputMode="decimal" min="0" step="any"
           value={entry.price} onChange={(e) => onChange({ price: e.target.value })} />
       </label>
       <label className="text-sm">{t("shop.currency")}
@@ -47,7 +47,7 @@ function OfferEditor({ entry, slot, onChange, onClear }: {
           onChange={(e) => onChange({ currency: e.target.value.toUpperCase() })} />
       </label>
       <label className="text-sm">{t("shop.quantity")}
-        <input className={fieldClass} type="number" inputMode="decimal" min="0" step="any"
+        <input className={`${fieldClass} num`} type="number" inputMode="decimal" min="0" step="any"
           value={entry.quantity} onChange={(e) => onChange({ quantity: e.target.value })} />
       </label>
       <label className="text-sm">{t("shop.unit")}
@@ -57,7 +57,7 @@ function OfferEditor({ entry, slot, onChange, onClear }: {
         </select>
       </label>
       <label className="col-span-2 text-sm">{t("shop.packs")}
-        <input className={fieldClass} type="number" inputMode="numeric" min="1" step="1"
+        <input className={`${fieldClass} num`} type="number" inputMode="numeric" min="1" step="1"
           value={entry.packs} onChange={(e) => onChange({ packs: e.target.value })} />
       </label>
     </div>
@@ -356,7 +356,7 @@ export function RealPriceWorkspace({ mode = "all" }: { mode?: "all" | "compare" 
               {[30, 90, 365].map((d) => <option key={d} value={d}>{t("shop.days", { count: d })}</option>)}
             </select></label>
         </div>
-        <p role="status" className="text-sm text-[var(--muted)]">{t("shop.matches", { count: formatNumber(filtered.length) })}</p>
+        <p role="status" className="num text-sm text-[var(--muted)]">{t("shop.matches", { count: formatNumber(filtered.length) })}</p>
         {!filtered.length && <p className="rounded-xl border border-[var(--hairline)] p-5">{t("shop.noMatches")}</p>}
         <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
           {filtered.slice(0, visible).map((row) => <article key={row.id}

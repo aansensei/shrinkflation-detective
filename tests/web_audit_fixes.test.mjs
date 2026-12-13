@@ -100,3 +100,31 @@ test("author portrait asset stays lightweight and Open Prices uses shared cached
     globalThis.fetch = originalFetch;
   }
 });
+
+test("release polish keeps author links in one mobile row, result before method, visible focus, and reduced-motion guards", () => {
+  const author = readFileSync("apps/web/src/components/AuthorDossier.tsx", "utf8");
+  assert.match(author, /className="author-links"/);
+
+  const css = readFileSync("apps/web/src/app/globals.css", "utf8");
+  assert.match(css, /\.author-links\s*\{[\s\S]*grid-template-columns:\s*repeat\(4,\s*minmax\(0,\s*1fr\)\)/);
+  assert.doesNotMatch(css, /\.btn-flat:focus-visible[\s\S]*outline:\s*none/);
+  assert.match(css, /\.btn-flat:focus-visible,[\s\S]*outline:\s*2px solid var\(--aqua-deep\)/);
+  assert.match(css, /h1,[\s\S]*text-wrap:\s*balance/);
+  assert.match(css, /prefers-reduced-motion:\s*reduce[\s\S]*\.basket-quantity-bar-animate/);
+
+  const basket = readFileSync("apps/web/src/components/ConstantQuantityBasket.tsx", "utf8");
+  const resultIdx = basket.indexOf("basket.resultTakeaway");
+  const visualIdx = basket.indexOf('data-basket-shrink-visual="true"');
+  const methodIdx = basket.indexOf("basket.methodHeading");
+  assert.ok(resultIdx > 0 && visualIdx > 0 && methodIdx > 0);
+  assert.ok(resultIdx < methodIdx && visualIdx < methodIdx);
+
+  const blindStudy = readFileSync("apps/web/src/components/matching/BlindReviewStudy.tsx", "utf8");
+  assert.match(blindStudy, /id="blind-next-locked-hint"/);
+  assert.match(blindStudy, /id="blind-decision-required-hint"/);
+  assert.match(blindStudy, /className="blind-progress-fill/);
+
+  const studySections = readFileSync("apps/web/src/components/PackageSizeStudySections.tsx", "utf8");
+  assert.match(studySections, /useScrollReveal\(chartRevealRef,\s*"\[data-chart-reveal\]"\)/);
+  assert.match(studySections, /yearly-chart-bar/);
+});

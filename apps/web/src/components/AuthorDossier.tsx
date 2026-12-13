@@ -39,9 +39,9 @@ export function AuthorDossier() {
           {t("about.ctaStory")}
         </Link>
       </div>
-      <ul className="flex flex-wrap gap-2">
+      <ul className="author-links">
         {profiles.map(({ label, href: url }) => (
-          <li key={url}><a className="btn-flat" href={url}>
+          <li key={url} className="min-w-0"><a className="btn-flat" href={url}>
             {label === "Portfolio" ? t("about.author.linkPortfolio") : label === "Source code" ? t("about.author.linkSource") : label}
           </a></li>
         ))}

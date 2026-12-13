@@ -974,8 +974,8 @@ export function BlindReviewStudy({ id = "blind-review-study" }: BlindReviewStudy
               className="h-2.5 w-full overflow-hidden rounded-full bg-[var(--surface)]"
             >
               <div
-                className="h-full bg-[var(--aqua-deep)] transition-all duration-200"
-                style={{ width: `${progressPercent}%` }}
+                className="blind-progress-fill h-full w-full bg-[var(--aqua-deep)]"
+                style={{ transform: `scaleX(${progressPercent / 100})` }}
               />
             </div>
             <div className="flex flex-wrap gap-x-4 gap-y-1 text-[11px] text-[var(--muted)]">
@@ -988,73 +988,97 @@ export function BlindReviewStudy({ id = "blind-review-study" }: BlindReviewStudy
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[var(--hairline)] bg-[var(--surface-2)] p-3">
-            <div className="flex flex-wrap items-center gap-2">
-              <button
-                type="button"
-                onClick={() => navigateItem(-1)}
-                disabled={effectiveIndex === 0}
-                className="btn-flat min-h-[44px] gap-1 px-3 py-2 text-xs font-semibold disabled:opacity-50"
-              >
-                <Icon name="chevronLeft" size={16} />
-                <span>{tr("matchingStudy.prevItem")}</span>
-              </button>
-              <div className="min-w-0 text-xs">
-                <p className="num font-semibold text-[var(--ink)]">
-                  {tr("matchingStudy.itemHeader", {
-                    order: formatNumber(currentItem.presentation_order),
-                    total: formatNumber(activePack.total_assigned_items),
-                    itemId: currentItem.assignment_item_id,
-                  })}
-                </p>
-                <p className="num text-[11px] text-[var(--muted)]">
-                  {tr("matchingStudy.pairIdLabel")}: {currentItem.pair_id}
-                </p>
+          <div className="space-y-2 rounded-xl border border-[var(--hairline)] bg-[var(--surface-2)] p-3">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex flex-wrap items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => navigateItem(-1)}
+                  disabled={effectiveIndex === 0}
+                  className="btn-flat min-h-[44px] gap-1 px-3 py-2 text-xs font-semibold"
+                >
+                  <Icon name="chevronLeft" size={16} />
+                  <span>{tr("matchingStudy.prevItem")}</span>
+                </button>
+                <div className="min-w-0 text-xs">
+                  <p className="num font-semibold text-[var(--ink)]">
+                    {tr("matchingStudy.itemHeader", {
+                      order: formatNumber(currentItem.presentation_order),
+                      total: formatNumber(activePack.total_assigned_items),
+                      itemId: currentItem.assignment_item_id,
+                    })}
+                  </p>
+                  <p className="num text-[11px] text-[var(--muted)]">
+                    {tr("matchingStudy.pairIdLabel")}: {currentItem.pair_id}
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => navigateItem(1)}
+                  disabled={effectiveIndex >= maxNavigableIndex}
+                  title={
+                    effectiveIndex >= maxNavigableIndex && effectiveIndex < items.length - 1
+                      ? tr("matchingStudy.nextLockedHint")
+                      : undefined
+                  }
+                  aria-describedby={
+                    effectiveIndex >= maxNavigableIndex && effectiveIndex < items.length - 1
+                      ? "blind-next-locked-hint"
+                      : undefined
+                  }
+                  className="btn-flat min-h-[44px] gap-1 px-3 py-2 text-xs font-semibold"
+                >
+                  <span>{tr("matchingStudy.nextItem")}</span>
+                  <Icon name="chevronRight" size={16} />
+                </button>
               </div>
-              <button
-                type="button"
-                onClick={() => navigateItem(1)}
-                disabled={effectiveIndex >= maxNavigableIndex}
-                title={
-                  effectiveIndex >= maxNavigableIndex && effectiveIndex < items.length - 1
-                    ? tr("matchingStudy.nextLockedHint")
-                    : undefined
-                }
-                className="btn-flat min-h-[44px] gap-1 px-3 py-2 text-xs font-semibold disabled:opacity-50"
-              >
-                <span>{tr("matchingStudy.nextItem")}</span>
-                <Icon name="chevronRight" size={16} />
-              </button>
-            </div>
 
-            <div className="flex flex-wrap items-center gap-2">
-              <div className="flex items-center gap-1.5 text-xs text-[var(--muted)]">
-                <Icon name="clock" size={14} />
-                <span>{tr("matchingStudy.timerLabel")}:</span>
-                <span className="num font-semibold text-[var(--ink)]">
-                  {formatDurationSeconds(activeMs)}
-                </span>
-                <span>({timerStatusText})</span>
+              <div className="flex flex-wrap items-center gap-2">
+                <div className="flex flex-wrap items-center gap-1.5 text-xs text-[var(--muted)]">
+                  <Icon name="clock" size={14} />
+                  <span>{tr("matchingStudy.timerLabel")}:</span>
+                  <span className="num font-semibold text-[var(--ink)]">
+                    {formatDurationSeconds(activeMs)}
+                  </span>
+                  <span
+                    className={`rounded-full border px-2 py-0.5 text-[11px] font-medium ${
+                      timerState.isManuallyPaused || timerState.isIdlePaused || !timerState.isVisible
+                        ? "border-[var(--warn)]/60 bg-[var(--surface)] text-[var(--warn)]"
+                        : "border-[var(--hairline-strong)] bg-[var(--surface)] text-[var(--aqua-deep)]"
+                    }`}
+                  >
+                    {timerStatusText}
+                  </span>
+                </div>
+                <button
+                  type="button"
+                  onClick={handleToggleTimer}
+                  className="btn-flat min-h-[44px] gap-1.5 px-3 py-2 text-xs font-semibold"
+                >
+                  <Icon
+                    name={timerState.isManuallyPaused || timerState.isIdlePaused ? "play" : "pause"}
+                    size={14}
+                  />
+                  <span>
+                    {timerState.isManuallyPaused || timerState.isIdlePaused
+                      ? tr("matchingStudy.resumeTimer")
+                      : tr("matchingStudy.pauseTimer")}
+                  </span>
+                </button>
               </div>
-              <button
-                type="button"
-                onClick={handleToggleTimer}
-                className="btn-flat min-h-[44px] gap-1.5 px-3 py-2 text-xs font-semibold"
-              >
-                <Icon
-                  name={timerState.isManuallyPaused || timerState.isIdlePaused ? "play" : "pause"}
-                  size={14}
-                />
-                <span>
-                  {timerState.isManuallyPaused || timerState.isIdlePaused
-                    ? tr("matchingStudy.resumeTimer")
-                    : tr("matchingStudy.pauseTimer")}
-                </span>
-              </button>
             </div>
+            {effectiveIndex >= maxNavigableIndex && effectiveIndex < items.length - 1 && (
+              <p id="blind-next-locked-hint" className="text-xs font-medium text-[var(--warn)]">
+                {tr("matchingStudy.nextLockedHint")}
+              </p>
+            )}
           </div>
 
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+          <div
+            key={currentItem.pair_id}
+            data-blind-pair-cards="true"
+            className="blind-pair-enter grid grid-cols-1 gap-3 sm:grid-cols-2"
+          >
             {[
               { label: tr("matchingStudy.leftSide"), product: currentItem.left },
               { label: tr("matchingStudy.rightSide"), product: currentItem.right },
@@ -1137,7 +1161,7 @@ export function BlindReviewStudy({ id = "blind-review-study" }: BlindReviewStudy
                         touchActivity();
                       }}
                       aria-pressed={active}
-                      className={`min-h-[44px] rounded-xl border px-3 py-2 text-left text-xs font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 ${
+                      className={`interactive-card min-h-[44px] rounded-xl border px-3 py-2 text-left text-xs font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-48 ${
                         active
                           ? "border-[var(--aqua-deep)] bg-[var(--aqua-deep)] text-[var(--surface)]"
                           : "border-[var(--hairline-strong)] bg-[var(--surface)] text-[var(--ink)] hover:bg-[var(--surface-2)]"
@@ -1152,14 +1176,6 @@ export function BlindReviewStudy({ id = "blind-review-study" }: BlindReviewStudy
             </fieldset>
 
             <p className="text-xs text-[var(--muted)]">{tr("matchingStudy.successorUnavailable")}</p>
-            {decision === null && (
-              <p className="text-xs font-medium text-[var(--warn)]">
-                {tr("matchingStudy.decisionRequiredHint")}
-              </p>
-            )}
-            {effectiveIndex >= maxNavigableIndex && effectiveIndex < items.length - 1 && (
-              <p className="text-xs text-[var(--muted)]">{tr("matchingStudy.nextLockedHint")}</p>
-            )}
 
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
               <label className="block space-y-1 text-xs font-semibold text-[var(--ink)]">
@@ -1191,11 +1207,18 @@ export function BlindReviewStudy({ id = "blind-review-study" }: BlindReviewStudy
               </label>
             </div>
 
+            {decision === null && (
+              <p id="blind-decision-required-hint" className="text-xs font-medium text-[var(--warn)]">
+                {tr("matchingStudy.decisionRequiredHint")}
+              </p>
+            )}
+
             <div className="flex flex-wrap items-center justify-between gap-2">
               <button
                 type="submit"
                 disabled={decision === null}
-                className="btn-flat btn-accent min-h-[44px] px-4 py-2 text-xs font-semibold disabled:cursor-not-allowed disabled:opacity-50"
+                aria-describedby={decision === null ? "blind-decision-required-hint" : undefined}
+                className="btn-flat btn-accent min-h-[44px] px-4 py-2 text-xs font-semibold"
               >
                 {resolvedCurrent?.active_event
                   ? tr("matchingStudy.recordRevision")

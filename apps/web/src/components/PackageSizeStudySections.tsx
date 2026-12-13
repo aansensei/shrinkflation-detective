@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { Icon } from "@/components/Icon";
 import { usePackageSizeStudy } from "@/hooks/usePackageSizeStudy";
+import { useScrollReveal } from "@/hooks/useScrollReveal";
 import { StudyTrendLimit } from "@/components/StudyTrendLimit";
 import { useI18n } from "@/i18n/context";
 import {
@@ -63,9 +64,11 @@ function YearlyTrendChart({
 }) {
   const { t, formatNumber } = useI18n();
   const [showTable, setShowTable] = useState(false);
+  const chartRevealRef = useRef<HTMLDivElement>(null);
   const chartBoxRef = useRef<HTMLDivElement>(null);
   const [containerWidth, setContainerWidth] = useState(344);
   const charted = yearly.filter((row) => row.reductions + row.enlargements > 0);
+  useScrollReveal(chartRevealRef, "[data-chart-reveal]");
 
   useEffect(() => {
     const el = chartBoxRef.current;
@@ -117,7 +120,7 @@ function YearlyTrendChart({
   const firstThinPostIdx = charted.findIndex((row) => row.year >= 2024);
 
   return (
-    <div className="panel space-y-2.5 p-3 sm:space-y-3 sm:p-5">
+    <div ref={chartRevealRef} className="panel space-y-2.5 p-3 sm:space-y-3 sm:p-5">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h3 className="font-serif text-lg font-semibold text-[var(--ink)]">
           {t("study.chart.title")}
@@ -144,7 +147,7 @@ function YearlyTrendChart({
         </div>
       </div>
 
-      <div ref={chartBoxRef} className="w-full overflow-hidden">
+      <div ref={chartBoxRef} data-chart-reveal="true" className="w-full overflow-hidden">
         <svg
           data-yearly-chart="true"
           viewBox={`0 0 ${svgWidth} ${svgHeight}`}
@@ -240,6 +243,7 @@ function YearlyTrendChart({
                   opacity={isThinOrSupp ? 0.52 : 0.95}
                   stroke={isThinOrSupp ? "var(--study-cut)" : undefined}
                   strokeDasharray={isThinOrSupp ? "2 2" : undefined}
+                  className="yearly-chart-bar"
                 />
                 <rect
                   x={enlX}
@@ -252,6 +256,7 @@ function YearlyTrendChart({
                   stroke="var(--study-rise-edge)"
                   strokeWidth={1}
                   strokeDasharray={isThinOrSupp ? "2 2" : undefined}
+                  className="yearly-chart-bar"
                 />
                 <text
                   x={centerX}
@@ -281,7 +286,7 @@ function YearlyTrendChart({
               type="button"
               onClick={() => onSelectYear(row.year)}
               aria-pressed={active}
-              className={`num min-h-[44px] rounded-[3px] border px-1.5 py-0.5 text-[11px] font-medium transition-colors sm:px-2.5 sm:py-1 sm:text-xs ${
+              className={`interactive-card num min-h-[44px] rounded-[3px] border px-1.5 py-0.5 text-[11px] font-medium transition-colors sm:px-2.5 sm:py-1 sm:text-xs ${
                 active
                   ? "border-[var(--aqua-deep)] bg-[var(--surface-2)] text-[var(--aqua-deep)] font-semibold"
                   : "border-[var(--hairline)] bg-[var(--surface)] text-[var(--muted)] hover:border-[var(--hairline-strong)]"

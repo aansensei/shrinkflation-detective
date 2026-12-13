@@ -126,14 +126,45 @@ body {
   transition:
     background-color var(--dur-fast) var(--ease-ui),
     border-color var(--dur-fast) var(--ease-ui),
-    color var(--dur-fast) var(--ease-ui);
+    color var(--dur-fast) var(--ease-ui),
+    transform var(--dur-fast) var(--ease-ui);
 }
 
-.btn-flat:hover,
+.btn-flat:hover:not(:disabled),
 .btn-flat:focus-visible {
   border-color: var(--aqua-deep);
   background-color: var(--surface-2);
-  outline: none;
+}
+
+.btn-flat:focus-visible,
+.btn-accent:focus-visible {
+  outline: 2px solid var(--aqua-deep);
+  outline-offset: 2px;
+}
+
+.btn-flat:disabled {
+  cursor: not-allowed;
+  opacity: 0.48;
+}
+
+.interactive-card {
+  transition:
+    background-color var(--dur-fast) var(--ease-ui),
+    border-color var(--dur-fast) var(--ease-ui),
+    color var(--dur-fast) var(--ease-ui),
+    transform var(--dur-fast) var(--ease-ui);
+}
+
+@media (hover: hover) {
+  .btn-flat:not(:disabled):hover,
+  .interactive-card:not(:disabled):hover {
+    transform: translateY(-1px);
+  }
+}
+
+.btn-flat:not(:disabled):active,
+.interactive-card:not(:disabled):active {
+  transform: translateY(1px) scale(0.985);
 }
 
 .btn-accent {
@@ -143,11 +174,18 @@ body {
   font-weight: 600;
 }
 
-.btn-accent:hover,
+.btn-accent:hover:not(:disabled),
 .btn-accent:focus-visible {
   background-color: var(--accent-hover);
   border-color: var(--accent-hover);
   color: var(--bg);
+}
+
+h1,
+h2,
+h3,
+h4 {
+  text-wrap: balance;
 }
 
 :focus-visible {
@@ -368,6 +406,34 @@ html.sheet-open .contents-pill {
 }
 .author-dossier { display: grid; gap: 1rem; }
 .author-portrait { width: clamp(72px, 20vw, 112px); aspect-ratio: 1; object-fit: cover; border-radius: .5rem; }
+.author-links {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.375rem;
+}
+.author-links .btn-flat {
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  padding: 6px 4px;
+  font-size: 11px;
+  line-height: 1.2;
+  text-align: center;
+}
+@media (min-width: 640px) {
+  .author-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+  .author-links .btn-flat {
+    width: auto;
+    height: auto;
+    padding: 8px 12px;
+    font-size: 13px;
+    line-height: 18px;
+  }
+}
 .receipt-live { position: sticky; top: calc(56px + env(safe-area-inset-top)); z-index: 12; }
 @media (max-width: 1023px) {
   .site-head[data-hidden="true"]:not(:focus-within) { transform: translateY(-100%); }
@@ -413,10 +479,71 @@ html.sheet-open .contents-pill {
   from { opacity: 0; transform: translateY(4px); }
   to { opacity: 1; transform: translateY(0); }
 }
-.basket-mode-transition { animation: basket-mode-in 180ms var(--ease-ui) both; }
+.basket-mode-transition { animation: basket-mode-in var(--dur-ui) var(--ease-ui) both; }
+
+@keyframes basket-shrink-bar {
+  from { transform: scaleX(var(--shrink-from, 1)); }
+  to { transform: scaleX(var(--shrink-ratio, 0.875)); }
+}
+.basket-quantity-bar-fill {
+  transform-origin: left center;
+  transform: scaleX(var(--shrink-ratio, 1));
+}
+.basket-quantity-bar-animate {
+  animation: basket-shrink-bar var(--dur-story) var(--ease-lens) both;
+}
+
+@keyframes blind-pair-in {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: none; }
+}
+.blind-pair-enter {
+  animation: blind-pair-in var(--dur-ui) var(--ease-ui) both;
+}
+.blind-progress-fill {
+  transform-origin: left center;
+  transition: transform var(--dur-ui) var(--ease-ui);
+}
+
+[data-chart-reveal][data-reveal="pending"] {
+  opacity: 1;
+  transform: none;
+}
+.yearly-chart-bar {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  transition:
+    transform var(--dur-story) var(--ease-lens),
+    opacity var(--dur-ui) var(--ease-ui);
+}
+[data-reveal="pending"] .yearly-chart-bar {
+  opacity: 0;
+  transform: scaleY(0);
+}
+
 @media (prefers-reduced-motion: reduce) {
   ::view-transition-group(*), ::view-transition-new(*), ::view-transition-old(*) { animation: none !important; }
-  .basket-mode-transition { animation: none; }
+  .basket-mode-transition,
+  .basket-quantity-bar-animate,
+  .blind-pair-enter {
+    animation: none !important;
+  }
+  .blind-progress-fill,
+  .yearly-chart-bar,
+  .btn-flat,
+  .interactive-card {
+    transition: none !important;
+  }
+  .btn-flat:not(:disabled):hover,
+  .btn-flat:not(:disabled):active,
+  .interactive-card:not(:disabled):hover,
+  .interactive-card:not(:disabled):active {
+    transform: none !important;
+  }
+  [data-chart-reveal] .yearly-chart-bar {
+    opacity: 1 !important;
+    transform: none !important;
+  }
 }
 
 @media (min-width: 1024px) and (max-width: 1279px) {

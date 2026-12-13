@@ -1946,3 +1946,144 @@ def test_blind_review_study_workflow_masking_and_mobile(
         assert page_errors == []
     finally:
         _close_context(context)
+
+
+@pytest.mark.parametrize("locale", ["en", "vi"])
+@pytest.mark.parametrize(("width", "height"), [(360, 780), (402, 874)])
+def test_author_links_single_row_on_portrait_phone(
+    browser: Browser,
+    static_base_url: str,
+    locale: str,
+    width: int,
+    height: int,
+) -> None:
+    route = "/vi/about/" if locale == "vi" else "/about/"
+    context = _new_isolated_context(browser, width=width, height=height, has_touch=True)
+    try:
+        page = context.new_page()
+        console_errors, page_errors = _attach_error_collectors(page)
+        page.goto(f"{static_base_url}{route}", wait_until="networkidle")
+        links = page.locator("#author .author-links a")
+        expect(links).to_have_count(4)
+        boxes = links.evaluate_all(
+            """els => els.map(el => {
+                const r = el.getBoundingClientRect();
+                return { top: r.top, left: r.left, right: r.right, width: r.width, height: r.height };
+            })"""
+        )
+        tops = [box["top"] for box in boxes]
+        assert max(tops) - min(tops) <= 2.0, f"Author links wrapped onto multiple rows: {boxes}"
+        for idx, box in enumerate(boxes):
+            assert box["height"] >= 44, f"Author link {idx} height < 44px: {box}"
+            assert box["left"] >= 0 and box["right"] <= width + 1
+        _assert_no_horizontal_overflow(page, f"{route}@author-{width}")
+        assert console_errors == []
+        assert page_errors == []
+    finally:
+        _close_context(context)
+
+
+@pytest.mark.parametrize("locale", ["en", "vi"])
+def test_reduced_motion_and_polish_states_across_key_flows(
+    browser: Browser,
+    static_base_url: str,
+    locale: str,
+) -> None:
+    prefix = "/vi" if locale == "vi" else ""
+    context = _new_isolated_context(
+        browser, width=402, height=874, has_touch=True, reduced_motion="reduce"
+    )
+    try:
+        page = context.new_page()
+        console_errors, page_errors = _attach_error_collectors(page)
+
+        # 1. One-product basket example: result before method, reduced motion immediate bar state, visible focus.
+        page.goto(f"{static_base_url}{prefix}/shop/tools/", wait_until="networkidle")
+        sample_btn = page.get_by_role(
+            "button",
+            name="Xem ví dụ một sản phẩm" if locale == "vi" else "Try a one-product example",
+        )
+        sample_btn.click()
+        visual = page.locator('[data-basket-shrink-visual="true"]')
+        expect(visual).to_be_visible()
+        order = page.evaluate("""() => {
+            const basket = document.getElementById('basket-analysis');
+            const visualEl = basket?.querySelector('[data-basket-shrink-visual="true"]');
+            const methodEl = Array.from(basket?.querySelectorAll('p') || []).find(
+                p => p.textContent?.includes('Accounting contract') || p.textContent?.includes('Quy ước tính toán')
+            );
+            return {
+                visualTop: visualEl?.getBoundingClientRect().top ?? -1,
+                methodTop: methodEl?.getBoundingClientRect().top ?? -1,
+            };
+        }""")
+        assert 0 < order["visualTop"] < order["methodTop"], f"Expected result before method: {order}"
+        bar_state = page.locator('[data-basket-quantity-bar="true"]').evaluate("""el => {
+            const st = getComputedStyle(el);
+            return { animationName: st.animationName, transform: st.transform };
+        }""")
+        assert bar_state["animationName"] == "none"
+        assert "0.875" in bar_state["transform"], f"Expected final 350/400 scaleX(0.875), got {bar_state}"
+
+        # Visible keyboard focus ring on primary button via real keyboard navigation.
+        return_btn = page.get_by_role(
+            "button",
+            name="Quay lại dữ liệu của mình" if locale == "vi" else "Return to my data",
+        )
+        suggest_btn = page.get_by_role(
+            "button",
+            name="Gợi ý mốc thời gian" if locale == "vi" else "Suggest period dates",
+        )
+        suggest_btn.focus()
+        page.keyboard.press("Shift+Tab")
+        expect(return_btn).to_be_focused()
+        focus_outline = return_btn.evaluate("""el => {
+            const st = getComputedStyle(el);
+            return { style: st.outlineStyle, width: parseFloat(st.outlineWidth || '0') };
+        }""")
+        assert focus_outline["style"] != "none" and focus_outline["width"] >= 2.0
+
+        # 2. Findings yearly chart under reduced motion: bars visible immediately.
+        page.goto(f"{static_base_url}{prefix}/findings/", wait_until="networkidle")
+        chart_bar = page.locator('#headline-sizes svg[data-yearly-chart="true"] rect.yearly-chart-bar').first
+        expect(chart_bar).to_be_visible()
+        chart_style = chart_bar.evaluate("""el => {
+            const st = getComputedStyle(el);
+            return { opacity: st.opacity, transform: st.transform, reveal: el.closest('[data-chart-reveal]')?.getAttribute('data-reveal') };
+        }""")
+        assert chart_style["reveal"] is None
+        assert float(chart_style["opacity"]) == 1.0
+        assert chart_style["transform"] == "none"
+
+        # 3. Blind review under reduced motion: immediate pair cards, immediate progress scaleX, inline lock hints.
+        pack = _build_signed_blind_study_pack_fixture()
+        page.goto(f"{static_base_url}{prefix}/macro-health/", wait_until="networkidle")
+        study = page.locator("#blind-review-study")
+        study.locator("textarea").fill(json.dumps(pack))
+        study.locator('form button[type="submit"]').click()
+        study.locator("fieldset").wait_for(state="visible")
+
+        expect(study.locator("#blind-next-locked-hint")).to_be_visible()
+        expect(study.locator("#blind-decision-required-hint")).to_be_visible()
+        pair_anim = study.locator('[data-blind-pair-cards="true"]').evaluate(
+            "el => getComputedStyle(el).animationName"
+        )
+        assert pair_anim == "none"
+        progress_fill = study.locator(".blind-progress-fill").evaluate("""el => {
+            const st = getComputedStyle(el);
+            return { transform: st.transform, transitionProperty: st.transitionProperty };
+        }""")
+        assert progress_fill["transitionProperty"] == "none" or "matrix(0," in progress_fill["transform"]
+
+        study.locator('fieldset button:has-text("1.")').click()
+        expect(study.locator("#blind-decision-required-hint")).to_have_count(0)
+        study.locator('input[maxlength="1000"]').fill("Reduced motion verification.")
+        study.locator('form button[type="submit"]').click()
+        expect(study.locator("#blind-next-locked-hint")).to_have_count(0)
+        pb_after = study.locator(".blind-progress-fill").evaluate("el => getComputedStyle(el).transform")
+        assert "0.5" in pb_after, f"Expected immediate 50% scaleX(0.5), got {pb_after}"
+
+        assert console_errors == []
+        assert page_errors == []
+    finally:
+        _close_context(context)

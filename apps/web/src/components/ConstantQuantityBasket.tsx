@@ -182,6 +182,8 @@ export function ConstantQuantityBasket({ entries, formatMoney }: ConstantQuantit
   }, [analysis]);
 
   const selectedSet = new Set(config.selectedGroupKeys);
+  const leadItem = analysis.status === "ready" && analysis.matchedItems.length === 1 ? analysis.matchedItems[0] : null;
+  const leadPer = leadItem ? (leadItem.dimension === "g" || leadItem.dimension === "ml" ? 100 : 1) : 100;
 
   return (
     <section
@@ -205,7 +207,7 @@ export function ConstantQuantityBasket({ entries, formatMoney }: ConstantQuantit
         </div>
         <div className="flex flex-wrap gap-2">
           {sampleMode ? (
-            <button type="button" className="btn-flat" onClick={returnToMyData}>
+            <button type="button" className="btn-flat btn-accent" onClick={returnToMyData}>
               <span>{t("basket.sampleReturnBtn")}</span>
             </button>
           ) : (
@@ -221,262 +223,15 @@ export function ConstantQuantityBasket({ entries, formatMoney }: ConstantQuantit
       </div>
 
       {dateSuggestionStatus && (
-        <p role="status" aria-live="polite" className="rounded-lg bg-[var(--surface-2)] px-3 py-2 text-xs text-[var(--muted)]">
+        <p role="status" aria-live="polite" className="rounded-xl border border-[var(--hairline)] bg-[var(--surface-2)] px-3.5 py-2.5 text-xs text-[var(--muted)]">
           {dateSuggestionStatus}
         </p>
       )}
 
       {sampleMode && (
-        <p role="status" className="basket-mode-transition rounded-xl border border-[var(--warn)]/50 bg-[var(--surface-2)] p-3 text-xs leading-5 text-[var(--ink)]">
+        <p role="status" className="basket-mode-transition rounded-xl border border-[var(--warn)]/50 bg-[var(--surface-2)] p-3.5 text-xs leading-5 text-[var(--ink)]">
           {t("basket.sampleBanner")}
         </p>
-      )}
-
-      <div className="rounded-xl border border-[var(--hairline)] bg-[var(--surface-2)] p-3.5 text-xs leading-5 text-[var(--muted)] space-y-1.5">
-        <p className="font-semibold text-[var(--ink)]">{t("basket.methodHeading")}</p>
-        <p>{t("basket.methodBody")}</p>
-        <p>{t("basket.packsNote")}</p>
-      </div>
-
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
-        <div className="min-w-0">
-          <label htmlFor="basket-currency" className="block text-sm">
-            {t("basket.currencyLabel")}
-          </label>
-          {availableCurrencies.length > 0 ? (
-            <select
-              id="basket-currency"
-              className={fieldClass}
-              value={config.currency}
-              onChange={(e) => {
-                const nextCurrency = e.target.value;
-                const matchingKeys = history.groups
-                  .filter((g) => g.currency === nextCurrency)
-                  .map((g) => g.key);
-                updateConfig((prev) => ({
-                  ...prev,
-                  currency: nextCurrency,
-                  selectedGroupKeys: matchingKeys,
-                }));
-              }}
-            >
-              {availableCurrencies.map((code) => (
-                <option key={code} value={code}>
-                  {code}
-                </option>
-              ))}
-              {!availableCurrencies.includes(config.currency) && (
-                <option value={config.currency}>{config.currency}</option>
-              )}
-            </select>
-          ) : (
-            <input
-              id="basket-currency"
-              className={fieldClass}
-              type="text"
-              maxLength={3}
-              value={config.currency}
-              onChange={(e) =>
-                updateConfig((prev) => ({ ...prev, currency: e.target.value.toUpperCase() }))
-              }
-            />
-          )}
-        </div>
-
-        <div className="min-w-0">
-          <label htmlFor="basket-p0-start" className="block text-sm">
-            {t("basket.p0StartLabel")}
-          </label>
-          <input
-            id="basket-p0-start"
-            className={fieldClass}
-            type="date"
-            value={config.period0.start}
-            onChange={(e) =>
-              updateConfig((prev) => ({
-                ...prev,
-                period0: { ...prev.period0, start: e.target.value },
-              }))
-            }
-          />
-        </div>
-
-        <div className="min-w-0">
-          <label htmlFor="basket-p0-end" className="block text-sm">
-            {t("basket.p0EndLabel")}
-          </label>
-          <input
-            id="basket-p0-end"
-            className={fieldClass}
-            type="date"
-            value={config.period0.end}
-            onChange={(e) =>
-              updateConfig((prev) => ({
-                ...prev,
-                period0: { ...prev.period0, end: e.target.value },
-              }))
-            }
-          />
-        </div>
-
-        <div className="min-w-0">
-          <label htmlFor="basket-p1-start" className="block text-sm">
-            {t("basket.p1StartLabel")}
-          </label>
-          <input
-            id="basket-p1-start"
-            className={fieldClass}
-            type="date"
-            value={config.period1.start}
-            onChange={(e) =>
-              updateConfig((prev) => ({
-                ...prev,
-                period1: { ...prev.period1, start: e.target.value },
-              }))
-            }
-          />
-        </div>
-
-        <div className="min-w-0">
-          <label htmlFor="basket-p1-end" className="block text-sm">
-            {t("basket.p1EndLabel")}
-          </label>
-          <input
-            id="basket-p1-end"
-            className={fieldClass}
-            type="date"
-            value={config.period1.end}
-            onChange={(e) =>
-              updateConfig((prev) => ({
-                ...prev,
-                period1: { ...prev.period1, end: e.target.value },
-              }))
-            }
-          />
-        </div>
-
-        <div className="min-w-0">
-          <label htmlFor="basket-max-gap" className="block text-sm">
-            {t("basket.maxGapLabel")}
-          </label>
-          <input
-            id="basket-max-gap"
-            className={fieldClass}
-            type="number"
-            inputMode="numeric"
-            min="1"
-            step="1"
-            placeholder={t("basket.maxGapPlaceholder")}
-            value={config.maxGapDays === null ? "" : String(config.maxGapDays)}
-            onChange={(e) => {
-              const raw = e.target.value.trim();
-              const parsed = raw === "" ? null : Number(raw);
-              updateConfig((prev) => ({
-                ...prev,
-                maxGapDays:
-                  parsed !== null && Number.isFinite(parsed) && parsed >= 1
-                    ? Math.round(parsed)
-                    : null,
-              }));
-            }}
-          />
-        </div>
-      </div>
-
-      {currencyGroups.length > 0 && (
-        <div className="space-y-2.5">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <p className="text-sm font-semibold text-[var(--ink)]">{t("basket.itemsSelectHeading")}</p>
-            <div className="flex flex-wrap gap-2">
-              <button
-                type="button"
-                className="btn-flat text-xs"
-                onClick={() =>
-                  updateConfig((prev) => ({
-                    ...prev,
-                    selectedGroupKeys: currencyGroups.map((g) => g.key),
-                  }))
-                }
-              >
-                {t("basket.selectAllBtn")}
-              </button>
-              <button
-                type="button"
-                className="btn-flat text-xs"
-                onClick={() =>
-                  updateConfig((prev) => ({
-                    ...prev,
-                    selectedGroupKeys: [],
-                  }))
-                }
-              >
-                {t("basket.clearSelectionBtn")}
-              </button>
-            </div>
-          </div>
-
-          <div className="grid gap-2.5 sm:grid-cols-2">
-            {currencyGroups.map((group, idx) => {
-              const isChecked = selectedSet.has(group.key);
-              const weightVal = config.weights[group.key] ?? 1;
-              return (
-                <div
-                  key={group.key}
-                  className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[var(--hairline)] bg-[var(--surface-2)] p-3"
-                >
-                  <label className="flex min-w-0 flex-1 items-start gap-2.5 text-sm cursor-pointer">
-                    <input
-                      type="checkbox"
-                      className="mt-1 h-4 w-4 shrink-0 accent-[var(--aqua-deep)]"
-                      checked={isChecked}
-                      onChange={(e) => {
-                        const checked = e.target.checked;
-                        updateConfig((prev) => {
-                          const nextSet = new Set(prev.selectedGroupKeys);
-                          if (checked) nextSet.add(group.key);
-                          else nextSet.delete(group.key);
-                          return { ...prev, selectedGroupKeys: [...nextSet] };
-                        });
-                      }}
-                    />
-                    <span className="min-w-0">
-                      <span className="block break-words font-semibold text-[var(--ink)]">
-                        {group.name}
-                      </span>
-                      <span className="block break-words text-xs text-[var(--muted)]">
-                        {group.store}, {group.barcode} ({t(`shop.measure.${group.dimension}` as Parameters<typeof t>[0])})
-                      </span>
-                    </span>
-                  </label>
-                  <div className="w-28 shrink-0">
-                    <label htmlFor={`basket-weight-${idx}`} className="block text-[11px] text-[var(--muted)]">
-                      {t("basket.weightLabel")}
-                    </label>
-                    <input
-                      id={`basket-weight-${idx}`}
-                      className={fieldClass}
-                      type="number"
-                      inputMode="decimal"
-                      min="0.01"
-                      step="any"
-                      value={String(weightVal)}
-                      onChange={(e) => {
-                        const num = Number(e.target.value);
-                        updateConfig((prev) => ({
-                          ...prev,
-                          weights: {
-                            ...prev.weights,
-                            [group.key]: Number.isFinite(num) && num > 0 ? num : 0,
-                          },
-                        }));
-                      }}
-                    />
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-        </div>
       )}
 
       <div key={sampleMode ? "sample-result" : "personal-result"} role="status" aria-live="polite" className="basket-mode-transition space-y-4">
@@ -491,6 +246,108 @@ export function ConstantQuantityBasket({ entries, formatMoney }: ConstantQuantit
           </div>
         ) : (
           <div className="space-y-4">
+            <p className="rounded-xl border border-[var(--aqua-deep)]/40 bg-[var(--surface-2)] p-3.5 text-sm leading-6 text-[var(--ink)]">
+              {t("basket.resultTakeaway", {
+                b0: formatMoney(analysis.baseTotal0, analysis.currency),
+                b1: formatMoney(analysis.sameContentsTotal1, analysis.currency),
+                change: formatSignedMoney(analysis.absoluteChange, analysis.currency, formatMoney),
+                changePct: formatSignedPercent(analysis.percentageChange, formatNumber),
+                priceEffect: formatSignedMoney(analysis.totalPriceContribution, analysis.currency, formatMoney),
+                sizeEffect: formatSignedMoney(analysis.totalSizeContribution, analysis.currency, formatMoney),
+              })}
+            </p>
+
+            {leadItem && (
+              <div
+                data-basket-shrink-visual="true"
+                className="space-y-3 rounded-xl border border-[var(--hairline-strong)] bg-[var(--surface-2)] p-3.5 sm:p-4"
+              >
+                <div className="flex flex-wrap items-baseline justify-between gap-2">
+                  <p className="text-xs font-semibold text-[var(--ink)] sm:text-sm">
+                    {t("basket.visualHeading", { name: leadItem.name })}
+                  </p>
+                  <p className="num text-xs text-[var(--muted)]">
+                    {t("basket.dateRange", {
+                      start: formatDate(leadItem.date0),
+                      end: formatDate(leadItem.date1),
+                    })}
+                  </p>
+                </div>
+
+                {(() => {
+                  const unitLabel = t(`shop.measure.${leadItem.dimension}` as Parameters<typeof t>[0]);
+                  const maxQ = Math.max(leadItem.totalNormalized0, leadItem.totalNormalized1, 1);
+                  const qFromRatio = Math.max(0.06, leadItem.totalNormalized0 / maxQ);
+                  const qToRatio = Math.max(0.06, leadItem.totalNormalized1 / maxQ);
+                  const maxP = Math.max(leadItem.price0, leadItem.price1, 1);
+                  const pToRatio = Math.max(0.06, leadItem.price1 / maxP);
+                  return (
+                    <div className="space-y-2.5 text-xs">
+                      <div className="space-y-1">
+                        <div className="flex flex-wrap items-baseline justify-between gap-2">
+                          <span className="font-medium text-[var(--ink)]">{t("basket.visualContentsRow")}</span>
+                          <span className="num font-semibold text-[var(--ink)]">
+                            {formatNumber(leadItem.totalNormalized0, { maximumFractionDigits: 2 })} {unitLabel} {"->"}{" "}
+                            {formatNumber(leadItem.totalNormalized1, { maximumFractionDigits: 2 })} {unitLabel}{" "}
+                            <span className={leadItem.quantityChangePct < 0 ? "text-[var(--alert)]" : "text-[var(--aqua-deep)]"}>
+                              ({formatSignedPercent(leadItem.quantityChangePct, formatNumber)})
+                            </span>
+                          </span>
+                        </div>
+                        <div className="relative h-3 w-full overflow-hidden rounded-full border border-dashed border-[var(--hairline-strong)] bg-[var(--surface)]">
+                          <div
+                            key={`q-${leadItem.groupKey}-${leadItem.date0}-${leadItem.date1}-${sampleMode}`}
+                            data-basket-quantity-bar="true"
+                            className="basket-quantity-bar-fill basket-quantity-bar-animate h-full w-full rounded-full"
+                            style={{
+                              ["--shrink-from" as string]: String(qFromRatio),
+                              ["--shrink-ratio" as string]: String(qToRatio),
+                              backgroundColor:
+                                leadItem.totalNormalized1 < leadItem.totalNormalized0
+                                  ? "var(--alert)"
+                                  : "var(--aqua-deep)",
+                            }}
+                          />
+                        </div>
+                      </div>
+
+                      <div className="space-y-1">
+                        <div className="flex flex-wrap items-baseline justify-between gap-2">
+                          <span className="font-medium text-[var(--ink)]">{t("basket.visualPriceRow")}</span>
+                          <span className="num font-semibold text-[var(--ink)]">
+                            {formatMoney(leadItem.price0, leadItem.currency)} {"->"}{" "}
+                            {formatMoney(leadItem.price1, leadItem.currency)}{" "}
+                            <span className="text-[var(--muted)]">
+                              ({formatSignedPercent(leadItem.shelfPriceChangePct, formatNumber)})
+                            </span>
+                          </span>
+                        </div>
+                        <div className="h-3 w-full overflow-hidden rounded-full border border-[var(--hairline)] bg-[var(--surface)]">
+                          <div
+                            data-basket-price-bar="true"
+                            className="basket-quantity-bar-fill h-full w-full rounded-full bg-[var(--ink)] opacity-80"
+                            style={{
+                              ["--shrink-ratio" as string]: String(pToRatio),
+                            }}
+                          />
+                        </div>
+                      </div>
+
+                      <p className="num text-xs text-[var(--aqua-deep)] font-medium">
+                        {t("basket.visualUnitCostNote", {
+                          unit0: formatMoney(leadItem.unitPrice0, leadItem.currency),
+                          unit1: formatMoney(leadItem.unitPrice1, leadItem.currency),
+                          per: formatNumber(leadPer),
+                          unit: unitLabel,
+                          unitChangePct: formatSignedPercent(leadItem.unitCostChangePct, formatNumber),
+                        })}
+                      </p>
+                    </div>
+                  );
+                })()}
+              </div>
+            )}
+
             {analysis.coverage.isPartialSubset && (
               <div className="rounded-xl border border-[var(--warn)]/50 bg-[var(--surface-2)] p-3.5 text-xs leading-5 text-[var(--ink)]">
                 <p className="font-semibold">{t("basket.partialSubsetTitle")}</p>
@@ -522,7 +379,7 @@ export function ConstantQuantityBasket({ entries, formatMoney }: ConstantQuantit
                 <p className="num mt-1 text-xl font-semibold text-[var(--ink)]">
                   {formatMoney(analysis.baseTotal0, analysis.currency)}
                 </p>
-                <p className="mt-1 text-[11px] text-[var(--muted)]">
+                <p className="num mt-1 text-[11px] text-[var(--muted)]">
                   {t("basket.dateRange", {
                     start: formatDate(analysis.period0.start),
                     end: formatDate(analysis.period0.end),
@@ -559,7 +416,7 @@ export function ConstantQuantityBasket({ entries, formatMoney }: ConstantQuantit
                         maximumFractionDigits: 1,
                       })}%`}
                 </p>
-                <p className="mt-1 text-[11px] text-[var(--muted)]">
+                <p className="num mt-1 text-[11px] text-[var(--muted)]">
                   {t("basket.coverageCounts", {
                     matched: formatNumber(analysis.coverage.matchedGroupCount),
                     selected: formatNumber(analysis.coverage.selectedGroupCount),
@@ -621,23 +478,25 @@ export function ConstantQuantityBasket({ entries, formatMoney }: ConstantQuantit
                           <h5 className="break-words font-semibold text-[var(--ink)]">{item.name}</h5>
                           <p className="break-words text-xs text-[var(--muted)]">
                             {item.store} ({item.barcode}).{" "}
-                            {t("basket.dateRange", {
-                              start: formatDate(item.date0),
-                              end: formatDate(item.date1),
-                            })}{" "}
-                            ({t("basket.pairGapDays", { days: formatNumber(item.gapDays) })}).{" "}
-                            {t("basket.refOffersLabel", {
-                              offers: formatNumber(item.referenceOffers, { maximumFractionDigits: 2 }),
-                              equiv: formatNumber(item.equivalentOffersNeeded * item.referenceOffers, {
-                                maximumFractionDigits: 3,
-                              }),
-                            })}{" "}
-                            {t("basket.fixedQuantityNote", {
-                              amount: formatNumber(item.totalNormalized0 * item.referenceOffers, {
-                                maximumFractionDigits: 2,
-                              }),
-                              unit: t(`shop.measure.${item.dimension}` as Parameters<typeof t>[0]),
-                            })}
+                            <span className="num">
+                              {t("basket.dateRange", {
+                                start: formatDate(item.date0),
+                                end: formatDate(item.date1),
+                              })}{" "}
+                              ({t("basket.pairGapDays", { days: formatNumber(item.gapDays) })}).{" "}
+                              {t("basket.refOffersLabel", {
+                                offers: formatNumber(item.referenceOffers, { maximumFractionDigits: 2 }),
+                                equiv: formatNumber(item.equivalentOffersNeeded * item.referenceOffers, {
+                                  maximumFractionDigits: 3,
+                                }),
+                              })}{" "}
+                              {t("basket.fixedQuantityNote", {
+                                amount: formatNumber(item.totalNormalized0 * item.referenceOffers, {
+                                  maximumFractionDigits: 2,
+                                }),
+                                unit: t(`shop.measure.${item.dimension}` as Parameters<typeof t>[0]),
+                              })}
+                            </span>
                           </p>
                         </div>
                         <div className="text-right">
@@ -733,6 +592,258 @@ export function ConstantQuantityBasket({ entries, formatMoney }: ConstantQuantit
             </ul>
           </div>
         )}
+      </div>
+
+      <div className="space-y-3 rounded-xl border border-[var(--hairline)] bg-[var(--surface-2)] p-3.5 sm:p-4">
+        <h4 className="font-serif text-base font-semibold text-[var(--ink)]">
+          {t("basket.controlsHeading")}
+        </h4>
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="min-w-0">
+            <label htmlFor="basket-currency" className="block text-sm">
+              {t("basket.currencyLabel")}
+            </label>
+            {availableCurrencies.length > 0 ? (
+              <select
+                id="basket-currency"
+                className={fieldClass}
+                value={config.currency}
+                onChange={(e) => {
+                  const nextCurrency = e.target.value;
+                  const matchingKeys = history.groups
+                    .filter((g) => g.currency === nextCurrency)
+                    .map((g) => g.key);
+                  updateConfig((prev) => ({
+                    ...prev,
+                    currency: nextCurrency,
+                    selectedGroupKeys: matchingKeys,
+                  }));
+                }}
+              >
+                {availableCurrencies.map((code) => (
+                  <option key={code} value={code}>
+                    {code}
+                  </option>
+                ))}
+                {!availableCurrencies.includes(config.currency) && (
+                  <option value={config.currency}>{config.currency}</option>
+                )}
+              </select>
+            ) : (
+              <input
+                id="basket-currency"
+                className={fieldClass}
+                type="text"
+                maxLength={3}
+                value={config.currency}
+                onChange={(e) =>
+                  updateConfig((prev) => ({ ...prev, currency: e.target.value.toUpperCase() }))
+                }
+              />
+            )}
+          </div>
+
+          <div className="min-w-0">
+            <label htmlFor="basket-p0-start" className="block text-sm">
+              {t("basket.p0StartLabel")}
+            </label>
+            <input
+              id="basket-p0-start"
+              className={`${fieldClass} num`}
+              type="date"
+              value={config.period0.start}
+              onChange={(e) =>
+                updateConfig((prev) => ({
+                  ...prev,
+                  period0: { ...prev.period0, start: e.target.value },
+                }))
+              }
+            />
+          </div>
+
+          <div className="min-w-0">
+            <label htmlFor="basket-p0-end" className="block text-sm">
+              {t("basket.p0EndLabel")}
+            </label>
+            <input
+              id="basket-p0-end"
+              className={`${fieldClass} num`}
+              type="date"
+              value={config.period0.end}
+              onChange={(e) =>
+                updateConfig((prev) => ({
+                  ...prev,
+                  period0: { ...prev.period0, end: e.target.value },
+                }))
+              }
+            />
+          </div>
+
+          <div className="min-w-0">
+            <label htmlFor="basket-p1-start" className="block text-sm">
+              {t("basket.p1StartLabel")}
+            </label>
+            <input
+              id="basket-p1-start"
+              className={`${fieldClass} num`}
+              type="date"
+              value={config.period1.start}
+              onChange={(e) =>
+                updateConfig((prev) => ({
+                  ...prev,
+                  period1: { ...prev.period1, start: e.target.value },
+                }))
+              }
+            />
+          </div>
+
+          <div className="min-w-0">
+            <label htmlFor="basket-p1-end" className="block text-sm">
+              {t("basket.p1EndLabel")}
+            </label>
+            <input
+              id="basket-p1-end"
+              className={`${fieldClass} num`}
+              type="date"
+              value={config.period1.end}
+              onChange={(e) =>
+                updateConfig((prev) => ({
+                  ...prev,
+                  period1: { ...prev.period1, end: e.target.value },
+                }))
+              }
+            />
+          </div>
+
+          <div className="min-w-0">
+            <label htmlFor="basket-max-gap" className="block text-sm">
+              {t("basket.maxGapLabel")}
+            </label>
+            <input
+              id="basket-max-gap"
+              className={`${fieldClass} num`}
+              type="number"
+              inputMode="numeric"
+              min="1"
+              step="1"
+              placeholder={t("basket.maxGapPlaceholder")}
+              value={config.maxGapDays === null ? "" : String(config.maxGapDays)}
+              onChange={(e) => {
+                const raw = e.target.value.trim();
+                const parsed = raw === "" ? null : Number(raw);
+                updateConfig((prev) => ({
+                  ...prev,
+                  maxGapDays:
+                    parsed !== null && Number.isFinite(parsed) && parsed >= 1
+                      ? Math.round(parsed)
+                      : null,
+                }));
+              }}
+            />
+          </div>
+        </div>
+
+        {currencyGroups.length > 0 && (
+          <div className="space-y-2.5 border-t border-[var(--hairline)] pt-3">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <p className="text-sm font-semibold text-[var(--ink)]">{t("basket.itemsSelectHeading")}</p>
+              <div className="flex flex-wrap gap-2">
+                <button
+                  type="button"
+                  className="btn-flat text-xs"
+                  onClick={() =>
+                    updateConfig((prev) => ({
+                      ...prev,
+                      selectedGroupKeys: currencyGroups.map((g) => g.key),
+                    }))
+                  }
+                >
+                  {t("basket.selectAllBtn")}
+                </button>
+                <button
+                  type="button"
+                  className="btn-flat text-xs"
+                  onClick={() =>
+                    updateConfig((prev) => ({
+                      ...prev,
+                      selectedGroupKeys: [],
+                    }))
+                  }
+                >
+                  {t("basket.clearSelectionBtn")}
+                </button>
+              </div>
+            </div>
+
+            <div className="grid gap-2.5 sm:grid-cols-2">
+              {currencyGroups.map((group, idx) => {
+                const isChecked = selectedSet.has(group.key);
+                const weightVal = config.weights[group.key] ?? 1;
+                return (
+                  <div
+                    key={group.key}
+                    className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[var(--hairline)] bg-[var(--surface)] p-3"
+                  >
+                    <label className="flex min-w-0 flex-1 items-start gap-2.5 text-sm cursor-pointer">
+                      <input
+                        type="checkbox"
+                        className="mt-1 h-4 w-4 shrink-0 accent-[var(--aqua-deep)]"
+                        checked={isChecked}
+                        onChange={(e) => {
+                          const checked = e.target.checked;
+                          updateConfig((prev) => {
+                            const nextSet = new Set(prev.selectedGroupKeys);
+                            if (checked) nextSet.add(group.key);
+                            else nextSet.delete(group.key);
+                            return { ...prev, selectedGroupKeys: [...nextSet] };
+                          });
+                        }}
+                      />
+                      <span className="min-w-0">
+                        <span className="block break-words font-semibold text-[var(--ink)]">
+                          {group.name}
+                        </span>
+                        <span className="block break-words text-xs text-[var(--muted)]">
+                          {group.store}, <span className="num">{group.barcode}</span> ({t(`shop.measure.${group.dimension}` as Parameters<typeof t>[0])})
+                        </span>
+                      </span>
+                    </label>
+                    <div className="w-28 shrink-0">
+                      <label htmlFor={`basket-weight-${idx}`} className="block text-[11px] text-[var(--muted)]">
+                        {t("basket.weightLabel")}
+                      </label>
+                      <input
+                        id={`basket-weight-${idx}`}
+                        className={`${fieldClass} num`}
+                        type="number"
+                        inputMode="decimal"
+                        min="0.01"
+                        step="any"
+                        value={String(weightVal)}
+                        onChange={(e) => {
+                          const num = Number(e.target.value);
+                          updateConfig((prev) => ({
+                            ...prev,
+                            weights: {
+                              ...prev.weights,
+                              [group.key]: Number.isFinite(num) && num > 0 ? num : 0,
+                            },
+                          }));
+                        }}
+                      />
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        )}
+      </div>
+
+      <div className="rounded-xl border border-[var(--hairline)] bg-[var(--surface-2)] p-3.5 text-xs leading-5 text-[var(--muted)] space-y-1.5">
+        <p className="font-semibold text-[var(--ink)]">{t("basket.methodHeading")}</p>
+        <p>{t("basket.methodBody")}</p>
+        <p>{t("basket.packsNote")}</p>
       </div>
     </section>
   );
