@@ -1,0 +1,70 @@
+name: Candidate Training Verification
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - services/automation/candidate.py
+      - services/ml/matching/model_bundle.py
+      - services/ml/matching/frozen_scoring.py
+      - services/ml/matching/experiment.py
+      - services/ml/matching/baseline.py
+      - services/ml/matching/cohort.py
+      - services/ml/matching/labeling.py
+      - services/ml/matching/schema.py
+      - services/ml/matching/prospective_eval.py
+      - services/streaming/spark_jobs.py
+      - tests/test_automation_candidate.py
+      - tests/test_matching_model_bundle.py
+      - pyproject.toml
+      - .github/workflows/candidate_training.yml
+      - .github/workflows/ml_readiness.yml
+  pull_request:
+    branches: [main]
+    paths:
+      - services/automation/candidate.py
+      - services/ml/matching/model_bundle.py
+      - services/ml/matching/frozen_scoring.py
+      - services/ml/matching/experiment.py
+      - services/ml/matching/baseline.py
+      - services/ml/matching/cohort.py
+      - services/ml/matching/labeling.py
+      - services/ml/matching/schema.py
+      - services/ml/matching/prospective_eval.py
+      - services/streaming/spark_jobs.py
+      - tests/test_automation_candidate.py
+      - tests/test_matching_model_bundle.py
+      - pyproject.toml
+      - .github/workflows/candidate_training.yml
+      - .github/workflows/ml_readiness.yml
+
+permissions:
+  contents: read
+
+concurrency:
+  group: candidate-training-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
+jobs:
+  candidate-trainer:
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: pyproject.toml
+      - name: Install candidate training verification dependencies
+        run: pip install -e ".[dev,matching-training]"
+      - name: Lint candidate automation and tests
+        run: ruff check services/automation/candidate.py tests/test_automation_candidate.py
+      - name: Run fictional-data Logistic Regression training and cache checks
+        env:
+          SD_REQUIRE_MATCHING_TRAINING: "1"
+        run: pytest tests/test_automation_candidate.py -q

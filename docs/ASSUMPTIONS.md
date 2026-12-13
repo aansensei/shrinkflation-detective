@@ -538,3 +538,50 @@ The equal-owner joint bootstrap samples the full observed owner universe, retain
    match provenance; release and export clocks must be within 72 hours and not in
    the future. The smoke uses real historical observations, not current shelf-price
    claims. No production content or browser user storage is modified.
+
+## 44. Candidate trainer verification and cache bounds (2026-12-12)
+
+1. The default `ci.yml` Python job does not install `[matching-training]`
+   (`numpy`, `scikit-learn`), and `ml_readiness.yml` skips training whenever
+   `pilot_labels.v1.jsonl` matches `pilot_logreg_bundle.v1.json`. Real trainer
+   execution on Linux is therefore verified in a separate path-filtered workflow
+   (`.github/workflows/candidate_training.yml`) that installs `[dev,matching-training]`
+   and sets `SD_REQUIRE_MATCHING_TRAINING=1` so missing training dependencies fail
+   instead of skipping silently.
+2. Path filtering limits `candidate_training.yml` to pushes, pull requests and
+   manual dispatches touching candidate automation, matching features/bundles or
+   test/workflow configuration, avoiding daily fixture training on unrelated runs.
+3. Fictional beverage fixtures and temporary SQLite inputs stay strictly
+   isolated inside test temporary directories. Production labels, frozen
+   thresholds and `prospective_manifest.v2.json` remain untouched, and
+   `promotion_allowed` stays `False`.
+4. Non-dict JSON payloads or mismatched `labels_sha256` or `frozen_bundle_sha256`
+   fields inside `training-input.json` are treated as explicit `ValueError` cache
+   corruption errors rather than `TypeError` or silent cache reuse.
+
+## 45. Bitemporal price history, shopper pilot CLI, and private reviewer kit (2026-12-12)
+
+1. Point-in-time price versions (`price_record_versions` in `services/ingestion/open_prices.py`
+   and `services/ingestion/price_version_history.py`) store only `prices` state
+   transitions (`upsert` on new/changed `fact_hash` and `retire` on missing active
+   records) using `downloaded_at` as `available_at`, keeping `observed_date`
+   separate and leaving `current_records.snapshot` behavior unchanged for
+   retirement detection. Unchanged daily refreshes do not duplicate version rows.
+2. Pre-existing `state.sqlite3` archives backfill once from ordered `outbox`
+   deltas (`fetched_at`) and `source_snapshots` (`downloaded_at`) without
+   synthesizing `available_at` from `record["date"]` or modifying `current_records`.
+   Without an outbox receipt, only active rows can use a retained snapshot clock.
+   Inactive rows without retirement receipts are omitted because their snapshot
+   identifies last presence and does not establish retirement availability.
+   Recording version history does not satisfy the 45-day/130-day observed
+   coverage gates; forecasting remains `NO GO`.
+3. The private reviewer kit for run `49063692146` keeps `blind_review_pack.json`
+   byte-identical and physically separated from `evaluator_manifest.json` under
+   ignored `data/private/`, with no synthetic sessions or judgments.
+4. `services/automation/shopper_pilot.py` validates private pilot CSVs against
+   `SHOPPER_PILOT.md`, rejects duplicates and tracked output paths, keeps blank
+   cells as `None`, separates first attempts, retries and assisted completions,
+   and omits `notes` and `session_id` lists from summary reports.
+5. Docker CLI and Docker Desktop are absent in this Windows workspace, so live
+   isolated streaming stack smoke verification remains `blocked` without
+   installing a VM or touching production Neon.

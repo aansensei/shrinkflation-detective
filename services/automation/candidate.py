@@ -152,8 +152,13 @@ def run_candidate(
         if model_path.exists() or identity_path.exists():
             if not model_path.is_file() or not identity_path.is_file():
                 raise ValueError("Incomplete candidate cache")
-            identity = json.loads(identity_path.read_text())
-            if identity["fingerprint"] != plan.fingerprint:
+            identity = json.loads(identity_path.read_text(encoding="utf-8"))
+            if (
+                not isinstance(identity, dict)
+                or identity.get("fingerprint") != plan.fingerprint
+                or identity.get("labels_sha256") != plan.labels_sha256
+                or identity.get("frozen_bundle_sha256") != plan.frozen_bundle_sha256
+            ):
                 raise ValueError("Candidate cache input mismatch")
             if identity.get("model_sha256") != _sha(model_path):
                 raise ValueError("Candidate cache model digest mismatch")
@@ -201,7 +206,7 @@ def main() -> int:
     state_sha = _sha(args.state)
     if args.expected_state_sha256 is not None and args.expected_state_sha256 != state_sha:
         raise ValueError("Candidate state differs from the restored collection")
-    cohort = args.output_dir.parent / "training-input/us_beverages_cohort.jsonl"
+    cohort = args.output_dir.resolve().parent / "training-input/us_beverages_cohort.jsonl"
     frozen = load_and_verify_frozen_bundle(args.frozen, verify_code_digests=True)
     if _sha(args.labels) != frozen.bundle.provenance.labels_sha256:
         products, coverage = extract_us_beverages_cohort(args.state)

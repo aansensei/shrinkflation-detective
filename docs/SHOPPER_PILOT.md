@@ -49,8 +49,17 @@ session_id,task_id,attempt,locale,viewport,source_commit,completed,answer_correc
 ```
 
 Blank outcomes mean not measured. Do not fill them with zeroes or model judgments.
-After the first sessions, report attempted tasks, correct unassisted completions,
-assisted completions, unresolved attempts and timing denominators. Keep retries
-separate. Describe this small formative sample without generalizing its success
-rate to shoppers. Prioritize observed wrong cost decisions and misunderstood
-coverage, then rerun the affected tasks after a focused UI correction.
+After the first sessions, validate and summarize the private CSV offline without
+publishing participant files or notes:
+
+```powershell
+python -m services.automation.shopper_pilot --csv <private-pilot.csv> --output <private-report.json>
+```
+
+The CLI rejects duplicate `(session_id, task_id, attempt)` rows, invalid flags
+and public output paths, keeps blank fields as `None`, separates first attempts,
+retries and assisted completions, reports explicit denominators, and leaves rates
+unset when a denominator is zero. Describe this small formative sample without
+generalizing its success rate to shoppers. Prioritize observed wrong cost
+decisions and misunderstood coverage, then rerun the affected tasks after a
+focused UI correction.

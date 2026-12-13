@@ -90,20 +90,28 @@ assert a new remote deployment.
 | Forecasting core | Point-in-time features, expanding window validation, split conformal calibration, attribution grouping, price guidance, a hash chained ledger and Wilson monitoring | Fixture tests and native synthetic evaluation pass; no real-data model exists |
 | Native synthetic evaluation | LightGBM, Optuna, TreeSHAP, Evidently and local MLflow on fictional data | Measured coverage 79.37 percent on 252 rows; last-value baseline coverage 82.14 percent and lower pinball loss. See the model card. Historical artifacts are expired, not live forecasts. |
 
-Released source `cb04b9f` (December 12, 2026): **518 passed, 7 skipped** local Python
-checks, **114 passed** Node web checks, **91 passed** browser checks, TypeScript,
-Ruff, Mypy (`87` source files), emoji policy and a static Pages build (`46` pages).
-[CI succeeded](https://github.com/aansensei/shrinkflation-detective/actions/runs/48999577993)
-and [publication succeeded](https://github.com/aansensei/shrinkflation-detective/actions/runs/48999577932).
-The English and Vietnamese live home pages show the time-trend robustness warning.
-Optional dependency and live database checks remain separate from these passing gates.
+Released source `81e3df9` (December 13, 2026 UTC): verified on GitHub across
+[collection](https://github.com/aansensei/shrinkflation-detective/actions/runs/49063563039),
+[CI](https://github.com/aansensei/shrinkflation-detective/actions/runs/49063564203)
+(608 Python tests passed with 5 optional-dependency skips, 117 Node web tests,
+static Pages build across 18 EN/VI routes, Ruff, Mypy and emoji policy),
+[ML Readiness Assessment](https://github.com/aansensei/shrinkflation-detective/actions/runs/49063692146)
+(`NO GO` forecast audit, `prepared` prospective matching pack and `unchanged`
+candidate diagnostic report with `promotion_allowed: false`),
+[Pages publication](https://github.com/aansensei/shrinkflation-detective/actions/runs/49063692157),
+[Live Website Health](https://github.com/aansensei/shrinkflation-detective/actions/runs/49063892028)
+(4 browser contexts passed) and
+[Browser Acceptance](https://github.com/aansensei/shrinkflation-detective/actions/runs/49063564184)
+(99 passed). Optional dependency and live database checks remain separate from
+the default CI job.
 
-That release restores readiness-data loading on `/macro-health` and adds
-a deployment check requiring successful CI for the exact selected source commit.
-The working tree adds automatic read-only readiness monitoring after successful
-collection, exact collection/state bindings, and a formative shopper pilot protocol.
-See [next delivery steps](docs/NEXT_STEPS.md). Those changes need release verification.
-The package-size sample still needs the owner's manual grading.
+The follow-up verification batch adds fictional-data Linux regression checks for
+the real Logistic Regression candidate trainer and cache reuse in a
+path-filtered workflow (`candidate_training.yml`), which awaits release on main.
+See [next delivery steps](docs/NEXT_STEPS.md) and
+[routine automation](docs/AUTOMATION.md). The package-size sample still needs
+the owner's manual grading, and prospective matching still needs human reviews
+and independent adjudication.
 
 GitHub Actions uses Python 3.11 and performs a release build before deployment.
 Docker, Spark, real Cassandra and Redis writes and the end-to-end streaming
@@ -371,6 +379,7 @@ These are research questions, not established findings from the current dataset.
 | --- | --- |
 | [Real-data roadmap](docs/REAL_DATA_ROADMAP.md) | Primary real histories, remaining quantity evidence and ML gates |
 | [Open data collection](docs/OPEN_DATA_COLLECTION.md) | Daily global ETL, database delivery and recovery |
+| [Price version history contract](docs/PRICE_VERSION_HISTORY_CONTRACT.md) | Bitemporal price version storage, read-only as-of queries and retention bounds |
 | [Operations](docs/OPERATIONS.md) | Collection, bronze replay and synthetic data policy |
 | [Phase 2 operations](docs/PHASE2_OPERATIONS.md) | Local stack setup, failure semantics and verification limits |
 | [Architecture](docs/ARCHITECTURE.md) | Repository and storage overview |

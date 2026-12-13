@@ -1,13 +1,15 @@
 # Next delivery steps
 
-Planning baseline: December 12, 2026. Source `c2c5e51` is on main and both
-[CI](https://github.com/aansensei/shrinkflation-detective/actions/runs/49034136182)
-and [Pages publication](https://github.com/aansensei/shrinkflation-detective/actions/runs/49034136199)
-succeeded. Publication checked the added Findings routes and completed its
-exact-source CI gate. The shopping MVP, Overview, package-size study and shadow
-matching workbench exist. Remaining milestones require evidence rather than
-additional model families. Direct live-page inspection was unavailable during
-this check, so workflow success is not described as a fresh browser observation.
+Planning baseline: December 12, 2026. Source `81e3df9` is on main and verified
+across [collection](https://github.com/aansensei/shrinkflation-detective/actions/runs/49063563039),
+[CI](https://github.com/aansensei/shrinkflation-detective/actions/runs/49063564203),
+[ML Readiness Assessment](https://github.com/aansensei/shrinkflation-detective/actions/runs/49063692146),
+[Pages publication](https://github.com/aansensei/shrinkflation-detective/actions/runs/49063692157),
+[Live Website Health](https://github.com/aansensei/shrinkflation-detective/actions/runs/49063892028)
+and [Browser Acceptance](https://github.com/aansensei/shrinkflation-detective/actions/runs/49063564184).
+The shopping MVP, Overview, package-size study and shadow matching workbench
+exist. Remaining milestones require human evidence rather than additional model
+families.
 
 An earlier December 12 live EN/VI readiness inspection after cb04b9f reported
 358,012 source price records, 32,319 eligible named
@@ -17,18 +19,27 @@ published report, not a fresh local recomputation on the production SQLite file.
 
 | Order | Deliverable | Acceptance | Current work |
 | --- | --- | --- | --- |
-| 1 | Automatic readiness monitoring | Every trusted successful main collection gets an assessment of its exact state, with run, artifact, database digest and analysis-source provenance | Released in 2134313. Verify the next eligible collection trigger and its report; the source push alone does not trigger assessment |
+| 1 | Automatic readiness monitoring | Every trusted successful main collection gets an assessment of its exact state, with run, artifact, database digest and analysis-source provenance | Verified in `49063692146` triggered by `49063563039` (`81e3df9`): matching `collection-source.json`, `analysis-source-sha.txt` and `readiness.json` SHA-256 (`7cd283cd3eeac89ca6f703adad119f79b11b17aedb61ceaa29d24d73a40ddec8`) |
 | 2 | Package-event precision | Complete the original 60-event sheet, verify its immutable sample, then report stratum-weighted bounds with unsure counted both ways | Scorer exists. Human verdicts remain missing |
-| 3 | Prospective matching evaluation | Freeze study scope before outcomes, exclude inspected products and families, obtain independent adjudications and execute the blinded timed comparison | Time gates released in c2c5e51. Automatic pack preparation is implemented locally. Current retained capture has no post-cutoff eligible products; human results are missing |
+| 3 | Prospective matching evaluation | Freeze study scope before outcomes, exclude inspected products and families, obtain independent adjudications and execute the blinded timed comparison | Time gates released in `c2c5e51`. Production `49063692146` (from `49063563039`) prepared `prospective-cap-20261213T035139Z-7cd283cd3eea` with 63 eligible components and 24 blinded pairs; the older local Dec 7 archive had zero post-cutoff products. Human review sessions and independent adjudications remain missing |
 | 4 | Shopping usability pilot | Execute three predefined tasks and record correctness, help required, active time and understanding of coverage limits | [Pilot protocol](SHOPPER_PILOT.md) prepared. No sessions have been run |
 | 5 | Real forecasting | Required historical quantities, availability clocks, complete normalized windows and independent temporal evaluation all pass | NO GO on the older local archive. Monitor the newest collection rather than assuming that audit describes it |
 | 6 | Live streaming validation | Isolated service stack proves replay, deduplication, late-event behavior, backlog, query latency and resource cost against batch | Local contracts and replay checks exist. Docker and live service verification are unavailable here |
 
-The current local batch adds [routine automation](AUTOMATION.md): automatic full
-browser acceptance on relevant main pushes, post-publication and scheduled live
-web checks, prospective pack preparation and isolated matching candidate training
-for changed reviewed labels. It has not been released. Forecast gates, the public
-matching bundle and required human evidence remain unchanged.
+Released source `81e3df9` activates [routine automation](AUTOMATION.md):
+automatic full browser acceptance on relevant main pushes (`49063564184`),
+post-publication live web checks (`49063892028`), scheduled daily live web
+checks (awaiting first 15:43 UTC cron tick), prospective pack preparation
+(`49063692146`, `prepared` for `cap-20261213T035139Z-7cd283cd3eea` with 63
+eligible components) and isolated matching candidate diagnostics (`49063692146`
+reported `unchanged` because reviewed pilot labels matched the frozen bundle,
+so the trainer step did not run). Forecast gates (`NO GO` in `49063692146`
+with 359,172 input rows, 337,530 eligible barcode rows, 266,443 series, zero
+complete 45-day normalized windows, zero 130-day runs and 9 retained snapshot
+dates), the public matching bundle and required human evidence remain unchanged.
+The follow-up `candidate_training.yml` workflow verifies the real Logistic
+Regression trainer and cache reuse on fictional test data on Linux when matching
+or candidate code changes.
 
 ## Readiness monitoring
 
@@ -67,11 +78,13 @@ without an aware clock is excluded and diagnosed. Re-downloading an identical
 digest does not add a retained date. Neither counter is a record-level price
 revision history or the number of collection jobs. The forecast gate is unchanged.
 
-After publishing the workflow, verify the next automatic run against its trigger,
-download its report artifact, check both source identifiers and confirm the
-database hash matches `readiness.json`. An existing manual workflow can be run on
-main to assess an explicitly chosen archive. Passing local checks does not prove
-the new automatic trigger has executed on GitHub.
+Automatic trigger verification on `81e3df9` confirmed run `49063692146` bound
+to collection `49063563039` (`artifact_id: 16655485010`), checked-out analysis SHA
+`81e3df9b699ec39e185c784fbf8a168786841d2d`, and matching database SHA-256
+`7cd283cd3eeac89ca6f703adad119f79b11b17aedb61ceaa29d24d73a40ddec8` in
+`readiness.json`. An existing manual workflow can also be run on main to assess
+an explicitly chosen archive. Local checks alone do not prove remote execution
+after new workflow changes until those workflows run on GitHub.
 
 ## Human-dependent execution
 
@@ -99,12 +112,16 @@ ideas for package-succession evidence and shopper evaluation. The optional
 [Ditto research notes](MATCHING_RESEARCH.md) concern a later text-model challenger;
 its entity-identity task differs from our comparability labels.
 
-The retained local matching capture was created on December 7 at 01:22:03 UTC,
-before the frozen cutoff at 01:22:10 UTC. Its source was downloaded December 6.
-The read-only study audit excludes all 1,600 products and 3,699 candidate pairs,
-leaving no equal-arm budget. This is a local archive result, not a current
-production-cohort measurement. Keep the cutoff and inspected-pilot exclusions;
-obtain new eligible captures rather than moving the date or filling missing clocks.
+Note on archive distinction: the retained older local matching capture was
+created on December 7 at 01:22:03 UTC, before the frozen cutoff at 01:22:10 UTC,
+so that older local snapshot excluded all 1,600 products and 3,699 candidate
+pairs with zero equal-arm budget. By contrast, production run `49063692146`
+(triggered by `49063563039` on `81e3df9`) captured `cap-20261213T035139Z-7cd283cd3eea`
+after the cutoff with 442 eligible products, 179 eligible pairs and 63 eligible
+components, and produced a `prepared` 24-pair blinded pack
+(`prospective-cap-20261213T035139Z-7cd283cd3eea`). Keep the frozen cutoff and
+inspected-pilot exclusions unchanged; human review sessions and independent
+adjudications are still required.
 
 ## Deferred work
 

@@ -23,11 +23,12 @@ relationship must remain distinct.
 
 ## Current foundation and status
 
-Released source: `cb04b9f` (December 12, 2026). Its CI and Pages publication
-succeeded, and the English and Vietnamese live findings show the package-size
-study's time-pattern limit. The release passed 518 Python checks (7 existing
-skips), 114 Node checks and 91 browser checks locally. Working-tree follow-up
-changes are explicitly separate from that published state.
+Released source: `81e3df9` (December 13, 2026 UTC). Its collection
+(`49063563039`), CI (`49063564203`), ML Readiness Assessment (`49063692146`),
+Pages publication (`49063692157`), Live Website Health (`49063892028`, 4
+browser contexts) and Browser Acceptance (`49063564184`, 99 passed) all
+succeeded. Follow-up candidate training verification (`candidate_training.yml`)
+remains pending remote execution until released to main.
 
 | Area | Existing evidence | Work still required |
 | --- | --- | --- |
@@ -35,7 +36,7 @@ changes are explicitly separate from that published state.
 | Source-reviewed shrink cases | Six canonical historical cases, Python/TypeScript validation, raw units, prices, distinct SVGs and source checks | Acquire confirmed identities, store scope and dated package evidence for more real cases |
 | History matching boundary | Scope, currency, date, price and conflict checks; no invented quantities | The current six cases have zero eligible joins to ordinary public histories |
 | Personal Price Book and decisions | Local schema v1, purchase history, explicit-period basket accounting, matched-item coverage and whole-package checkout optimizer | Measure shopper comprehension and task completion with human users |
-| Browser and release integrity | EN/VI, native touch and geometry checks, byte verification, source/evidence manifests, same-source CI deploy gate and readiness loading fix | Release and verify automatic readiness monitoring prepared in the working tree |
+| Browser and release integrity | EN/VI, native touch and geometry checks, byte verification, source/evidence manifests, same-source CI deploy gate, readiness loading fix, post-deploy live health checks (`49063892028`) and automatic readiness monitoring (`49063692146`) | Verify the first 15:43 UTC daily live health cron tick and release the path-filtered Linux `candidate_training.yml` check |
 | Forecasting research | Quantile LightGBM, CQR, TreeSHAP and synthetic evaluation | Real forecasting remains gated. The local audit has 0 complete normalized 45-day windows and 0 130-day runs, on a snapshot with prices only through December 2. These are not claimed as latest production counts |
 | Streaming and API modules | Kafka/Spark/SCD2/Cassandra/Redis/API implementations and contracts | Demonstrate a real operational workflow with replay, late events, query needs and measured cost |
 | US package-size study | 719 primary changes, reconciled parser rules, post hoc robustness checks and a stratum-weighted precision scorer | Original 60-event grading sheet has 60 blank verdicts. Do not infer event precision from parser agreement |
@@ -301,14 +302,20 @@ The source-CI deployment gate and readiness fix were released in cb04b9f.
 
 ## Next delivery batch
 
-Source 2134313 completed CI and Pages publication. It includes
-automatic read-only readiness reports pinned to each successful main collection,
-validates the restored database digest before audit, and retains source provenance.
-The [next delivery steps](NEXT_STEPS.md) specify acceptance for human grading,
-prospective matching, the [shopper pilot](SHOPPER_PILOT.md), forecasting and live
-streaming. The next eligible collection must still verify the automatic monitoring
-trigger and report provenance. No human pilot outcomes or model promotion are
-implied by the implementation.
+Source `81e3df9` completed collection (`49063563039`), CI (`49063564203`),
+ML Readiness Assessment (`49063692146`), Pages publication (`49063692157`),
+Live Website Health (`49063892028`) and Browser Acceptance (`49063564184`).
+Run `49063692146` confirmed automatic `workflow_run` trigger binding to
+`49063563039`, exact SHA-256 verification
+(`7cd283cd3eeac89ca6f703adad119f79b11b17aedb61ceaa29d24d73a40ddec8`), a `NO GO`
+forecast decision (359,172 input rows, 337,530 eligible barcode rows, 266,443
+series, zero 45-day normalized windows, zero 130-day runs, 9 retained snapshot
+dates), a `prepared` prospective matching study (`cap-20261213T035139Z-7cd283cd3eea`,
+63 eligible components, 12 pairs per arm), and an `unchanged` candidate report
+(`promotion_allowed: false`). The [next delivery steps](NEXT_STEPS.md) specify
+acceptance for human grading, prospective matching, the
+[shopper pilot](SHOPPER_PILOT.md), forecasting and live streaming. No human
+pilot outcomes or model promotion are implied by the implementation.
 
 Readiness reports additionally distinguish retained price-snapshot metadata from
 the current-record snapshot pointers used for retirement detection. A projected
@@ -324,8 +331,10 @@ and shelf directly, alongside mobile navigation and study-fragment forwarding.
 The successful publication is verified through GitHub workflow metadata. Direct
 live-page browser inspection was unavailable during this follow-up.
 
-The next local correction enforces prospective matching time boundaries. It
-requires a cutoff, excludes unknown or invalid availability and blocks inference
-for invalid pack or review clocks. A read-only audit of the retained local cohort
-has zero eligible post-cutoff products. New captures and human adjudication are
+The time-boundary release in `c2c5e51` enforces prospective cutoffs, excludes
+unknown or invalid availability and blocks inference for invalid pack or review
+clocks. In the older local December 7 archive, zero products passed the cutoff,
+whereas production run `49063692146` (`81e3df9`, capture
+`cap-20261213T035139Z-7cd283cd3eea`) prepared a 24-pair prospective pack across
+63 eligible components. Human review sessions and independent adjudications are
 still required; the cutoff and frozen model remain unchanged.

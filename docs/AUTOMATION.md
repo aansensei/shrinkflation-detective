@@ -74,6 +74,18 @@ result. Reports appear in Actions summaries and artifacts, with no custom messag
 sent to other people.
 
 New workflows and triggers become active after an owner-authorized release to
-main. Local tests do not establish that the new Linux jobs or live-site checks
-have executed on GitHub. Preserve existing collection secrets; no new service,
-paid account or always-on process is required.
+main. Released baseline `81e3df9` verified these GitHub Actions runs on main:
+collection `49063563039` (`workflow_dispatch`, state SHA-256
+`7cd283cd3eeac89ca6f703adad119f79b11b17aedb61ceaa29d24d73a40ddec8`), CI
+`49063564203`, ML Readiness Assessment `49063692146` (`NO GO`, prospective pack
+`prepared`, candidate `unchanged` with `promotion_allowed: false`), Pages
+publication `49063692157`, Live Website Health `49063892028` (4 browser contexts
+passed on `release_relation: current`), and Browser Acceptance `49063564184`
+(`99 passed`). Because reviewed pilot labels did not change in `49063692146`,
+the live `ml_readiness.yml` run skipped candidate dependency installation and
+training. The path-filtered `candidate_training.yml` workflow verifies the real
+Logistic Regression trainer and cache reuse on fictional data on Linux when
+relevant matching or candidate files change, and the 15:43 UTC daily schedule
+for `live_web.yml` awaits its first scheduled tick after release. Preserve
+existing collection secrets; no new service, paid account or always-on process is
+required.

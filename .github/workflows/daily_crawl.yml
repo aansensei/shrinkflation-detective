@@ -67,6 +67,14 @@ jobs:
         if: always() && hashFiles('data/open_prices/state.sqlite3') != ''
         continue-on-error: true
         run: python -m services.ml.matching.cli capture-cohort --state data/open_prices/state.sqlite3 --capture-dir data/open_prices/matching/captures
+      - name: Summarize point-in-time price version history without altering state
+        if: always() && hashFiles('data/open_prices/state.sqlite3') != ''
+        continue-on-error: true
+        run: >-
+          python -m services.ingestion.price_version_history capture
+          --state data/open_prices/state.sqlite3
+          --capture-dir data/open_prices/price_versions
+          --summary-out data/exports/open_prices/price_version_summary.json
       - name: Preserve catalog and retryable database outbox
         if: always()
         uses: actions/upload-artifact@v4

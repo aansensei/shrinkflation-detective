@@ -15,6 +15,7 @@ import httpx
 
 from services.ingestion.bronze_sink import BronzeSink, Connection
 from services.ingestion.raw_landing import RawLandingRecord
+from services.ml.macro_bridge.interface import ensure_utc
 
 BASE_URL = "https://prices.openfoodfacts.org/data"
 LICENSE_URL = "https://openfoodfacts.github.io/open-prices/guides/data/"
@@ -158,10 +159,181 @@ class OpenPricesLedger:
                 kind TEXT NOT NULL, sha256 TEXT NOT NULL, metadata TEXT NOT NULL,
                 PRIMARY KEY(kind,sha256)
             );
+            CREATE TABLE IF NOT EXISTS price_record_versions (
+                record_key TEXT NOT NULL,
+                version_seq INTEGER NOT NULL,
+                operation TEXT NOT NULL,
+                fact_hash TEXT,
+                payload TEXT,
+                observed_date TEXT,
+                available_at TEXT NOT NULL,
+                snapshot_sha256 TEXT NOT NULL,
+                PRIMARY KEY (record_key, version_seq)
+            );
+            CREATE INDEX IF NOT EXISTS idx_price_versions_available
+                ON price_record_versions (record_key, available_at, version_seq);
+            CREATE INDEX IF NOT EXISTS idx_price_versions_snapshot
+                ON price_record_versions (snapshot_sha256);
         """)
+        self._backfill_price_versions_if_empty()
 
     def close(self) -> None:
         self.connection.close()
+
+    @staticmethod
+    def _parse_available_at(raw_clock: Any) -> str:
+        if not isinstance(raw_clock, str) or not raw_clock.strip():
+            raise ValueError("Price snapshot metadata requires an aware downloaded_at timestamp")
+        return ensure_utc(datetime.fromisoformat(raw_clock)).isoformat()
+
+    def _append_price_version(
+        self,
+        record_key: str,
+        operation: str,
+        fact_hash: str | None,
+        payload_json: str | None,
+        observed_date: str | None,
+        available_at_iso: str,
+        snapshot_sha256: str,
+    ) -> None:
+        latest = self.connection.execute(
+            "SELECT version_seq, available_at FROM price_record_versions "
+            "WHERE record_key=? ORDER BY version_seq DESC LIMIT 1",
+            (record_key,),
+        ).fetchone()
+        if latest is not None:
+            prev_seq, prev_avail = int(latest[0]), str(latest[1])
+            if ensure_utc(datetime.fromisoformat(available_at_iso)) < ensure_utc(
+                datetime.fromisoformat(prev_avail)
+            ):
+                raise ValueError(
+                    f"Out-of-order price version clock for {record_key}: "
+                    f"{available_at_iso} precedes {prev_avail}"
+                )
+            next_seq = prev_seq + 1
+        else:
+            next_seq = 1
+        self.connection.execute(
+            "INSERT INTO price_record_versions "
+            "(record_key,version_seq,operation,fact_hash,payload,"
+            "observed_date,available_at,snapshot_sha256) "
+            "VALUES (?,?,?,?,?,?,?,?)",
+            (
+                record_key,
+                next_seq,
+                operation,
+                fact_hash,
+                payload_json,
+                observed_date,
+                available_at_iso,
+                snapshot_sha256,
+            ),
+        )
+
+    def _backfill_price_versions_if_empty(self) -> None:
+        """Seed point-in-time versions from existing outbox and snapshot clocks once."""
+        has_versions = self.connection.execute(
+            "SELECT 1 FROM price_record_versions LIMIT 1"
+        ).fetchone()
+        if has_versions is not None:
+            return
+        has_legacy_prices = (
+            self.connection.execute("SELECT 1 FROM outbox WHERE kind='prices' LIMIT 1").fetchone()
+            is not None
+            or self.connection.execute(
+                "SELECT 1 FROM current_records WHERE kind='prices' LIMIT 1"
+            ).fetchone()
+            is not None
+        )
+        if not has_legacy_prices:
+            return
+
+        with self.connection:
+            last_state: dict[str, tuple[str, str | None, str | None]] = {}
+            seq_by_key: dict[str, int] = {}
+            outbox_rows = self.connection.execute(
+                "SELECT sha256, fetched_at, body_gz FROM outbox "
+                "WHERE kind='prices' ORDER BY fetched_at, sha256"
+            ).fetchall()
+            for batch_sha, fetched_at, compressed in outbox_rows:
+                try:
+                    avail_iso = self._parse_available_at(fetched_at)
+                except ValueError:
+                    continue
+                envelope = json.loads(gzip.decompress(compressed))
+                snap_sha = str(envelope.get("source_snapshot_sha256") or batch_sha)
+                for change in envelope.get("records", []):
+                    key = str(change["key"])
+                    op = change.get("operation")
+                    if op == "upsert":
+                        _, projected, digest = project_record("prices", change["data"])
+                        raw_date = projected.get("date")
+                        obs_date = raw_date if isinstance(raw_date, str) else None
+                        prev = last_state.get(key)
+                        if prev is not None and prev[0] == "upsert" and prev[1] == digest:
+                            continue
+                        seq = seq_by_key.get(key, 0) + 1
+                        seq_by_key[key] = seq
+                        last_state[key] = ("upsert", digest, obs_date)
+                        self.connection.execute(
+                            "INSERT INTO price_record_versions VALUES (?,?,?,?,?,?,?,?)",
+                            (
+                                key,
+                                seq,
+                                "upsert",
+                                digest,
+                                canonical(projected).decode(),
+                                obs_date,
+                                avail_iso,
+                                snap_sha,
+                            ),
+                        )
+                    elif op == "retire":
+                        prev = last_state.get(key)
+                        if prev is not None and prev[0] == "retire":
+                            continue
+                        obs_date = prev[2] if prev is not None else None
+                        seq = seq_by_key.get(key, 0) + 1
+                        seq_by_key[key] = seq
+                        last_state[key] = ("retire", None, obs_date)
+                        self.connection.execute(
+                            "INSERT INTO price_record_versions VALUES (?,?,?,?,?,?,?,?)",
+                            (key, seq, "retire", None, None, obs_date, avail_iso, snap_sha),
+                        )
+
+            snap_clocks: dict[str, str] = {}
+            for snap_sha, raw_meta in self.connection.execute(
+                "SELECT sha256, metadata FROM source_snapshots WHERE kind='prices'"
+            ).fetchall():
+                try:
+                    meta = json.loads(raw_meta)
+                    if isinstance(meta, dict):
+                        snap_clocks[snap_sha] = self._parse_available_at(meta.get("downloaded_at"))
+                except (ValueError, TypeError):
+                    continue
+
+            for key, fact_hash, payload_json, snap_sha, active in self.connection.execute(
+                "SELECT record_key, fact_hash, payload, snapshot, active "
+                "FROM current_records WHERE kind='prices' ORDER BY CAST(record_key AS INTEGER)"
+            ).fetchall():
+                # An inactive row's snapshot records last presence, not retirement time.
+                if key in last_state or snap_sha not in snap_clocks or active != 1:
+                    continue
+                record = json.loads(payload_json)
+                obs_date = record.get("date") if isinstance(record.get("date"), str) else None
+                self.connection.execute(
+                    "INSERT INTO price_record_versions VALUES (?,?,?,?,?,?,?,?)",
+                    (
+                        key,
+                        1,
+                        "upsert",
+                        fact_hash,
+                        payload_json,
+                        obs_date,
+                        snap_clocks[snap_sha],
+                        snap_sha,
+                    ),
+                )
 
     def _queue(self, changes: list[dict[str, Any]], metadata: dict[str, Any]) -> None:
         if not changes:
@@ -196,6 +368,9 @@ class OpenPricesLedger:
         kind, snapshot = metadata["kind"], metadata["sha256"]
         if kind not in FIELDS or batch_size < 1:
             raise ValueError("Invalid import configuration")
+        available_at_iso = (
+            self._parse_available_at(metadata.get("downloaded_at")) if kind == "prices" else ""
+        )
         path = Path(metadata["path"])
         with path.open("rb") as source:
             if hashlib.file_digest(source, "sha256").hexdigest() != snapshot:
@@ -214,14 +389,32 @@ class OpenPricesLedger:
                         (kind, key),
                     ).fetchone()
                     if previous is None or previous != (digest, 1):
+                        payload_json = canonical(record).decode()
                         changes.append({"key": key, "operation": "upsert", "data": record})
                         counts["changed"] += 1
+                        if kind == "prices":
+                            obs_date = (
+                                record.get("date")
+                                if isinstance(record.get("date"), str)
+                                else None
+                            )
+                            self._append_price_version(
+                                key,
+                                "upsert",
+                                digest,
+                                payload_json,
+                                obs_date,
+                                available_at_iso,
+                                snapshot,
+                            )
+                    else:
+                        payload_json = canonical(record).decode()
                     self.connection.execute(
                         "INSERT INTO current_records VALUES (?,?,?,?,?,1) "
                         "ON CONFLICT(kind,record_key) DO UPDATE SET "
                         "fact_hash=excluded.fact_hash,payload=excluded.payload,"
                         "snapshot=excluded.snapshot,active=1",
-                        (kind, key, digest, canonical(record).decode(), snapshot),
+                        (kind, key, digest, payload_json, snapshot),
                     )
                     counts["rows"] += 1
                     if len(changes) >= batch_size:
@@ -230,12 +423,27 @@ class OpenPricesLedger:
             if counts["rows"] == 0:
                 raise ValueError("An empty export cannot retire an existing catalog")
             missing = self.connection.execute(
-                "SELECT record_key FROM current_records WHERE kind=? AND active=1 AND snapshot!=?",
+                "SELECT record_key, payload FROM current_records "
+                "WHERE kind=? AND active=1 AND snapshot!=?",
                 (kind, snapshot),
             ).fetchall()
-            for (key,) in missing:
+            for key, prev_payload in missing:
                 changes.append({"key": key, "operation": "retire", "data": None})
                 counts["removed"] += 1
+                if kind == "prices":
+                    prev_obj = json.loads(prev_payload)
+                    obs_date = (
+                        prev_obj.get("date") if isinstance(prev_obj.get("date"), str) else None
+                    )
+                    self._append_price_version(
+                        key,
+                        "retire",
+                        None,
+                        None,
+                        obs_date,
+                        available_at_iso,
+                        snapshot,
+                    )
                 if len(changes) >= batch_size:
                     self._queue(changes, metadata)
                     changes = []
