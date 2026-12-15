@@ -40,7 +40,14 @@ jobs:
       - name: Install live browser checks
         run: |
           pip install -e ".[browser]"
-          python -m playwright install --with-deps chromium
+          # Chromium system packages come from the Ubuntu archive. A third party
+          # apt source that is briefly unsigned must not fail apt-get update.
+          sudo find /etc/apt/sources.list.d -iname '*microsoft*' -delete
+          for attempt in 1 2 3; do
+            python -m playwright install --with-deps chromium && exit 0
+            sleep 20
+          done
+          exit 1
       - name: Bind checks to a completed deployment
         id: deployment
         env:

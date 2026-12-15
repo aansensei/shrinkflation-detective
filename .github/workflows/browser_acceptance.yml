@@ -74,7 +74,14 @@ jobs:
       - name: Install Python browser acceptance and snapshot dependencies
         run: |
           pip install -e ".[dev,browser]"
-          python -m playwright install --with-deps chromium
+          # Chromium system packages come from the Ubuntu archive. A third party
+          # apt source that is briefly unsigned must not fail apt-get update.
+          sudo find /etc/apt/sources.list.d -iname '*microsoft*' -delete
+          for attempt in 1 2 3; do
+            python -m playwright install --with-deps chromium && exit 0
+            sleep 20
+          done
+          exit 1
       - name: Export public snapshot from restored main state
         run: python -m services.ingestion.web_catalog
       - name: Export validated canonical quantity evidence
