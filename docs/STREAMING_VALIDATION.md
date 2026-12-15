@@ -2,6 +2,71 @@
 
 Use these commands to verify deterministic offline contracts and run partial local service probes when Docker Compose services are running.
 
+## Manual CI validation with real services
+
+`.github/workflows/streaming_validation.yml` is dispatch-only. It starts disposable
+Postgres, Redis, Kafka and Cassandra, applies CQL, creates isolated one-partition
+topics, and starts the production Spark 3.5.3 streaming job through the existing
+Compose override. It uses the repository's version-pinned action style, read-only
+contents permissions, a concurrency group and a 35-minute job timeout. Teardown
+runs with `down -v --remove-orphans` even when a validation step fails.
+
+The workflow creates `.env` from `.env.example` and generates a random database
+password in memory without printing it. Only the report files are uploaded.
+No connection string, service log or environment file belongs in the artifact.
+
+After the owner publishes this workflow, dispatch it once:
+
+```powershell
+gh workflow run streaming_validation.yml --repo aansensei/shrinkflation-detective --ref main
+```
+
+The `streaming-validation-<run ID>` artifact contains `result.json` and `summary.md`.
+An incomplete report exists before stack startup, so build/startup failures cannot
+appear as a successful integration run. No first-run artifact is claimed by the
+local implementation. Docker and actionlint are unavailable locally; actual CI
+execution and actionlint remain release verification requirements.
+
+The live validator (`--mode live`) requires `STREAM_VALIDATION_ISOLATED=true`,
+the generated validation topic prefix and local client connection variables. It
+operates only on the disposable stack. Never point it at a production database.
+
+It publishes the fictional unit/multipack fixture in successive committed batches,
+reads each exact Kafka payload back with a separate consumer, and waits for Spark's
+committed checkpoint offsets to reach each produced offset. Polling sink row counts
+alone cannot establish completion of an idempotent replay. It then repeats the
+events and requires unchanged PostgreSQL observation and complete SCD2 business
+rows. A separately delivered late observation must persist without rewinding
+package state. Final observations and full package history must equal a single
+`process_batch` reference run in a temporary PostgreSQL schema. The reference uses
+in-memory auxiliary sinks; only the pipeline writes count as live sink evidence.
+
+Cassandra readback is compared to PostgreSQL timestamps and prices for every
+fixture product/store partition, including the late event. Redis feature keys
+must be readable for each product. Twenty-five sequential successful fixture
+queries per store produce nearest-rank p50, p95 and p99 milliseconds. The report
+also records per-phase publish-through-commit drain seconds, and samples Docker
+CPU and memory during validation. Reported per-container and simultaneous
+aggregate peaks are sampled lower bounds. Startup is excluded. Query numbers are
+small-fixture warm-query measurements, not a throughput or production SLO claim.
+
+Every stage starts false/not_run. Missing samples, a timeout, an unavailable Spark
+job or a failed comparison keeps `complete_live_services_verified` false and the
+CLI exits nonzero. Reports name the failed/unreached stages and exception class
+without exposing driver connection diagnostics. Runner minutes mean validator
+wall time on the runner, excluding setup; no monetary price is estimated. Resource
+limits that prevent Spark from completing are failures requiring diagnosis, not a
+reason to reduce the verification requirements.
+When available, Docker's measured Spark exit code, running state and OOM flag
+are retained on failure. A true OOM flag explicitly identifies the memory limit
+failure; absent diagnostics remain null rather than an inferred resource cause.
+
+Docker-free report and measurement tests:
+
+```powershell
+python -m pytest tests/test_streaming_live_validation.py tests/test_streaming_stack_validation.py -q
+```
+
 ## 1. Deterministic offline contract validation (no Docker required)
 
 Verifies batch-vs-incremental equivalence, replay idempotency, late-event preservation, identity-conflict DLQ routing, and simulated Cassandra sink repair across all fixtures in `tests/fixtures/stream_replay/` using in-memory fakes:

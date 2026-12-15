@@ -615,3 +615,14 @@ The equal-owner joint bootstrap samples the full observed owner universe, retain
 6. Scripted browser execution of the three `docs/SHOPPER_PILOT.md` tasks (T1,
    T2, T3) validates UI arithmetic, inputs and states only and is never treated
    as human usability or comprehension evidence.
+
+## Remaining engineering delivery, December 15, 2026
+
+* Work stays in the designated backend clone on main. Shell Git networking cannot resolve github.com, so the six existing upstream commits and final tree were retrieved through the read-only GitHub connector. Original object bytes were reconstructed and accepted only after their Git SHA-1 matched the published hashes. This imports upstream history, without creating a new commit or changing any remote ref.
+* The manual live workflow uses the existing Compose override and production Spark job. A tiny fictional USD fixture provides repeatable integration evidence, not measured real-market behavior. Original test fixtures stay unchanged; live copies are explicitly marked synthetic.
+* Kafka payload readback plus Spark committed offsets establish delivery. Sink row counts alone cannot prove a duplicate replay drained. Batch equivalence includes observations and complete SCD2 business rows, excluding generated IDs and audit clocks.
+* The late fixture arrives after newer events, but its timestamp lies between the first two batches and its package equals the first observation. This preserves the existing SCD2 contract while allowing a fair single-batch comparison.
+* Resource cost means validator runner minutes and sampled container CPU/memory lower bounds. Setup time, host overhead, production performance and monetary costs are not measured.
+* Source research screens up to six US cases. Repeated official summaries are not independent dated package observations. Zero admissions are preferable to inferred identities, archive dates or prices. The existing fixed illustration mapping also requires a designed asset before admission.
+* Status documents point to the live release manifest and Actions. Historical input counts are retained as dated observations, without calling an archived commit or run the latest deployment.
+* No human grading, adjudication, timed session or shopper outcome is generated. Forecast and promotion gates remain intact. Local verification stops before commit, push, publication or workflow dispatch.

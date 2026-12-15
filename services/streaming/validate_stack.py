@@ -541,7 +541,7 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
         "--mode",
-        choices=("contracts", "service-probes"),
+        choices=("contracts", "service-probes", "live"),
         default="contracts",
         help=(
             "contracts: deterministic offline processor checks with fakes; "
@@ -551,7 +551,16 @@ def main(argv: list[str] | None = None) -> int:
     )
     parser.add_argument("--fixtures-dir", type=Path, default=DEFAULT_FIXTURES_DIR)
     parser.add_argument("--cassandra-host", default=None)
+    parser.add_argument("--output-dir", type=Path, default=Path("data/streaming-validation"))
     args = parser.parse_args(argv)
+
+    if args.mode == "live":
+        from services.streaming.live_validation import validate_live_stack, write_live_report
+
+        result = validate_live_stack(args.fixtures_dir, DEFAULT_POSTGRES_DIR)
+        write_live_report(result, args.output_dir)
+        print(json.dumps(result, indent=2))
+        return 0 if result["complete_live_services_verified"] else 1
 
     try:
         result = (

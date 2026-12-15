@@ -23,14 +23,16 @@ relationship must remain distinct.
 
 ## Current foundation and status
 
-Main commit `dc25942` (December 13, 2026 UTC) passed CI (`49162070762`) and
-Browser Acceptance (`49162070670`). The newest verified live Pages deployment
-remains `3ad4ea7` (publication `49085779530`, Live Website Health `49085974006`, 4
-browser contexts) because `79b6da1` failed CI (`49161597227`) and `dc25942` changed
-only `e2e/test_browser_acceptance.py` outside the publication path filter.
-Newest scheduled collection `49068030030` and ML Readiness Assessment `49068114112`
-succeeded on `81e3df9`, and Candidate Training Verification passed on `b201ef1`
-(`49068748817`). The `apps/web/src/hooks/useCountUp.ts` hook remains unused on
+The factual shopping workflow, shadow matching review tools, collection and
+readiness automation, and same-source release gates are implemented. Current
+deployment identity comes from the live
+[release manifest](https://aansensei.github.io/shrinkflation-detective/data/release-manifest.json).
+Current run results and artifacts come from the
+[Actions tab](https://github.com/aansensei/shrinkflation-detective/actions).
+Source CI success alone does not establish that Pages deployed those bytes.
+The milestone measurements below describe their stated historical inputs.
+
+The `apps/web/src/hooks/useCountUp.ts` hook remains unused on
 Overview because Overview (`OverviewPage.tsx`) holds no factual summary statistic
 cards separate from the interactive noodle price story, step indices, and
 product case prices or package sizes.
@@ -41,9 +43,9 @@ product case prices or package sizes.
 | Source-reviewed shrink cases | Six canonical historical cases, Python/TypeScript validation, raw units, prices, distinct SVGs and source checks | Acquire confirmed identities, store scope and dated package evidence for more real cases |
 | History matching boundary | Scope, currency, date, price and conflict checks; no invented quantities | The current six cases have zero eligible joins to ordinary public histories |
 | Personal Price Book and decisions | Local schema v1, purchase history, explicit-period basket accounting, matched-item coverage and whole-package checkout optimizer | Measure shopper comprehension and task completion with human users |
-| Browser and release integrity | EN/VI, native touch and geometry checks, byte verification, source/evidence manifests, same-source CI deploy gate, readiness loading fix, post-deploy live health checks (`49085974006`), Linux candidate training check (`49068748817`), and automatic readiness monitoring (`49068114112`) | Verify the first `43 15 * * *` UTC scheduled live health cron tick and publish `dc25942` / `79b6da1` frontend polish to Pages |
+| Browser and release integrity | EN/VI, native touch and geometry checks, byte verification, source/evidence manifests, same-source CI deploy gate, readiness loading fix, post-deploy live health checks, Linux candidate training checks and automatic readiness monitoring | Inspect current Actions results for the `43 15 * * *` UTC scheduled health check and verify deployed source identity through the live manifest |
 | Forecasting research | Quantile LightGBM, CQR, TreeSHAP and synthetic evaluation | Real forecasting remains gated. The local audit has 0 complete normalized 45-day windows and 0 130-day runs, on a snapshot with prices only through December 2. These are not claimed as latest production counts |
-| Streaming and API modules | Kafka/Spark/SCD2/Cassandra/Redis/API implementations and contracts | Demonstrate a real operational workflow with replay, late events, query needs and measured cost |
+| Streaming and API modules | Kafka/Spark/SCD2/Cassandra/Redis/API implementations and contracts | Run the manual isolated streaming workflow and inspect its measured replay, late-event, query-latency and resource artifact |
 | US package-size study | 719 primary changes, reconciled parser rules, post hoc robustness checks and a stratum-weighted precision scorer | Original 60-event grading sheet has `precision_status: unmeasured_pending_owner_review` and 60 blank verdicts. Do not infer event precision from parser agreement |
 
 ## Workstreams and acceptance
@@ -283,7 +285,7 @@ infrastructure or remote release is completed by this document.
    change-point detection, live streaming integration and MLOps promotion each
    retain their own evidence gates and remain incomplete.
 
-## Progress check on December 12, 2026
+## Evidence gates and historical observations
 
 The factual shopping MVP and the same-barcode package-size study are published.
 The original 60-event manual sheet remains ungraded. Matching has an inspected
@@ -294,10 +296,10 @@ by these results.
 
 The local read-only readiness audit covers prices through December 2, 2026 and
 one source-availability day. It reports 331,935 eligible rows and 261,540 series,
-but no complete normalized 45-day windows or 130-day screening runs. The latest
-production collection succeeded on December 12; the older local audit is not a
-measurement of that newer archive. The readiness page's unconditional fetch skip
-is corrected in source cb04b9f so its published snapshot metrics can load.
+but no complete normalized 45-day windows or 130-day screening runs. The older
+local audit is not a measurement of a newer production archive.
+The readiness page loads its published snapshot metrics; consult the current
+readiness artifact for its input coverage.
 
 Live streaming integration remains unverified. Docker is not available in the
 current execution environment, so no live Kafka/Postgres/Cassandra/Redis result
@@ -307,24 +309,19 @@ verification with synthetic metrics.
 Next human-dependent work: grade the package-size sample; run the blinded
 matching review with independent adjudication and timing; conduct the shopper
 pilot. Continue collection while the required observed temporal coverage grows.
-The source-CI deployment gate and readiness fix were released in cb04b9f.
+The source-CI deployment gate and readiness loading fix exist.
 
-## Next delivery batch
+## Delivery evidence and remaining work
 
-Source `81e3df9` completed collection (`49063563039`), CI (`49063564203`),
-ML Readiness Assessment (`49063692146`), Pages publication (`49063692157`),
-Live Website Health (`49063892028`) and Browser Acceptance (`49063564184`).
-Run `49063692146` confirmed automatic `workflow_run` trigger binding to
-`49063563039`, exact SHA-256 verification
-(`7cd283cd3eeac89ca6f703adad119f79b11b17aedb61ceaa29d24d73a40ddec8`), a `NO GO`
-forecast decision (359,172 input rows, 337,530 eligible barcode rows, 266,443
-series, zero 45-day normalized windows, zero 130-day runs, 9 retained snapshot
-dates), a `prepared` prospective matching study (`cap-20261213T035139Z-7cd283cd3eea`,
-63 eligible components, 12 pairs per arm), and an `unchanged` candidate report
-(`promotion_allowed: false`). The [next delivery steps](NEXT_STEPS.md) specify
-acceptance for human grading, prospective matching, the
-[shopper pilot](SHOPPER_PILOT.md), forecasting and live streaming. No human
-pilot outcomes or model promotion are implied by the implementation.
+The [next delivery steps](NEXT_STEPS.md) specify acceptance for human grading,
+prospective matching, the [shopper pilot](SHOPPER_PILOT.md), forecasting and
+live streaming. A historical readiness run reported NO GO with 359,172 input
+rows, 337,530 eligible barcode rows, 266,443 series, zero complete 45-day windows,
+zero 130-day runs and 9 retained snapshot dates. Its prospective matching pack
+was prepared with 63 eligible components and 12 pairs per arm. Its candidate
+diagnostic was unchanged and promotion_allowed remained false. These are
+archived measurements, not statements about the newest run. No human pilot
+outcomes or model promotion follow from the existence of automation.
 
 Readiness reports additionally distinguish retained price-snapshot metadata from
 the current-record snapshot pointers used for retirement detection. A projected
@@ -333,19 +330,18 @@ count verifies historical revisions. The [Ditto research note](MATCHING_RESEARCH
 records a possible matching challenger while retaining the current model and
 independent evaluation gates.
 
-Source 2134313 restores Overview as the home route in both languages, with
+Overview is the home route in both languages, with
 the owner's noodle story and sourced interactive shelf. The complete study
 occupies a separate Findings route. Homepage acceptance now checks both story
 and shelf directly, alongside mobile navigation and study-fragment forwarding.
-The successful publication is verified through GitHub workflow metadata. Direct
-live-page browser inspection was unavailable during this follow-up.
+Use the release manifest and Actions to verify current publication. Historical
+workflow metadata alone cannot establish a fresh direct live-page inspection.
 
-The time-boundary release in `c2c5e51` enforces prospective cutoffs, excludes
+Prospective evaluation enforces prospective cutoffs, excludes
 unknown or invalid availability and blocks inference for invalid pack or review
 clocks. In the older local December 7 archive, zero products passed the cutoff,
-whereas production run `49063692146` (`81e3df9`, capture
-`cap-20261213T035139Z-7cd283cd3eea`) prepared a 24-pair prospective pack across
-63 eligible components. Human review sessions and independent adjudications are
+whereas a historical December 13 production capture prepared a 24-pair prospective
+pack across 63 eligible components. Human review sessions and independent adjudications are
 still required; the cutoff and frozen model remain unchanged.
 
 The follow-up EN/VI web audit repaired Overview/Macro metadata, navigation links
@@ -358,15 +354,16 @@ headless Chromium across mobile and desktop viewports alongside scripted
 execution of the three pilot tasks (which does not substitute for human pilot
 sessions).
 
-On the engineering and automation side after `dc25942`, all three human-evidence
+On the engineering and automation side, all three human-evidence
 pipelines now include non-destructive blank worksheet generators and validators
 ([human evidence runbook](HUMAN_EVIDENCE_RUNBOOK.md)), `captures.py`
 resolves per-product snapshot download clocks directly from each row's own
 `current_records.snapshot` while keeping hash-frozen `cohort.py` unchanged, `readiness.py` and `ml_readiness.yml` support run-to-run
 delta comparisons without altering `NO GO` gates, `services/streaming/validate_stack.py`
-and [isolated streaming validation](STREAMING_VALIDATION.md) separate deterministic
-offline contract checks from partial service probes (no Kafka round trip, Spark job,
-or Cassandra writes; live Docker remains unverified locally because `docker` is absent),
+and [isolated streaming validation](STREAMING_VALIDATION.md) distinguish offline
+contracts, partial service probes and the manual measured live workflow. The live
+workflow requires an executed artifact before claiming Kafka/Spark/Cassandra
+verification; Docker remains unavailable in this local execution environment,
 and `publish_web.yml`, `browser_acceptance.yml`, `web_publication.py`, plus
 `workflow_gates.py` enforce passing CI and Browser Acceptance for the exact `main`
 source SHA across all 24 EN/VI routes.

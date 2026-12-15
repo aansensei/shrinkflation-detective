@@ -65,7 +65,7 @@ def test_service_probes_fail_closed_when_env_or_services_missing(
     assert "Streaming validation error" in capsys.readouterr().err
 
     with pytest.raises(SystemExit) as exc_info:
-        main(["--mode", "live"])
+        main(["--mode", "unsupported"])
     assert exc_info.value.code != 0
 
 
