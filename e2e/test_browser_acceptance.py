@@ -482,16 +482,20 @@ def _assert_floating_controls_do_not_occlude(page: Page) -> None:
                 .map((el) => ({ el, rect: el.getBoundingClientRect() }))
                 .filter(({ rect }) => rect.width > 0 && rect.height > 0);
             if (!floaters.length) return [];
-            const targets = Array.from(
-                document.querySelectorAll('main input, main select, main button[type="submit"], ' +
-                    'main a[target="_blank"], main table')
-            );
+            // The contents button hides itself while a field has focus, so only
+            // buttons and links are checked against it at rest.
+            const wide = 'main input, main select, main button[type="submit"], ' +
+                'main a[target="_blank"], main table';
+            const narrow = 'main button[type="submit"], main a[target="_blank"]';
             const issues = [];
-            for (const target of targets) {
-                const r = target.getBoundingClientRect();
-                if (r.width <= 0 || r.height <= 0) continue;
-                if (r.bottom < 0 || r.top > window.innerHeight) continue;
-                for (const { rect } of floaters) {
+            for (const { el, rect } of floaters) {
+                const targets = Array.from(
+                    document.querySelectorAll(el.matches('.contents-pill') ? narrow : wide)
+                );
+                for (const target of targets) {
+                    const r = target.getBoundingClientRect();
+                    if (r.width <= 0 || r.height <= 0) continue;
+                    if (r.bottom < 0 || r.top > window.innerHeight) continue;
                     const ix = Math.max(0, 
                         Math.min(r.right, rect.right) - Math.max(r.left, rect.left));
                     const iy = Math.max(0, 
@@ -1971,6 +1975,53 @@ def test_blind_review_study_workflow_masking_and_mobile(
         page.wait_for_timeout(150)
         _assert_no_horizontal_overflow(page, f"{route}@blind-study-320px")
 
+        assert console_errors == []
+        assert page_errors == []
+    finally:
+        _close_context(context)
+
+
+@pytest.mark.parametrize("route", ["/shop/tools/", "/vi/shop/tools/"])
+@pytest.mark.parametrize(("width", "height"), [(320, 720), (402, 874)])
+def test_contents_button_floats_bottom_left_above_tab_bar_while_scrolling(
+    browser: Browser,
+    static_base_url: str,
+    route: str,
+    width: int,
+    height: int,
+) -> None:
+    context = _new_isolated_context(browser, width=width, height=height, has_touch=True)
+    try:
+        page = context.new_page()
+        console_errors, page_errors = _attach_error_collectors(page)
+        page.goto(f"{static_base_url}{route}", wait_until="networkidle")
+        pill = page.locator(".contents-pill")
+        expect(pill).to_be_visible()
+        for scroll_y in (0, 900, 2400):
+            page.evaluate("(y) => window.scrollTo(0, y)", scroll_y)
+            page.wait_for_timeout(150)
+            box = pill.evaluate(
+                """(el) => {
+                    const r = el.getBoundingClientRect();
+                    const nav = document.querySelector('nav.phone-navigation')
+                        .getBoundingClientRect();
+                    return {
+                        position: getComputedStyle(el).position,
+                        left: r.left, right: r.right, top: r.top, bottom: r.bottom,
+                        height: r.height, navTop: nav.top,
+                    };
+                }"""
+            )
+            assert box["position"] == "fixed"
+            assert 0 <= box["left"] <= 16, f"Contents button not at left edge: {box}"
+            assert box["right"] < width / 2 + 40
+            assert box["height"] >= 44
+            assert box["bottom"] <= box["navTop"], f"Contents button overlaps tab bar: {box}"
+            assert box["navTop"] - box["bottom"] <= 24, f"Contents button not near tab bar: {box}"
+        page.locator("main input").first.focus()
+        expect(pill).to_be_hidden()
+        page.evaluate("() => document.activeElement.blur()")
+        expect(pill).to_be_visible()
         assert console_errors == []
         assert page_errors == []
     finally:

@@ -390,11 +390,20 @@ html.theme-switching *::after {
 [data-read="true"] .rail-tick { background: var(--aqua-deep); }
 .section-rail { display: none; }
 .contents-pill {
+  position: fixed;
+  z-index: 32;
+  left: max(.65rem, env(safe-area-inset-left));
+  bottom: calc(52px + env(safe-area-inset-bottom));
   display: inline-flex;
-  margin-left: auto;
-  margin-bottom: .75rem;
-  background: var(--surface-2);
+  align-items: center;
+  gap: .4rem;
+  min-height: 44px;
+  padding-inline: .9rem;
+  border: 1px solid var(--hairline-strong);
   border-radius: 999px;
+  color: var(--aqua-deep);
+  background: var(--surface);
+  box-shadow: 0 6px 24px rgb(11 31 28 / 16%);
 }
 .sample-badge {
   background: var(--surface);
@@ -403,6 +412,9 @@ html.theme-switching *::after {
 html.sheet-open .back-to-top,
 html.sheet-open .contents-pill {
   display: none !important;
+}
+html:has(main :is(input, select, textarea):focus) .contents-pill {
+  display: none;
 }
 .author-dossier { display: grid; gap: 1rem; }
 .author-portrait { width: clamp(72px, 20vw, 112px); aspect-ratio: 1; object-fit: cover; border-radius: .5rem; }
