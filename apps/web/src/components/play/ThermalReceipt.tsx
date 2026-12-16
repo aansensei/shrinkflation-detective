@@ -535,10 +535,10 @@ export function ThermalReceipt() {
                 <p className="num text-sm font-semibold tracking-wider text-[var(--ink)]">
                   SHRINKFLATION DETECTIVE
                 </p>
-                <p className="num mt-1 text-[11px] text-[var(--muted)]">
+                <p className="num mt-1 text-xs text-[var(--muted)]">
                   {translate("receipt.slip.subheader")}
                 </p>
-                <span className="num mt-2 inline-block rounded-[2px] border border-[var(--hairline)] bg-[var(--surface-2)] px-2 py-0.5 text-[10px] font-medium text-[var(--aqua-deep)]">
+                <span className="num mt-2 inline-block rounded-[2px] border border-[var(--hairline)] bg-[var(--surface-2)] px-2 py-0.5 text-xs font-medium text-[var(--aqua-deep)]">
                   {translate("receipt.slip.sampleTag")}
                 </span>
               </div>
@@ -571,7 +571,7 @@ export function ThermalReceipt() {
                             +{formatUsd(line.annualSurcharge)}
                           </span>
                         </div>
-                        <div className="num mt-1 flex items-baseline justify-between gap-2 text-[11px] text-[var(--muted)]">
+                        <div className="num mt-1 flex items-baseline justify-between gap-2 text-xs text-[var(--muted)]">
                           <span>
                             {line.annualCount}x ({line.freqLabel})
                           </span>
@@ -618,7 +618,7 @@ export function ThermalReceipt() {
                 </div>
               </div>
 
-              <p className="num mt-4 text-center text-[10px] leading-4 text-[var(--muted)]">
+              <p className="num mt-4 text-center text-xs leading-4 text-[var(--muted)]">
                 {translate("receipt.slip.footnote")}
               </p>
             </div>

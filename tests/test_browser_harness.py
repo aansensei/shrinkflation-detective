@@ -77,3 +77,49 @@ def test_verify_static_site_snapshot_rejects_mismatched_snapshot_and_bad_base_pa
         normalize_base_path("no-leading-slash")
     with pytest.raises(ValueError, match="base_path"):
         normalize_base_path("/")
+
+
+def test_static_server_accepts_a_browser_connection_burst_while_listener_is_busy(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    import socket
+    import threading
+    from concurrent.futures import ThreadPoolExecutor
+    from http.server import ThreadingHTTPServer
+    from urllib.parse import urlsplit
+
+    entered, release = threading.Event(), threading.Event()
+    original = ThreadingHTTPServer.process_request
+
+    def gated(self, request, address):
+        if not entered.is_set():
+            entered.set()
+            assert release.wait(5)
+        original(self, request, address)
+
+    monkeypatch.setattr(ThreadingHTTPServer, "process_request", gated)
+    site, snapshot = _make_site(tmp_path)
+    connections = []
+    with serve_static_export(site, expected_snapshot=snapshot) as base:
+        url = urlsplit(base)
+        address = (url.hostname, url.port)
+        first = socket.create_connection(address, timeout=2)
+        try:
+            assert entered.wait(2)
+
+            def connect(_):
+                try:
+                    return socket.create_connection(address, timeout=1)
+                except OSError:
+                    return None
+
+            with ThreadPoolExecutor(max_workers=16) as pool:
+                connections = list(pool.map(connect, range(16)))
+        finally:
+            release.set()
+            first.close()
+            for connection in connections:
+                if connection is not None:
+                    connection.close()
+    assert all(connection is not None for connection in connections)
+    assert len(connections) == 16

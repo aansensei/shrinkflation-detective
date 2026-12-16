@@ -660,7 +660,7 @@ export function ReviewWorkbench({
                 key={product.product_id}
                 className="min-w-0 space-y-1.5 rounded-xl border border-[var(--hairline)] bg-[var(--surface-2)] p-3"
               >
-                <p className="text-[11px] font-semibold uppercase tracking-wide text-[var(--muted)]">
+                <p className="text-xs font-semibold uppercase tracking-wide text-[var(--muted)]">
                   {label}
                 </p>
                 <p className="break-words text-sm font-semibold text-[var(--ink)]">
@@ -950,7 +950,7 @@ export function ReviewWorkbench({
                   ? tr("matchingReview.recordCorrection")
                   : tr("matchingReview.recordDecision")}
               </button>
-              <p className="text-[11px] text-[var(--muted)]">
+              <p className="text-xs text-[var(--muted)]">
                 {tr("matchingReview.shortcutsLegend")}
               </p>
             </div>
@@ -978,7 +978,7 @@ export function ReviewWorkbench({
               key={stat.label}
               className="rounded-lg border border-[var(--hairline)] bg-[var(--surface)] p-2.5"
             >
-              <p className="text-[11px] text-[var(--muted)]">{stat.label}</p>
+              <p className="text-xs text-[var(--muted)]">{stat.label}</p>
               <p className="num mt-0.5 text-sm font-semibold text-[var(--ink)]">{stat.value}</p>
             </div>
           ))}
@@ -1004,7 +1004,7 @@ export function ReviewWorkbench({
             />
           </label>
         </div>
-        <p className="text-[11px] text-[var(--muted)]">{tr("matchingReview.privacyNotice")}</p>
+        <p className="text-xs text-[var(--muted)]">{tr("matchingReview.privacyNotice")}</p>
       </div>
     </section>
   );

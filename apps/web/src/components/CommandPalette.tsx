@@ -83,7 +83,7 @@ export function CommandPalette({ open, onOpenChange }: CommandPaletteProps) {
             </Command.Empty>
             <Command.Group
               heading={t("palette.groupScreens")}
-              className="px-2 py-1 text-[11px] font-medium text-[var(--muted)]"
+              className="px-2 py-1 text-xs font-medium text-[var(--muted)]"
             >
               {ROUTE_ITEMS.map((item) => (
                 <Command.Item

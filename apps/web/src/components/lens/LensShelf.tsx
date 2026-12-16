@@ -270,7 +270,7 @@ export function LensShelf({ items }: LensShelfProps) {
             >
               <div className="flex flex-wrap items-center justify-between gap-1 text-xs text-[var(--muted)]">
                 <span className="min-w-0 truncate font-medium">{product.brand}</span>
-                <span className="shrink-0 rounded-[2px] border border-[var(--hairline)] bg-[var(--surface-2)] px-2 py-0.5 text-[11px]">
+                <span className="shrink-0 rounded-[2px] border border-[var(--hairline)] bg-[var(--surface-2)] px-2 py-0.5 text-xs">
                   {product.retailer}
                 </span>
               </div>
@@ -291,7 +291,7 @@ export function LensShelf({ items }: LensShelfProps) {
 
               <div className="flex min-h-[54px] flex-wrap items-center justify-between gap-x-2 gap-y-1 border-t border-[var(--hairline)] pt-3">
                 <div className="min-w-0">
-                  <span className="block text-[11px] uppercase tracking-wider text-[var(--muted)]">
+                  <span className="block text-xs uppercase tracking-wider text-[var(--muted)]">
                     {translate("shelf.shelfTag")}
                   </span>
                   <span className="num text-base font-semibold text-[var(--ink)] sm:text-lg">
@@ -325,7 +325,7 @@ export function LensShelf({ items }: LensShelfProps) {
                 <span className="min-w-0 truncate font-semibold text-[var(--aqua-deep)]">
                   {product.brand}
                 </span>
-                <span className="num shrink-0 rounded-[2px] border border-[var(--alert)] bg-[var(--surface)] px-2 py-0.5 text-[11px] font-semibold text-[var(--alert)]">
+                <span className="num shrink-0 rounded-[2px] border border-[var(--alert)] bg-[var(--surface)] px-2 py-0.5 text-xs font-semibold text-[var(--alert)]">
                   {translate("shelf.sizeLossBadge", { pct: product.weight_delta_pct.toFixed(1) })}
                 </span>
               </div>
@@ -348,7 +348,7 @@ export function LensShelf({ items }: LensShelfProps) {
 
               <div className="flex min-h-[54px] flex-wrap items-center justify-between gap-x-2 gap-y-1 border-t border-[var(--hairline-strong)] pt-3">
                 <div className="min-w-0">
-                  <span className="block text-[11px] uppercase tracking-wider text-[var(--aqua-deep)]">
+                  <span className="block text-xs uppercase tracking-wider text-[var(--aqua-deep)]">
                     {translate("shelf.trueUnitCost")}
                   </span>
                   <div className="flex items-baseline gap-2">
@@ -369,7 +369,7 @@ export function LensShelf({ items }: LensShelfProps) {
                       {translate("shelf.caseFileLink")}
                     </Link>
                   ) : (
-                    <span className="num block break-words text-[11px] text-[var(--muted)]">
+                    <span className="num block break-words text-xs text-[var(--muted)]">
                       {translate("shelf.sizeTransition", { oldSize: product.old_size, newSize: product.new_size })}
                     </span>
                   )}

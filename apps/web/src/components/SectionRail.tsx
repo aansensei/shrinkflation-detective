@@ -95,6 +95,7 @@ export function SectionRail() {
   const route = normalized.startsWith("/products/") ? "/products" : normalized;
   const [present, setPresent] = useState<Section[]>(sectionsByPage[route] ?? []);
   const [active, setActive] = useState(0);
+  const [ready, setReady] = useState(false);
   const [open, setOpen] = useState(false);
 
   useEffect(() => {
@@ -133,6 +134,7 @@ export function SectionRail() {
     schedule();
     window.addEventListener("scroll", schedule, { passive: true });
     window.addEventListener("resize", schedule);
+    setReady(true);
     return () => {
       cancelAnimationFrame(frame);
       observer.disconnect();
@@ -209,11 +211,11 @@ export function SectionRail() {
 
   return <>
     <nav className="section-rail" aria-label={t("contents.railLabel")}><ol>{items}</ol></nav>
-    <button type="button" className="contents-pill btn-flat" onClick={() => setOpen(true)}
+    {ready && <button type="button" className="contents-pill btn-flat" data-ready={ready} onClick={() => setOpen(true)}
       aria-haspopup="dialog" aria-expanded={open} aria-label={`${t("contents.sheetButton")}, ${t("contents.progressLabel", { current: active + 1, total: present.length })}`}>
       <Icon name="ruler" size={16} />
       <span className="num">{active + 1} / {present.length}</span>
-    </button>
+    </button>}
     <BottomSheet open={open} onClose={() => setOpen(false)} label={t("contents.sheetButton")}>
       <div className="sheet-heading">
         <h2>{t("contents.sheetButton")}</h2>

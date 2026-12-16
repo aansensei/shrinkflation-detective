@@ -1184,7 +1184,7 @@ export function CheckoutPlanner({
                     <p className="num mt-1 text-xl font-semibold text-[var(--ink)]">
                       {formatMoney(result.solution.cashTotal, result.currency)}
                     </p>
-                    <p className="mt-1 text-[11px] text-[var(--muted)]">
+                    <p className="mt-1 text-xs text-[var(--muted)]">
                       {result.solution.storesUsed.join(", ")}
                     </p>
                   </div>
@@ -1194,7 +1194,7 @@ export function CheckoutPlanner({
                     <p className="num mt-1 text-xl font-semibold text-[var(--ink)]">
                       {formatMoney(result.solution.visitCostTotal, result.currency)}
                     </p>
-                    <p className="mt-1 text-[11px] text-[var(--muted)]">
+                    <p className="mt-1 text-xs text-[var(--muted)]">
                       {tr("checkout.summary.visitCostNote", {
                         stores: formatNumber(result.solution.storeCount),
                       })}
@@ -1208,7 +1208,7 @@ export function CheckoutPlanner({
                     <p className="num mt-1 text-xl font-semibold text-[var(--aqua-deep)]">
                       {formatMoney(result.comparison.fractionalB1Cost, result.currency)}
                     </p>
-                    <p className="mt-1 text-[11px] text-[var(--muted)]">
+                    <p className="mt-1 text-xs text-[var(--muted)]">
                       {tr("checkout.summary.fractionalB1Note", {
                         gap: formatMoney(
                           result.comparison.discretenessGapOverFractional,
@@ -1228,7 +1228,7 @@ export function CheckoutPlanner({
                         ? formatMoney(result.comparison.singleOfferBaseline.cashTotal, result.currency)
                         : tr("case.forecast.na")}
                     </p>
-                    <p className="mt-1 text-[11px] text-[var(--muted)]">
+                    <p className="mt-1 text-xs text-[var(--muted)]">
                       {result.comparison.singleOfferBaseline.feasible &&
                       result.comparison.singleOfferBaseline.savingsOverSingleOffer !== null
                         ? tr("checkout.summary.singleOfferNote", {

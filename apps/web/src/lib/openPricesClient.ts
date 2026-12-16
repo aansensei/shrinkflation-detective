@@ -1,3 +1,4 @@
+import { fetchText } from "./fetchText.ts";
 import { withBasePath } from "./basePath.ts";
 import { isHistoryCatalog, type HistoryCatalog } from "./priceHistory.ts";
 import { isRealCatalog, type RealCatalog } from "./shopping.ts";
@@ -15,13 +16,8 @@ export function loadOpenPricesSnapshotJson(): Promise<unknown> {
     return cachedPayloadPromise;
   }
   cachedUrl = url;
-  const pending = fetch(url)
-    .then((response) => {
-      if (!response.ok) {
-        throw new Error("Open Prices snapshot unavailable");
-      }
-      return response.json() as Promise<unknown>;
-    })
+  const pending = fetchText(url)
+    .then((raw) => JSON.parse(raw) as unknown)
     .catch((error: unknown) => {
       if (cachedPayloadPromise === pending) {
         cachedPayloadPromise = null;

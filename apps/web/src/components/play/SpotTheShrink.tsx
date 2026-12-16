@@ -142,7 +142,7 @@ export function SpotTheShrink() {
                 showEvidence={answered} showQuantity={false} />
             </div>
             <span className="block border-t border-[var(--hairline)] pt-3">
-              <span className="block text-[10px] uppercase tracking-wider text-[var(--muted)]">{copy.quantity}</span>
+              <span className="block text-xs uppercase tracking-wider text-[var(--muted)]">{copy.quantity}</span>
               <span data-testid="spot-quantity" className="num mt-1 block text-xl font-semibold sm:text-3xl">
                 {showAmounts ? amount(card.quantity) : "?"}
               </span>
@@ -150,7 +150,7 @@ export function SpotTheShrink() {
                 aria-hidden="true"><span className="block h-full rounded-full bg-[var(--aqua-deep)]"
                   style={{ width: `${card.contentsShare * 100}%` }} /></span>
                 : <span className="mt-3 block text-xs text-[var(--muted)]">{copy.hidden}</span>}
-              <span className="mt-2 block text-[10px] text-[var(--muted)]">{showAmounts ? copy.contents : copy.challenge}</span>
+              <span className="mt-2 block text-xs text-[var(--muted)]">{showAmounts ? copy.contents : copy.challenge}</span>
               <span className="mt-3 inline-flex min-h-[24px] items-center gap-1.5 text-xs font-medium text-[var(--aqua-deep)]">
                 {answered ? <>{correct && <Icon name="check" />}{card.reduced ? copy.after : copy.before}</> : copy.choose}
               </span>

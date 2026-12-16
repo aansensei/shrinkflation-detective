@@ -75,7 +75,10 @@ const checkoutMod = compileComponent("apps/web/src/components/CheckoutPlanner.ts
   "@/lib/shopping": shopping,
 });
 
+const disclosureMod = compileComponent("apps/web/src/components/MobileDisclosure.tsx", {});
+
 const workspaceMod = compileComponent("apps/web/src/components/RealPriceWorkspace.tsx", {
+  "@/components/MobileDisclosure": disclosureMod,
   "@/components/CheckoutPlanner": checkoutMod,
   "@/components/ConstantQuantityBasket": basketMod,
   "@/components/PersonalPriceBook": priceBookMod,

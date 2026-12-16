@@ -83,7 +83,7 @@ ArtifactReason = Literal[
     "artifact_available", "synthetic_artifact", "artifact_missing", "artifact_invalid",
     "artifact_not_yet_available", "artifact_expired",
 ]
-_HEALTH = TypeAdapter(ModelHealthReport)
+_HEALTH: TypeAdapter[ModelHealthReport] = TypeAdapter(ModelHealthReport)
 
 
 def _validate_response_state(status: str, reason: ArtifactReason, sample: bool | None) -> None:

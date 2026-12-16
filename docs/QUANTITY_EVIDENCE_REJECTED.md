@@ -58,3 +58,36 @@ illustrations are assigned by the fixed presentation mapping in the registry and
 `verifiedShrinkCases.ts`; a new real case needs an appropriate designed asset
 before registry admission. No illustration was invented to bypass missing facts.
 No named store branch, barcode or public price history was inferred by similarity.
+
+## Second round, December 15, 2026
+
+Eight new variants screened, zero admissions. The original six remain rejected.
+No case-specific observation pair or source-byte hash was verified in this round.
+
+[Mouse Print, May 1, 2023](https://www.mouseprint.org/2023/05/01/may23/)
+was opened. It reports paired packages but supplies no independent dated
+observation for each state. The following numbers are reported labels only.
+They are not registry evidence, dated purchases or constant-price estimates.
+
+| Candidate | Reported pair | Missing admission evidence |
+| --- | --- | --- |
+| Bounty Select-A-Size double roll | 98 to 90 sheets per roll | Independent per-state dates and full pack identity |
+| Gain liquid detergent | 92 to 88 ounces | Independent dates; jurisdiction of label units unresolved |
+| Oreo Double Stuf Family Size | Four fewer cookies reported | Per-state dates, complete label quantities and same variant |
+| Umpqua frozen yogurt | 56 to 48 ounces reported | Dated labels, flavor identity and volume units |
+| Crest Gum Detoxify | 4.1 to 3.7 ounces | Independent dated label observations |
+| Kettle potato chips | 8.5 to 7.5 ounces | Flavor continuity and dated observations |
+| All Free & Clear Pacs | 66 to 60 pacs | Independent dated observations and pack identity |
+| Folgers Breakfast Blend small canister | 10.8 to 9.6 ounces, secondary claim | Original archive content inaccessible; UPC continuity unverified |
+
+The [Folgers discovery page](https://shrinkradar.com/cases/folgers-breakfast-blend-ground-coffee-small-canister-us-2022-2023.html)
+links these separate manufacturer captures:
+
+* [May 23, 2022 capture](https://web.archive.org/web/20220523053716/https://www.folgerscoffee.com/coffee/ground/breakfast-blend).
+* [February 2, 2023 capture](https://web.archive.org/web/20230202181454/https://www.folgerscoffee.com/coffee/ground/breakfast-blend).
+
+Both original captures returned inaccessible errors in web retrieval. Their
+content is unverified. Capture clocks in links are not independently verified
+observation dates. No exact store, price, GTIN continuity or downloaded hash is
+inferred. Archive verification is BLOCKED, while this screening disposition is
+complete. No candidate qualifies as accepted or illustration pending.

@@ -22,9 +22,42 @@ export function BackToTop() {
         document.getElementById("main-content")?.focus({ preventScroll: true });
       }
     };
+    let notices = new Set<Element>();
+    const visibleNotices = new Set<Element>();
+    const root = document.documentElement;
+    const observer = new IntersectionObserver((entries) => {
+      for (const entry of entries) {
+        if (entry.isIntersecting) {
+          visibleNotices.add(entry.target);
+        } else {
+          visibleNotices.delete(entry.target);
+        }
+      }
+      root.dataset.noticeVisible = String(visibleNotices.size > 0);
+    });
+    const syncNotices = () => {
+      const next = new Set(document.querySelectorAll("[data-floating-notice]"));
+      for (const notice of notices) {
+        if (!next.has(notice)) {
+          observer.unobserve(notice);
+          visibleNotices.delete(notice);
+        }
+      }
+      for (const notice of next) if (!notices.has(notice)) observer.observe(notice);
+      notices = next;
+      root.dataset.noticeVisible = String(visibleNotices.size > 0);
+    };
+    const mutations = new MutationObserver(syncNotices);
+    mutations.observe(document.body, { childList: true, subtree: true });
+    syncNotices();
     update();
     window.addEventListener("scroll", update, { passive: true });
-    return () => window.removeEventListener("scroll", update);
+    return () => {
+      observer.disconnect();
+      mutations.disconnect();
+      delete root.dataset.noticeVisible;
+      window.removeEventListener("scroll", update);
+    };
   }, [pathname]);
 
   if (!visible) return null;

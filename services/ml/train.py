@@ -14,7 +14,7 @@ from dataclasses import dataclass, fields
 from datetime import datetime, timedelta
 from math import isfinite
 from pathlib import Path
-from typing import Literal, Protocol
+from typing import Any, Literal, Protocol
 from urllib.parse import urlsplit
 from urllib.request import url2pathname
 
@@ -271,7 +271,7 @@ def train_quantile_lightgbm(
     expanding_window_splits(tune_clocks, n_splits=n_splits)
 
     def fit(quantile: float, features: list[list[float | None]], targets: list[float],
-            params: dict[str, float | int]) -> lgb.LGBMRegressor:
+            params: dict[str, Any]) -> lgb.LGBMRegressor:
         model = lgb.LGBMRegressor(
             objective="quantile", alpha=quantile, random_state=42, n_jobs=1,
             verbosity=-1, **params,

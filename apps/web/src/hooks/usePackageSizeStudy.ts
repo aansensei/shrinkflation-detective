@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { fetchText } from "@/lib/fetchText";
 import { withBasePath } from "@/lib/basePath";
 import { isPackageSizeStudy, type PackageSizeStudy } from "@/lib/packageSizeStudy";
 
@@ -17,15 +18,10 @@ export function usePackageSizeStudy(): PackageSizeStudyState {
 
   useEffect(() => {
     const controller = new AbortController();
-    fetch(withBasePath("/data/package-size-study.json"), {
+    fetchText(withBasePath("/data/package-size-study.json"), {
       signal: controller.signal,
     })
-      .then((response) => {
-        if (!response.ok) {
-          throw new Error("Study artifact unavailable");
-        }
-        return response.json() as Promise<unknown>;
-      })
+      .then((raw) => JSON.parse(raw) as unknown)
       .then((payload) => {
         if (!isPackageSizeStudy(payload)) {
           throw new Error("Invalid study artifact schema");

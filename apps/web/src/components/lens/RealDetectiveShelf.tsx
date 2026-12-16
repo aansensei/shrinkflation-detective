@@ -28,7 +28,7 @@ export function ProductFace({ entry, revealed }: { entry: VerifiedShrinkCase; re
   const basis = entry.unit === "count" ? (locale === "vi" ? "đơn vị" : "item") : `${units.basis === 100 ? "100 " : ""}${entry.unit}`;
   const size = quantity(entry, revealed ? entry.newQuantity : entry.oldQuantity, locale);
   return <div className="flex h-full min-w-0 flex-col">
-    <div className="flex justify-between gap-2 text-[10px] text-[var(--muted)] sm:text-xs">
+    <div className="flex justify-between gap-2 text-xs text-[var(--muted)] sm:text-xs">
       <span>{entry.brand}</span><span>{entry.country}</span>
     </div>
     <h3 className="mt-2 line-clamp-2 min-h-[2.625rem] pb-0.5 text-xs font-semibold leading-5 sm:text-sm">{entry.name}</h3>
@@ -36,7 +36,7 @@ export function ProductFace({ entry, revealed }: { entry: VerifiedShrinkCase; re
       <VerifiedPackageIllustration entry={entry} revealed={revealed} />
     </div>
     <div className="border-t border-[var(--hairline)] pt-2">
-      <p className="text-[10px] uppercase tracking-wider text-[var(--muted)]">{t(revealed ? "verified.after" : "verified.before")}</p>
+      <p className="text-xs uppercase tracking-wider text-[var(--muted)]">{t(revealed ? "verified.after" : "verified.before")}</p>
       <p className="num text-xl font-semibold">{money(revealed ? entry.prices.next : entry.prices.old, entry, locale)}</p>
       <p className="num mt-1 text-sm font-semibold">{size}</p>
       <p className="num mt-1 text-xs text-[var(--muted)]">{money(revealed ? units.next : units.old, entry, locale, 4)} / {basis}</p>

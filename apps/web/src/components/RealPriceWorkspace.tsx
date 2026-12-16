@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
+import { MobileDisclosure } from "@/components/MobileDisclosure";
 import { CheckoutPlanner } from "@/components/CheckoutPlanner";
 import { ConstantQuantityBasket } from "@/components/ConstantQuantityBasket";
 import { Icon } from "@/components/Icon";
@@ -81,6 +82,7 @@ export function RealPriceWorkspace({ mode = "all" }: { mode?: "all" | "compare" 
   const { t, href, locale, formatNumber, formatDate } = useI18n();
   const showCompare = mode === "all" || mode === "compare";
   const showTools = mode === "all" || mode === "tools";
+  const [attempt, setAttempt] = useState(0);
   const [catalog, setCatalog] = useState<RealCatalog | null>(null);
   const [loadState, setLoadState] = useState<"loading" | "ready" | "error">("loading");
   const [entries, setEntries] = useState<[Entry, Entry]>(() => [emptyEntry(), emptyEntry()]);
@@ -115,6 +117,7 @@ export function RealPriceWorkspace({ mode = "all" }: { mode?: "all" | "compare" 
   useEffect(() => {
     if (!showTools) return;
     let cancelled = false;
+    setLoadState("loading");
     loadValidatedRealCatalog()
       .then((value) => {
         if (!cancelled) {
@@ -128,7 +131,7 @@ export function RealPriceWorkspace({ mode = "all" }: { mode?: "all" | "compare" 
     return () => {
       cancelled = true;
     };
-  }, [showTools]);
+  }, [showTools, attempt]);
 
   const countries = useMemo(() => {
     const display = new Intl.DisplayNames([locale], { type: "region" });
@@ -304,13 +307,18 @@ export function RealPriceWorkspace({ mode = "all" }: { mode?: "all" | "compare" 
     )}
 
     {showTools && <>
+    <MobileDisclosure label={t("priceBook.title")} initiallyOpen>
     <PersonalPriceBook
       onUseEntry={usePersonalEntry}
       formatMoney={money}
       onEntriesChange={setPriceBookEntries}
     />
 
+    </MobileDisclosure>
+    <MobileDisclosure label={t("basket.title")}>
     <ConstantQuantityBasket entries={priceBookEntries} formatMoney={money} />
+    </MobileDisclosure>
+    <MobileDisclosure label={t("checkout.title")}>
 
     <CheckoutPlanner
       priceBookEntries={priceBookEntries}
@@ -318,12 +326,15 @@ export function RealPriceWorkspace({ mode = "all" }: { mode?: "all" | "compare" 
       formatMoney={money}
     />
 
+    </MobileDisclosure>
+    <MobileDisclosure label={t("shop.catalogTitle")}>
     <section id="real-prices" className="space-y-4" aria-labelledby="real-prices-title">
       <h2 id="real-prices-title" className="font-serif text-2xl font-semibold">{t("shop.catalogTitle")}</h2>
       <p className="text-sm leading-6 text-[var(--muted)]">{t("shop.recordedNotice")}</p>
       {loadState === "loading" && <p role="status">{t("shop.loading")}</p>}
       {loadState === "error" && <div role="status" className="rounded-xl border border-[var(--hairline)] p-4">
-        <p className="font-semibold">{t("shop.unavailable")}</p><p className="mt-2 text-sm">{t("shop.unavailableBody")}</p>
+        <p className="font-semibold">{t("shop.unavailable")}</p><p className="mt-2 text-sm">{t("shop.unavailableBody")} {t("data.recovery")}</p>
+        <button className="btn-flat mt-3" type="button" onClick={() => setAttempt((n) => n + 1)}>{t("data.retry")}</button>
       </div>}
       {catalog && <>
         <div className="rounded-xl border border-[var(--hairline)] bg-[var(--surface)] p-4 text-sm leading-6">
@@ -387,6 +398,8 @@ export function RealPriceWorkspace({ mode = "all" }: { mode?: "all" | "compare" 
       </>}
     </section>
 
+    </MobileDisclosure>
+    <MobileDisclosure label={t("shop.sourceTitle")}>
     <section id="shop-source" className="space-y-2 border-t border-[var(--hairline)] pt-6 text-sm leading-6">
       <h2 className="font-semibold">{t("shop.sourceTitle")}</h2>
       <p className="text-[var(--muted)]">{t("shop.sourceBody")}</p>
@@ -396,6 +409,7 @@ export function RealPriceWorkspace({ mode = "all" }: { mode?: "all" | "compare" 
         {catalog && <a className="underline" href={withBasePath("/data/open-prices.json")} download="open-prices.json">{t("shop.download")}</a>}
       </div>
     </section>
+    </MobileDisclosure>
     </>}
   </div>;
 }

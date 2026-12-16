@@ -9,7 +9,9 @@ import os
 import re
 import time
 from datetime import UTC, datetime, timedelta
+from functools import partial
 from pathlib import Path
+from typing import Any
 from urllib.parse import urlsplit
 
 import httpx
@@ -19,6 +21,15 @@ from services.ingestion.web_publication import PUBLIC_ROUTES, ReleaseManifest
 from services.ml.macro_bridge.interface import ensure_utc
 
 DEFAULT_URL = "https://aansensei.dev/shrinkflation-detective"
+
+
+def _page_error(issues: list[str], error: Any) -> None:
+    issues.append(str(error))
+
+
+def _http_error(issues: list[str], origin: str, response: Any) -> None:
+    if response.status >= 400 and urlsplit(response.url).netloc == origin:
+        issues.append(f"HTTP {response.status}: {urlsplit(response.url).path}")
 
 
 def validate_release(
@@ -92,16 +103,8 @@ def browser_smoke(base_url: str, artifact_dir: Path) -> int:
                     page = context.new_page()
                     page.set_default_timeout(20000)
                     failures: list[str] = []
-                    page.on("pageerror", lambda error, issues=failures: issues.append(str(error)))
-                    page.on(
-                        "response",
-                        lambda response, issues=failures: (
-                            issues.append(f"HTTP {response.status}: {urlsplit(response.url).path}")
-                            if response.status >= 400
-                            and urlsplit(response.url).netloc == own_origin
-                            else None
-                        ),
-                    )
+                    page.on("pageerror", partial(_page_error, failures))
+                    page.on("response", partial(_http_error, failures, own_origin))
                     prefix = "/vi" if locale == "vi" else ""
                     try:
                         response = page.goto(root + prefix + "/", wait_until="networkidle")

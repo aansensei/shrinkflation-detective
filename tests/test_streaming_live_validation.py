@@ -183,3 +183,47 @@ def test_failed_live_run_keeps_stages_false_and_writes_artifacts(
     assert "not_run" in (tmp_path / "summary.md").read_text()
     monkeypatch.setattr("services.streaming.live_validation.validate_live_stack", lambda *a: report)
     assert main(["--mode", "live", "--output-dir", str(tmp_path)]) == 1
+
+
+def test_live_fixture_through_spark_raw_boundary_persists_all_seven_events() -> None:
+    from types import SimpleNamespace
+
+    from services.streaming.events import normalize_fields
+    from services.streaming.processor import KafkaRecord, process_batch
+    from services.streaming.sinks import CassandraSink, RedisFeatureSink
+    from services.streaming.validate_stack import (
+        _MemoryCassandra,
+        _MemoryDatabase,
+        _MemoryDeadLetters,
+        _MemoryRedis,
+    )
+
+    batches, late = live_fixture_batches(DEFAULT_FIXTURES_DIR)
+    db, dead = _MemoryDatabase(), _MemoryDeadLetters()
+    cassandra, redis = CassandraSink(_MemoryCassandra()), RedisFeatureSink(_MemoryRedis())
+    for batch in batches:
+        rows = [SimpleNamespace(
+            raw=json.dumps(row["event"]), topic=row["topic"], partition=0, offset=i,
+            normalized=normalize_fields(row["event"]["weight_raw"], row["event"]["shelf_price"]),
+            event=None,
+        ) for i, row in enumerate(batch)]
+        records = (KafkaRecord(row.raw, row.topic, row.partition, row.offset) for row in rows)
+        result = process_batch(records, db, cassandra, redis, dead, True)
+        assert result == (len(rows), 0)
+    assert len(db.observations) == 7
+    assert dead.records == []
+    assert late["event"]["retailer"] == late["event"]["region"] == "synthetic"
+
+
+def test_diagnostics_keep_counts_but_never_arbitrary_reason_or_raw_payload() -> None:
+    from services.streaming.live_validation import dead_letter_counts, record_row_counts
+
+    values = [json.dumps({"reason": reason, "raw_value": "private-payload"}).encode()
+              for reason in ("invalid_contract", "invalid_contract", "private-payload")]
+    values.extend([b"broken", b"[]"])
+    report = new_live_report()
+    record_row_counts(report, "initial_0", 3, 0)
+    report["dead_letter_reasons"] = dead_letter_counts(values)
+    assert report["row_counts"] == {"initial_0": {"expected": 3, "actual": 0}}
+    assert report["dead_letter_reasons"] == {"invalid_contract": 2, "unknown": 3}
+    assert "private-payload" not in json.dumps(report)

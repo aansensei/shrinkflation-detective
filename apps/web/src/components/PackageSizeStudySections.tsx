@@ -286,7 +286,7 @@ function YearlyTrendChart({
               type="button"
               onClick={() => onSelectYear(row.year)}
               aria-pressed={active}
-              className={`interactive-card num min-h-[44px] rounded-[3px] border px-1.5 py-0.5 text-[11px] font-medium transition-colors sm:px-2.5 sm:py-1 sm:text-xs ${
+              className={`interactive-card num min-h-[44px] rounded-[3px] border px-1.5 py-0.5 text-xs font-medium transition-colors sm:px-2.5 sm:py-1 sm:text-xs ${
                 active
                   ? "border-[var(--aqua-deep)] bg-[var(--surface-2)] text-[var(--aqua-deep)] font-semibold"
                   : "border-[var(--hairline)] bg-[var(--surface)] text-[var(--muted)] hover:border-[var(--hairline-strong)]"
@@ -309,12 +309,12 @@ function YearlyTrendChart({
             {t("study.chart.yearDetailTitle", { year: activeYear.year })}
           </strong>
           {activeYear.is_thin && (
-            <span className="rounded-[2px] border border-[var(--hairline-strong)] bg-[var(--surface)] px-1.5 py-0.5 text-[11px] font-medium text-[var(--warn)]">
+            <span className="rounded-[2px] border border-[var(--hairline-strong)] bg-[var(--surface)] px-1.5 py-0.5 text-xs font-medium text-[var(--warn)]">
               {t("study.chart.yearThinBadge")}
             </span>
           )}
           {activeYear.is_suppressed && (
-            <span className="rounded-[2px] border border-[var(--hairline-strong)] bg-[var(--surface)] px-1.5 py-0.5 text-[11px] font-medium text-[var(--muted)]">
+            <span className="rounded-[2px] border border-[var(--hairline-strong)] bg-[var(--surface)] px-1.5 py-0.5 text-xs font-medium text-[var(--muted)]">
               {t("study.chart.yearSuppressedBadge")}
             </span>
           )}
@@ -384,25 +384,25 @@ function YearlyTrendChart({
                       {row.is_thin || row.is_suppressed ? "*" : ""}
                     </td>
                     <td className="flex items-baseline justify-between gap-3 sm:table-cell sm:py-1.5 sm:pr-3">
-                      <span className="text-[11px] text-[var(--muted)] sm:hidden">
+                      <span className="text-xs text-[var(--muted)] sm:hidden">
                         {t("study.chart.colPairs")}
                       </span>
                       <span className="num">{formatNumber(row.updated_pairs)}</span>
                     </td>
                     <td className="flex items-baseline justify-between gap-3 sm:table-cell sm:py-1.5 sm:pr-3">
-                      <span className="text-[11px] text-[var(--muted)] sm:hidden">
+                      <span className="text-xs text-[var(--muted)] sm:hidden">
                         {t("study.chart.colReductions")}
                       </span>
                       <span className="num">{formatNumber(row.reductions)}</span>
                     </td>
                     <td className="flex items-baseline justify-between gap-3 sm:table-cell sm:py-1.5 sm:pr-3">
-                      <span className="text-[11px] text-[var(--muted)] sm:hidden">
+                      <span className="text-xs text-[var(--muted)] sm:hidden">
                         {t("study.chart.colEnlargements")}
                       </span>
                       <span className="num">{formatNumber(row.enlargements)}</span>
                     </td>
                     <td className="flex items-baseline justify-between gap-3 sm:table-cell sm:py-1.5 sm:pr-3">
-                      <span className="text-[11px] text-[var(--muted)] sm:hidden">
+                      <span className="text-xs text-[var(--muted)] sm:hidden">
                         {t("study.chart.colRate")}
                       </span>
                       <span className="num">
@@ -410,7 +410,7 @@ function YearlyTrendChart({
                       </span>
                     </td>
                     <td className="flex items-baseline justify-between gap-3 sm:table-cell sm:py-1.5">
-                      <span className="text-[11px] text-[var(--muted)] sm:hidden">
+                      <span className="text-xs text-[var(--muted)] sm:hidden">
                         {t("study.chart.colShare")}
                       </span>
                       <span className="num">
@@ -612,12 +612,12 @@ function StudyBody({ study }: { study: PackageSizeStudy }) {
                     <span className="font-medium text-[var(--ink)]">
                       {displayCat}
                       {locale === "vi" && displayCat !== cat.category && (
-                        <span className="text-[11px] font-normal text-[var(--muted)]">
+                        <span className="text-xs font-normal text-[var(--muted)]">
                           {" "}({cat.category})
                         </span>
                       )}
                     </span>
-                    <span className="num text-[11px] font-semibold text-[var(--aqua-deep)] sm:text-xs">
+                    <span className="num text-xs font-semibold text-[var(--aqua-deep)] sm:text-xs">
                       {t("study.categories.rateLabel", {
                         rate: formatNumber(cat.reductions_per_1000, { maximumFractionDigits: 2 }),
                       })}
@@ -629,7 +629,7 @@ function StudyBody({ study }: { study: PackageSizeStudy }) {
                       style={{ width: `${barPct}%` }}
                     />
                   </div>
-                  <p className="num text-[11px] leading-4 text-[var(--muted)]">
+                  <p className="num text-xs leading-4 text-[var(--muted)]">
                     {cat.median_reduction_pct !== null
                       ? t("study.categories.rowCountsMedian", {
                           reductions: formatNumber(cat.reductions),
@@ -648,7 +648,7 @@ function StudyBody({ study }: { study: PackageSizeStudy }) {
               );
             })}
           </ol>
-          <p className="border-t border-[var(--hairline)] pt-2 text-[11px] leading-4 text-[var(--muted)] sm:pt-2.5 sm:text-xs sm:leading-5">
+          <p className="border-t border-[var(--hairline)] pt-2 text-xs leading-4 text-[var(--muted)] sm:pt-2.5 sm:text-xs sm:leading-5">
             {t("study.categories.suppressionNote", {
               suppressed: formatNumber(study.category_suppression.suppressed_count),
               minChanges: formatNumber(study.category_suppression.min_total_changes),
@@ -743,7 +743,7 @@ function StudyBody({ study }: { study: PackageSizeStudy }) {
                 >
                   <div className="flex items-center justify-between gap-2">
                     <span
-                      className={`num rounded-[2px] border px-1.5 py-0.5 text-[11px] font-semibold ${
+                      className={`num rounded-[2px] border px-1.5 py-0.5 text-xs font-semibold ${
                         isReduction
                           ? "border-[var(--study-cut)] bg-[var(--study-cut)] text-[var(--bg)]"
                           : "border-[var(--study-rise-edge)] bg-[var(--study-rise)] text-[var(--ink)]"
@@ -756,7 +756,7 @@ function StudyBody({ study }: { study: PackageSizeStudy }) {
                       )}{" "}
                       {formatSignedPct(item.change_pct, formatNumber)}
                     </span>
-                    <span className="num text-[11px] text-[var(--muted)]">
+                    <span className="num text-xs text-[var(--muted)]">
                       {item.gtin}
                     </span>
                   </div>
@@ -765,21 +765,21 @@ function StudyBody({ study }: { study: PackageSizeStudy }) {
                     {item.description}
                   </h3>
 
-                  <p className="truncate text-[11px] text-[var(--muted)]">
+                  <p className="truncate text-xs text-[var(--muted)]">
                     {item.brand_owner || formatStudyCategory(item.category, locale)}
                     {item.brand_owner && item.category
                       ? ` (${formatStudyCategory(item.category, locale)})`
                       : ""}
                   </p>
 
-                  <div className="rounded-[3px] border border-[var(--hairline)] bg-[var(--surface-2)] px-2 py-1.5 text-[11px] text-[var(--ink)] sm:text-xs">
+                  <div className="rounded-[3px] border border-[var(--hairline)] bg-[var(--surface-2)] px-2 py-1.5 text-xs text-[var(--ink)] sm:text-xs">
                     <p className="font-medium">
                       {t("study.cases.declaredChanged", {
                         before: `${item.raw_before} (${item.parsed_before_display})`,
                         after: `${item.raw_after} (${item.parsed_after_display})`,
                       })}
                     </p>
-                    <p className="num mt-0.5 text-[11px] text-[var(--muted)]">
+                    <p className="num mt-0.5 text-xs text-[var(--muted)]">
                       {t("study.cases.datesLabel", {
                         before: item.modified_date_before || t("study.notAvailable"),
                         after: item.modified_date_after,
@@ -788,14 +788,14 @@ function StudyBody({ study }: { study: PackageSizeStudy }) {
                   </div>
 
                   <div className="mt-auto flex items-center justify-between gap-2 pt-0.5">
-                    <p className="text-[11px] font-medium leading-4 text-[var(--warn)]">
+                    <p className="text-xs font-medium leading-4 text-[var(--warn)]">
                       {t("study.cases.notVerifiedNotice")}
                     </p>
                     <a
                       href={item.fdc_url_after}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="btn-flat shrink-0 px-2.5 py-1.5 text-[11px]"
+                      className="btn-flat shrink-0 px-2.5 py-1.5 text-xs"
                     >
                       <span>{t("study.cases.fdcLink")}</span>
                       <Icon name="externalLink" size={14} />
@@ -856,7 +856,7 @@ export function PackageSizeStudySections() {
       <section
         id="headline-sizes"
         aria-labelledby="headline-sizes-status-heading"
-        className="scroll-mt-20 border-t border-[var(--hairline)] pt-6"
+        className="min-h-[70vh] scroll-mt-20 border-t border-[var(--hairline)] pt-6"
       >
         <div
           role="status"
@@ -866,7 +866,8 @@ export function PackageSizeStudySections() {
             {t(state.status === "loading" ? "study.loading" : "study.unavailableTitle")}
           </h2>
           {state.status === "unavailable" && (
-            <p className="text-sm leading-6 text-[var(--muted)]">{t("study.unavailableBody")}</p>
+            <div><p className="text-sm leading-6 text-[var(--muted)]">{t("study.unavailableBody")}</p>
+              <button className="btn-flat mt-3" type="button" onClick={() => window.location.reload()}>{t("data.retry")}</button></div>
           )}
         </div>
       </section>

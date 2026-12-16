@@ -6,6 +6,7 @@ import { useI18n } from "@/i18n/context";
 import { withBasePath } from "@/lib/basePath";
 import { loadValidatedHistoryCatalog } from "@/lib/openPricesClient";
 import { Icon } from "@/components/Icon";
+import { MobileDisclosure } from "@/components/MobileDisclosure";
 import { MatchingQueueLab } from "@/components/MatchingQueueLab";
 import { RealDetectiveShelf } from "@/components/lens/RealDetectiveShelf";
 import { annualSpendingChange, compareHistoryPoints,
@@ -105,14 +106,20 @@ export function RealPriceHistory({ view = "overview" }: { view?: View }) {
   const { t, href, locale, formatNumber, formatDate } = useI18n();
   const [catalog, setCatalog] = useState<HistoryCatalog | null>(null);
   const [failed, setFailed] = useState(false);
+  const [attempt, setAttempt] = useState(0);
   const [query, setQuery] = useState("");
   const [country, setCountry] = useState("");
   const [currency, setCurrency] = useState("");
   const [sort, setSort] = useState("recent");
   const [selected, setSelected] = useState("");
-  const [visible, setVisible] = useState(view === "overview" ? 8 : 18);
+  const [visible, setVisible] = useState(view === "overview" ? 8 : 4);
+  useEffect(() => {
+    // Phones start with a short ledger; desktop has room for a full page of series.
+    if (view !== "overview" && window.matchMedia("(min-width: 1024px)").matches) setVisible(18);
+  }, [view]);
   useEffect(() => {
     let cancelled = false;
+    setFailed(false);
     loadValidatedHistoryCatalog()
       .then((value) => {
         if (!cancelled) setCatalog(value);
@@ -123,7 +130,7 @@ export function RealPriceHistory({ view = "overview" }: { view?: View }) {
     return () => {
       cancelled = true;
     };
-  }, [view]);
+  }, [view, attempt]);
   const countries = useMemo(() => [...new Set(catalog?.history.series.map((s) => s.country))].sort(), [catalog]);
   const currencies = useMemo(() => [...new Set(catalog?.history.series.map((s) => s.currency))].sort(), [catalog]);
   const filtered = useMemo(() => {
@@ -169,9 +176,14 @@ export function RealPriceHistory({ view = "overview" }: { view?: View }) {
         </>}
       </div>
     </header>
-      {!catalog && !isReadiness && <p role="status" className="rounded-xl border border-[var(--hairline)] p-5">{t(failed ? "real.unavailable" : "shop.loading")}</p>}
+      {!catalog && <div className="min-h-[32rem] space-y-3" aria-live="polite">
+        <p role="status" className="rounded-xl border border-[var(--hairline)] p-5">
+          {t(failed ? "real.unavailable" : "shop.loading")} {t(failed ? "data.recovery" : "data.wait")}
+        </p>
+        {failed && <button type="button" className="btn-flat" onClick={() => setAttempt((n) => n + 1)}>{t("data.retry")}</button>}
+      </div>}
       {catalog && (
-        <section id="real-summary" className="space-y-3">
+        <section id="real-summary" className="min-h-[32rem] space-y-3">
           <h2 className="font-serif text-2xl font-semibold">{t("real.summary")}</h2>
           <p className="text-sm text-[var(--muted)]">{t("shop.snapshot", { date: formatDate(catalog.generated_at) })}</p>
           <div className="grid gap-3 sm:grid-cols-3">
@@ -199,12 +211,13 @@ export function RealPriceHistory({ view = "overview" }: { view?: View }) {
             </>
           ) : (
             <p role="status" className="rounded-xl border border-[var(--hairline)] bg-[var(--surface-2)] p-4 text-sm text-[var(--muted)]">
-              {t(failed ? "real.unavailable" : "shop.loading")}
+              {t(failed ? "real.unavailable" : "shop.loading")} {t(failed ? "data.recovery" : "data.wait")}
             </p>
           )}
           <p className="text-sm text-[var(--muted)]">{t("real.shrinkMissing")}</p>
         </section>
-        <MatchingQueueLab />
+        <MobileDisclosure label={t("matchingLab.title")}><MatchingQueueLab /></MobileDisclosure>
+        <MobileDisclosure label={t("journey.secondaryLabTitle")}>
         <section id="secondary-lab" className="space-y-3 rounded-2xl border border-[var(--hairline)] bg-[var(--surface-2)] p-4 sm:p-5">
           <p className="text-xs font-semibold uppercase tracking-wider text-[var(--aqua-deep)]">{t("journey.secondaryLabBadge")}</p>
           <h2 className="font-serif text-xl font-semibold">{t("journey.secondaryLabTitle")}</h2>
@@ -214,6 +227,7 @@ export function RealPriceHistory({ view = "overview" }: { view?: View }) {
             <Link className="btn-flat" href={href("/play")}>{t("real.nav.games")}</Link>
           </div>
         </section>
+        </MobileDisclosure>
       </>}
       {catalog && <>
       {isOverview && <section id="journey-next" className="space-y-4">
@@ -277,6 +291,7 @@ export function RealPriceHistory({ view = "overview" }: { view?: View }) {
         {active && <Evidence key={active.id} series={active} />}
       </>}
     </>}
+    <MobileDisclosure label={t("shop.sourceTitle")}>
     <section id="real-source" className="space-y-2 border-t border-[var(--hairline)] pt-5 text-sm leading-6">
       <h2 className="font-semibold">{t("shop.sourceTitle")}</h2><p className="text-[var(--muted)]">{t("real.sourceNotice")}</p>
       <div className="flex flex-wrap gap-4"><a className="underline" href="https://prices.openfoodfacts.org/" target="_blank" rel="noreferrer">Open Prices / Open Food Facts</a>
@@ -284,5 +299,6 @@ export function RealPriceHistory({ view = "overview" }: { view?: View }) {
         <Link className="underline" href={href("/examples")}>{t("real.examples")}</Link>
         <Link className="underline" href={href("/play")}>{t("real.nav.games")}</Link></div>
     </section>
+    </MobileDisclosure>
   </div>;
 }

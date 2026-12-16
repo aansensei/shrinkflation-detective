@@ -122,7 +122,7 @@ function MethodBody({ study }: { study: PackageSizeStudy }) {
                       {label}
                     </td>
                     <td className="flex items-baseline justify-between gap-3 py-0.5 sm:table-cell sm:py-2 sm:pr-3">
-                      <span className="text-[11px] text-[var(--muted)] sm:hidden">
+                      <span className="text-xs text-[var(--muted)] sm:hidden">
                         {t("methodStudy.sensColEvents")}
                       </span>
                       <span className="num text-right sm:text-left">
@@ -131,7 +131,7 @@ function MethodBody({ study }: { study: PackageSizeStudy }) {
                       </span>
                     </td>
                     <td className="flex items-baseline justify-between gap-3 py-0.5 sm:table-cell sm:py-2 sm:pr-3">
-                      <span className="text-[11px] text-[var(--muted)] sm:hidden">
+                      <span className="text-xs text-[var(--muted)] sm:hidden">
                         {t("methodStudy.sensColShare")}
                       </span>
                       <span className="num text-right sm:text-left">
@@ -139,7 +139,7 @@ function MethodBody({ study }: { study: PackageSizeStudy }) {
                       </span>
                     </td>
                     <td className="flex items-baseline justify-between gap-3 py-0.5 sm:table-cell sm:py-2 sm:pr-3">
-                      <span className="text-[11px] text-[var(--muted)] sm:hidden">
+                      <span className="text-xs text-[var(--muted)] sm:hidden">
                         {t("methodStudy.sensColPeak")}
                       </span>
                       <span className="num text-right sm:text-left">
@@ -147,7 +147,7 @@ function MethodBody({ study }: { study: PackageSizeStudy }) {
                       </span>
                     </td>
                     <td className="flex items-baseline justify-between gap-3 py-0.5 sm:table-cell sm:py-2">
-                      <span className="text-[11px] text-[var(--muted)] sm:hidden">
+                      <span className="text-xs text-[var(--muted)] sm:hidden">
                         {t("methodStudy.sensColMedian")}
                       </span>
                       <span className="num text-right sm:text-left">
@@ -234,13 +234,13 @@ function MethodBody({ study }: { study: PackageSizeStudy }) {
                     {row.source === "LI" ? "Label Insight" : row.source}
                   </td>
                   <td className="flex items-baseline justify-between gap-3 py-0.5 sm:table-cell sm:py-2 sm:pr-3">
-                    <span className="text-[11px] text-[var(--muted)] sm:hidden">
+                    <span className="text-xs text-[var(--muted)] sm:hidden">
                       {t("methodStudy.providerColPeriod")}
                     </span>
                     <span className="num text-right sm:text-left">{row.label}</span>
                   </td>
                   <td className="flex items-baseline justify-between gap-3 py-0.5 sm:table-cell sm:py-2 sm:pr-3">
-                    <span className="text-[11px] text-[var(--muted)] sm:hidden">
+                    <span className="text-xs text-[var(--muted)] sm:hidden">
                       {t("study.chart.colPairs")}
                     </span>
                     <span className="num text-right sm:text-left">
@@ -248,7 +248,7 @@ function MethodBody({ study }: { study: PackageSizeStudy }) {
                     </span>
                   </td>
                   <td className="flex items-baseline justify-between gap-3 py-0.5 sm:table-cell sm:py-2 sm:pr-3">
-                    <span className="text-[11px] text-[var(--muted)] sm:hidden">
+                    <span className="text-xs text-[var(--muted)] sm:hidden">
                       {t("methodStudy.sensColEvents")}
                     </span>
                     <span className="num text-right sm:text-left">
@@ -256,7 +256,7 @@ function MethodBody({ study }: { study: PackageSizeStudy }) {
                     </span>
                   </td>
                   <td className="flex items-baseline justify-between gap-3 py-0.5 sm:table-cell sm:py-2 sm:pr-3">
-                    <span className="text-[11px] text-[var(--muted)] sm:hidden">
+                    <span className="text-xs text-[var(--muted)] sm:hidden">
                       {t("study.chart.colRate")}
                     </span>
                     <span className="num text-right sm:text-left">
@@ -264,7 +264,7 @@ function MethodBody({ study }: { study: PackageSizeStudy }) {
                     </span>
                   </td>
                   <td className="flex items-baseline justify-between gap-3 py-0.5 sm:table-cell sm:py-2">
-                    <span className="text-[11px] text-[var(--muted)] sm:hidden">
+                    <span className="text-xs text-[var(--muted)] sm:hidden">
                       {t("methodStudy.sensColShare")}
                     </span>
                     <span className="num text-right sm:text-left">
@@ -345,13 +345,13 @@ function MethodBody({ study }: { study: PackageSizeStudy }) {
                   {t("methodStudy.builtRow1Module")}
                 </td>
                 <td className="flex items-baseline justify-between gap-3 py-0.5 sm:table-cell sm:py-2 sm:pr-3">
-                  <span className="text-[11px] text-[var(--muted)] sm:hidden">
+                  <span className="text-xs text-[var(--muted)] sm:hidden">
                     {t("methodStudy.builtColStatus")}
                   </span>
                   <span className="text-[var(--muted)]">{t("methodStudy.builtRow1Status")}</span>
                 </td>
                 <td className="flex flex-col gap-0.5 py-0.5 sm:table-cell sm:py-2">
-                  <span className="text-[11px] font-medium text-[var(--muted)] sm:hidden">
+                  <span className="text-xs font-medium text-[var(--muted)] sm:hidden">
                     {t("methodStudy.builtColReason")}
                   </span>
                   <span className="text-[var(--muted)]">{t("methodStudy.builtRow1Reason")}</span>
@@ -362,13 +362,13 @@ function MethodBody({ study }: { study: PackageSizeStudy }) {
                   {t("methodStudy.builtRow2Module")}
                 </td>
                 <td className="flex items-baseline justify-between gap-3 py-0.5 sm:table-cell sm:py-2 sm:pr-3">
-                  <span className="text-[11px] text-[var(--muted)] sm:hidden">
+                  <span className="text-xs text-[var(--muted)] sm:hidden">
                     {t("methodStudy.builtColStatus")}
                   </span>
                   <span className="text-[var(--muted)]">{t("methodStudy.builtRow2Status")}</span>
                 </td>
                 <td className="flex flex-col gap-0.5 py-0.5 sm:table-cell sm:py-2">
-                  <span className="text-[11px] font-medium text-[var(--muted)] sm:hidden">
+                  <span className="text-xs font-medium text-[var(--muted)] sm:hidden">
                     {t("methodStudy.builtColReason")}
                   </span>
                   <span className="text-[var(--muted)]">{t("methodStudy.builtRow2Reason")}</span>
@@ -379,13 +379,13 @@ function MethodBody({ study }: { study: PackageSizeStudy }) {
                   {t("methodStudy.builtRow3Module")}
                 </td>
                 <td className="flex items-baseline justify-between gap-3 py-0.5 sm:table-cell sm:py-2 sm:pr-3">
-                  <span className="text-[11px] text-[var(--muted)] sm:hidden">
+                  <span className="text-xs text-[var(--muted)] sm:hidden">
                     {t("methodStudy.builtColStatus")}
                   </span>
                   <span className="text-[var(--muted)]">{t("methodStudy.builtRow3Status")}</span>
                 </td>
                 <td className="flex flex-col gap-0.5 py-0.5 sm:table-cell sm:py-2">
-                  <span className="text-[11px] font-medium text-[var(--muted)] sm:hidden">
+                  <span className="text-xs font-medium text-[var(--muted)] sm:hidden">
                     {t("methodStudy.builtColReason")}
                   </span>
                   <span className="text-[var(--muted)]">{t("methodStudy.builtRow3Reason")}</span>
@@ -412,16 +412,25 @@ export function MethodStudyView() {
 
   if (state.status !== "ready") {
     return (
-      <div className="mx-auto max-w-4xl space-y-4">
-        <h1 className="font-serif text-3xl font-semibold text-[var(--ink)]">
-          {t("methodStudy.title")}
-        </h1>
-        <div role="status" className="panel space-y-2 p-5">
+      <div className="mx-auto max-w-4xl space-y-8">
+        <header className="space-y-3 border-b border-[var(--hairline)] pb-6">
+          <p className="text-xs font-semibold uppercase tracking-wider text-[var(--aqua-deep)]">
+            {t("methodStudy.eyebrow")}
+          </p>
+          <h1 className="font-serif text-3xl font-semibold leading-tight text-[var(--ink)] sm:text-4xl">
+            {t("methodStudy.title")}
+          </h1>
+          <p className="max-w-[70ch] text-sm leading-6 text-[var(--muted)] sm:text-base">
+            {t("methodStudy.intro")}
+          </p>
+        </header>
+        <div role="status" className="panel min-h-[70vh] space-y-2 p-5">
           <p className="font-semibold">
             {t(state.status === "loading" ? "study.loading" : "study.unavailableTitle")}
           </p>
           {state.status === "unavailable" && (
-            <p className="text-sm text-[var(--muted)]">{t("study.unavailableBody")}</p>
+            <div><p className="text-sm text-[var(--muted)]">{t("study.unavailableBody")}</p>
+              <button className="btn-flat mt-3" type="button" onClick={() => window.location.reload()}>{t("data.retry")}</button></div>
           )}
         </div>
       </div>

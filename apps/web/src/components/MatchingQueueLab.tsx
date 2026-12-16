@@ -5,6 +5,7 @@ import { Icon } from "@/components/Icon";
 import { BlindReviewStudy } from "@/components/matching/BlindReviewStudy";
 import { ReviewWorkbench } from "@/components/matching/ReviewWorkbench";
 import { useI18n } from "@/i18n/context";
+import { fetchText } from "@/lib/fetchText";
 import { withBasePath } from "@/lib/basePath";
 import {
   isMatchingQueueArtifact,
@@ -37,10 +38,8 @@ export function MatchingQueueLab() {
 
   useEffect(() => {
     const controller = new AbortController();
-    fetch(withBasePath("/matching-queue.json"), { signal: controller.signal })
-      .then(async (response) => {
-        if (!response.ok) throw new Error("Queue unavailable");
-        const rawText = await response.text();
+    fetchText(withBasePath("/matching-queue.json"), { signal: controller.signal })
+      .then(async (rawText) => {
         const value = JSON.parse(rawText) as unknown;
         if (!isMatchingQueueArtifact(value)) {
           throw new Error("Invalid queue artifact");
@@ -121,7 +120,7 @@ export function MatchingQueueLab() {
             <div className="rounded-xl border border-[var(--hairline)] bg-[var(--surface-2)] p-3">
               <p className="text-xs text-[var(--muted)]">{t("matchingLab.cohortLabel")}</p>
               <p className="num mt-1 text-sm font-semibold text-[var(--ink)]">{artifact.cohort}</p>
-              <p className="mt-1 text-[11px] text-[var(--muted)]">
+              <p className="mt-1 text-xs text-[var(--muted)]">
                 {artifact.model_version} / {artifact.label_version}
               </p>
             </div>
@@ -130,7 +129,7 @@ export function MatchingQueueLab() {
               <p className="mt-1 text-sm font-semibold text-[var(--ink)]">
                 {t(`matchingLab.gate.${artifact.gate_status}` as Parameters<typeof t>[0])}
               </p>
-              <p className="mt-1 text-[11px] text-[var(--muted)]">
+              <p className="mt-1 text-xs text-[var(--muted)]">
                 {t("matchingLab.generatedOn", { date: formatDate(artifact.generated_at) })}
               </p>
             </div>
@@ -143,7 +142,7 @@ export function MatchingQueueLab() {
                       maximumFractionDigits: 3,
                     })}
               </p>
-              <p className="num mt-1 text-[11px] text-[var(--muted)]">
+              <p className="num mt-1 text-xs text-[var(--muted)]">
                 {t("matchingLab.baselineApLabel", {
                   value:
                     artifact.evaluation_summary.baseline_average_precision === null
@@ -160,7 +159,7 @@ export function MatchingQueueLab() {
                 {formatNumber(artifact.evaluation_summary.test_pairs)} /{" "}
                 {formatNumber(artifact.evaluation_summary.test_families)}
               </p>
-              <p className="mt-1 text-[11px] text-[var(--muted)]">
+              <p className="mt-1 text-xs text-[var(--muted)]">
                 {t("matchingLab.holdoutSupportNote")}
               </p>
             </div>
@@ -227,7 +226,7 @@ export function MatchingQueueLab() {
                       #{formatNumber(item.rank)} {t(`matchingLab.state.${item.decision_state}` as Parameters<typeof t>[0])}
                     </span>
                     {item.pilot_pair_status && (
-                      <span className="rounded-full border border-[var(--hairline)] bg-[var(--surface)] px-2 py-0.5 text-[11px] text-[var(--muted)]">
+                      <span className="rounded-full border border-[var(--hairline)] bg-[var(--surface)] px-2 py-0.5 text-xs text-[var(--muted)]">
                         {t(`matchingLab.pilotStatus.${item.pilot_pair_status}` as Parameters<typeof t>[0])}
                       </span>
                     )}

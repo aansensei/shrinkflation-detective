@@ -933,19 +933,19 @@ export function BlindReviewStudy({ id = "blind-review-study" }: BlindReviewStudy
 
           <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
             <div className="min-w-0 rounded-xl border border-[var(--hairline)] bg-[var(--surface-2)] p-2.5 text-xs">
-              <p className="text-[11px] text-[var(--muted)]">{tr("matchingStudy.studyIdLabel")}</p>
+              <p className="text-xs text-[var(--muted)]">{tr("matchingStudy.studyIdLabel")}</p>
               <p className="num truncate font-semibold text-[var(--ink)]">{activePack.study_id}</p>
             </div>
             <div className="min-w-0 rounded-xl border border-[var(--hairline)] bg-[var(--surface-2)] p-2.5 text-xs">
-              <p className="text-[11px] text-[var(--muted)]">{tr("matchingStudy.cohortLabel")}</p>
+              <p className="text-xs text-[var(--muted)]">{tr("matchingStudy.cohortLabel")}</p>
               <p className="num truncate font-semibold text-[var(--ink)]">{activePack.cohort}</p>
             </div>
             <div className="min-w-0 rounded-xl border border-[var(--hairline)] bg-[var(--surface-2)] p-2.5 text-xs">
-              <p className="text-[11px] text-[var(--muted)]">{tr("matchingStudy.captureLabel")}</p>
+              <p className="text-xs text-[var(--muted)]">{tr("matchingStudy.captureLabel")}</p>
               <p className="num truncate font-semibold text-[var(--ink)]">{activePack.capture_id}</p>
             </div>
             <div className="min-w-0 rounded-xl border border-[var(--hairline)] bg-[var(--surface-2)] p-2.5 text-xs">
-              <p className="text-[11px] text-[var(--muted)]">{tr("matchingStudy.packHashLabel")}</p>
+              <p className="text-xs text-[var(--muted)]">{tr("matchingStudy.packHashLabel")}</p>
               <p className="num truncate font-semibold text-[var(--ink)]">
                 {activePack.pack_content_sha256.slice(0, 12)}
               </p>
@@ -978,7 +978,7 @@ export function BlindReviewStudy({ id = "blind-review-study" }: BlindReviewStudy
                 style={{ transform: `scaleX(${progressPercent / 100})` }}
               />
             </div>
-            <div className="flex flex-wrap gap-x-4 gap-y-1 text-[11px] text-[var(--muted)]">
+            <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-[var(--muted)]">
               <span className="num">
                 {tr("matchingStudy.metricActiveTime")}: {formatDurationSeconds(progress.totalActiveDurationMs)}
               </span>
@@ -1008,7 +1008,7 @@ export function BlindReviewStudy({ id = "blind-review-study" }: BlindReviewStudy
                       itemId: currentItem.assignment_item_id,
                     })}
                   </p>
-                  <p className="num text-[11px] text-[var(--muted)]">
+                  <p className="num text-xs text-[var(--muted)]">
                     {tr("matchingStudy.pairIdLabel")}: {currentItem.pair_id}
                   </p>
                 </div>
@@ -1041,7 +1041,7 @@ export function BlindReviewStudy({ id = "blind-review-study" }: BlindReviewStudy
                     {formatDurationSeconds(activeMs)}
                   </span>
                   <span
-                    className={`rounded-full border px-2 py-0.5 text-[11px] font-medium ${
+                    className={`rounded-full border px-2 py-0.5 text-xs font-medium ${
                       timerState.isManuallyPaused || timerState.isIdlePaused || !timerState.isVisible
                         ? "border-[var(--warn)]/60 bg-[var(--surface)] text-[var(--warn)]"
                         : "border-[var(--hairline-strong)] bg-[var(--surface)] text-[var(--aqua-deep)]"
@@ -1087,7 +1087,7 @@ export function BlindReviewStudy({ id = "blind-review-study" }: BlindReviewStudy
                 key={product.product_id}
                 className="min-w-0 space-y-1.5 rounded-xl border border-[var(--hairline)] bg-[var(--surface-2)] p-3"
               >
-                <p className="text-[11px] font-semibold uppercase tracking-wide text-[var(--muted)]">
+                <p className="text-xs font-semibold uppercase tracking-wide text-[var(--muted)]">
                   {label}
                 </p>
                 <p className="break-words text-sm font-semibold text-[var(--ink)]">
@@ -1224,7 +1224,7 @@ export function BlindReviewStudy({ id = "blind-review-study" }: BlindReviewStudy
                   ? tr("matchingStudy.recordRevision")
                   : tr("matchingStudy.recordDecision")}
               </button>
-              <p className="text-[11px] text-[var(--muted)]">
+              <p className="text-xs text-[var(--muted)]">
                 {tr("matchingStudy.shortcutsLegend")}
               </p>
             </div>
@@ -1302,7 +1302,7 @@ export function BlindReviewStudy({ id = "blind-review-study" }: BlindReviewStudy
                 </div>
               )}
             </div>
-            <p className="text-[11px] text-[var(--muted)]" data-storage-key={BLIND_REVIEW_STUDY_STORAGE_KEY}>
+            <p className="text-xs text-[var(--muted)]" data-storage-key={BLIND_REVIEW_STUDY_STORAGE_KEY}>
               {tr("matchingStudy.privacyNotice")}
             </p>
           </div>

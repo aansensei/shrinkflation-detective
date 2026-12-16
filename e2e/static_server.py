@@ -125,6 +125,11 @@ def _make_handler(site_root: Path, base_path: str) -> type[BaseHTTPRequestHandle
     return MountedStaticHandler
 
 
+class StaticExportServer(ThreadingHTTPServer):
+    # Chunk and prefetch bursts must queue while the listener is busy starting handlers.
+    request_queue_size = 128
+
+
 @contextmanager
 def serve_static_export(
     site_dir: Path,
@@ -136,7 +141,7 @@ def serve_static_export(
     prefix = normalize_base_path(base_path)
     verify_static_site_snapshot(site_dir, expected_snapshot=expected_snapshot)
     handler = _make_handler(site_dir.resolve(), prefix)
-    server = ThreadingHTTPServer(("127.0.0.1", 0), handler)
+    server = StaticExportServer(("127.0.0.1", 0), handler)
     port = server.server_address[1]
     thread = threading.Thread(target=server.serve_forever, daemon=True)
     thread.start()

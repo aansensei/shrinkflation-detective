@@ -340,7 +340,7 @@ html.theme-switching *::after {
   border-radius: var(--radius-sm);
   text-align: center;
   line-height: 1.2;
-  font-size: .72rem;
+  font-size: .75rem;
 }
 @media (max-width: 359px) {
   .phone-navigation {
@@ -349,7 +349,7 @@ html.theme-switching *::after {
   }
   .phone-navigation a {
     padding: .25rem .1rem;
-    font-size: .68rem;
+    font-size: .75rem;
   }
 }
 @media (min-width: 640px) {
@@ -428,7 +428,7 @@ html:has(main :is(input, select, textarea):focus) .contents-pill {
   height: 100%;
   min-width: 0;
   padding: 6px 4px;
-  font-size: 11px;
+  font-size: 12px;
   line-height: 1.2;
   text-align: center;
 }
@@ -449,7 +449,7 @@ html:has(main :is(input, select, textarea):focus) .contents-pill {
 .receipt-live { position: sticky; top: calc(56px + env(safe-area-inset-top)); z-index: 12; }
 @media (max-width: 1023px) {
   .site-head[data-hidden="true"]:not(:focus-within) { transform: translateY(-100%); }
-  body { padding-bottom: calc(96px + env(safe-area-inset-bottom)); }
+  body { padding-bottom: calc(112px + env(safe-area-inset-bottom)); }
   select, input:not([type="range"]):not([type="checkbox"]):not([type="radio"]) { font-size: max(1rem, 16px); }
 }
 @media (hover: none), (pointer: coarse) {
@@ -559,7 +559,7 @@ html:has(main :is(input, select, textarea):focus) .contents-pill {
 }
 
 @media (min-width: 1024px) and (max-width: 1279px) {
-  .head-navigation a { padding-inline: .25rem; font-size: .72rem; }
+  .head-navigation a { padding-inline: .25rem; font-size: .75rem; }
   .site-head-row { gap: .2rem; }
 }
 @media (max-width: 374px) {
@@ -603,3 +603,23 @@ html:has(main :is(input, select, textarea):focus) .contents-pill {
   .touch-only { display: inline; }
   .keyboard-only { display: none; }
 }
+
+.mobile-disclosure { min-width: 0; }
+.mobile-disclosure > summary {
+  cursor: pointer;
+  min-height: 44px;
+  padding: .75rem;
+  border-block: 1px solid var(--hairline-strong);
+  font-weight: 600;
+}
+.mobile-disclosure > .disclosure-body { padding-block: 1rem; }
+@media (min-width: 1024px) {
+  .mobile-disclosure > summary { display: none; }
+  .mobile-disclosure > .disclosure-body { padding-block: 0; }
+  .contents-pill { bottom: 16px; }
+  .back-to-top { bottom: 16px; }
+}
+@media (min-width: 1024px) and (max-width: 1179px) { body { padding-bottom: 72px; } }
+html:has(footer :focus-visible) :is(.contents-pill, .back-to-top) { visibility: hidden; }
+
+html[data-notice-visible="true"] :is(.contents-pill, .back-to-top) { visibility: hidden; }

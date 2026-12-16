@@ -86,7 +86,7 @@ test("author portrait asset stays lightweight and Open Prices uses shared cached
       calls += 1;
       return {
         ok: true,
-        json: async () => ({ cached: true }),
+        text: async () => JSON.stringify({ cached: true }),
       };
     };
     const [a, b] = await Promise.all([

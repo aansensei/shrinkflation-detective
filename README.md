@@ -401,3 +401,6 @@ These are research questions, not established findings from the current dataset.
 | [Streaming ADR](docs/decisions/ADR-004-streaming-driver-sinks.md) | Driver-side sinks and replay tradeoffs |
 | [Outbox retention ADR](docs/decisions/ADR-005-outbox-retention.md) | Proposed state pruning and recovery, awaiting approval |
 | [Dependency and Actions ADR](docs/decisions/ADR-006-dependency-and-action-review.md) | Proposed cleanup, awaiting approval |
+
+Read the [analytics and pricing case study](docs/CASE_STUDY.md) for measured findings,
+uncertainty and the evidence still required for forecasting.

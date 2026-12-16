@@ -1472,5 +1472,8 @@
   "overview.explore.history.body": "Xem các ghi nhận đã lưu, ngày quan sát và mã nguồn.",
   "overview.explore.tools.title": "Công cụ đi chợ",
   "overview.explore.tools.body": "Lưu sổ giá, đối chiếu giỏ cố định và tính phương án mua nguyên gói.",
-  "overview.source": "Xem mã nguồn trên GitHub"
+  "overview.source": "Xem mã nguồn trên GitHub",
+  "data.retry": "Thử lại",
+  "data.recovery": "Thử lại hoặc tải lại trang. Các mục đã lưu vẫn ở trên thiết bị này.",
+  "data.wait": "Vui lòng đợi. Nếu tải không thành công, tải lại trang để thử lại."
 }

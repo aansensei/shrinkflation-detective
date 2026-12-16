@@ -133,3 +133,31 @@ Do not add automatic buy/wait advice, another forecast model, synthetic history
 imputation, a public streaming dependency or new paid infrastructure to bypass
 these gates. The native synthetic LightGBM result did not beat the last-value
 baseline. Preserve it as a pipeline check rather than a performance claim.
+
+
+## December 15, 2026 first live run and offline diagnosis
+
+The report artifact of [run 49694171304](https://github.com/aansensei/shrinkflation-detective/actions/runs/49694171304)
+on `edf9fe2` records: Compose profiles and service startup passed; Kafka round trip passed.
+Committed offsets drained for the three initial batches in 20.1, 4.4 and 6.6
+seconds. Groceries committed offset 5, household 2 and personal care 0 matched
+seven fixture events. The observation-count assertion then failed. Spark was
+running without the OOM flag. Later stages were not_run. These remote timings and
+process observations come from that report, not from the full run logs.
+
+Local reproduction proved all seven generated events were rejected with
+`synthetic_provenance_mismatch`. `live_fixture_batches` set `is_synthetic` but
+retained `fixture_mart` and store labels. Fixture generation now sets retailer and
+region to `synthetic`, preserving the strict production gate. The original fixture
+file is unchanged. Docker-free tests exercise the raw-record boundary used by
+Spark and persist seven observations through `process_batch` with no rejections.
+Spark's `from_json` schema and normalization column do not supply the persisted
+payload: `write_batch` passes the original Kafka `raw` JSON. PySpark and Docker
+are unavailable locally, so actual Spark JSON execution and the full live rerun
+remain BLOCKED. This is a proven offline rejection cause, not a live success claim.
+
+The report records per-phase expected and actual PostgreSQL observation counts
+and cumulative DLQ reason counts. Only allowlisted reason codes survive; unknown
+values become `unknown`. No raw DLQ payload, driver error message or connection
+string is included. Committed offsets alone never mark Spark persistence passed.
+A count mismatch retains the failed stage and keeps every promotion flag false.

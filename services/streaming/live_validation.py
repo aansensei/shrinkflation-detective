@@ -9,6 +9,7 @@ import os
 import subprocess
 import threading
 import time
+from collections import Counter
 from collections.abc import Callable
 from datetime import datetime, timedelta
 from pathlib import Path
@@ -46,6 +47,7 @@ def new_live_report() -> dict[str, Any]:
         **{name + "_verified": False for name in STAGES},
         "services_not_tested": list(STAGES), "query_latency_ms": {},
         "backlog_drain_seconds": {}, "resources": None, "runner_minutes": None,
+        "row_counts": {}, "dead_letter_reasons": {},
         "fixture_kind": "fictional USD test events, not public price evidence",
     }
 
@@ -106,11 +108,39 @@ def live_fixture_batches(fixtures_dir: Path) -> tuple[list[list[dict[str, Any]]]
     for batch in batches:
         for row in batch:
             row["event"]["is_synthetic"] = True
+            row["event"]["retailer"] = "synthetic"
+            row["event"]["region"] = "synthetic"
     late = copy.deepcopy(batches[0][0])
     first_time = datetime.fromisoformat(late["event"]["observed_at"].replace("Z", "+00:00"))
     late["event"]["observed_at"] = (first_time + timedelta(hours=1)).isoformat()
     late["event"]["source_sha256"] = "9" * 64
     return batches, late
+
+
+SAFE_REASONS = frozenset({
+    "invalid_contract", "synthetic_disabled", "synthetic_provenance_mismatch",
+    "synthetic_label_missing", "unparseable_size", "conflicting_observation_identity",
+    "conflicting_package_time",
+})
+
+
+def dead_letter_counts(values: list[bytes]) -> dict[str, int]:
+    """Count fixed reason codes only, excluding payloads and arbitrary error text."""
+    counts: Counter[str] = Counter()
+    for value in values:
+        try:
+            reason = json.loads(value).get("reason")
+            code = reason if isinstance(reason, str) and reason in SAFE_REASONS else "unknown"
+        except (ValueError, AttributeError):
+            code = "unknown"
+        counts[code] += 1
+    return dict(sorted(counts.items()))
+
+
+def record_row_counts(
+    report: dict[str, Any], phase: str, expected: int, actual: int,
+) -> None:
+    report["row_counts"][phase] = {"expected": expected, "actual": actual}
 
 
 def _compose(*args: str) -> str:
@@ -266,12 +296,43 @@ def validate_live_stack(fixtures_dir: Path, postgres_dir: Path) -> dict[str, Any
                 enable_auto_commit=False, consumer_timeout_ms=10000,
             )
             stack.callback(consumer.close)
+            dlq_consumer = KafkaConsumer(
+                bootstrap_servers=os.environ["KAFKA_BOOTSTRAP_SERVERS"],
+                enable_auto_commit=False, consumer_timeout_ms=1000,
+            )
+            stack.callback(dlq_consumer.close)
             target: dict[str, dict[str, int]] = {}
+            cumulative_expected = 0
+
+            def diagnostics(phase: str, expected: int) -> None:
+                count_row = pg.execute("SELECT COUNT(*) FROM stream_price_observations").fetchone()
+                assert count_row is not None
+                actual = count_row[0]
+                record_row_counts(report, phase, expected, actual)
+                topic = prefix + "retail-events-dlq"
+                partitions = dlq_consumer.partitions_for_topic(topic) or set()
+                assignments = [TopicPartition(topic, part) for part in sorted(partitions)]
+                if assignments:
+                    dlq_consumer.assign(assignments)
+                    dlq_consumer.seek_to_beginning(*assignments)
+                    ends = dlq_consumer.end_offsets(assignments)
+                    values = []
+                    for item in dlq_consumer:
+                        if item.offset < ends[TopicPartition(item.topic, item.partition)]:
+                            values.append(item.value)
+                        if all(dlq_consumer.position(tp) >= end for tp, end in ends.items()):
+                            break
+                    report["dead_letter_reasons"][phase] = dead_letter_counts(values)
+                else:
+                    report["dead_letter_reasons"][phase] = {}
+
 
             def deliver(rows: list[dict[str, Any]], phase: str) -> None:
-                nonlocal active_stage
+                nonlocal active_stage, cumulative_expected
                 began = time.perf_counter()
                 report["active_phase"] = phase
+                if phase != "replay":
+                    cumulative_expected += len(rows)
                 for row in rows:
                     topic = prefix + row["topic"]
                     raw = json.dumps(row["event"]).encode()
@@ -295,9 +356,10 @@ def validate_live_stack(fixtures_dir: Path, postgres_dir: Path) -> dict[str, Any
                         report["backlog_drain_seconds"][phase] = round(
                             time.perf_counter() - began, 3)
                         report["spark_committed_offsets"] = offsets
-                        passed("spark_streaming")
+                        diagnostics(phase, cumulative_expected)
                         return
                     time.sleep(2)
+                diagnostics(phase, cumulative_expected)
                 raise TimeoutError("Spark committed offsets did not drain within 240 seconds")
 
             all_rows = [row for batch in batches for row in batch]
@@ -324,6 +386,8 @@ def validate_live_stack(fixtures_dir: Path, postgres_dir: Path) -> dict[str, Any
             passed("backlog_drain")
             active_stage = "batch_equivalence"
             expected = batch_reference(pg, [*all_rows, late], postgres_dir)
+            record_row_counts(report, "batch_reference", len(all_rows) + 1,
+                              len(expected["observations"]))
             if final != expected:
                 raise AssertionError("PostgreSQL streaming rows differ from single batch")
             passed(active_stage)
@@ -350,14 +414,19 @@ def validate_live_stack(fixtures_dir: Path, postgres_dir: Path) -> dict[str, Any
                     if actual != wanted:
                         raise AssertionError("Cassandra readback differs from PostgreSQL")
                     cassandra_rows.extend(observed)
+            record_row_counts(report, "cassandra", len(all_rows) + 1, len(cassandra_rows))
             if len(cassandra_rows) != len(all_rows) + 1:
                 raise AssertionError("Cassandra observation count mismatch")
             passed(active_stage)
             active_stage = "redis_readback"
+            feature_keys = 0
             for (pid,) in products:
                 features: dict[str, str] = redis.hgetall(f"sd:feat:v1:{pid}")  # type: ignore[assignment]
                 if not features or "as_of_utc" not in features:
+                    record_row_counts(report, "redis", len(products), feature_keys)
                     raise AssertionError("Redis feature readback is missing")
+                feature_keys += 1
+            record_row_counts(report, "redis", len(products), feature_keys)
             passed(active_stage)
             active_stage = "query_latency"
             sample_key = pg.execute(

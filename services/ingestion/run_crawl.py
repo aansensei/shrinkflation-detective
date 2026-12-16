@@ -28,6 +28,9 @@ def main() -> None:
         total_events += published
         print(f"[{category}] landed {landing.relative_path} and published {published} events")
 
+    if total_events == 0:
+        raise RuntimeError("Kroger collection produced no publishable events")
+
     print(f"Ingestion complete. Total published events: {total_events}")
 
 

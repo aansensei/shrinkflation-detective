@@ -1472,5 +1472,8 @@
   "overview.explore.history.body": "Inspect saved observations, dates and source IDs.",
   "overview.explore.tools.title": "Shopping tools",
   "overview.explore.tools.body": "Keep a price book, compare a fixed basket and plan whole-package purchases.",
-  "overview.source": "View the code on GitHub"
+  "overview.source": "View the code on GitHub",
+  "data.retry": "Try again",
+  "data.recovery": "Try again or reload the page. Your saved entries stay on this device.",
+  "data.wait": "Please wait. If loading fails, reload this page to try again."
 }

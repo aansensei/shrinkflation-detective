@@ -379,7 +379,7 @@ export function ConstantQuantityBasket({ entries, formatMoney }: ConstantQuantit
                 <p className="num mt-1 text-xl font-semibold text-[var(--ink)]">
                   {formatMoney(analysis.baseTotal0, analysis.currency)}
                 </p>
-                <p className="num mt-1 text-[11px] text-[var(--muted)]">
+                <p className="num mt-1 text-xs text-[var(--muted)]">
                   {t("basket.dateRange", {
                     start: formatDate(analysis.period0.start),
                     end: formatDate(analysis.period0.end),
@@ -392,7 +392,7 @@ export function ConstantQuantityBasket({ entries, formatMoney }: ConstantQuantit
                 <p className="num mt-1 text-xl font-semibold text-[var(--aqua-deep)]">
                   {formatMoney(analysis.sameContentsTotal1, analysis.currency)}
                 </p>
-                <p className="mt-1 text-[11px] text-[var(--muted)]">
+                <p className="mt-1 text-xs text-[var(--muted)]">
                   {t("basket.b1AnalyticalNote")}
                 </p>
               </div>
@@ -416,7 +416,7 @@ export function ConstantQuantityBasket({ entries, formatMoney }: ConstantQuantit
                         maximumFractionDigits: 1,
                       })}%`}
                 </p>
-                <p className="num mt-1 text-[11px] text-[var(--muted)]">
+                <p className="num mt-1 text-xs text-[var(--muted)]">
                   {t("basket.coverageCounts", {
                     matched: formatNumber(analysis.coverage.matchedGroupCount),
                     selected: formatNumber(analysis.coverage.selectedGroupCount),
@@ -809,7 +809,7 @@ export function ConstantQuantityBasket({ entries, formatMoney }: ConstantQuantit
                       </span>
                     </label>
                     <div className="w-28 shrink-0">
-                      <label htmlFor={`basket-weight-${idx}`} className="block text-[11px] text-[var(--muted)]">
+                      <label htmlFor={`basket-weight-${idx}`} className="block text-xs text-[var(--muted)]">
                         {t("basket.weightLabel")}
                       </label>
                       <input

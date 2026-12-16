@@ -533,7 +533,7 @@ export function PersonalPriceBook({ onUseEntry, formatMoney, onEntriesChange }: 
 
   return (
     <section
-      id="price-book"
+      id="price-book" data-hydrated={hydrated}
       className="space-y-6 border-t border-[var(--hairline)] pt-8"
       aria-labelledby="price-book-title"
     >
@@ -1034,6 +1034,7 @@ export function PersonalPriceBook({ onUseEntry, formatMoney, onEntriesChange }: 
         <p
           role="status"
           aria-live="polite"
+          data-floating-notice
           className="rounded-xl border border-[var(--aqua-deep)]/40 bg-[var(--surface-2)] px-4 py-3 text-sm text-[var(--ink)]"
         >
           {statusMessage}
@@ -1492,7 +1493,7 @@ export function PersonalPriceBook({ onUseEntry, formatMoney, onEntriesChange }: 
                   >
                     <span className="num font-semibold text-[var(--ink)]">{formatDate(point.date)}</span>
                     {point.status === "conflict" ? (
-                      <span className="rounded-full border border-[var(--warn)]/50 px-2 py-0.5 text-[11px] font-semibold text-[var(--ink)]">
+                      <span className="rounded-full border border-[var(--warn)]/50 px-2 py-0.5 text-xs font-semibold text-[var(--ink)]">
                         {t("priceBook.history.conflictBadge")} ({formatNumber(point.entries.length)})
                       </span>
                     ) : (

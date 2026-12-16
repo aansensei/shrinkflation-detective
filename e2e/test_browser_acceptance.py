@@ -160,7 +160,7 @@ def test_readiness_loads_a_valid_snapshot_and_handles_unavailable_data(
             content_type="application/json", body=json.dumps(fixture),
         ))
         path = "/vi/macro-health/" if locale == "vi" else "/macro-health/"
-        page.goto(static_base_url + path, wait_until="networkidle")
+        page.goto(static_base_url + path, wait_until="domcontentloaded")
         panel = page.locator("#real-readiness")
         expect(panel.locator("dd")).to_have_text([
             str(fixture["readiness"]["complete_normalized_windows"]),
@@ -173,8 +173,8 @@ def test_readiness_loads_a_valid_snapshot_and_handles_unavailable_data(
         _assert_no_horizontal_overflow(page, f"{path}@402-readiness")
         page.unroute("**/data/open-prices.json")
         page.route("**/data/open-prices.json", lambda route: route.fulfill(status=404, body=""))
-        page.reload(wait_until="networkidle")
-        expect(panel.locator('[role="status"]')).to_have_text(translations["real.unavailable"])
+        page.reload(wait_until="domcontentloaded")
+        expect(panel.locator('[role="status"]')).to_contain_text(translations["real.unavailable"])
         expect(panel.locator("dd")).to_have_count(0)
     finally:
         _close_context(context)
@@ -328,6 +328,7 @@ def test_matching_queue_artifact_states(
             ),
         )
         page.goto(static_base_url + route, wait_until="networkidle")
+        _open_mobile_section(page, "matching-queue-lab")
         panel = page.locator("#matching-queue-lab")
         if state == "ready":
             panel.locator("article").first.wait_for(state="attached")
@@ -353,6 +354,7 @@ def test_basket_remains_usable_when_storage_reads_are_denied(
             "Storage.prototype.getItem = function() { throw new Error('Test denied storage'); };"
         )
         page.goto(static_base_url + route, wait_until="networkidle")
+        _open_mobile_section(page, "basket-analysis")
         assert page.locator("#basket-analysis").is_visible()
         assert page.locator("#basket-p0-start").is_enabled()
         assert errors == []
@@ -404,6 +406,18 @@ def browser() -> Iterator[Browser]:
             launched.close()
 
 
+def _open_mobile_section(page: Page, section: str) -> None:
+    target = page.locator(f"#{section}")
+    expect(target).to_be_attached()
+    parents = target.locator("xpath=ancestor::details[contains(@class,'mobile-disclosure')]")
+    for parent in parents.all():
+        if page.evaluate("innerWidth >= 1024"):
+            expect(parent).to_have_attribute("open", "")
+            continue
+        if parent.get_attribute("open") is None:
+            parent.locator(":scope > summary").click()
+
+
 def _attach_error_collectors(
     page: Page, *, allow_missing_open_prices: bool = True
 ) -> tuple[list[str], list[str]]:
@@ -435,6 +449,7 @@ def _new_isolated_context(
     color_scheme: str = "light",
     reduced_motion: str = "no-preference",
     has_touch: bool = False,
+    trace_snapshots: bool = True,
 ) -> BrowserContext:
     context = browser.new_context(
         viewport={"width": width, "height": height},
@@ -443,7 +458,9 @@ def _new_isolated_context(
         has_touch=has_touch,
         accept_downloads=True,
     )
-    context.tracing.start(screenshots=True, snapshots=True, sources=False)
+    context.tracing.start(
+        screenshots=trace_snapshots, snapshots=trace_snapshots, sources=False
+    )
     return context
 
 
@@ -732,6 +749,7 @@ def test_constant_quantity_date_suggestion_and_sample_product(
         page = context.new_page()
         console_errors, page_errors = _attach_error_collectors(page)
         page.goto(f"{static_base_url}{route}", wait_until="networkidle")
+        _open_mobile_section(page, "basket-analysis")
         price_book_before = page.evaluate("() => localStorage.getItem('sd-price-book-v1')")
 
         suggest_button = page.get_by_role(
@@ -803,6 +821,7 @@ def test_price_book_persistence_crud_import_export_recovery_and_history(
             unit: str,
             currency: str,
         ) -> None:
+            expect(page.locator("#price-book")).to_have_attribute("data-hydrated", "true")
             page.fill("#pb-name", name)
             page.fill("#pb-barcode", barcode)
             page.fill("#pb-store", store)
@@ -824,7 +843,8 @@ def test_price_book_persistence_crud_import_export_recovery_and_history(
         # Persistence across reload.
         page.reload(wait_until="networkidle")
         history_section = page.locator("#price-book-history")
-        assert history_section.is_visible()
+        expect(history_section).to_be_visible()
+        expect(history_section).to_contain_text("-10%")
         history_text = history_section.inner_text()
         assert "0050123456789" in history_text
         assert "-10%" in history_text
@@ -1063,6 +1083,7 @@ def test_navigation_role_separation_overview_cta_and_wording(
         for route in ("/lab/", "/vi/lab/", "/macro-health/", "/vi/macro-health/"):
             page.goto(f"{static_base_url}{route}", wait_until="networkidle")
             assert page.locator("#real-readiness").is_visible()
+            _open_mobile_section(page, "matching-queue-lab")
             assert page.locator("#matching-queue-lab").is_visible()
             assert page.locator("#secondary-lab").is_visible()
             assert page.locator('#secondary-lab a[href*="/examples"]').is_visible()
@@ -1103,6 +1124,7 @@ def test_constant_quantity_basket_flow_persistence_and_mobile(
             ),
         ]
         for name, barcode, store, dt, price, qty, unit in entries:
+            expect(page.locator("#price-book")).to_have_attribute("data-hydrated", "true")
             page.fill("#pb-name", name)
             page.fill("#pb-barcode", barcode)
             page.fill("#pb-store", store)
@@ -1114,6 +1136,7 @@ def test_constant_quantity_basket_flow_persistence_and_mobile(
             page.fill("#pb-packs", "1")
             page.locator('#price-book form button[type="submit"]').click()
 
+        _open_mobile_section(page, "basket-analysis")
         basket = page.locator("#basket-analysis")
         basket.scroll_into_view_if_needed()
         page.fill("#basket-p0-start", "2026-09-01")
@@ -1137,6 +1160,7 @@ def test_constant_quantity_basket_flow_persistence_and_mobile(
 
         # Reload and confirm sd-basket-config-v1 persists periods and offer count.
         page.reload(wait_until="networkidle")
+        _open_mobile_section(page, "basket-analysis")
         basket = page.locator("#basket-analysis")
         assert basket.locator("#basket-p0-start").input_value() == "2026-09-01"
         assert basket.locator("#basket-p1-end").input_value() == "2026-11-30"
@@ -1146,6 +1170,7 @@ def test_constant_quantity_basket_flow_persistence_and_mobile(
         assert reloaded_weight.input_value() == "2"
         reloaded_weight.fill("0")
         page.reload(wait_until="networkidle")
+        _open_mobile_section(page, "basket-analysis")
         invalid_weight = page.locator("#basket-analysis").locator(
             'div:has(> label:has-text("Fixture Chips")) input[type="number"]'
         ).first
@@ -1200,6 +1225,7 @@ def test_matching_review_workbench_states_and_mobile(
             ),
         )
         page.goto(f"{static_base_url}{route}", wait_until="networkidle")
+        _open_mobile_section(page, "matching-review-workbench")
         wb = page.locator("#matching-review-workbench")
         assert wb.is_visible()
         assert wb.locator("form").count() == 0
@@ -1218,6 +1244,7 @@ def test_matching_review_workbench_states_and_mobile(
             "Storage.prototype.getItem = function() { throw new Error('Test denied storage'); };"
         )
         page.goto(f"{static_base_url}{route}", wait_until="networkidle")
+        _open_mobile_section(page, "matching-review-workbench")
         assert page.locator("#matching-review-workbench").is_visible()
         assert errors == []
     finally:
@@ -1254,6 +1281,7 @@ def test_matching_review_workbench_states_and_mobile(
                 ),
             )
         page.goto(f"{static_base_url}{route}", wait_until="networkidle")
+        _open_mobile_section(page, "matching-queue-lab")
         lab = page.locator("#matching-queue-lab")
         lab.locator("article").first.wait_for(state="attached")
         if exported_is_ready:
@@ -1261,6 +1289,7 @@ def test_matching_review_workbench_states_and_mobile(
         # No external product photos are loaded inside the queue or review workbench.
         assert lab.locator("img").count() == 0
 
+        _open_mobile_section(page, "matching-review-workbench")
         wb = page.locator("#matching-review-workbench")
         wb.locator("form").wait_for(state="visible")
         assert wb.locator("img").count() == 0
@@ -1275,6 +1304,7 @@ def test_matching_review_workbench_states_and_mobile(
         wb.locator('form [role="status"]').wait_for(state="visible")
 
         page.reload(wait_until="networkidle")
+        _open_mobile_section(page, "matching-review-workbench")
         wb = page.locator("#matching-review-workbench")
         wb.locator("form").wait_for(state="visible")
         assert "Matching flavor and brand in review queue." in wb.inner_text()
@@ -1308,6 +1338,7 @@ def test_checkout_planner_granularity_stores_and_mobile(
         console_errors, page_errors = _attach_error_collectors(page)
         page.goto(f"{static_base_url}{route}", wait_until="networkidle")
 
+        _open_mobile_section(page, "checkout-planner")
         planner = page.locator("#checkout-planner")
         planner.scroll_into_view_if_needed()
         assert planner.is_visible()
@@ -1798,6 +1829,7 @@ def test_blind_review_study_workflow_masking_and_mobile(
             "Storage.prototype.getItem = function() { throw new Error('Denied storage'); };"
         )
         page.goto(f"{static_base_url}{route}", wait_until="networkidle")
+        _open_mobile_section(page, "blind-review-study")
         study = page.locator("#blind-review-study")
         assert study.is_visible()
         assert study.locator('[role="status"]').count() >= 1
@@ -1820,6 +1852,7 @@ def test_blind_review_study_workflow_masking_and_mobile(
             }"""
         )
 
+        _open_mobile_section(page, "blind-review-study")
         study = page.locator("#blind-review-study")
         study.wait_for(state="visible")
         assert study.locator("img").count() == 0
@@ -1890,6 +1923,7 @@ def test_blind_review_study_workflow_masking_and_mobile(
         assert pb.get_attribute("aria-valuemax") == "2"
 
         page.reload(wait_until="networkidle")
+        _open_mobile_section(page, "blind-review-study")
         study = page.locator("#blind-review-study")
         study.locator("fieldset").wait_for(state="visible")
         assert study.locator('[role="progressbar"]').get_attribute("aria-valuenow") == "1"
@@ -2085,6 +2119,7 @@ def test_reduced_motion_and_polish_states_across_key_flows(
 
         # 1. Basket result order, reduced motion, and visible keyboard focus.
         page.goto(f"{static_base_url}{prefix}/shop/tools/", wait_until="networkidle")
+        _open_mobile_section(page, "basket-analysis")
         sample_btn = page.get_by_role(
             "button",
             name="Xem ví dụ một sản phẩm" if locale == "vi" else "Try a one-product example",
@@ -2155,6 +2190,7 @@ def test_reduced_motion_and_polish_states_across_key_flows(
         # 3. Blind review shows pair cards, progress, and lock hints immediately.
         pack = _build_signed_blind_study_pack_fixture()
         page.goto(f"{static_base_url}{prefix}/macro-health/", wait_until="networkidle")
+        _open_mobile_section(page, "blind-review-study")
         study = page.locator("#blind-review-study")
         study.locator("textarea").fill(json.dumps(pack))
         study.locator('form button[type="submit"]').click()
@@ -2187,5 +2223,299 @@ def test_reduced_motion_and_polish_states_across_key_flows(
 
         assert console_errors == []
         assert page_errors == []
+    finally:
+        _close_context(context)
+
+
+BATCH_ROUTES = ("/", "/shop/tools/", "/macro-health/", "/wall/", "/about/",
+                "/method/", "/findings/", "/play/")
+ALL_PUBLIC_ROUTES = tuple(sorted({
+    "/" if path.parent == SITE_DIR else "/" + path.parent.relative_to(SITE_DIR).as_posix() + "/"
+    for path in SITE_DIR.rglob("index.html")
+    if path.parent == SITE_DIR or path.relative_to(SITE_DIR).parts[0]
+    not in {"vi", "api", "404", "_not-found", "_next"}
+}))
+
+
+
+def _wait_for_batch_route(page: Page, route: str) -> None:
+    expect(page.locator("main")).to_be_visible()
+    if "shop/tools" in route:
+        expect(page.locator("#price-book")).to_have_attribute("data-hydrated", "true")
+    if "findings" in route:
+        expect(page.locator("#case-browser")).to_be_visible()
+    if "method/" in route:
+        expect(page.locator("#method-overview")).to_be_visible()
+    if any(part in route for part in ("macro-health", "wall/", "history/", "lab/")):
+        expect(page.locator("#real-summary")).to_be_visible()
+    if route != "/shop/":
+        expect(page.locator(".contents-pill")).to_have_attribute("data-ready", "true")
+
+
+@pytest.mark.parametrize("locale", ["en", "vi"])
+def test_phone_text_is_at_least_twelve_pixels_on_each_route(
+    browser: Browser, static_base_url: str, locale: str,
+) -> None:
+    context = _new_isolated_context(browser, width=375, height=812, trace_snapshots=False)
+    try:
+        page = context.new_page()
+        for route in ALL_PUBLIC_ROUTES:
+            path = ("/vi" if locale == "vi" else "") + route
+            page.goto(static_base_url + path, wait_until="domcontentloaded")
+            _wait_for_batch_route(page, route)
+            for disclosure in page.locator("details.mobile-disclosure").all():
+                disclosure.evaluate("el => el.open = true")
+            issues = page.evaluate("""() => [...document.querySelectorAll('body *')]
+              .filter(e => e.getClientRects().length && getComputedStyle(e).visibility !== 'hidden'
+                && [...e.childNodes].some(n => n.nodeType === 3 && n.textContent.trim())
+                && !e.closest('svg, [aria-hidden=true], .sr-only')
+                && parseFloat(getComputedStyle(e).fontSize) < 12)
+              .map(e => ({text:e.textContent.trim().slice(0,50),size:getComputedStyle(e).fontSize}))
+            """)
+            assert not issues, f"{path}: {issues}"
+    finally:
+        _close_context(context)
+
+
+@pytest.mark.parametrize("locale", ["en", "vi"])
+def test_mobile_disclosures_preserve_tools_and_hash_navigation(
+    browser: Browser, static_base_url: str, locale: str,
+) -> None:
+    context = _new_isolated_context(browser, width=375, height=812, trace_snapshots=False)
+    try:
+        page = context.new_page()
+        prefix = "/vi" if locale == "vi" else ""
+        page.goto(static_base_url + prefix + "/shop/tools/", wait_until="domcontentloaded")
+        _wait_for_batch_route(page, "/shop/tools/")
+        assert page.evaluate("document.documentElement.scrollHeight / innerHeight") < 8
+        page.locator("#pb-name").fill("Preserved fixture")
+        price_book = page.locator("details.mobile-disclosure").first
+        price_book.locator(":scope > summary").click()
+        expect(page.locator("#pb-name")).to_be_hidden()
+        page.locator('a[href="#basket-analysis"]:visible').first.click()
+        expect(page.locator("#basket-analysis")).to_be_visible()
+        page.locator('a[href="#price-book"]:visible').first.click()
+        expect(page.locator("#pb-name")).to_have_value("Preserved fixture")
+        page.goto(static_base_url + prefix + "/shop/tools/#checkout-planner",
+                  wait_until="domcontentloaded")
+        expect(page.locator("#checkout-planner")).to_be_visible()
+        page.set_viewport_size({"width": 1440, "height": 900})
+        for section in ("#price-book", "#basket-analysis", "#checkout-planner", "#real-prices"):
+            expect(page.locator(section)).to_be_visible()
+        for route in ("/macro-health/", "/wall/"):
+            page.set_viewport_size({"width": 375, "height": 812})
+            page.goto(static_base_url + prefix + route, wait_until="domcontentloaded")
+            _wait_for_batch_route(page, route)
+            assert page.evaluate("document.documentElement.scrollHeight / innerHeight") < 9
+            if route == "/macro-health/":
+                expect(page.locator("#matching-queue-lab")).to_be_hidden()
+                expect(page.locator("#secondary-lab")).to_be_hidden()
+            else:
+                expect(page.locator("#real-ledger article")).to_have_count(4)
+                page.set_viewport_size({"width": 1440, "height": 900})
+                page.reload(wait_until="domcontentloaded")
+                expect(page.locator("#real-ledger article")).to_have_count(18)
+    finally:
+        _close_context(context)
+
+
+@pytest.mark.parametrize("locale", ["en", "vi"])
+@pytest.mark.parametrize("width", [320, 402, 768, 1179])
+def test_floating_controls_clear_footer_and_return_sheet_focus(
+    browser: Browser, static_base_url: str, locale: str, width: int,
+) -> None:
+    context = _new_isolated_context(browser, width=width, height=874, reduced_motion="reduce",
+                                    trace_snapshots=False)
+    try:
+        page = context.new_page()
+        for route in ALL_PUBLIC_ROUTES:
+            path = ("/vi" if locale == "vi" else "") + route
+            page.goto(static_base_url + path, wait_until="domcontentloaded")
+            _wait_for_batch_route(page, route)
+            pill = page.locator(".contents-pill")
+            if pill.count() and pill.is_visible():
+                pill.focus()
+                expect(pill).to_be_focused()
+                page.keyboard.press("Enter")
+                dialog = page.locator("dialog.bottom-sheet")
+                expect(dialog).to_be_visible()
+                expect(page.locator(".back-to-top")).to_be_hidden()
+                page.keyboard.press("Escape")
+                expect(dialog).to_have_count(0)
+                expect(pill).to_be_focused()
+                if width == 1179:
+                    bottom = pill.evaluate("e => innerHeight - e.getBoundingClientRect().bottom")
+                    assert 0 <= bottom <= 24
+            page.evaluate("window.scrollTo(0, document.documentElement.scrollHeight)")
+            covered = page.evaluate("""() => {
+              const floating=[...document.querySelectorAll('.contents-pill, .back-to-top')]
+                .filter(e => e.getClientRects().length).map(e => e.getBoundingClientRect());
+              return [...document.querySelectorAll('footer a')].filter(a => {
+                const r=a.getBoundingClientRect();
+                return floating.some(f => r.left < f.right && f.left < r.right
+                  && r.top < f.bottom && f.top < r.bottom);
+              }).map(a => a.textContent.trim());
+            }""")
+            assert not covered, f"{path}: {covered}"
+            page.locator("footer a").last.focus()
+            expect(page.locator(".back-to-top")).to_be_hidden()
+            _assert_no_horizontal_overflow(page, path)
+    finally:
+        _close_context(context)
+
+
+@pytest.mark.parametrize("locale", ["en", "vi"])
+def test_data_error_and_slow_response_recovery_with_blocked_storage(
+    browser: Browser, static_base_url: str, locale: str,
+) -> None:
+    context = _new_isolated_context(browser, width=375, height=812, trace_snapshots=False)
+    context.add_init_script("""for (const key of ['localStorage', 'sessionStorage']) {
+      Object.defineProperty(window, key, {get() {
+        throw new DOMException('blocked','SecurityError');
+      }});
+    }""")
+    context.add_init_script("""const originalFetch = window.fetch.bind(window);
+      window.__pendingData = [];
+      window.__layoutShifts = [];
+      new PerformanceObserver(list => {
+        for (const entry of list.getEntries()) {
+          if (!entry.hadRecentInput) window.__layoutShifts.push(entry.value);
+        }
+      }).observe({type: 'layout-shift', buffered: true});
+      window.__holdData = location.search.includes('slow=1');
+      window.fetch = (...args) => {
+        if (window.__holdData && String(args[0]).includes('/data/')) {
+          return new Promise(resolve => window.__pendingData.push(
+            () => resolve(originalFetch(...args))));
+        }
+        return originalFetch(...args);
+      };
+    """)
+    translations = json.loads((REPO_ROOT / f"apps/web/src/i18n/{locale}.json").read_text("utf-8"))
+    try:
+        page = context.new_page()
+        errors: list[str] = []
+        page.on("pageerror", lambda error: errors.append(str(error)))
+        for route in ALL_PUBLIC_ROUTES:
+            path = ("/vi" if locale == "vi" else "") + route
+            page.route("**/data/*.json", lambda request: request.fulfill(status=404, body=""))
+            page.goto(static_base_url + path, wait_until="domcontentloaded")
+            expect(page.locator("main")).to_be_visible()
+            if route == "/shop/tools/":
+                expect(page.locator("#price-book [role=alert]").first).to_be_visible()
+                page.locator('a[href="#real-prices"]:visible').first.click()
+                expect(page.locator("#real-prices")).to_contain_text(translations["shop.unavailable"])
+            elif route in ("/macro-health/", "/wall/"):
+                expect(page.locator("main")).to_contain_text(translations["real.unavailable"])
+            elif route in ("/method/", "/findings/"):
+                expect(page.locator("main")).to_contain_text(translations["study.unavailableTitle"])
+            _assert_no_horizontal_overflow(page, path)
+            page.unroute("**/data/*.json")
+            page.goto(static_base_url + path + "?slow=1", wait_until="domcontentloaded")
+            if route in ("/method/", "/findings/"):
+                expect(page.locator("main")).to_contain_text(translations["study.loading"])
+            elif route in ("/macro-health/", "/wall/"):
+                expect(page.locator("main")).to_contain_text(translations["shop.loading"])
+            if route in ("/method/", "/findings/", "/macro-health/", "/wall/", "/shop/tools/"):
+                page.wait_for_function("window.__pendingData.length > 0")
+            page.evaluate("() => document.fonts.ready")
+            page.evaluate("""() => new Promise(resolve => requestAnimationFrame(
+              () => requestAnimationFrame(resolve)))""")
+            page.evaluate("""() => {
+              window.__layoutShifts = [];
+              window.__holdData = false;
+              for (const release of window.__pendingData) release();
+            }""")
+            _wait_for_batch_route(page, route)
+            page.evaluate("""() => new Promise(resolve => requestAnimationFrame(
+              () => requestAnimationFrame(resolve)))""")
+            if route in ("/method/", "/findings/", "/wall/", "/macro-health/"):
+                shift = page.evaluate("window.__layoutShifts.reduce((a,b) => a+b, 0)")
+                assert shift < 0.001, f"Data reveal shifted the first fold on {path}: {shift}"
+        assert not errors
+    finally:
+        _close_context(context)
+
+
+@pytest.mark.parametrize("locale", ["en", "vi"])
+@pytest.mark.parametrize("theme", ["light", "dark"])
+def test_keyboard_focus_and_flat_text_contrast_on_every_route(
+    browser: Browser, static_base_url: str, locale: str, theme: str,
+) -> None:
+    context = _new_isolated_context(browser, width=375, height=812, color_scheme=theme,
+                                    trace_snapshots=False)
+    context.add_init_script(f"localStorage.setItem('sd-theme', {json.dumps(theme)});")
+    try:
+        page = context.new_page()
+        for route in ALL_PUBLIC_ROUTES:
+            path = ("/vi" if locale == "vi" else "") + route
+            page.goto(static_base_url + path, wait_until="domcontentloaded")
+            _wait_for_batch_route(page, route)
+            page.keyboard.press("Tab")
+            expect(page.locator(".skip-link")).to_be_focused()
+            page.keyboard.press("Enter")
+            expect(page.locator("main")).to_be_focused()
+            for _ in range(12):
+                page.keyboard.press("Tab")
+                assert page.evaluate("""() => {
+                  const e=document.activeElement,s=getComputedStyle(e);
+                  return e!==document.body && e.matches(':focus-visible')
+                    && s.outlineStyle!=='none' && parseFloat(s.outlineWidth)>=2;
+                }"""), path
+            issues = page.evaluate(r"""() => {
+              const rgb = value => (value.match(/[\d.]+/g)||[]).map(Number);
+              const blend = (a,b) => a.slice(0,3).map((v,i)=>v*(a[3]??1)+b[i]*(1-(a[3]??1)));
+              const bg = e => {
+                if (!e) return [255,255,255];
+                const c=rgb(getComputedStyle(e).backgroundColor);
+                return blend(c,bg(e.parentElement));
+              };
+              const lum = c => c.map(v=>v/255).map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4)
+                .reduce((sum,v,i)=>sum+v*[.2126,.7152,.0722][i],0);
+              return [...document.querySelectorAll('main *, footer *, header *')].filter(e=>
+                e.getClientRects().length && getComputedStyle(e).visibility!=='hidden'
+                && [...e.childNodes].some(n=>n.nodeType===3 && n.textContent.trim())
+                && !e.closest('svg,[aria-hidden=true],.sr-only,button:disabled'))
+                .flatMap(e=>{
+                  const s=getComputedStyle(e), background=bg(e);
+                  const foreground=blend(rgb(s.color),background);
+                  const a=lum(foreground),b=lum(background);
+                  const ratio=(Math.max(a,b)+.05)/(Math.min(a,b)+.05);
+                  const large=parseFloat(s.fontSize)>=24 ||
+                    (parseFloat(s.fontSize)>=18.67 && parseInt(s.fontWeight)>=700);
+                  return ratio+.01<(large?3:4.5)?[{text:e.textContent.trim().slice(0,45),ratio}]:[];
+                });
+            }""")
+            assert not issues, f"{path} {theme}: {issues}"
+    finally:
+        _close_context(context)
+
+
+@pytest.mark.parametrize("locale", ["en", "vi"])
+@pytest.mark.parametrize("width", [320, 402, 768, 1179])
+def test_saved_price_notice_clears_both_floating_controls(
+    browser: Browser, static_base_url: str, locale: str, width: int,
+) -> None:
+    context = _new_isolated_context(browser, width=width, height=874,
+                                    reduced_motion="reduce", trace_snapshots=False)
+    try:
+        page = context.new_page()
+        prefix = "/vi" if locale == "vi" else ""
+        page.goto(static_base_url + prefix + "/shop/tools/", wait_until="domcontentloaded")
+        expect(page.locator("#price-book")).to_have_attribute("data-hydrated", "true")
+        for key, value in {"name": "Fixture purchase", "barcode": "0050123456789",
+                           "store": "Fixture store", "date": "2026-12-10", "price": "4",
+                           "currency": "USD", "quantity": "200", "packs": "1"}.items():
+            page.locator("#pb-" + key).fill(value)
+        page.locator("#pb-unit").select_option("g")
+        page.locator("#price-book form button[type=submit]").click()
+        notice = page.locator("#price-book [role=status][aria-live=polite]")
+        expect(notice).to_be_visible()
+        expect(page.locator("html")).to_have_attribute("data-notice-visible", "true")
+        expect(page.locator(".contents-pill")).to_be_hidden()
+        expect(page.locator(".back-to-top")).to_be_hidden()
+        notice.evaluate("e => scrollTo(0, e.getBoundingClientRect().bottom + scrollY + 32)")
+        expect(page.locator("html")).to_have_attribute("data-notice-visible", "false")
+        expect(page.locator(".contents-pill")).to_be_visible()
     finally:
         _close_context(context)

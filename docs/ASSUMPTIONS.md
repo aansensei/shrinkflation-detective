@@ -626,3 +626,55 @@ The equal-owner joint bootstrap samples the full observed owner universe, retain
 * Source research screens up to six US cases. Repeated official summaries are not independent dated package observations. Zero admissions are preferable to inferred identities, archive dates or prices. The existing fixed illustration mapping also requires a designed asset before admission.
 * Status documents point to the live release manifest and Actions. Historical input counts are retained as dated observations, without calling an archived commit or run the latest deployment.
 * No human grading, adjudication, timed session or shopper outcome is generated. Forecast and promotion gates remain intact. Local verification stops before commit, push, publication or workflow dispatch.
+
+## December 15, 2026 batch
+
+* Synthetic validation fixtures must use the exact retailer and region required
+  by the existing provenance gate. The source fixture remains untouched.
+* Spark persists the original raw JSON. The parsed schema and UDF columns are
+  inspected separately; no parsed payload substitution is assumed. Actual
+  PySpark execution is unavailable without its runtime and compatible Java.
+* The locally retained SQLite archive is read only. Its digest
+  matches the historical December 2 audit. Counts from newer remote reports are
+  not substituted for that archive. Snapshot cadence is not product observation
+  cadence, and missing package quantity prevents normalized completion dates.
+* Phone length measurements use a 375 by 812 viewport and the same saved public
+  snapshot before and after. They include the footer and differ from measurements
+  of the live site. Both locales are measured after content is ready.
+* Native disclosures preserve mounted form state. The price book starts open;
+  secondary tools and lab material start closed below 1024 pixels and open on
+  desktop. Existing section hashes open the containing disclosure.
+* Missing action release pages block the entire version migration. Credential
+  persistence hardening is a separate security fix. Package audit failures are
+  reported as blocked, never a clean dependency finding.
+
+* The frozen matching bundle hashes all of spark_jobs.py, including code unrelated
+  to feature generation. The batch leaves that file byte-for-byte unchanged and
+  verifies the Spark raw-record boundary in the fixture regression instead.
+  Changing frozen provenance or disabling its check was rejected.
+* The initial Python run used an incomplete environment and then encountered
+  Windows temporary-path length failures. The compatible existing Python
+  environment and a short explicit pytest base directory resolve these local
+  conditions. No test or promotion gate was skipped to obtain a pass.
+
+* Multi-route browser audits retain action traces without repeated DOM snapshots.
+  Full snapshots remain enabled for focused feature tests. This reduces diagnostic
+  overhead while preserving assertions, timeout budgets and failure screenshots.
+* The Method loading header uses the same geometry as its loaded header. A
+  controlled data-reveal measurement initially found CLS 0.03448 on EN Method;
+  the matching headers produce zero in the repeated EN and VI measurement.
+
+* A saved-price status notice physically overlapped both floating controls at
+  768 pixels in EN and VI. Floating controls now hide while a marked notice is
+  visible and return after it leaves view. They stay visible over the footer while
+  scrolling; bottom page padding keeps every footer link clear at the end.
+* The wall ledger starts with 4 series below 1024 pixels and 18 on desktop.
+
+* A local under-load browser run records a JavaScript chunk connection timeout.
+  The Python browser runtime defaults to a listen backlog of 5. A controlled
+  16-connection burst fails with that capacity and passes with backlog 128.
+  The harness uses the bounded larger backlog. No timeout or retry is increased.
+  The precise request from the historical networkidle failure remains unknown.
+* Floating contents controls appear after their listeners are installed. Desktop
+  section rails retain their server-rendered layout. Tests await both required
+  data panels and the control readiness attribute before keyboard interaction.

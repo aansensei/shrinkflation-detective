@@ -795,7 +795,7 @@ export function TapeMeasureScrubber({ product, history }: TapeMeasureScrubberPro
               >
                 <div className="flex items-center justify-between gap-2">
                   <span
-                    className={`num -rotate-1 inline-block border px-1.5 py-0.5 text-[11px] font-semibold tracking-wider ${
+                    className={`num -rotate-1 inline-block border px-1.5 py-0.5 text-xs font-semibold tracking-wider ${
                       hasScd2Shift
                         ? "border-[var(--alert)] text-[var(--alert)]"
                         : "border-[var(--hairline-strong)] text-[var(--muted)]"
@@ -823,7 +823,7 @@ export function TapeMeasureScrubber({ product, history }: TapeMeasureScrubberPro
               >
                 <div className="flex items-center justify-between gap-2">
                   <span
-                    className={`num rotate-1 inline-block border px-1.5 py-0.5 text-[11px] font-semibold tracking-wider ${
+                    className={`num rotate-1 inline-block border px-1.5 py-0.5 text-xs font-semibold tracking-wider ${
                       hasFlatShelfTag
                         ? "border-[var(--aqua-deep)] text-[var(--aqua-deep)]"
                         : "border-[var(--hairline-strong)] text-[var(--muted)]"
@@ -851,7 +851,7 @@ export function TapeMeasureScrubber({ product, history }: TapeMeasureScrubberPro
               >
                 <div className="flex items-center justify-between gap-2">
                   <span
-                    className={`num -rotate-1 inline-block border px-1.5 py-0.5 text-[11px] font-semibold tracking-wider ${
+                    className={`num -rotate-1 inline-block border px-1.5 py-0.5 text-xs font-semibold tracking-wider ${
                       hasP90Breach
                         ? "border-[var(--alert)] text-[var(--alert)]"
                         : "border-[var(--hairline-strong)] text-[var(--muted)]"
