@@ -176,14 +176,14 @@ export function RealPriceHistory({ view = "overview" }: { view?: View }) {
         </>}
       </div>
     </header>
-      {!catalog && <div className="min-h-[32rem] space-y-3" aria-live="polite">
+      {!catalog && <div className="min-h-[28rem] space-y-3 sm:min-h-[15rem] lg:min-h-[13rem]" aria-live="polite">
         <p role="status" className="rounded-xl border border-[var(--hairline)] p-5">
           {t(failed ? "real.unavailable" : "shop.loading")} {t(failed ? "data.recovery" : "data.wait")}
         </p>
         {failed && <button type="button" className="btn-flat" onClick={() => setAttempt((n) => n + 1)}>{t("data.retry")}</button>}
       </div>}
       {catalog && (
-        <section id="real-summary" className="min-h-[32rem] space-y-3">
+        <section id="real-summary" className="min-h-[28rem] space-y-3 sm:min-h-[15rem] lg:min-h-[13rem]">
           <h2 className="font-serif text-2xl font-semibold">{t("real.summary")}</h2>
           <p className="text-sm text-[var(--muted)]">{t("shop.snapshot", { date: formatDate(catalog.generated_at) })}</p>
           <div className="grid gap-3 sm:grid-cols-3">

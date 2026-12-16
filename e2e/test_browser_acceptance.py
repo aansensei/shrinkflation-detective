@@ -2519,3 +2519,21 @@ def test_saved_price_notice_clears_both_floating_controls(
         expect(page.locator(".contents-pill")).to_be_visible()
     finally:
         _close_context(context)
+
+
+@pytest.mark.parametrize("width", [375, 768, 1440])
+def test_data_summary_reserves_no_blank_block(
+    browser: Browser, static_base_url: str, width: int,
+) -> None:
+    context = _new_isolated_context(browser, width=width, height=874, trace_snapshots=False)
+    try:
+        page = context.new_page()
+        for path in ("/macro-health/", "/vi/macro-health/", "/wall/", "/vi/wall/"):
+            page.goto(static_base_url + path, wait_until="domcontentloaded")
+            summary = page.locator("#real-summary")
+            expect(summary).to_be_visible()
+            blank = summary.evaluate("""s => s.getBoundingClientRect().bottom
+              - s.lastElementChild.getBoundingClientRect().bottom""")
+            assert blank <= 48, f"{path}@{width}: {blank}px of empty space"
+    finally:
+        _close_context(context)

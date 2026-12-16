@@ -1,5 +1,30 @@
 # Shrinkflation Detective
 
+Did the price change, or did the package? This project measures declared package
+size changes in United States food records, compares real shelf prices per unit,
+and states plainly what the evidence cannot yet support.
+
+[Live site](https://aansensei.dev/shrinkflation-detective/) |
+[Tiếng Việt](https://aansensei.dev/shrinkflation-detective/vi/) |
+[Case study](docs/CASE_STUDY.md) |
+[Findings](docs/PACKAGE_SIZE_FINDINGS.md) |
+[Method](docs/PACKAGE_SIZE_METHOD.md)
+
+![Overview page with the illustrated noodle price story](docs/images/home.jpg)
+
+## Three results
+
+| Result | Meaning |
+| --- | --- |
+| 65.09 percent | Share of retained size changes that were reductions: 468 smaller, 251 larger |
+| 9.20 percent | Median size cut among those reductions |
+| NO GO | Forecast audit: the longest unbroken daily price series is 5 days, short of the 45 required |
+
+The first two describe record revisions in one public dataset, not the whole
+market, and their event precision has not been measured yet.
+
+![Findings page with reduction and enlargement counts](docs/images/findings.jpg)
+
 ## The observation
 
 A bowl of crispy stir-fried noodles in Ho Chi Minh City used to cost 55,000 VND
@@ -36,14 +61,22 @@ the downloaded archive:
 python -m services.package_sizes.study --zip <path to the FoodData Central zip> --verification-csv handoff/focus/sample_rebuild.csv
 ```
 
+## Shopping tools
+
+A personal price book, a constant quantity basket with price and size effects
+separated, and a whole package checkout planner run in the browser, in English
+and Vietnamese. Saved entries stay on the device.
+
+<img src="docs/images/phone-tools.jpg" alt="Price book and basket tools on a phone" width="300">
+
 ## The wider project
 
 A retail price integrity engine that compares package sizes and prices per unit.
 The project combines store-aware collection, traceable raw observations, package
 history and a local streaming stack. Forecasting has fixture tests and a native
-synthetic evaluation. Forecasting remains undeployed. Product matching has a
-frozen real-data pilot and a published review queue, with its promotion gate
-remaining `shadow_only` until independent prospective evaluation is complete.
+synthetic evaluation and remains undeployed. Product matching has a frozen real
+data pilot and a published review queue, with its promotion gate remaining
+`shadow_only` until independent prospective evaluation is complete.
 
 The [decision roadmap](docs/REAL_DATA_ROADMAP.md) makes learned product-version
 matching the first real-data ML workstream: rank evidence candidates, review
@@ -52,35 +85,19 @@ Forecasting, statistical investigation and streaming retain separate data,
 evaluation and operational gates. The pilot does not authorize automatic
 successor links or forecast-based purchase recommendations.
 
-The [website](https://aansensei.dev/shrinkflation-detective/) publishes real Open
-Prices observations and manual package comparison. Main `fc41e65` deployed the
-opening noodle story, timeline, and magnifying-glass shelf of six source-reviewed
-historical shrink cases alongside the change ledger, history inspector, and
-readiness page (scheduled collection run `47567065332` and Pages deployment run
-`47567194942` on December 5, 2026). Fictional examples remain labeled under
-`/examples`. Package loss includes oz, fl oz, grams, millilitres and item counts;
-unchanged shelf prices can still mean higher unit prices after a size reduction.
-Main `366b9f7` deployed the Personal Price Book, personal purchase history
-(`#price-book-history`), read-only ML readiness (`services/ml/readiness.py`),
-repository-owned Playwright browser acceptance (`e2e/`), and CI recovery gates
-(CI run `47610915052`, Pages run `47610915105`, verified public release manifest
-on `aansensei.dev/shrinkflation-detective/data/release-manifest.json`, and 15
-passing local browser acceptance tests). Source `0e48b7f` adds the
-single canonical historical quantity-evidence contract
-(`apps/web/src/data/quantity_evidence.v1.json`,
-`services/ingestion/quantity_evidence.py`, `apps/web/src/lib/quantityEvidence.ts`,
-and `docs/QUANTITY_EVIDENCE_CONTRACT.md`), conservative public history matching,
-publication artifact verification, and stronger pointer/touch/geometry browser
-checks, verified with 17 local browser cases. This source reference does not
-assert a new remote deployment.
+The deployed source is named by the
+[release manifest](https://aansensei.dev/shrinkflation-detective/data/release-manifest.json),
+and current collection, test and publication results are on the
+[Actions tab](https://github.com/aansensei/shrinkflation-detective/actions).
+Fictional examples stay labeled under `/examples`.
 
 ## Current status
 
 | Area | Implementation | Verification |
 | --- | --- | --- |
-| Phase 0: daily collection | Global Open Prices exports, analytical changes, retryable Neon bronze delivery, a daily Actions workflow, and bounded matching cohort capture (`captures.py`) | Scheduled collection run `47699540465` on December 6, 2026 (`f6cd086`) completed with verified state artifact `open-prices-state` (`16008945383`). |
+| Phase 0: daily collection | Global Open Prices exports, analytical changes, retryable Neon bronze delivery, a daily Actions workflow, and bounded matching cohort capture (`captures.py`) | A daily Actions workflow collects and verifies the state artifact. See the Actions tab for current runs. |
 | Phase 1: synthetic data | Seeded fictional observations, event ground truth, source payloads and baseline diagnostics | Repeatability, event visibility and size parsing tests pass |
-| Phase 2: streaming | Kafka to Spark, locked Postgres SCD2, Cassandra observations, Redis features, Count-Min Sketch and MinHash/LSH candidates | Available unit tests pass; real datasketch tests and the live stack remain pending |
+| Phase 2: streaming | Kafka to Spark, locked Postgres SCD2, Cassandra observations, Redis features, Count-Min Sketch and MinHash/LSH candidates | Unit and offline contract tests pass. The first live stack run (December 15, 2026) failed on a fixture labeling error. The fix passes offline and has not been rerun live. See [streaming validation](docs/STREAMING_VALIDATION.md). |
 | Baseline and normalization | Package-size normalization, consecutive-snapshot shrink detection and monthly SFI logic | Covered by unit tests, including negative, zero, non-finite, and unrounded division guards |
 | Macro bridge | Point-in-time interfaces and existing adapters | Existing leakage checks are retained |
 | API and web | Typed forecast and model health endpoints with readiness reasons. The package size study (`/`), its method and limits (`/method`), two package comparison (`/shop`), further shopping tools (`/shop/tools`), public history (`/history`, legacy `/wall`), and an unlisted lab (`/lab`) have distinct roles; `/examples` and `/play` preserve labeled specimens. | Covered by the local verification below. |
@@ -90,24 +107,6 @@ assert a new remote deployment.
 | Forecasting core | Point-in-time features, expanding window validation, split conformal calibration, attribution grouping, price guidance, a hash chained ledger and Wilson monitoring | Fixture tests and native synthetic evaluation pass; no real-data model exists |
 | Native synthetic evaluation | LightGBM, Optuna, TreeSHAP, Evidently and local MLflow on fictional data | Measured coverage 79.37 percent on 252 rows; last-value baseline coverage 82.14 percent and lower pinball loss. See the model card. Historical artifacts are expired, not live forecasts. |
 
-Released source `81e3df9` (December 13, 2026 UTC): verified on GitHub across
-[collection](https://github.com/aansensei/shrinkflation-detective/actions/runs/49063563039),
-[CI](https://github.com/aansensei/shrinkflation-detective/actions/runs/49063564203)
-(608 Python tests passed with 5 optional-dependency skips, 117 Node web tests,
-static Pages build across 18 EN/VI routes, Ruff, Mypy and emoji policy),
-[ML Readiness Assessment](https://github.com/aansensei/shrinkflation-detective/actions/runs/49063692146)
-(`NO GO` forecast audit, `prepared` prospective matching pack and `unchanged`
-candidate diagnostic report with `promotion_allowed: false`),
-[Pages publication](https://github.com/aansensei/shrinkflation-detective/actions/runs/49063692157),
-[Live Website Health](https://github.com/aansensei/shrinkflation-detective/actions/runs/49063892028)
-(4 browser contexts passed) and
-[Browser Acceptance](https://github.com/aansensei/shrinkflation-detective/actions/runs/49063564184)
-(99 passed). Optional dependency and live database checks remain separate from
-the default CI job.
-
-The follow-up verification batch adds fictional-data Linux regression checks for
-the real Logistic Regression candidate trainer and cache reuse in a
-path-filtered workflow (`candidate_training.yml`), which awaits release on main.
 See [next delivery steps](docs/NEXT_STEPS.md) and
 [routine automation](docs/AUTOMATION.md). The package-size sample still needs
 the owner's manual grading, and prospective matching still needs human reviews
@@ -401,6 +400,3 @@ These are research questions, not established findings from the current dataset.
 | [Streaming ADR](docs/decisions/ADR-004-streaming-driver-sinks.md) | Driver-side sinks and replay tradeoffs |
 | [Outbox retention ADR](docs/decisions/ADR-005-outbox-retention.md) | Proposed state pruning and recovery, awaiting approval |
 | [Dependency and Actions ADR](docs/decisions/ADR-006-dependency-and-action-review.md) | Proposed cleanup, awaiting approval |
-
-Read the [analytics and pricing case study](docs/CASE_STUDY.md) for measured findings,
-uncertainty and the evidence still required for forecasting.
