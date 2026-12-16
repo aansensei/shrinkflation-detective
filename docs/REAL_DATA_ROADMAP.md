@@ -301,10 +301,10 @@ local audit is not a measurement of a newer production archive.
 The readiness page loads its published snapshot metrics; consult the current
 readiness artifact for its input coverage.
 
-Live streaming integration remains unverified. Docker is not available in the
-current execution environment, so no live Kafka/Postgres/Cassandra/Redis result
-is claimed. Do not replace missing human labels, time coverage or live-system
-verification with synthetic metrics.
+Live streaming integration passed in the manual CI workflow on December 15, 2026
+with fictional fixtures. It shows Kafka, Spark, PostgreSQL, Cassandra and Redis
+agreeing on 8 observations, not behavior under load. Do not replace missing human
+labels, time coverage or load measurements with synthetic metrics.
 
 Next human-dependent work: grade the package-size sample; run the blinded
 matching review with independent adjudication and timing; conduct the shopper

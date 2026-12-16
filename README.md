@@ -97,7 +97,7 @@ Fictional examples stay labeled under `/examples`.
 | --- | --- | --- |
 | Phase 0: daily collection | Global Open Prices exports, analytical changes, retryable Neon bronze delivery, a daily Actions workflow, and bounded matching cohort capture (`captures.py`) | A daily Actions workflow collects and verifies the state artifact. See the Actions tab for current runs. |
 | Phase 1: synthetic data | Seeded fictional observations, event ground truth, source payloads and baseline diagnostics | Repeatability, event visibility and size parsing tests pass |
-| Phase 2: streaming | Kafka to Spark, locked Postgres SCD2, Cassandra observations, Redis features, Count-Min Sketch and MinHash/LSH candidates | Unit and offline contract tests pass. The first live stack run (December 15, 2026) failed on a fixture labeling error. The fix passes offline and has not been rerun live. See [streaming validation](docs/STREAMING_VALIDATION.md). |
+| Phase 2: streaming | Kafka to Spark, locked Postgres SCD2, Cassandra observations, Redis features, Count-Min Sketch and MinHash/LSH candidates | The manual live stack run on December 15, 2026 passed all ten stages on fictional fixtures (8 observations). This checks correctness, not throughput. See [streaming validation](docs/STREAMING_VALIDATION.md). |
 | Baseline and normalization | Package-size normalization, consecutive-snapshot shrink detection and monthly SFI logic | Covered by unit tests, including negative, zero, non-finite, and unrounded division guards |
 | Macro bridge | Point-in-time interfaces and existing adapters | Existing leakage checks are retained |
 | API and web | Typed forecast and model health endpoints with readiness reasons. The package size study (`/`), its method and limits (`/method`), two package comparison (`/shop`), further shopping tools (`/shop/tools`), public history (`/history`, legacy `/wall`), and an unlisted lab (`/lab`) have distinct roles; `/examples` and `/play` preserve labeled specimens. | Covered by the local verification below. |
@@ -113,8 +113,8 @@ the owner's manual grading, and prospective matching still needs human reviews
 and independent adjudication.
 
 GitHub Actions uses Python 3.11 and performs a release build before deployment.
-Docker, Spark, real Cassandra and Redis writes and the end-to-end streaming
-smoke check remain separate unverified checks.
+The default CI job does not run Docker, Spark, Cassandra or Redis. The manual
+streaming validation workflow covers them on demand.
 
 ## Python setup and checks
 
@@ -245,7 +245,8 @@ No fixture result measures model accuracy or real retailer pricing.
 Use the existing docker-compose.yml together with
 [docker-compose.streaming.override.yml](docker-compose.streaming.override.yml).
 The override provides local Kafka listeners and a streaming image with Python
-3.11, Spark 3.5.3 and its Scala 2.12 Kafka connector. Its build is not yet verified.
+3.11, Spark 3.5.3 and its Scala 2.12 Kafka connector. The manual streaming
+validation workflow builds and runs it.
 
 The stack requires a separate local STREAM_DATABASE_URL, Postgres migrations
 001 through 003, Kafka topic initialization and Cassandra schema initialization.

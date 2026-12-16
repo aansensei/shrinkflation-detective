@@ -92,7 +92,9 @@ Offline reproduction identified seven provenance rejections: the validation
 fixture marked events synthetic while retaining non-synthetic retailer and region
 labels. Fixture construction now honors the existing provenance contract.
 Docker-free regression tests verify persistence through the shared raw-record
-boundary. A fresh full live-service success remains unproven without Docker.
+boundary. A second live run then passed all ten stages, with 8 of 8 expected
+observations in PostgreSQL and Cassandra and no dead letters. The fixtures are
+small and fictional, so this shows correctness rather than throughput.
 
 The second public quantity-evidence screening admitted no cases. Candidate
 archives that could not be opened and reports without two independently dated

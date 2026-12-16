@@ -147,3 +147,22 @@ and cumulative DLQ reason counts. Only allowlisted reason codes survive; unknown
 values become `unknown`. No raw DLQ payload, driver error message or connection
 string is included. Committed offsets alone never mark Spark persistence passed.
 A count mismatch retains the failed stage and keeps every promotion flag false.
+
+## December 15, 2026 passing live run
+
+The report artifact of [run 49725945541](https://github.com/aansensei/shrinkflation-detective/actions/runs/49725945541)
+on source `f895d47` records all ten stages passed and no untested services.
+
+| Check | Recorded result |
+| --- | --- |
+| PostgreSQL observations | 3, 5, 7 after the initial batches, 7 after replay, 8 after the late event, equal to the single batch reference |
+| Cassandra and Redis readback | 8 of 8 observations, 3 of 3 product feature keys |
+| Dead letters | none in any phase |
+| Backlog drain | 19.9 s for the first batch, 2.3 to 4.8 s afterwards |
+| Query latency p95, 25 samples each | Redis 0.22 ms, PostgreSQL 0.48 ms, Cassandra 2.68 ms |
+| Sampled peak of all containers | about 2.1 GB memory and 355 percent CPU, a lower bound |
+| Validator wall time | 42 s, container startup excluded |
+
+The events are fictional and few. These numbers confirm that the path works and
+do not describe performance, cost or behavior under load.
+
