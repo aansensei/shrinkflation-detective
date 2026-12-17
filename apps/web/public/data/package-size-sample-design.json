@@ -1,0 +1,58 @@
+{
+  "schema_version": 1,
+  "manifest_sha256": "f7905fbd51f4ec8471c428799e7c1b48d1942ac493ec0d433a422865259012dd",
+  "population_size": 719,
+  "sample_size": 60,
+  "strata": [
+    {
+      "label": "2021_or_earlier|other_cat|enlargement",
+      "population": 21,
+      "sample": 6
+    },
+    {
+      "label": "2021_or_earlier|other_cat|reduction",
+      "population": 22,
+      "sample": 6
+    },
+    {
+      "label": "2021_or_earlier|top5_cat|enlargement",
+      "population": 5,
+      "sample": 5
+    },
+    {
+      "label": "2021_or_earlier|top5_cat|reduction",
+      "population": 6,
+      "sample": 6
+    },
+    {
+      "label": "2022_2023|other_cat|enlargement",
+      "population": 162,
+      "sample": 6
+    },
+    {
+      "label": "2022_2023|other_cat|reduction",
+      "population": 287,
+      "sample": 7
+    },
+    {
+      "label": "2022_2023|top5_cat|enlargement",
+      "population": 34,
+      "sample": 6
+    },
+    {
+      "label": "2022_2023|top5_cat|reduction",
+      "population": 137,
+      "sample": 6
+    },
+    {
+      "label": "2024_plus|other_cat|enlargement",
+      "population": 29,
+      "sample": 6
+    },
+    {
+      "label": "2024_plus|other_cat|reduction",
+      "population": 16,
+      "sample": 6
+    }
+  ]
+}

@@ -2572,11 +2572,14 @@ def test_precision_notice_fixture_states_and_layout(
         fixture["sample_size"] = 59
     elif mode == "unmeasured":
         fixture = {"schema_version": 1, "status": "unmeasured"}
+    fixture_path = tmp_path / "synthetic-precision.json"
+    fixture_path.write_text(json.dumps(fixture), encoding="utf-8")
     context = _new_isolated_context(browser, width=width, height=900, reduced_motion="reduce")
     try:
         page = context.new_page()
         page.route("**/data/package-size-precision.json", lambda route: route.fulfill(
-            status=404 if mode == "missing" else 200, json=fixture,
+            status=404 if mode == "missing" else 200,
+            path=str(fixture_path), content_type="application/json",
         ))
         for route in ("findings", "method"):
             prefix = "/vi" if locale == "vi" else ""
@@ -2595,6 +2598,50 @@ def test_precision_notice_fixture_states_and_layout(
                 if locale == "vi":
                     text = "chưa đo" if route == "findings" else "chưa"
                 expect(notice).to_contain_text(text)
+            chart = page.locator('[data-statistical-chart="precision-interval"]')
+            if route != "findings" or mode != "measured":
+                expect(chart).to_have_count(0)
+            else:
+                expect(chart).to_be_visible()
+                expect(chart.locator("[data-precision-scenario]")).to_have_count(2)
+                expect(chart.locator("circle")).to_have_count(2)
+                for key, scenario in fixture["scenarios"].items():
+                    row = chart.locator(f'[data-precision-scenario="{key}"]')
+                    expect(row.locator("circle")).to_have_attribute(
+                        "cx", f"{scenario['precision_pct']}%"
+                    )
+                    expect(row).to_contain_text(f"{scenario['precision_pct']}%")
+                geometry = chart.evaluate("""e => ({
+                    blank: e.getBoundingClientRect().bottom
+                        - e.lastElementChild.getBoundingClientRect().bottom,
+                    overflow: e.scrollWidth - e.clientWidth,
+                    typography: Math.min(...[...e.querySelectorAll('h3,p,span,button')]
+                        .map(n => parseFloat(getComputedStyle(n).fontSize)))
+                })""")
+                assert 0 <= geometry["blank"] <= 32, geometry
+                assert geometry["overflow"] <= 1, geometry
+                assert geometry["typography"] >= 12, geometry
+                print(f"synthetic precision {locale}@{width}: {geometry}")
+                _assert_no_horizontal_overflow(page, f"synthetic precision {locale}@{width}")
+                ARTIFACT_DIR.mkdir(parents=True, exist_ok=True)
+                chart.evaluate("""(e, label) => {
+                    const note = document.createElement('p');
+                    note.dataset.syntheticFixture = 'true';
+                    note.textContent = label;
+                    note.style.cssText = 'font-size:14px;font-weight:bold;color:var(--alert)';
+                    e.prepend(note);
+                }""", "SYNTHETIC TEST ONLY" if locale == "en" else "CHỈ LÀ DỮ LIỆU GIẢ LẬP")
+                chart.screenshot(
+                    path=str(ARTIFACT_DIR / f"synthetic-precision-{locale}-{width}.png"),
+                    style=".site-head, .phone-navigation, .contents-pill, .back-to-top, "
+                    ".skip-link { visibility: hidden !important; }",
+                )
+                chart.locator("[data-synthetic-fixture]").evaluate("e => e.remove()")
+                chart.get_by_role("button").click()
+                expect(chart.locator("tbody tr")).to_have_count(2)
+                _assert_no_horizontal_overflow(page, f"synthetic precision table {locale}@{width}")
+                chart.get_by_role("button").click()
+                expect(chart.locator("[data-chart-content]")).to_be_visible()
             _assert_no_horizontal_overflow(page, f"{route}-{locale}-{width}-{mode}")
             gap = notice.evaluate("""el => {
                 const paragraph = el.parentElement;
@@ -2640,7 +2687,7 @@ def test_home_states_the_study_answer_with_its_scope(
         ):
             expect(section).to_contain_text(token)
         expect(section.locator('[data-precision-status="measured"]')).to_have_count(1)
-        link = section.locator("a")
+        link = section.locator('a[href$="/findings/"], a[href$="/findings"]')
         expect(link).to_have_attribute("href", re.compile(r"/findings/?$"))
         _assert_no_horizontal_overflow(page, f"home-study-{locale}-{width}")
         slack = section.evaluate("""el => {
@@ -2908,5 +2955,161 @@ def test_forecast_distribution_chart_layout_and_data_table(
         _assert_no_horizontal_overflow(page, f"distribution table {locale}@{width}")
         chart.get_by_role("button").click()
         expect(chart.locator("[data-distribution-panel]")).to_have_count(2)
+    finally:
+        _close_context(context)
+
+
+@pytest.mark.parametrize("locale", ["en", "vi"])
+@pytest.mark.parametrize("width", [375, 1440])
+def test_home_period_chart_layout_and_data_table(
+    browser: Browser, static_base_url: str, locale: str, width: int,
+) -> None:
+    study = json.loads(PUBLIC_SNAPSHOT.read_text("utf-8"))
+    rows = study["pooled_periods"]
+    context = _new_isolated_context(
+        browser, width=width, height=900, reduced_motion="reduce", trace_snapshots=False
+    )
+    try:
+        page = context.new_page()
+        prefix = "/vi" if locale == "vi" else ""
+        page.goto(static_base_url + prefix + "/", wait_until="networkidle")
+        chart = page.locator('[data-statistical-chart="home-period"]')
+        expect(chart).to_be_visible()
+        expect(chart.locator("[data-period-row]")).to_have_count(len(rows))
+        expect(chart.locator("circle")).to_have_count(sum(
+            row["reduction_share_pct"] is not None and row["ci_low"] is not None
+            and row["ci_high"] is not None for row in rows
+        ))
+        geometry = chart.evaluate("""e => {
+            const section = e.parentElement;
+            const before = section.getBoundingClientRect().height;
+            e.style.display = 'none';
+            const added = before - section.getBoundingClientRect().height;
+            e.style.display = '';
+            return { added, blank: e.getBoundingClientRect().bottom
+                - e.lastElementChild.getBoundingClientRect().bottom,
+                overflow: e.scrollWidth - e.clientWidth,
+                typography: Math.min(...[...e.querySelectorAll('h3,p,span,button,a')]
+                    .map(n => parseFloat(getComputedStyle(n).fontSize))) };
+        }""")
+        assert 0 <= geometry["blank"] <= 8, geometry
+        assert geometry["overflow"] <= 1, geometry
+        assert geometry["typography"] >= 12, geometry
+        if width == 375:
+            assert geometry["added"] <= 260, geometry
+        _assert_no_horizontal_overflow(page, f"home period {locale}@{width}")
+        expect(chart.locator("a")).to_have_attribute(
+            "href", re.compile(r"/findings/?#provider-heading$")
+        )
+        ARTIFACT_DIR.mkdir(parents=True, exist_ok=True)
+        chart.screenshot(path=str(ARTIFACT_DIR / f"home-period-{locale}-{width}.png"),
+            style=".site-head, .phone-navigation, .contents-pill, .back-to-top, "
+            ".skip-link { visibility: hidden !important; }")
+        print(f"home period {locale}@{width}: {geometry}")
+        chart.get_by_role("button").click()
+        expect(chart.locator("tbody tr")).to_have_count(len(rows))
+        _assert_no_horizontal_overflow(page, f"home period table {locale}@{width}")
+        chart.get_by_role("button").click()
+        expect(chart.locator("[data-chart-content]")).to_be_visible()
+    finally:
+        _close_context(context)
+
+
+@pytest.mark.parametrize("locale", ["en", "vi"])
+@pytest.mark.parametrize("width", [375, 1440])
+def test_sample_design_chart_layout_and_data_table(
+    browser: Browser, static_base_url: str, locale: str, width: int,
+) -> None:
+    design = json.loads(
+        (REPO_ROOT / "apps/web/public/data/package-size-sample-design.json").read_text("utf-8")
+    )
+    rows = design["strata"]
+    context = _new_isolated_context(
+        browser, width=width, height=900, reduced_motion="reduce", trace_snapshots=False
+    )
+    try:
+        page = context.new_page()
+        prefix = "/vi" if locale == "vi" else ""
+        page.goto(static_base_url + prefix + "/method/", wait_until="networkidle")
+        chart = page.locator('[data-statistical-chart="sample-design"]')
+        expect(chart).to_be_visible()
+        expect(chart.locator("[data-sample-stratum]")).to_have_count(len(rows))
+        for metric in ("population", "sample"):
+            scale = max(row[metric] for row in rows)
+            bars = chart.locator(f'[data-sample-metric="{metric}"]')
+            expect(bars).to_have_count(len(rows))
+            for index, row in enumerate(rows):
+                expect(bars.nth(index)).to_contain_text(str(row[metric]))
+                proportion = bars.nth(index).locator("rect").last.get_attribute("width")
+                assert float(proportion.rstrip("%")) == pytest.approx(row[metric] / scale * 100)
+        geometry = chart.evaluate("""e => ({
+            blank: e.getBoundingClientRect().bottom
+                - e.lastElementChild.getBoundingClientRect().bottom,
+            overflow: e.scrollWidth - e.clientWidth,
+            typography: Math.min(...[...e.querySelectorAll('h3,h4,p,span,button')]
+                .map(n => parseFloat(getComputedStyle(n).fontSize)))
+        })""")
+        assert 0 <= geometry["blank"] <= 32, geometry
+        assert geometry["overflow"] <= 1, geometry
+        assert geometry["typography"] >= 12, geometry
+        _assert_no_horizontal_overflow(page, f"sample design {locale}@{width}")
+        ARTIFACT_DIR.mkdir(parents=True, exist_ok=True)
+        chart.screenshot(path=str(ARTIFACT_DIR / f"sample-design-{locale}-{width}.png"),
+            style=".site-head, .phone-navigation, .contents-pill, .back-to-top, "
+            ".skip-link { visibility: hidden !important; }")
+        print(f"sample design {locale}@{width}: {geometry}")
+        chart.get_by_role("button").click()
+        expect(chart.locator("tbody tr")).to_have_count(len(rows))
+        _assert_no_horizontal_overflow(page, f"sample design table {locale}@{width}")
+        chart.get_by_role("button").click()
+        expect(chart.locator("[data-chart-content]")).to_be_visible()
+    finally:
+        _close_context(context)
+
+
+@pytest.mark.parametrize("locale", ["en", "vi"])
+@pytest.mark.parametrize("width", [375, 1440])
+def test_change_distribution_chart_layout_and_data_table(
+    browser: Browser, static_base_url: str, locale: str, width: int,
+) -> None:
+    study = json.loads(PUBLIC_SNAPSHOT.read_text("utf-8"))
+    data = study["change_distribution"]
+    context = _new_isolated_context(
+        browser, width=width, height=900, reduced_motion="reduce", trace_snapshots=False
+    )
+    try:
+        page = context.new_page()
+        prefix = "/vi" if locale == "vi" else ""
+        page.goto(static_base_url + prefix + "/findings/", wait_until="networkidle")
+        chart = page.locator('[data-statistical-chart="change-distribution"]')
+        expect(chart).to_be_visible()
+        expect(chart.locator("[data-change-bin]")).to_have_count(len(data["counts"]))
+        expect(chart.locator("[data-change-zero]")).to_have_count(1)
+        expect(chart.locator("[data-change-median]")).to_have_count(2)
+        for index, count in enumerate(data["counts"]):
+            bar = chart.locator("[data-change-bin]").nth(index)
+            if count:
+                expect(bar.locator("text")).to_have_text(str(count))
+        geometry = chart.evaluate("""e => ({
+            blank: e.getBoundingClientRect().bottom
+                - e.lastElementChild.getBoundingClientRect().bottom,
+            overflow: e.scrollWidth - e.clientWidth,
+            typography: Math.min(...[...e.querySelectorAll('h3,p,span,button,svg text')]
+                .map(n => parseFloat(getComputedStyle(n).fontSize)))
+        })""")
+        assert 0 <= geometry["blank"] <= 32, geometry
+        assert geometry["overflow"] <= 1, geometry
+        assert geometry["typography"] >= 12, geometry
+        _assert_no_horizontal_overflow(page, f"change distribution {locale}@{width}")
+        ARTIFACT_DIR.mkdir(parents=True, exist_ok=True)
+        chart.screenshot(path=str(ARTIFACT_DIR / f"change-distribution-{locale}-{width}.png"),
+            style=".site-head, .phone-navigation, .contents-pill, .back-to-top, "
+            ".skip-link { visibility: hidden !important; }")
+        print(f"change distribution {locale}@{width}: {geometry}")
+        chart.get_by_role("button").click()
+        expect(chart.locator("tbody tr")).to_have_count(len(data["counts"]))
+        _assert_no_horizontal_overflow(page, f"change distribution table {locale}@{width}")
+        chart.get_by_role("button").click()
+        expect(chart.locator("[data-chart-content]")).to_be_visible()
     finally:
         _close_context(context)

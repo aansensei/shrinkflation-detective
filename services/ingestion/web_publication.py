@@ -123,6 +123,7 @@ class DeployedArtifactProvenance(BaseModel):
 class ResearchProvenance(BaseModel):
     package_size_study: DeployedArtifactProvenance
     package_size_precision: DeployedArtifactProvenance
+    package_size_sample_design: DeployedArtifactProvenance | None = None
 
 
 RESEARCH_ARTIFACT_PATHS = {
@@ -132,6 +133,27 @@ RESEARCH_ARTIFACT_PATHS = {
 
 
 FORECAST_DISTRIBUTION_PATH = "data/forecast-feasibility-distribution.json"
+SAMPLE_DESIGN_PATH = "data/package-size-sample-design.json"
+
+
+def _check_sample_design(data: bytes, study: bytes) -> None:
+    """The aggregate sample allocation must add up to the study population and sample."""
+    design = json.loads(data)
+    study_artifact = json.loads(study)
+    headline = study_artifact["headline"]
+    population = headline["total_reductions"] + headline["total_enlargements"]
+    sample = study_artifact["provenance"]["verification_sample_size"]
+    strata = design.get("strata") if isinstance(design, dict) else None
+    if (
+        not isinstance(strata, list)
+        or not re.fullmatch(r"[0-9a-f]{64}", str(design.get("manifest_sha256")))
+        or design.get("population_size") != population
+        or design.get("sample_size") != sample
+        or sum(int(item["population"]) for item in strata) != population
+        or sum(int(item["sample"]) for item in strata) != sample
+        or any(int(item["sample"]) > int(item["population"]) for item in strata)
+    ):
+        raise ValueError("Deployed package size sample design does not match the study")
 
 
 def _check_forecast_distribution(
@@ -188,6 +210,16 @@ def _research_provenance(site: Path) -> ResearchProvenance | None:
             sha256=hashlib.sha256(data).hexdigest(),
             bytes=len(data),
         )
+    design_path = site / SAMPLE_DESIGN_PATH
+    if design_path.is_file():
+        design_bytes = design_path.read_bytes()
+        study_bytes = (site / RESEARCH_ARTIFACT_PATHS["package_size_study"]).read_bytes()
+        _check_sample_design(design_bytes, study_bytes)
+        entries["package_size_sample_design"] = DeployedArtifactProvenance(
+            path=SAMPLE_DESIGN_PATH,
+            sha256=hashlib.sha256(design_bytes).hexdigest(),
+            bytes=len(design_bytes),
+        )
     return ResearchProvenance(**entries)
 
 
@@ -213,6 +245,25 @@ def _verify_research_provenance(manifest: ReleaseManifest, site: Path) -> None:
         )
     if manifest.research is None:
         return
+    recorded_design = manifest.research.package_size_sample_design
+    if recorded_design is not None:
+        if recorded_design.path != SAMPLE_DESIGN_PATH:
+            raise ValueError(
+                f"Release manifest package_size_sample_design path must be {SAMPLE_DESIGN_PATH}"
+            )
+        deployed_design = site / recorded_design.path
+        study_file = site / RESEARCH_ARTIFACT_PATHS["package_size_study"]
+        if not deployed_design.is_file() or not study_file.is_file():
+            raise ValueError(f"Deployed {recorded_design.path} missing for release manifest")
+        design_bytes = deployed_design.read_bytes()
+        if (
+            hashlib.sha256(design_bytes).hexdigest() != recorded_design.sha256
+            or len(design_bytes) != recorded_design.bytes
+        ):
+            raise ValueError(
+                "Release manifest package_size_sample_design does not match deployed bytes"
+            )
+        _check_sample_design(design_bytes, study_file.read_bytes())
     for name, expected_path in RESEARCH_ARTIFACT_PATHS.items():
         recorded = getattr(manifest.research, name)
         if recorded.path != expected_path:

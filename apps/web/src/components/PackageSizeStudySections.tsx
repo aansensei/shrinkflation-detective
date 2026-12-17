@@ -5,9 +5,11 @@ import Link from "next/link";
 import { Icon } from "@/components/Icon";
 import { usePackageSizeStudy } from "@/hooks/usePackageSizeStudy";
 import { useScrollReveal } from "@/hooks/useScrollReveal";
+import { ChangeDistributionChart } from "@/components/ChangeDistributionChart";
 import { ProviderShareChart } from "@/components/ProviderShareChart";
 import { CoverageFunnelChart } from "@/components/CoverageFunnelChart";
 import { RobustnessForestChart } from "@/components/RobustnessForestChart";
+import { PrecisionIntervalChart } from "@/components/PrecisionIntervalChart";
 import { PrecisionNotice } from "@/components/PrecisionNotice";
 import { StudyTrendLimit } from "@/components/StudyTrendLimit";
 import { useI18n } from "@/i18n/context";
@@ -564,6 +566,7 @@ function StudyBody({ study }: { study: PackageSizeStudy }) {
           </p>
         </div>
 
+        <PrecisionIntervalChart study={study} />
         <YearlyTrendChart
           yearly={study.yearly}
           selectedYear={selectedYear}
@@ -573,6 +576,8 @@ function StudyBody({ study }: { study: PackageSizeStudy }) {
         <CoverageFunnelChart study={study} />
         <ProviderShareChart study={study} />
       </section>
+
+      <ChangeDistributionChart study={study} />
 
       <section
         id="size-categories"

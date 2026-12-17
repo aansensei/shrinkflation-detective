@@ -10235,5 +10235,32 @@
         "fdc_url_newer": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/2677680/nutrients"
       }
     ]
+  },
+  "change_distribution": {
+    "bin_edges": [
+      -25,
+      -20,
+      -15,
+      -10,
+      -5,
+      0,
+      5,
+      10,
+      15,
+      20,
+      25
+    ],
+    "counts": [
+      23,
+      47,
+      128,
+      172,
+      98,
+      71,
+      73,
+      56,
+      27,
+      24
+    ]
   }
 }

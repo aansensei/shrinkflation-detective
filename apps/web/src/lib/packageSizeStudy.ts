@@ -183,6 +183,11 @@ export interface UnconfirmedCandidateSection {
   candidates: UnconfirmedCandidatePair[];
 }
 
+export interface ChangeDistribution {
+  bin_edges: number[];
+  counts: number[];
+}
+
 export interface PackageSizeStudy {
   schema_version: 1;
   provenance: StudyProvenance;
@@ -195,6 +200,7 @@ export interface PackageSizeStudy {
   categories: CategoryStat[];
   sensitivities: SensitivitySpec[];
   cases: PackageSizeCase[];
+  change_distribution?: ChangeDistribution;
   unconfirmed_new_barcode_candidates?: UnconfirmedCandidateSection;
   robustness?: StudyRobustness;
 }
@@ -611,6 +617,19 @@ function isValidUnconfirmedSection(value: unknown): value is UnconfirmedCandidat
   );
 }
 
+export function isChangeDistribution(value: unknown, headline: Pick<StudyHeadline, "total_reductions" | "total_enlargements">): value is ChangeDistribution {
+  if (!isObject(value) || Object.keys(value).length !== 2 ||
+      !Array.isArray(value.bin_edges) || !value.bin_edges.every(isFiniteNum) ||
+      !Array.isArray(value.counts) || !value.counts.every(isNonNegativeInt)) return false;
+  const edges = value.bin_edges, counts = value.counts;
+  if (edges.length !== counts.length + 1 || edges[0] !== -25 || edges.at(-1) !== 25 ||
+      edges.some((edge, i) => i > 0 && edge - edges[i - 1] !== 5) || !edges.includes(0)) return false;
+  const zero = edges.indexOf(0);
+  const sum = (values: number[]) => values.reduce((total, count) => total + count, 0);
+  return sum(counts.slice(0, zero)) === headline.total_reductions &&
+    sum(counts.slice(zero)) === headline.total_enlargements;
+}
+
 /**
  * Validates the generated Phase A US FDC package size study artifact.
  */
@@ -619,6 +638,7 @@ export function isPackageSizeStudy(value: unknown): value is PackageSizeStudy {
   if (value.schema_version !== 1) return false;
   if (!isValidProvenance(value.provenance)) return false;
   if (!isValidHeadline(value.headline)) return false;
+  if (value.change_distribution !== undefined && !isChangeDistribution(value.change_distribution, value.headline)) return false;
   if (value.robustness !== undefined && !isValidRobustness(value.robustness)) return false;
   if (!Array.isArray(value.yearly) || value.yearly.length === 0 || !value.yearly.every(isValidYearly)) {
     return false;
@@ -895,4 +915,14 @@ export function providerPeriodGroups(study: Pick<PackageSizeStudy, "by_source">)
       return { period, estimate, suppressed: row?.is_suppressed ?? false };
     }),
   }));
+}
+
+
+export function pooledPeriodEstimates(study: Pick<PackageSizeStudy, "pooled_periods">) {
+  return study.pooled_periods.map(row => {
+    const value = row.reduction_share_pct, low = row.ci_low, high = row.ci_high;
+    const estimate = value != null && low != null && high != null &&
+      0 <= low && low <= value && value <= high && high <= 100 ? { value, low, high } : null;
+    return { period: row.label, estimate };
+  });
 }

@@ -501,3 +501,56 @@ def test_release_rejects_an_inconsistent_forecast_distribution(publication, chan
     )
     with pytest.raises(ValueError, match=message):
         _release(snapshot, site)
+
+
+def _study_and_design(site, **design_changes):
+    study = {
+        "headline": {"total_reductions": 5, "total_enlargements": 3},
+        "provenance": {"verification_sample_size": 4},
+    }
+    design = {
+        "schema_version": 1, "manifest_sha256": "a" * 64, "population_size": 8, "sample_size": 4,
+        "strata": [{"label": "x", "population": 5, "sample": 2},
+                   {"label": "y", "population": 3, "sample": 2}],
+    }
+    design.update(design_changes)
+    (site / "data/package-size-study.json").write_text(json.dumps(study), encoding="utf-8")
+    (site / "data/package-size-precision.json").write_text(
+        '{"schema_version": 1, "status": "unmeasured"}', encoding="utf-8"
+    )
+    (site / "data/package-size-sample-design.json").write_text(
+        json.dumps(design), encoding="utf-8"
+    )
+
+
+def test_release_binds_the_sample_design_to_the_study_totals(publication):
+    snapshot, site, _ = publication
+    _study_and_design(site)
+    manifest = _release(snapshot, site)
+    assert manifest.research is not None
+    assert manifest.research.package_size_sample_design is not None
+    manifest_path = site / "data/release-manifest.json"
+    write_release_manifest(manifest_path, manifest, site)
+    verify_release_manifest_file(manifest_path, site, require_traceability=False)
+
+    design_file = site / "data/package-size-sample-design.json"
+    design_file.write_text(design_file.read_text(encoding="utf-8") + " ", encoding="utf-8")
+    with pytest.raises(ValueError, match="package_size_sample_design does not match"):
+        verify_release_manifest_file(manifest_path, site, require_traceability=False)
+
+
+@pytest.mark.parametrize(
+    "changes",
+    [
+        {"population_size": 9},
+        {"sample_size": 5},
+        {"manifest_sha256": "xyz"},
+        {"strata": [{"label": "x", "population": 5, "sample": 2},
+                    {"label": "y", "population": 3, "sample": 9}]},
+    ],
+)
+def test_release_rejects_a_sample_design_that_disagrees_with_the_study(publication, changes):
+    snapshot, site, _ = publication
+    _study_and_design(site, **changes)
+    with pytest.raises(ValueError, match="sample design does not match the study"):
+        _release(snapshot, site)

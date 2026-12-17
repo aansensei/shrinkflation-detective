@@ -31,6 +31,7 @@ data/
 apps/web/public/data/*
 !apps/web/public/data/package-size-study.json
 !apps/web/public/data/package-size-precision.json
+!apps/web/public/data/package-size-sample-design.json
 !apps/web/src/data/
 apps/web/src/data/*
 !apps/web/src/data/quantity_evidence.v1.json

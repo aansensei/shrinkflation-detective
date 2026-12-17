@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 import json
 import random
+from bisect import bisect_right
 from collections import defaultdict
 from dataclasses import asdict
 from pathlib import Path
@@ -94,6 +95,19 @@ def select_browser_cases(
         for ev in picked
     ]
 
+
+
+def build_change_distribution(events: list[PackageSizeEvent]) -> dict[str, list[int]]:
+    """Count all retained signed changes in fixed 5 percentage point bins."""
+    edges = list(range(-25, 26, 5))
+    counts = [0] * (len(edges) - 1)
+    for event in events:
+        pct = event.pct_change * 100
+        if not edges[0] <= pct <= edges[-1] or pct == 0:
+            raise ValueError("Change is outside the retained primary band")
+        index = min(bisect_right(edges, pct) - 1, len(counts) - 1)
+        counts[index] += 1
+    return {"bin_edges": edges, "counts": counts}
 
 def build_study_payload(
     result: FdcExtractionResult,
@@ -233,6 +247,7 @@ def build_study_payload(
             for s in [*rates.sensitivities, rates.deduplicated_summary]
         ],
         "cases": select_browser_cases(result.primary_events, limit=cases_limit),
+        "change_distribution": build_change_distribution(result.primary_events),
         "robustness": compute_robustness(result.primary_events),
     }
 

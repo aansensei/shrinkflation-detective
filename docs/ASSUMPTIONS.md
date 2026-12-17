@@ -718,3 +718,11 @@ The equal-owner joint bootstrap samples the full observed owner universe, retain
 * No single written rule for brand label or description differences was fixed beforehand. Such rows were judged case by case and the ambiguous ones are the unsure verdicts.
 * Unsure is reported both ways, as wrong and as correct. The interval is the simultaneous exact interval over the 10 strata, which is wide because 60 events are spread thin. The published file holds aggregates only, never rows or notes.
 * provenance.precision_status in the study file is owner_graded_sample. The precision file is the source of truth for the figures.
+
+* The home period plot reads pooled_periods.reduction_share_pct, ci_low and ci_high. Missing or invalid intervals have no dot. The three stored periods are not joined, and the provider mix prevents a market trend interpretation.
+
+* The sample design chart is an aggregate of the frozen manifest. Each bar column uses its own observed maximum count as its scale, with zero as the baseline. No row identifiers or verdicts are published. Allocation is not a precision estimate.
+
+* The signed change histogram uses five percentage point bins from negative 25 to positive 25 over the entire frozen primary event population. Bins include their lower endpoint, and the final bin also includes its upper endpoint. Median markers use the stored direction medians with reductions signed negative. No browser cases are used for aggregation.
+
+* The precision interval chart uses the existing measured artifact validator and the number of strata from the committed aggregate sample design. No chart renders when verification is unmeasured, absent or invalid. The percent axis has endpoints at zero and 100 without implying a success threshold.

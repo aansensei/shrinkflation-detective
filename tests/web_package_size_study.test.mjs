@@ -16,6 +16,8 @@ import {
   robustnessForestRows,
   coverageGroups,
   providerPeriodGroups,
+  pooledPeriodEstimates,
+  isChangeDistribution,
   USDA_CATEGORY_VI,
 } from "../apps/web/src/lib/packageSizeStudy.ts";
 
@@ -315,4 +317,35 @@ test("provider panels preserve stored intervals and hide suppressed or missing e
   assert.deepEqual(groups[1].rows[1].estimate, { value: 30, low: 10, high: 45 });
   synthetic.by_source[0].ci_low = 80;
   assert.equal(providerPeriodGroups(synthetic)[0].rows[0].estimate, null);
+});
+
+
+test("home periods preserve the supplied pooled intervals and show missing values without estimates", () => {
+  const synthetic = { pooled_periods: [
+    { label: "2000", reduction_share_pct: 45, ci_low: 30, ci_high: 70 },
+    { label: "2001", reduction_share_pct: null, ci_low: null, ci_high: null },
+    { label: "2002", reduction_share_pct: 75, ci_low: 80, ci_high: 90 },
+  ] };
+  const path = resolve(mkdtempSync(resolve(tmpdir(), "synthetic-pooled-periods-")), "study.json");
+  writeFileSync(path, JSON.stringify(synthetic));
+  assert.deepEqual(pooledPeriodEstimates(JSON.parse(readFileSync(path, "utf8"))), [
+    { period: "2000", estimate: { value: 45, low: 30, high: 70 } },
+    { period: "2001", estimate: null },
+    { period: "2002", estimate: null },
+  ]);
+});
+
+
+test("change distribution reconciles all bins to both direction totals", () => {
+  const synthetic = { bin_edges: [-25,-20,-15,-10,-5,0,5,10,15,20,25], counts: [1,1,0,0,2,1,1,0,0,2] };
+  const path = resolve(mkdtempSync(resolve(tmpdir(), "synthetic-histogram-")), "distribution.json");
+  writeFileSync(path, JSON.stringify(synthetic));
+  const loaded = JSON.parse(readFileSync(path, "utf8"));
+  const headline = { total_reductions: 4, total_enlargements: 4 };
+  assert.equal(isChangeDistribution(loaded, headline), true);
+  assert.equal(isChangeDistribution({ ...loaded, counts: [1,1,0,0,1,1,1,0,0,3] }, headline), false);
+  assert.equal(isChangeDistribution({ ...loaded, bin_edges: [-25,-20,-15,-10,-4,0,5,10,15,20,25] }, headline), false);
+  const study = structuredClone(studyArtifact);
+  study.change_distribution = synthetic;
+  assert.equal(isPackageSizeStudy(study), false);
 });

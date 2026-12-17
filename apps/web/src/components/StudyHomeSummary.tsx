@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { Icon } from "@/components/Icon";
+import { PooledPeriodChart } from "@/components/PooledPeriodChart";
 import { PrecisionNotice } from "@/components/PrecisionNotice";
 import { usePackageSizeStudy } from "@/hooks/usePackageSizeStudy";
 import { useI18n } from "@/i18n/context";
@@ -33,6 +34,7 @@ export function StudyHomeSummary() {
           high: pct(headline.overall_ci_high),
         })}
       </p>
+      <PooledPeriodChart study={study} />
       <p className="mt-2 max-w-[62ch] text-xs leading-5 text-[var(--muted)]">
         {t("overview.study.scope")} <PrecisionNotice study={study} />
       </p>
