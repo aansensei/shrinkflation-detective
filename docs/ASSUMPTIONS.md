@@ -710,3 +710,11 @@ The equal-owner joint bootstrap samples the full observed owner universe, retain
 * Readiness distribution is a separate aggregate-only artifact. Fixed contiguous gap bins and saturating run bins preserve counts; the 45-day threshold appears on a separate linear days ruler, since the last run bin is open-ended. The count scale is log10(1 + count), including zero. A fractional median between buckets is shown exactly in text without interpolation.
 
 * The catalog CLI refreshes the distribution beside the catalog at exactly the same cutoff, so fresh CI exports do not carry a stale sidecar. Generation checks the readiness counts. Manifest coverage and deployed hash verification still belong to the owner release gate.
+
+## Package size precision grading (2026-12-17)
+
+* The 60 frozen events were graded by the project owner, who reviewed every row against the frozen USDA source. The owner's sheet is the only sheet used for the published figures.
+* A second sheet exists but is not an independent review, so no second reviewer and no agreement figure is claimed or published.
+* No single written rule for brand label or description differences was fixed beforehand. Such rows were judged case by case and the ambiguous ones are the unsure verdicts.
+* Unsure is reported both ways, as wrong and as correct. The interval is the simultaneous exact interval over the 10 strata, which is wide because 60 events are spread thin. The published file holds aggregates only, never rows or notes.
+* provenance.precision_status in the study file is owner_graded_sample. The precision file is the source of truth for the figures.

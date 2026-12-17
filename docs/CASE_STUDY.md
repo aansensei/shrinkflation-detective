@@ -67,10 +67,11 @@ the unit of analysis consequential. The exact interval construction and
 sensitivities must be read with the method, rather than treating the interval as
 a cure for selection bias.
 
-Event precision remains `unmeasured_pending_owner_review`. The source artifact
-specifies a 60-event verification sample, but a sample plan is not human review.
-No completed human grades, shopper sessions, reviewer timings or verified
-matching-performance estimate were created for this case study.
+Event precision is published in `package-size-precision.json` from the 60-event
+verification sample, graded by the project owner and replayed against the frozen
+sample manifest. Because only 60 events are spread over 10 strata, the intervals
+are wide and unsure is reported both ways. No shopper sessions, reviewer timings
+or verified matching-performance estimate were created for this case study.
 
 ## What failed or returned NO GO
 

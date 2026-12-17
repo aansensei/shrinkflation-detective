@@ -1,4 +1,19 @@
 {
   "schema_version": 1,
-  "status": "unmeasured"
+  "manifest_sha256": "f7905fbd51f4ec8471c428799e7c1b48d1942ac493ec0d433a422865259012dd",
+  "zip_sha256": "17f1e52ea91854d8c6c266487597bf1dd6ce63441bfe27c9e61f64e2768440c7",
+  "population_size": 719,
+  "sample_size": 60,
+  "scenarios": {
+    "unsure_wrong": {
+      "precision_pct": 75.4984,
+      "ci_low": 22.3922,
+      "ci_high": 96.5229
+    },
+    "unsure_correct": {
+      "precision_pct": 92.8836,
+      "ci_low": 35.4659,
+      "ci_high": 99.4437
+    }
+  }
 }

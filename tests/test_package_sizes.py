@@ -314,7 +314,7 @@ def test_verification_csv_sqlite_postgres_dry_run_and_study_json(tmp_path: Path)
 
     payload = build_study_payload(res, rates, verification_sample_size=len(sampled))
     assert payload["schema_version"] == 1
-    assert payload["provenance"]["precision_status"] == "unmeasured_pending_owner_review"
+    assert payload["provenance"]["precision_status"] == "owner_graded_sample"
     assert payload["provenance"]["verification_sample_size"] == 2
     assert len(payload["cases"]) == 2
     assert format_parsed_size(100.0, "g") == "100 g"

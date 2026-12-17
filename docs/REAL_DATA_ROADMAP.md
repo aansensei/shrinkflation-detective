@@ -46,7 +46,7 @@ product case prices or package sizes.
 | Browser and release integrity | EN/VI, native touch and geometry checks, byte verification, source/evidence manifests, same-source CI deploy gate, readiness loading fix, post-deploy live health checks, Linux candidate training checks and automatic readiness monitoring | Inspect current Actions results for the `43 15 * * *` UTC scheduled health check and verify deployed source identity through the live manifest |
 | Forecasting research | Quantile LightGBM, CQR, TreeSHAP and synthetic evaluation | Real forecasting remains gated. The local audit has 0 complete normalized 45-day windows and 0 130-day runs, on a snapshot with prices only through December 2. These are not claimed as latest production counts |
 | Streaming and API modules | Kafka/Spark/SCD2/Cassandra/Redis/API implementations and contracts | Run the manual isolated streaming workflow and inspect its measured replay, late-event, query-latency and resource artifact |
-| US package-size study | 719 primary changes, reconciled parser rules, post hoc robustness checks and a stratum-weighted precision scorer | Original 60-event grading sheet has `precision_status: unmeasured_pending_owner_review` and 60 blank verdicts. Do not infer event precision from parser agreement |
+| US package-size study | 719 primary changes, reconciled parser rules, post hoc robustness checks and a stratum-weighted precision scorer | Original 60-event sheet graded by the owner and published as aggregate bounds (`precision_status: owner_graded_sample`). Do not infer event precision from parser agreement |
 
 ## Workstreams and acceptance
 

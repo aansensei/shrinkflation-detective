@@ -138,7 +138,7 @@ def build_study_payload(
             "incompatible_unit_pairs": cov.incompatible_unit_pairs,
             "undated_pairs": cov.undated_pairs,
             "reversions_removed_primary": result.primary_reversions_removed,
-            "precision_status": "unmeasured_pending_owner_review",
+            "precision_status": "owner_graded_sample",
             "verification_sample_size": verification_sample_size,
         },
         "headline": {

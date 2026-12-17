@@ -94,7 +94,7 @@ def validate_publication(payload: dict, readme: str, findings: str) -> None:
     assert manifest["population_size"] == red + enl
     assert sum(manifest["stratum_populations"].values()) == red + enl
     assert manifest["zip_sha256"] == provenance["zip_sha256"]
-    assert provenance["precision_status"] == "unmeasured_pending_owner_review"
+    assert provenance["precision_status"] == "owner_graded_sample"
     assert provenance["verification_sample_size"] == manifest["sample_size"]
 
     assert f"{red:,} got smaller and {enl:,} got larger: {share:.2f} percent reductions" in readme

@@ -45,7 +45,8 @@ def precision_sentence(artifact: dict[str, Any]) -> str:
     wrong = artifact["scenarios"]["unsure_wrong"]
     correct = artifact["scenarios"]["unsure_correct"]
     return (
-        f"Event precision from {artifact['sample_size']} frozen stratified events is "
+        f"Event precision from {artifact['sample_size']} frozen stratified events graded by "
+        "the project owner is "
         f"{wrong['precision_pct']:.2f}% (95% interval {wrong['ci_low']:.2f}% to "
         f"{wrong['ci_high']:.2f}%) counting unsure as wrong, or "
         f"{correct['precision_pct']:.2f}% (95% interval {correct['ci_low']:.2f}% to "

@@ -2639,7 +2639,7 @@ def test_home_states_the_study_answer_with_its_scope(
             shown(headline["median_reduction_pct"]),
         ):
             expect(section).to_contain_text(token)
-        expect(section.locator('[data-precision-status="unmeasured"]')).to_have_count(1)
+        expect(section.locator('[data-precision-status="measured"]')).to_have_count(1)
         link = section.locator("a")
         expect(link).to_have_attribute("href", re.compile(r"/findings/?$"))
         _assert_no_horizontal_overflow(page, f"home-study-{locale}-{width}")
