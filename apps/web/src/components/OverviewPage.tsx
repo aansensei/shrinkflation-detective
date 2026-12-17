@@ -7,6 +7,7 @@ import { useI18n } from "@/i18n/context";
 import { Icon } from "@/components/Icon";
 import { BowlStory } from "@/components/story/BowlStory";
 import { RealDetectiveShelf } from "@/components/lens/RealDetectiveShelf";
+import { StudyHomeSummary } from "@/components/StudyHomeSummary";
 import { legacyStudyDestination } from "@/lib/overviewNavigation";
 
 export function OverviewPage() {
@@ -25,6 +26,8 @@ export function OverviewPage() {
 
   return <div className="space-y-8 sm:space-y-12">
     <BowlStory variant="examples" />
+
+    <StudyHomeSummary />
 
     <section id="project-overview" aria-labelledby="project-overview-heading"
       className="grid gap-7 border-t border-[var(--hairline)] pt-7 sm:pt-9 lg:grid-cols-[1.1fr_1fr] lg:gap-12">

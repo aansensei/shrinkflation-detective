@@ -2602,6 +2602,52 @@ def test_precision_notice_fixture_states_and_layout(
         _close_context(context)
 
 
+@pytest.mark.parametrize("locale", ["en", "vi"])
+@pytest.mark.parametrize("width", [375, 1440])
+def test_home_states_the_study_answer_with_its_scope(
+    browser: Browser, static_base_url: str, tmp_path: Path, locale: str, width: int,
+) -> None:
+    study = json.loads(
+        (REPO_ROOT / "apps/web/public/data/package-size-study.json").read_text("utf-8")
+    )
+    headline = study["headline"]
+
+    def shown(value: float) -> str:
+        text = f"{value:.1f}"
+        return text.replace(".", ",") if locale == "vi" else text
+
+    context = _new_isolated_context(browser, width=width, height=900, reduced_motion="reduce")
+    try:
+        page = context.new_page()
+        prefix = "/vi" if locale == "vi" else ""
+        page.goto(f"{static_base_url}{prefix}/", wait_until="networkidle")
+        section = page.locator("#study-headline")
+        expect(section).to_be_visible()
+        total = headline["total_reductions"] + headline["total_enlargements"]
+        for token in (
+            str(total), shown(headline["overall_reduction_share_pct"]),
+            shown(headline["overall_ci_low"]), shown(headline["overall_ci_high"]),
+            shown(headline["median_reduction_pct"]),
+        ):
+            expect(section).to_contain_text(token)
+        expect(section.locator('[data-precision-status="unmeasured"]')).to_have_count(1)
+        link = section.locator("a")
+        expect(link).to_have_attribute("href", re.compile(r"/findings/?$"))
+        _assert_no_horizontal_overflow(page, f"home-study-{locale}-{width}")
+        slack = section.evaluate("""el => {
+            const last = el.lastElementChild.getBoundingClientRect();
+            return el.getBoundingClientRect().bottom - last.bottom;
+        }""")
+        assert 0 <= slack <= 8, f"study summary reserves {slack}px of empty space"
+        small = section.evaluate("""el => Math.min(...[...el.querySelectorAll('*')]
+            .filter(n => [...n.childNodes].some(c => c.nodeType === 3 && c.textContent.trim()))
+            .map(n => parseFloat(getComputedStyle(n).fontSize)))""")
+        assert small >= 12, f"study summary uses {small}px text"
+        section.screenshot(path=str(tmp_path / f"home-study-{locale}-{width}.png"))
+    finally:
+        _close_context(context)
+
+
 def test_synthetic_practice_pack_browser_cli_roundtrip(
     browser: Browser, static_base_url: str, tmp_path: Path,
 ) -> None:

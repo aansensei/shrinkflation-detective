@@ -191,20 +191,9 @@ jobs:
             data/automation/matching/study-readiness.json
             data/automation/matching/study-summary.json
             data/automation/candidate/
-      - name: Keep blinded reviewer pack separately
-        if: hashFiles('data/automation/matching/study/blind_review_pack.json') != ''
-        uses: actions/upload-artifact@v4
-        with:
-          name: matching-reviewer-pack-${{ github.run_id }}
-          path: data/automation/matching/study/blind_review_pack.json
-          retention-days: 30
-      - name: Keep evaluator assignments separately
-        if: hashFiles('data/automation/matching/study/evaluator_manifest.json') != ''
-        uses: actions/upload-artifact@v4
-        with:
-          name: matching-evaluator-${{ github.run_id }}
-          path: data/automation/matching/study/evaluator_manifest.json
-          retention-days: 30
+      # The matching study built here is a readiness assessment only. A pack and its
+      # assignment key for a real review are built locally, so neither is uploaded to
+      # this public repository.
       - name: Summarize automation decisions
         if: always()
         run: |

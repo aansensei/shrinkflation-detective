@@ -415,3 +415,41 @@ def test_public_routes_cover_all_static_app_pages_and_ci_route_check():
     ci_text = Path(".github/workflows/ci.yml").read_text(encoding="utf-8")
     for route in PUBLIC_ROUTES:
         assert f'"{route}"' in ci_text
+
+
+def _release(snapshot, site):
+    return build_release_manifest(
+        snapshot, site, source_sha="fc41e650fe80209349e531894822edbe36b63100",
+        collection_run_id="47567065332", collection_state_sha256="b" * 64,
+        base_path="/shrinkflation-detective", published_at=NOW,
+    )
+
+
+def test_release_manifest_binds_the_study_and_precision_files(publication):
+    snapshot, site, _ = publication
+    assert _release(snapshot, site).research is None
+    study = site / "data/package-size-study.json"
+    precision = site / "data/package-size-precision.json"
+    study.write_text('{"fixture": "study"}', encoding="utf-8")
+    precision.write_text('{"schema_version": 1, "status": "unmeasured"}', encoding="utf-8")
+    manifest = _release(snapshot, site)
+    assert manifest.research is not None
+    assert manifest.research.package_size_study.sha256 == hashlib.sha256(
+        study.read_bytes()
+    ).hexdigest()
+    manifest_path = site / "data/release-manifest.json"
+    write_release_manifest(manifest_path, manifest, site)
+    verify_release_manifest_file(manifest_path, site, require_traceability=False)
+
+    precision.write_text('{"schema_version": 1, "status": "measured"}', encoding="utf-8")
+    with pytest.raises(ValueError, match="package_size_precision does not match"):
+        verify_release_manifest_file(manifest_path, site, require_traceability=False)
+    with pytest.raises(ValueError, match="package_size_precision does not match"):
+        write_release_manifest(manifest_path, manifest, site)
+
+
+def test_release_requires_the_study_and_precision_files_to_ship_together(publication):
+    snapshot, site, _ = publication
+    (site / "data/package-size-study.json").write_text("{}", encoding="utf-8")
+    with pytest.raises(ValueError, match="must ship together"):
+        _release(snapshot, site)

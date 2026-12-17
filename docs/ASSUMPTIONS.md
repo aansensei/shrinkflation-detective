@@ -685,3 +685,9 @@ The equal-owner joint bootstrap samples the full observed owner universe, retain
 * The browser checks the frozen manifest digest, study release hash, population and sample counts, and scenario ordering. It displays both unsure treatments and the sampling assumption. Exact interval computation remains with the scorer. No private row, note or stratum verdict count is copied to the published aggregate.
 * Browser review exports remain operator-only. A second independent reviewer uses the blind adjudication CSV. Practice fixtures never authorize prospective inference. The latest successful collection artifact must be verified and hash-bound; the old local archive cannot answer the freshness question.
 * Five shopper sessions are the protocol target, not a validator minimum. The existing validator accepts zero rows and one session. Missing outcomes remain unmeasured, while missing required metadata or malformed columns fail. No readiness or promotion gate is changed.
+
+## Public repository exposure and study visibility (2026-12-17)
+
+* This repository is public and any signed in GitHub user can download workflow artifacts. The ML readiness workflow therefore uploads neither a blinded reviewer pack nor an evaluator manifest, because the manifest holds the assignment key. A pack for a real review is built locally and its key stays in a private directory.
+* The home page states the USDA study answer, its interval, its scope and the precision status directly under the opening story, using the same artifact and the same precision notice as the Findings page.
+* The release manifest records the content hash and byte length of the deployed study file and precision file. Both files must ship together or the build fails. A manifest without the research block remains valid so earlier releases verify.

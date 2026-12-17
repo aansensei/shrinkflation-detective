@@ -52,11 +52,9 @@ The command runs the exact scorer again, verifies the manifest hash, sample, str
 
 Matched candidate evaluation remains in `shadow_only` until a post-cutoff blind review study has timed operator sessions and complete independent adjudications. Never share `evaluator_manifest.json` with operators or adjudicators.
 
-### Inputs and separated artifacts
+### Pack and assignment key stay local
 
-Latest `ML Readiness Assessment` workflow runs upload separated artifacts when support gates pass (`budget_per_arm = 12`, minimum 3 components per arm):
-- Reviewer artifact: `matching-reviewer-pack-<run_id>` containing `blind_review_pack.json`
-- Evaluator artifact: `matching-evaluator-<run_id>` containing `evaluator_manifest.json`
+The `ML Readiness Assessment` workflow reports whether the support gates pass (`budget_per_arm = 12`, minimum 3 components per arm) but uploads neither a reviewer pack nor an evaluator manifest, because this repository is public and any signed in GitHub user can download workflow artifacts. Build the pack locally with the commands below and keep `evaluator_manifest.json` in the private directory.
 
 ### Freshness check and pack preparation
 

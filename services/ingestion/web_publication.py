@@ -114,6 +114,60 @@ class MatchingQueueProvenance(BaseModel):
     unavailable_reason: str | None = None
 
 
+class DeployedArtifactProvenance(BaseModel):
+    path: str
+    sha256: str
+    bytes: int
+
+
+class ResearchProvenance(BaseModel):
+    package_size_study: DeployedArtifactProvenance
+    package_size_precision: DeployedArtifactProvenance
+
+
+RESEARCH_ARTIFACT_PATHS = {
+    "package_size_study": "data/package-size-study.json",
+    "package_size_precision": "data/package-size-precision.json",
+}
+
+
+def _research_provenance(site: Path) -> ResearchProvenance | None:
+    """Bind the deployed USDA study and its precision file to the manifest by content hash."""
+    present = {name: site / path for name, path in RESEARCH_ARTIFACT_PATHS.items()}
+    found = [name for name, path in present.items() if path.is_file()]
+    if not found:
+        return None
+    if len(found) != len(present):
+        raise ValueError("Deployed package size study and precision files must ship together")
+    entries: dict[str, DeployedArtifactProvenance] = {}
+    for name, path in present.items():
+        data = path.read_bytes()
+        if not isinstance(json.loads(data), dict):
+            raise ValueError(f"Deployed {RESEARCH_ARTIFACT_PATHS[name]} must be a JSON object")
+        entries[name] = DeployedArtifactProvenance(
+            path=RESEARCH_ARTIFACT_PATHS[name],
+            sha256=hashlib.sha256(data).hexdigest(),
+            bytes=len(data),
+        )
+    return ResearchProvenance(**entries)
+
+
+def _verify_research_provenance(manifest: ReleaseManifest, site: Path) -> None:
+    """A recorded research digest must match the bytes deployed under the same path."""
+    if manifest.research is None:
+        return
+    for name, expected_path in RESEARCH_ARTIFACT_PATHS.items():
+        recorded = getattr(manifest.research, name)
+        if recorded.path != expected_path:
+            raise ValueError(f"Release manifest {name} path must be {expected_path}")
+        deployed = site / recorded.path
+        if not deployed.is_file():
+            raise ValueError(f"Deployed {recorded.path} missing for release manifest")
+        data = deployed.read_bytes()
+        if hashlib.sha256(data).hexdigest() != recorded.sha256 or len(data) != recorded.bytes:
+            raise ValueError(f"Release manifest {name} does not match deployed bytes")
+
+
 class ReleaseManifest(BaseModel):
     schema_version: Literal[1] = 1
     repository: str | None = None
@@ -127,6 +181,7 @@ class ReleaseManifest(BaseModel):
     snapshot: SnapshotProvenance
     quantity_evidence: QuantityEvidenceProvenance | None = None
     matching_queue: MatchingQueueProvenance | None = None
+    research: ResearchProvenance | None = None
     routes_verified: list[str]
 
 
@@ -430,6 +485,7 @@ def build_release_manifest(
         ),
         quantity_evidence=evidence_provenance,
         matching_queue=queue_provenance,
+        research=_research_provenance(site),
         routes_verified=[route or "/" for route in PUBLIC_ROUTES],
     )
 
@@ -472,6 +528,7 @@ def write_release_manifest(manifest_path: Path, manifest: ReleaseManifest, site:
             raise ValueError(
                 "Release manifest matching_queue digest does not match deployed bytes"
             )
+    _verify_research_provenance(manifest, site)
     manifest_path.parent.mkdir(parents=True, exist_ok=True)
     content = manifest.model_dump_json(indent=2) + "\n"
     with NamedTemporaryFile(
@@ -526,6 +583,7 @@ def verify_release_manifest_file(
             raise ValueError(
                 "Release manifest requires collection.artifact_digest or collection.state_sha256"
             )
+    _verify_research_provenance(manifest, site)
     if manifest.quantity_evidence is not None:
         if manifest.quantity_evidence.path != "data/quantity-evidence.json":
             raise ValueError(
