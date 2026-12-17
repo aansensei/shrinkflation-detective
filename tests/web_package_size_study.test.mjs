@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { resolve } from "node:path";
 import {
   computeChartLayout,
@@ -12,6 +13,9 @@ import {
   isPackageSizeStudy,
   partitionStudyYears,
   trendRobustnessLimits,
+  robustnessForestRows,
+  coverageGroups,
+  providerPeriodGroups,
   USDA_CATEGORY_VI,
 } from "../apps/web/src/lib/packageSizeStudy.ts";
 
@@ -245,4 +249,70 @@ test("optional measured precision rejects invalid or reversed fixture bounds", (
     { scenarios: { ...fixture.scenarios, unsure_correct: { precision_pct: 65, ci_low: 45, ci_high: 95 } } }]) {
     assert.equal(validate({ ...fixture, ...update }), false);
   }
+});
+
+test("robustness forest reads ordered estimates and intervals from the artifact without substitution", () => {
+  const fixture = structuredClone(studyArtifact);
+  // Synthetic chart estimates isolate the display transformation from published results.
+  for (const row of [
+    fixture.robustness.baseline,
+    ...fixture.robustness.variants,
+    fixture.robustness.leave_one_out_min,
+    fixture.robustness.leave_one_out_max,
+  ]) {
+    row.reduction_share_pct = 55;
+    row.ci_low = 42;
+    row.ci_high = 66;
+    row.label_insight.difference_points = 3;
+    row.label_insight.ci_low = -4;
+    row.label_insight.ci_high = 9;
+  }
+  const path = resolve(mkdtempSync(resolve(tmpdir(), "synthetic-forest-")), "study.json");
+  writeFileSync(path, JSON.stringify(fixture));
+  const loaded = JSON.parse(readFileSync(path, "utf8"));
+  assert.ok(isPackageSizeStudy(loaded));
+  const rows = robustnessForestRows(loaded);
+  assert.equal(rows.length, 1 + loaded.robustness.variants.length + 2);
+  assert.equal(rows[0].name, "baseline");
+  assert.deepEqual(rows[0].share, { value: 55, low: 42, high: 66 });
+  assert.deepEqual(rows[0].rise, { value: 3, low: -4, high: 9 });
+  assert.equal(rows[1].excludedCount, loaded.robustness.variants[0].removed_brands.length);
+  assert.equal(rows.at(-1).removedBrand, loaded.robustness.leave_one_out_max.removed_brand);
+  assert.deepEqual(robustnessForestRows({ ...loaded, robustness: undefined }), []);
+  loaded.robustness.baseline.ci_low = -1;
+  assert.equal(isPackageSizeStudy(loaded), false);
+});
+
+test("coverage keeps record, pair and event scales separate and uses both denominators", () => {
+  const synthetic = {
+    provenance: { us_rows: 100, readable_package_weight_rows: 50,
+      empty_package_weight_rows: 48, unparseable_package_weight_rows: 2,
+      updated_pairs_total: 20 },
+    headline: { total_reductions: 3, total_enlargements: 2 },
+  };
+  const path = resolve(mkdtempSync(resolve(tmpdir(), "synthetic-coverage-")), "study.json");
+  writeFileSync(path, JSON.stringify(synthetic));
+  const result = coverageGroups(JSON.parse(readFileSync(path, "utf8")));
+  assert.deepEqual(result.groups.map(group => group.total), [100, 20, 5]);
+  assert.equal(result.retainedShare, 60);
+  assert.equal(result.comparableShare, 15);
+  synthetic.provenance.updated_pairs_total = 0;
+  assert.equal(coverageGroups(synthetic).comparableShare, null);
+});
+
+test("provider panels preserve stored intervals and hide suppressed or missing estimates", () => {
+  const synthetic = { by_source: [
+    { source: "A", label: "2000", reduction_share_pct: 70, ci_low: 35, ci_high: 90, is_suppressed: false },
+    { source: "B", label: "2000", reduction_share_pct: 100, ci_low: 100, ci_high: 100, is_suppressed: true },
+    { source: "B", label: "2001", reduction_share_pct: 30, ci_low: 10, ci_high: 45, is_suppressed: false },
+  ] };
+  const path = resolve(mkdtempSync(resolve(tmpdir(), "synthetic-provider-")), "study.json");
+  writeFileSync(path, JSON.stringify(synthetic));
+  const groups = providerPeriodGroups(JSON.parse(readFileSync(path, "utf8")));
+  assert.deepEqual(groups[0].rows[0].estimate, { value: 70, low: 35, high: 90 });
+  assert.deepEqual(groups[0].rows[1], { period: "2001", estimate: null, suppressed: false });
+  assert.deepEqual(groups[1].rows[0], { period: "2000", estimate: null, suppressed: true });
+  assert.deepEqual(groups[1].rows[1].estimate, { value: 30, low: 10, high: 45 });
+  synthetic.by_source[0].ci_low = 80;
+  assert.equal(providerPeriodGroups(synthetic)[0].rows[0].estimate, null);
 });

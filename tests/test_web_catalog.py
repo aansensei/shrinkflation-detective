@@ -8,7 +8,11 @@ from datetime import UTC, datetime
 import pytest
 
 from services.ingestion.open_prices import BASE_URL, OpenPricesLedger
-from services.ingestion.web_catalog import build_catalog, write_catalog
+from services.ingestion.web_catalog import (
+    build_catalog,
+    write_catalog,
+    write_feasibility_distribution,
+)
 
 NOW = datetime(2026, 12, 4, tzinfo=UTC)
 
@@ -230,3 +234,18 @@ def test_separate_photo_export_does_not_modify_price_or_package_evidence(tmp_pat
         row.image_url is None
         for row in build_catalog(source, NOW, photo_metadata=metadata).observations
     )
+
+def test_catalog_distribution_uses_same_cutoff_and_readiness_counts(tmp_path):
+    source = state(tmp_path)
+    catalog = write_catalog(source, tmp_path / "catalog.json", NOW)
+    output = tmp_path / "forecast-feasibility-distribution.json"
+    write_feasibility_distribution(source, output, catalog)
+    artifact = json.loads(output.read_text(encoding="utf-8"))
+    assert artifact["as_of"] == NOW.isoformat()
+    assert artifact["series"] == catalog.readiness.series
+    assert artifact["unambiguous_series_dates"] == catalog.readiness.unambiguous_series_dates
+    assert artifact["gap_pairs"] == 1
+    assert artifact["median_gap_days"] == 30
+    assert artifact["state_sha256"] == hashlib.sha256(source.read_bytes()).hexdigest()
+    with pytest.raises(ValueError, match="differ from the source"):
+        write_feasibility_distribution(source, source, catalog)

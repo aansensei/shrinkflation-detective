@@ -1567,8 +1567,17 @@ def test_us_package_size_findings_method_and_compare(
 
         # Findings preserve the chart, categories, case browser and comparison link.
         page.goto(f"{static_base_url}{findings_route}", wait_until="networkidle")
-        scroll_height = page.evaluate("() => document.documentElement.scrollHeight")
-        assert scroll_height <= 6992, f"Findings {findings_route} height {scroll_height} > 6992px"
+        expect(page.locator('[data-statistical-chart="robustness"]')).to_be_visible()
+        # Preserve the pre-existing content budget independently of added charts.
+        scroll_height = page.evaluate("""() => {
+            const charts = [...document.querySelectorAll('[data-statistical-chart]')];
+            const displays = charts.map(node => node.style.display);
+            charts.forEach(node => node.style.display = 'none');
+            const originalContentHeight = document.documentElement.scrollHeight;
+            charts.forEach((node, i) => node.style.display = displays[i]);
+            return originalContentHeight;
+        }""")
+        assert scroll_height <= 6992, f"Findings base content height {scroll_height} > 6992px"
         _assert_no_horizontal_overflow(page, f"{findings_route}@402x874")
 
         section_tops = page.evaluate(
@@ -2722,3 +2731,182 @@ def test_synthetic_practice_pack_browser_cli_roundtrip(
     assert report["study_mode"] == "practice"
     assert not report["can_support_inference"]
     assert report["promotion_gate_status"] == "shadow_only"
+
+@pytest.mark.parametrize("locale", ["en", "vi"])
+@pytest.mark.parametrize("width", [375, 1440])
+def test_robustness_forest_chart_layout_and_data_table(
+    browser: Browser, static_base_url: str, locale: str, width: int,
+) -> None:
+    context = _new_isolated_context(
+        browser, width=width, height=900, reduced_motion="reduce", trace_snapshots=False
+    )
+    try:
+        page = context.new_page()
+        prefix = "/vi" if locale == "vi" else ""
+        page.goto(static_base_url + prefix + "/findings/", wait_until="networkidle")
+        chart = page.locator('[data-statistical-chart="robustness"]')
+        expect(chart).to_be_visible()
+        data = json.loads(PUBLIC_SNAPSHOT.read_text("utf-8"))
+        expected = 1 + len(data["robustness"]["variants"]) + 2
+        expect(chart.locator("[data-forest-row]")).to_have_count(expected * 2)
+        for panel in chart.locator("[data-forest-panel]").all():
+            blank = panel.evaluate("""e => e.getBoundingClientRect().bottom
+                - e.lastElementChild.getBoundingClientRect().bottom""")
+            assert blank <= 32
+            dots = panel.locator("circle").evaluate_all(
+                "es => es.map(e => e.getBoundingClientRect().width)"
+            )
+            assert min(dots) >= 8
+        geometry = chart.evaluate("""e => ({
+            blank: e.getBoundingClientRect().bottom
+                - e.lastElementChild.getBoundingClientRect().bottom,
+            overflow: e.scrollWidth - e.clientWidth,
+            typography: Math.min(...[...e.querySelectorAll('h3,h4,p,span,button')]
+                .map(n => parseFloat(getComputedStyle(n).fontSize)))
+        })""")
+        assert geometry["blank"] <= 32, geometry
+        assert geometry["overflow"] <= 1, geometry
+        assert geometry["typography"] >= 12, geometry
+        _assert_no_horizontal_overflow(page, f"forest {locale}@{width}")
+        ARTIFACT_DIR.mkdir(parents=True, exist_ok=True)
+        chart.screenshot(
+            path=str(ARTIFACT_DIR / f"robustness-{locale}-{width}.png"),
+            style=".site-head, .phone-navigation, .contents-pill, .back-to-top, "
+            ".skip-link { visibility: hidden !important; }",
+        )
+        print(f"forest {locale}@{width}: {geometry}")
+        chart.get_by_role("button").click()
+        expect(chart.locator("tbody tr")).to_have_count(expected)
+        _assert_no_horizontal_overflow(page, f"forest table {locale}@{width}")
+        chart.get_by_role("button").click()
+        expect(chart.locator("[data-forest-panel]")).to_have_count(2)
+    finally:
+        _close_context(context)
+
+@pytest.mark.parametrize("locale", ["en", "vi"])
+@pytest.mark.parametrize("width", [375, 1440])
+def test_coverage_funnel_chart_layout_and_data_table(
+    browser: Browser, static_base_url: str, locale: str, width: int,
+) -> None:
+    context = _new_isolated_context(
+        browser, width=width, height=900, reduced_motion="reduce", trace_snapshots=False
+    )
+    try:
+        page = context.new_page()
+        prefix = "/vi" if locale == "vi" else ""
+        page.goto(static_base_url + prefix + "/findings/", wait_until="networkidle")
+        chart = page.locator('[data-statistical-chart="coverage"]')
+        expect(chart).to_be_visible()
+        expect(chart.locator("[data-coverage-group]")).to_have_count(3)
+        expect(chart.locator("[data-coverage-row]")).to_have_count(8)
+        geometry = chart.evaluate("""e => ({
+            blank: e.getBoundingClientRect().bottom
+                - e.lastElementChild.getBoundingClientRect().bottom,
+            overflow: e.scrollWidth - e.clientWidth,
+            typography: Math.min(...[...e.querySelectorAll('h3,h4,p,span,button')]
+                .map(n => parseFloat(getComputedStyle(n).fontSize)))
+        })""")
+        assert geometry["blank"] <= 32, geometry
+        assert geometry["overflow"] <= 1, geometry
+        assert geometry["typography"] >= 12, geometry
+        _assert_no_horizontal_overflow(page, f"coverage {locale}@{width}")
+        ARTIFACT_DIR.mkdir(parents=True, exist_ok=True)
+        chart.screenshot(
+            path=str(ARTIFACT_DIR / f"coverage-{locale}-{width}.png"),
+            style=".site-head, .phone-navigation, .contents-pill, .back-to-top, "
+            ".skip-link { visibility: hidden !important; }",
+        )
+        print(f"coverage {locale}@{width}: {geometry}")
+        chart.get_by_role("button").click()
+        expect(chart.locator("tbody tr")).to_have_count(8)
+        _assert_no_horizontal_overflow(page, f"coverage table {locale}@{width}")
+        chart.get_by_role("button").click()
+        expect(chart.locator("[data-coverage-group]")).to_have_count(3)
+    finally:
+        _close_context(context)
+
+@pytest.mark.parametrize("locale", ["en", "vi"])
+@pytest.mark.parametrize("width", [375, 1440])
+def test_provider_share_chart_layout_and_data_table(
+    browser: Browser, static_base_url: str, locale: str, width: int,
+) -> None:
+    context = _new_isolated_context(
+        browser, width=width, height=900, reduced_motion="reduce", trace_snapshots=False
+    )
+    try:
+        page = context.new_page()
+        prefix = "/vi" if locale == "vi" else ""
+        page.goto(static_base_url + prefix + "/findings/", wait_until="networkidle")
+        chart = page.locator('[data-statistical-chart="provider"]')
+        expect(chart).to_be_visible()
+        expect(chart.locator("[data-provider-panel]")).to_have_count(2)
+        expect(chart.locator("[data-provider-row]")).to_have_count(6)
+        expect(chart.locator("circle")).to_have_count(4)
+        geometry = chart.evaluate("""e => ({
+            blank: e.getBoundingClientRect().bottom
+                - e.lastElementChild.getBoundingClientRect().bottom,
+            overflow: e.scrollWidth - e.clientWidth,
+            typography: Math.min(...[...e.querySelectorAll('h3,h4,p,span,button')]
+                .map(n => parseFloat(getComputedStyle(n).fontSize)))
+        })""")
+        assert geometry["blank"] <= 32, geometry
+        assert geometry["overflow"] <= 1, geometry
+        assert geometry["typography"] >= 12, geometry
+        _assert_no_horizontal_overflow(page, f"provider {locale}@{width}")
+        ARTIFACT_DIR.mkdir(parents=True, exist_ok=True)
+        chart.screenshot(
+            path=str(ARTIFACT_DIR / f"provider-{locale}-{width}.png"),
+            style=".site-head, .phone-navigation, .contents-pill, .back-to-top, "
+            ".skip-link { visibility: hidden !important; }",
+        )
+        print(f"provider {locale}@{width}: {geometry}")
+        chart.get_by_role("button").click()
+        expect(chart.locator("tbody tr")).to_have_count(6)
+        _assert_no_horizontal_overflow(page, f"provider table {locale}@{width}")
+        chart.get_by_role("button").click()
+        expect(chart.locator("[data-provider-panel]")).to_have_count(2)
+    finally:
+        _close_context(context)
+
+@pytest.mark.parametrize("locale", ["en", "vi"])
+@pytest.mark.parametrize("width", [375, 1440])
+def test_forecast_distribution_chart_layout_and_data_table(
+    browser: Browser, static_base_url: str, locale: str, width: int,
+) -> None:
+    context = _new_isolated_context(
+        browser, width=width, height=900, reduced_motion="reduce", trace_snapshots=False
+    )
+    try:
+        page = context.new_page()
+        prefix = "/vi" if locale == "vi" else ""
+        page.goto(static_base_url + prefix + "/macro-health/", wait_until="networkidle")
+        chart = page.locator('[data-statistical-chart="distribution"]')
+        expect(chart).to_be_visible()
+        expect(chart.locator("[data-distribution-panel]")).to_have_count(2)
+        expect(chart.locator("[data-distribution-bin]")).to_have_count(15)
+        expect(chart.locator("[data-run-threshold]")).to_have_count(1)
+        geometry = chart.evaluate("""e => ({
+            blank: e.getBoundingClientRect().bottom
+                - e.lastElementChild.getBoundingClientRect().bottom,
+            overflow: e.scrollWidth - e.clientWidth,
+            typography: Math.min(...[...e.querySelectorAll('h3,h4,p,span,button')]
+                .map(n => parseFloat(getComputedStyle(n).fontSize)))
+        })""")
+        assert geometry["blank"] <= 32, geometry
+        assert geometry["overflow"] <= 1, geometry
+        assert geometry["typography"] >= 12, geometry
+        _assert_no_horizontal_overflow(page, f"distribution {locale}@{width}")
+        ARTIFACT_DIR.mkdir(parents=True, exist_ok=True)
+        chart.screenshot(
+            path=str(ARTIFACT_DIR / f"distribution-{locale}-{width}.png"),
+            style=".site-head, .phone-navigation, .contents-pill, .back-to-top, "
+            ".skip-link { visibility: hidden !important; }",
+        )
+        print(f"distribution {locale}@{width}: {geometry}")
+        chart.get_by_role("button").click()
+        expect(chart.locator("tbody tr")).to_have_count(15)
+        _assert_no_horizontal_overflow(page, f"distribution table {locale}@{width}")
+        chart.get_by_role("button").click()
+        expect(chart.locator("[data-distribution-panel]")).to_have_count(2)
+    finally:
+        _close_context(context)

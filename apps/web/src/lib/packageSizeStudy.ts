@@ -199,16 +199,53 @@ export interface PackageSizeStudy {
   robustness?: StudyRobustness;
 }
 
+export function coverageGroups(study: Pick<PackageSizeStudy, "provenance" | "headline">) {
+  const p = study.provenance;
+  const h = study.headline;
+  const retained = h.total_reductions + h.total_enlargements;
+  const share = (denominator: number) => denominator > 0
+    ? h.total_reductions / denominator * 100 : null;
+  return {
+    groups: [
+      { unit: "records", total: p.us_rows, rows: [
+        { label: "us", count: p.us_rows },
+        { label: "readable", count: p.readable_package_weight_rows },
+        { label: "empty", count: p.empty_package_weight_rows },
+        { label: "unparseable", count: p.unparseable_package_weight_rows },
+      ] },
+      { unit: "pairs", total: p.updated_pairs_total, rows: [
+        { label: "comparable", count: p.updated_pairs_total },
+      ] },
+      { unit: "events", total: retained, rows: [
+        { label: "retained", count: retained },
+        { label: "reductions", count: h.total_reductions },
+        { label: "enlargements", count: h.total_enlargements },
+      ] },
+    ] as const,
+    reductions: h.total_reductions,
+    retained,
+    comparable: p.updated_pairs_total,
+    retainedShare: share(retained),
+    comparableShare: share(p.updated_pairs_total),
+  };
+}
+
 interface TrendInterval {
   ci_low: number;
   ci_high: number;
   conclusion: string;
 }
 
-interface TrendRobustnessVariant {
+interface RobustnessEstimate {
+  reduction_share_pct: number;
+  ci_low: number;
+  ci_high: number;
+  label_insight: TrendInterval & { difference_points: number };
+}
+
+interface TrendRobustnessVariant extends RobustnessEstimate {
   name: string;
   removed_brands?: string[];
-  label_insight: TrendInterval;
   second_seed: {
     seed: number;
     bootstrap_replicates: number;
@@ -220,33 +257,90 @@ interface TrendRobustnessVariant {
 interface StudyRobustness {
   status: "post_hoc";
   bootstrap_replicates: number;
+  baseline: RobustnessEstimate;
   variants: TrendRobustnessVariant[];
+  leave_one_out_min: RobustnessEstimate & { removed_brand: string };
+  leave_one_out_max: RobustnessEstimate & { removed_brand: string };
+}
+
+const robustnessVariants = [
+  "without_largest_1", "without_largest_5", "without_largest_10",
+  "equal_brand_owner", "without_unit_relabels", "without_cross_provider",
+] as const;
+
+type RobustnessVariantName = typeof robustnessVariants[number];
+export type RobustnessSpecName = "baseline" | RobustnessVariantName |
+  "leave_one_out_min" | "leave_one_out_max";
+
+export interface ForestRow {
+  name: RobustnessSpecName;
+  share: { value: number; low: number; high: number };
+  rise: { value: number; low: number; high: number };
+  excludedCount?: number;
+  removedBrand?: string;
 }
 
 function validTrendInterval(low: unknown, high: unknown): boolean {
   return isFiniteNum(low) && isFiniteNum(high) && low >= -100 && high <= 100 && low <= high;
 }
 
+function validRobustnessEstimate(value: unknown): value is RobustnessEstimate {
+  if (!isObject(value) || !isObject(value.label_insight)) return false;
+  const trend = value.label_insight;
+  return isFiniteNum(value.reduction_share_pct) && value.reduction_share_pct >= 0 &&
+    value.reduction_share_pct <= 100 && isFiniteNum(value.ci_low) && value.ci_low >= 0 &&
+    isFiniteNum(value.ci_high) && value.ci_high <= 100 && value.ci_low <= value.ci_high &&
+    isFiniteNum(trend.difference_points) && Math.abs(trend.difference_points) <= 100 &&
+    validTrendInterval(trend.ci_low, trend.ci_high) && isNonEmptyStr(trend.conclusion);
+}
+
 function isValidRobustness(value: unknown): value is StudyRobustness {
   if (!isObject(value) || value.status !== "post_hoc" ||
       !isNonNegativeInt(value.bootstrap_replicates) || value.bootstrap_replicates === 0 ||
-      !Array.isArray(value.variants)) return false;
+      !validRobustnessEstimate(value.baseline) || !Array.isArray(value.variants) ||
+      !isObject(value.leave_one_out_min) || !isNonEmptyStr(value.leave_one_out_min.removed_brand) ||
+      !validRobustnessEstimate(value.leave_one_out_min) ||
+      !isObject(value.leave_one_out_max) || !isNonEmptyStr(value.leave_one_out_max.removed_brand) ||
+      !validRobustnessEstimate(value.leave_one_out_max)) return false;
   const names = new Set<string>();
   for (const row of value.variants) {
     if (!isObject(row) || !isNonEmptyStr(row.name) || names.has(row.name) ||
-        !isObject(row.label_insight) || !isObject(row.second_seed)) return false;
+        !robustnessVariants.some((name) => name === row.name) ||
+        !isObject(row.second_seed) || !validRobustnessEstimate(row)) return false;
     names.add(row.name);
-    if (!validTrendInterval(row.label_insight.ci_low, row.label_insight.ci_high) ||
-        !isNonEmptyStr(row.label_insight.conclusion) ||
-        !validTrendInterval(row.second_seed.label_insight_ci_low,
+    if (!validTrendInterval(row.second_seed.label_insight_ci_low,
                             row.second_seed.label_insight_ci_high) ||
         !isNonNegativeInt(row.second_seed.seed) ||
         !isNonNegativeInt(row.second_seed.bootstrap_replicates) ||
         row.second_seed.bootstrap_replicates === 0) return false;
     if (row.removed_brands !== undefined &&
         (!Array.isArray(row.removed_brands) || !row.removed_brands.every(isNonEmptyStr))) return false;
+    if (row.name.startsWith("without_largest_") &&
+        (!Array.isArray(row.removed_brands) || row.removed_brands.length === 0)) return false;
   }
-  return names.has("without_largest_10") && names.has("equal_brand_owner");
+  return robustnessVariants.every((name) => names.has(name));
+}
+
+export function robustnessForestRows(study: PackageSizeStudy): ForestRow[] {
+  const robustness = study.robustness;
+  if (!robustness) return [];
+  const make = (name: RobustnessSpecName, row: RobustnessEstimate): ForestRow => ({
+    name,
+    share: { value: row.reduction_share_pct, low: row.ci_low, high: row.ci_high },
+    rise: { value: row.label_insight.difference_points, low: row.label_insight.ci_low,
+      high: row.label_insight.ci_high },
+  });
+  return [
+    make("baseline", robustness.baseline),
+    ...robustnessVariants.flatMap((name) => {
+      const row = robustness.variants.find((item) => item.name === name);
+      return row ? [{ ...make(name, row), excludedCount: row.removed_brands?.length }] : [];
+    }),
+    { ...make("leave_one_out_min", robustness.leave_one_out_min),
+      removedBrand: robustness.leave_one_out_min.removed_brand },
+    { ...make("leave_one_out_max", robustness.leave_one_out_max),
+      removedBrand: robustness.leave_one_out_max.removed_brand },
+  ];
 }
 
 export function trendRobustnessLimits(study: PackageSizeStudy): {
@@ -787,4 +881,18 @@ export function computeChartLayout(containerWidth: number, barGroupCount: number
     barGap,
     fontSize,
   };
+}
+
+export function providerPeriodGroups(study: Pick<PackageSizeStudy, "by_source">) {
+  const periods = [...new Set(study.by_source.map(row => row.label))].sort();
+  return [...new Set(study.by_source.map(row => row.source))].map(source => ({
+    source,
+    rows: periods.map(period => {
+      const row = study.by_source.find(item => item.source === source && item.label === period);
+      const value = row?.reduction_share_pct, low = row?.ci_low, high = row?.ci_high;
+      const estimate = !row?.is_suppressed && value != null && low != null && high != null &&
+        0 <= low && low <= value && value <= high && high <= 100 ? { value, low, high } : null;
+      return { period, estimate, suppressed: row?.is_suppressed ?? false };
+    }),
+  }));
 }

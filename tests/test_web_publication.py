@@ -453,3 +453,51 @@ def test_release_requires_the_study_and_precision_files_to_ship_together(publica
     (site / "data/package-size-study.json").write_text("{}", encoding="utf-8")
     with pytest.raises(ValueError, match="must ship together"):
         _release(snapshot, site)
+
+
+def _distribution(generated_at, state_sha, **changes):
+    artifact = {
+        "schema_version": 1, "as_of": generated_at.isoformat(), "state_sha256": state_sha,
+        "series": 3, "gap_pairs": 2,
+        "longest_run_bins": [{"min_days": 1, "max_days": 1, "count": 3}],
+        "gap_bins": [{"min_days": 2, "max_days": None, "count": 2}],
+    }
+    artifact.update(changes)
+    return json.dumps(artifact)
+
+
+def test_release_binds_the_forecast_distribution_to_snapshot_and_collection_state(publication):
+    snapshot, site, catalog = publication
+    path = site / "data/forecast-feasibility-distribution.json"
+    assert _release(snapshot, site).forecast_distribution is None
+
+    path.write_text(_distribution(catalog.generated_at, "b" * 64), encoding="utf-8")
+    manifest = _release(snapshot, site)
+    assert manifest.forecast_distribution is not None
+    manifest_path = site / "data/release-manifest.json"
+    write_release_manifest(manifest_path, manifest, site)
+    verify_release_manifest_file(manifest_path, site, require_traceability=False)
+
+    path.write_text(
+        _distribution(catalog.generated_at, "b" * 64, series=4), encoding="utf-8"
+    )
+    with pytest.raises(ValueError, match="does not match deployed bytes"):
+        verify_release_manifest_file(manifest_path, site, require_traceability=False)
+
+
+@pytest.mark.parametrize(
+    ("changes", "message"),
+    [
+        ({"state_sha256": "c" * 64}, "state_sha256"),
+        ({"as_of": "2020-01-01T00:00:00+00:00"}, "as_of"),
+        ({"series": 9}, "does not sum"),
+        ({"gap_pairs": 9}, "does not sum"),
+    ],
+)
+def test_release_rejects_an_inconsistent_forecast_distribution(publication, changes, message):
+    snapshot, site, catalog = publication
+    (site / "data/forecast-feasibility-distribution.json").write_text(
+        _distribution(catalog.generated_at, "b" * 64, **changes), encoding="utf-8"
+    )
+    with pytest.raises(ValueError, match=message):
+        _release(snapshot, site)

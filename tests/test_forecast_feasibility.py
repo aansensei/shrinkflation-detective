@@ -1,9 +1,17 @@
 """Feasibility counts observable dates rather than fabricated daily fills."""
 
+import gzip
+import hashlib
+import json
 from datetime import UTC, date, datetime, timedelta
 
+from services.ingestion.open_prices import BASE_URL, OpenPricesLedger
 from services.ingestion.open_prices_silver import normalize_price
-from services.ml.forecast_feasibility import audit_observations, render_report
+from services.ml.forecast_feasibility import (
+    audit_observations,
+    build_distribution_artifact,
+    render_report,
+)
 
 NOW = datetime(2026, 12, 3, tzinfo=UTC)
 
@@ -79,3 +87,33 @@ def test_readiness_reports_best_and_latest_streak_without_spanning_gaps():
     assert series["barcode"] == "0123" and series["currency"] == "USD"
     assert result["real_training_gate"]["decision"] == "NO GO"
     assert "historical_revision_availability_unverified" in result["real_training_gate"]["reasons"]
+
+def test_distribution_from_synthetic_state_is_aggregate_only(tmp_path):
+    state = tmp_path / "synthetic-state.sqlite3"
+    ledger = OpenPricesLedger(state)
+    export = tmp_path / "synthetic-prices.gz"
+    rows = []
+    for code, days in (("111", [0, 1, 2, 10]), ("222", [0]), ("333", [0, 0])):
+        for day in days:
+            rows.append({
+                "id": len(rows) + 1, "type": "PRODUCT", "product_code": code,
+                "location_id": 20, "price": str(2 + len(rows)), "currency": "USD",
+                "date": (date(2024, 1, 1) + timedelta(days=day)).isoformat(),
+            })
+    export.write_bytes(gzip.compress(b"\n".join(json.dumps(row).encode() for row in rows)))
+    ledger.import_export({
+        "downloaded_at": NOW.isoformat(), "url": BASE_URL + "/prices.jsonl.gz",
+        "license": "ODbL-1.0", "kind": "prices", "path": str(export),
+        "sha256": hashlib.sha256(export.read_bytes()).hexdigest(),
+    })
+    ledger.close()
+    before = state.read_bytes()
+    data = build_distribution_artifact(state, NOW)
+    assert data["state_sha256"] == hashlib.sha256(before).hexdigest()
+    assert state.read_bytes() == before
+    assert data["series"] == 3 and data["gap_pairs"] == 3
+    assert data["observed_max_run_days"] == 3 and data["median_gap_days"] == 1
+    assert [item["count"] for item in data["longest_run_bins"]] == [1, 1, 0, 1, 0, 0, 0]
+    assert [item["count"] for item in data["gap_bins"]] == [2, 0, 1, 0, 0, 0, 0, 0]
+    assert data["required_run_days"] == 45
+    assert "barcode" not in json.dumps(data) and "location_id" not in json.dumps(data)

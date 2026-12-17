@@ -30,7 +30,7 @@ from services.ingestion.open_prices import (
 )
 from services.ingestion.open_prices_silver import normalize_price
 from services.ingestion.web_history import PublicHistory, PublicReadiness, build_histories
-from services.ml.forecast_feasibility import audit_observations
+from services.ml.forecast_feasibility import audit_observations, build_distribution_artifact
 from services.ml.macro_bridge.interface import ensure_utc
 
 _PICTOGRAPH = re.compile(r"[\U0001F000-\U0001FAFF\u2600-\u27BF\ufe0f\u20e3\u200d]")
@@ -358,6 +358,29 @@ def write_catalog(
     return catalog
 
 
+
+def write_feasibility_distribution(
+    state: Path, output: Path, catalog: PublicCatalog,
+) -> None:
+    """Keep the aggregate sidecar aligned with the catalog snapshot."""
+    if output.resolve() == state.resolve():
+        raise ValueError("Distribution output must differ from the source state")
+    artifact = build_distribution_artifact(state, catalog.generated_at)
+    for key in (
+        "series", "unambiguous_series_dates", "conflicting_series_dates",
+        "snapshot_availability_days",
+    ):
+        if artifact[key] != getattr(catalog.readiness, key):
+            raise ValueError("Distribution does not match readiness snapshot")
+    output.parent.mkdir(parents=True, exist_ok=True)
+    with NamedTemporaryFile(mode="w", dir=output.parent, encoding="utf-8", delete=False) as handle:
+        temporary = Path(handle.name)
+        handle.write(json.dumps(artifact, indent=2) + "\n")
+    try:
+        temporary.replace(output)
+    finally:
+        temporary.unlink(missing_ok=True)
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--state", type=Path, default=Path("data/open_prices/state.sqlite3"))
@@ -391,6 +414,9 @@ def main() -> int:
         per_country=args.per_country,
         limit=args.limit,
         photo_metadata=photo_metadata,
+    )
+    write_feasibility_distribution(
+        args.state, args.output.with_name("forecast-feasibility-distribution.json"), catalog,
     )
     print(f"Real observations: {len(catalog.observations)}. Output: {args.output.as_posix()}")
     return 0

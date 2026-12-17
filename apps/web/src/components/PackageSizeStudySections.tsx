@@ -5,6 +5,9 @@ import Link from "next/link";
 import { Icon } from "@/components/Icon";
 import { usePackageSizeStudy } from "@/hooks/usePackageSizeStudy";
 import { useScrollReveal } from "@/hooks/useScrollReveal";
+import { ProviderShareChart } from "@/components/ProviderShareChart";
+import { CoverageFunnelChart } from "@/components/CoverageFunnelChart";
+import { RobustnessForestChart } from "@/components/RobustnessForestChart";
 import { PrecisionNotice } from "@/components/PrecisionNotice";
 import { StudyTrendLimit } from "@/components/StudyTrendLimit";
 import { useI18n } from "@/i18n/context";
@@ -566,6 +569,9 @@ function StudyBody({ study }: { study: PackageSizeStudy }) {
           selectedYear={selectedYear}
           onSelectYear={setSelectedYear}
         />
+        <RobustnessForestChart study={study} />
+        <CoverageFunnelChart study={study} />
+        <ProviderShareChart study={study} />
       </section>
 
       <section

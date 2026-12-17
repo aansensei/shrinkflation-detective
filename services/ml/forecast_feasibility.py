@@ -34,6 +34,26 @@ def _summary(values: list[int]) -> dict[str, int | float | None]:
     }
 
 
+RUN_BINS: tuple[tuple[int, int | None], ...] = (
+    (0, 0), (1, 1), (2, 2), (3, 3), (4, 4), (5, 5), (6, None),
+)
+GAP_BINS: tuple[tuple[int, int | None], ...] = (
+    (1, 1), (2, 7), (8, 14), (15, 30), (31, 60), (61, 90), (91, 365), (366, None),
+)
+
+
+def _bin_counts(
+    values: list[int], bounds: tuple[tuple[int, int | None], ...],
+) -> list[dict[str, int | None]]:
+    counts = Counter(values)
+    return [
+        {"min_days": low, "max_days": high,
+         "count": sum(count for value, count in counts.items()
+                      if value >= low and (high is None or value <= high))}
+        for low, high in bounds
+    ]
+
+
 def audit_observations(
     rows: Iterable[PriceObservation], *,
     write_series: Callable[[dict[str, Any]], object] | None = None,
@@ -127,11 +147,39 @@ def audit_observations(
         "series_with_exact_14_day_pair": pair_series,
         "complete_45_day_windows": windows, "series_with_complete_45_day_window": window_series,
         "longest_daily_run": _summary(longest_runs),
+        "longest_run_bins": _bin_counts(longest_runs, RUN_BINS),
+        "gap_bins": _bin_counts(gaps, GAP_BINS),
         "series_with_130_day_run": sum(run >= 130 for run in longest_runs),
         "real_training_gate": {"decision": "NO GO", "reasons": readiness_reasons,
                                "complete_normalized_windows": normalized_windows},
     }
 
+
+
+def build_distribution_artifact(state: Path, as_of: datetime) -> dict[str, Any]:
+    """Export only aggregate bins from the same read-only feasibility audit."""
+    with state.open("rb") as source:
+        digest = hashlib.file_digest(source, "sha256").hexdigest()
+    audit = audit_observations(iter_silver_observations(state, as_of))
+    with state.open("rb") as source:
+        if hashlib.file_digest(source, "sha256").hexdigest() != digest:
+            raise ValueError("Source state changed during feasibility audit")
+    return {
+        "schema_version": 1,
+        "as_of": as_of.isoformat(),
+        "computed_at": datetime.now(UTC).isoformat(),
+        "state_sha256": digest,
+        "required_run_days": 45,
+        "series": audit["series"],
+        "unambiguous_series_dates": audit["unambiguous_series_dates"],
+        "conflicting_series_dates": audit["conflicting_series_dates"],
+        "snapshot_availability_days": audit["snapshot_availability_days"],
+        "gap_pairs": audit["gap_pairs"],
+        "observed_max_run_days": audit["longest_daily_run"]["max"],
+        "median_gap_days": audit["gaps_days"]["median"],
+        "longest_run_bins": audit["longest_run_bins"],
+        "gap_bins": audit["gap_bins"],
+    }
 
 def render_report(result: dict[str, Any], as_of: datetime, state_sha256: str) -> str:
     """Render computed audit numbers and the explicit training eligibility rule."""
@@ -204,7 +252,16 @@ def main() -> int:
         "--output", type=Path, default=Path("data/open_prices/silver/feasibility.json")
     )
     parser.add_argument("--as-of", type=datetime.fromisoformat, default=datetime.now(UTC))
+    parser.add_argument("--distribution-output", type=Path, default=None,
+                        help="Write aggregate-only public distribution instead of row-level report")
     args = parser.parse_args()
+    if args.distribution_output is not None:
+        artifact = build_distribution_artifact(args.state, args.as_of)
+        args.distribution_output.parent.mkdir(parents=True, exist_ok=True)
+        args.distribution_output.write_text(
+            json.dumps(artifact, indent=2) + "\n", encoding="utf-8",
+        )
+        return 0
     with args.state.open("rb") as source:
         digest = hashlib.file_digest(source, "sha256").hexdigest()
     args.output.parent.mkdir(parents=True, exist_ok=True)

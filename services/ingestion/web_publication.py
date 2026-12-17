@@ -131,6 +131,45 @@ RESEARCH_ARTIFACT_PATHS = {
 }
 
 
+FORECAST_DISTRIBUTION_PATH = "data/forecast-feasibility-distribution.json"
+
+
+def _check_forecast_distribution(
+    data: bytes, generated_at: datetime, state_sha256: str | None
+) -> None:
+    """The aggregate series length and gap bins must agree with the snapshot they describe."""
+    artifact = json.loads(data)
+    if not isinstance(artifact, dict) or artifact.get("schema_version") != 1:
+        raise ValueError("Deployed forecast distribution must be a schema version 1 object")
+    if datetime.fromisoformat(str(artifact.get("as_of"))) != generated_at:
+        raise ValueError("Forecast distribution as_of does not match the snapshot generated_at")
+    if state_sha256 and artifact.get("state_sha256") != state_sha256:
+        raise ValueError("Forecast distribution state_sha256 does not match the collection state")
+    for bins_key, total_key in (("longest_run_bins", "series"), ("gap_bins", "gap_pairs")):
+        bins = artifact.get(bins_key)
+        total = artifact.get(total_key)
+        if (
+            not isinstance(bins, list)
+            or not isinstance(total, int)
+            or sum(int(item["count"]) for item in bins) != total
+        ):
+            raise ValueError(f"Forecast distribution {bins_key} does not sum to {total_key}")
+
+
+def _forecast_distribution_provenance(
+    site: Path, generated_at: datetime, state_sha256: str | None
+) -> DeployedArtifactProvenance | None:
+    """Bind the aggregate series distribution to the manifest when the build produced it."""
+    path = site / FORECAST_DISTRIBUTION_PATH
+    if not path.is_file():
+        return None
+    data = path.read_bytes()
+    _check_forecast_distribution(data, generated_at, state_sha256)
+    return DeployedArtifactProvenance(
+        path=FORECAST_DISTRIBUTION_PATH, sha256=hashlib.sha256(data).hexdigest(), bytes=len(data)
+    )
+
+
 def _research_provenance(site: Path) -> ResearchProvenance | None:
     """Bind the deployed USDA study and its precision file to the manifest by content hash."""
     present = {name: site / path for name, path in RESEARCH_ARTIFACT_PATHS.items()}
@@ -154,6 +193,24 @@ def _research_provenance(site: Path) -> ResearchProvenance | None:
 
 def _verify_research_provenance(manifest: ReleaseManifest, site: Path) -> None:
     """A recorded research digest must match the bytes deployed under the same path."""
+    recorded_distribution = manifest.forecast_distribution
+    if recorded_distribution is not None:
+        if recorded_distribution.path != FORECAST_DISTRIBUTION_PATH:
+            raise ValueError(
+                f"Release manifest forecast_distribution path must be {FORECAST_DISTRIBUTION_PATH}"
+            )
+        deployed_distribution = site / recorded_distribution.path
+        if not deployed_distribution.is_file():
+            raise ValueError(f"Deployed {recorded_distribution.path} missing for release manifest")
+        distribution_bytes = deployed_distribution.read_bytes()
+        if (
+            hashlib.sha256(distribution_bytes).hexdigest() != recorded_distribution.sha256
+            or len(distribution_bytes) != recorded_distribution.bytes
+        ):
+            raise ValueError("Release manifest forecast_distribution does not match deployed bytes")
+        _check_forecast_distribution(
+            distribution_bytes, manifest.snapshot.generated_at, manifest.collection.state_sha256
+        )
     if manifest.research is None:
         return
     for name, expected_path in RESEARCH_ARTIFACT_PATHS.items():
@@ -182,6 +239,7 @@ class ReleaseManifest(BaseModel):
     quantity_evidence: QuantityEvidenceProvenance | None = None
     matching_queue: MatchingQueueProvenance | None = None
     research: ResearchProvenance | None = None
+    forecast_distribution: DeployedArtifactProvenance | None = None
     routes_verified: list[str]
 
 
@@ -486,6 +544,9 @@ def build_release_manifest(
         quantity_evidence=evidence_provenance,
         matching_queue=queue_provenance,
         research=_research_provenance(site),
+        forecast_distribution=_forecast_distribution_provenance(
+            site, catalog.generated_at, clean_state_sha
+        ),
         routes_verified=[route or "/" for route in PUBLIC_ROUTES],
     )
 

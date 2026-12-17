@@ -6,6 +6,7 @@ import { useI18n } from "@/i18n/context";
 import { withBasePath } from "@/lib/basePath";
 import { loadValidatedHistoryCatalog } from "@/lib/openPricesClient";
 import { Icon } from "@/components/Icon";
+import { ForecastDistributionChart } from "@/components/ForecastDistributionChart";
 import { MobileDisclosure } from "@/components/MobileDisclosure";
 import { MatchingQueueLab } from "@/components/MatchingQueueLab";
 import { RealDetectiveShelf } from "@/components/lens/RealDetectiveShelf";
@@ -208,6 +209,7 @@ export function RealPriceHistory({ view = "overview" }: { view?: View }) {
                   </div>)}
               </dl>
               <ul className="list-disc space-y-2 pl-5 text-sm">{catalog.readiness.reasons.map((reason) => <li key={reason}>{t(`real.reason.${reason}`)}</li>)}</ul>
+              <ForecastDistributionChart catalog={catalog} />
             </>
           ) : (
             <p role="status" className="rounded-xl border border-[var(--hairline)] bg-[var(--surface-2)] p-4 text-sm text-[var(--muted)]">

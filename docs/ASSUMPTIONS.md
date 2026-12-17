@@ -691,3 +691,22 @@ The equal-owner joint bootstrap samples the full observed owner universe, retain
 * This repository is public and any signed in GitHub user can download workflow artifacts. The ML readiness workflow therefore uploads neither a blinded reviewer pack nor an evaluator manifest, because the manifest holds the assignment key. A pack for a real review is built locally and its key stays in a private directory.
 * The home page states the USDA study answer, its interval, its scope and the precision status directly under the opening story, using the same artifact and the same precision notice as the Findings page.
 * The release manifest records the content hash and byte length of the deployed study file and precision file. Both files must ship together or the build fails. A manifest without the research block remains valid so earlier releases verify.
+
+## Statistical chart interpretation (2026-12-17)
+
+* The robustness forest uses the first reported bootstrap interval for each
+  stored specification. The leave-one-out rows refer to the minimum and maximum
+  reduction share, and the second panel uses the Label Insight estimates attached
+  to those same rows, not the extrema of the rise. The chart does not infer a
+  market rate or change the precision status.
+
+* The coverage visualization treats readable, empty and unparseable weights as
+  record counts; comparable pairs and retained events each have independent scales.
+  The two reduction fractions use retained changes and all comparable pairs,
+  respectively, rather than unique products.
+
+* Provider panels share a percent scale and a union of observed periods. Suppressed cells and missing provider periods have no plotted estimate; intervals remain exactly as supplied.
+
+* Readiness distribution is a separate aggregate-only artifact. Fixed contiguous gap bins and saturating run bins preserve counts; the 45-day threshold appears on a separate linear days ruler, since the last run bin is open-ended. The count scale is log10(1 + count), including zero. A fractional median between buckets is shown exactly in text without interpolation.
+
+* The catalog CLI refreshes the distribution beside the catalog at exactly the same cutoff, so fresh CI exports do not carry a stale sidecar. Generation checks the readiness counts. Manifest coverage and deployed hash verification still belong to the owner release gate.
