@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { Icon } from "@/components/Icon";
+import { PrecisionNotice } from "@/components/PrecisionNotice";
 import { StudyTrendLimit } from "@/components/StudyTrendLimit";
 import { usePackageSizeStudy } from "@/hooks/usePackageSizeStudy";
 import { useI18n } from "@/i18n/context";
@@ -197,9 +198,7 @@ function MethodBody({ study }: { study: PackageSizeStudy }) {
               {t("methodStudy.limit4Title")}
             </h3>
             <p className="mt-1.5 text-xs leading-5 text-[var(--muted)]">
-              {t("methodStudy.limit4Body", {
-                sampleSize: formatNumber(p.verification_sample_size),
-              })}
+              <PrecisionNotice study={study} method />
             </p>
           </div>
         </div>

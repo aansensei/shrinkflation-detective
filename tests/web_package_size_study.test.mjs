@@ -224,3 +224,25 @@ test("computeChartLayout keeps chart text >= 11 px on phones and proportional on
   const desktop = computeChartLayout(1152, 5);
   assert.ok(desktop.fontSize >= 12 && desktop.fontSize <= 16);
 });
+
+import { FROZEN_PRECISION_MANIFEST_SHA256, isPublicPrecision } from "../apps/web/src/lib/packageSizePrecision.ts";
+
+test("optional measured precision rejects invalid or reversed fixture bounds", () => {
+  const fixture = {
+    schema_version: 1, manifest_sha256: FROZEN_PRECISION_MANIFEST_SHA256,
+    zip_sha256: studyArtifact.provenance.zip_sha256, population_size: 719, sample_size: 60,
+    scenarios: {
+      unsure_wrong: { precision_pct: 70, ci_low: 50, ci_high: 85 },
+      unsure_correct: { precision_pct: 80, ci_low: 60, ci_high: 95 },
+    },
+  };
+  const validate = (value) => isPublicPrecision(value, fixture.zip_sha256, 60, 719);
+  assert.equal(validate(fixture), true);
+  assert.equal(validate(null), false);
+  assert.equal(validate({ status: "unmeasured" }), false);
+  for (const update of [{ manifest_sha256: "bad" }, { sample_size: 59 }, { population_size: 1 },
+    { scenarios: { ...fixture.scenarios, unsure_wrong: { precision_pct: 70, ci_low: 80, ci_high: 90 } } },
+    { scenarios: { ...fixture.scenarios, unsure_correct: { precision_pct: 65, ci_low: 45, ci_high: 95 } } }]) {
+    assert.equal(validate({ ...fixture, ...update }), false);
+  }
+});

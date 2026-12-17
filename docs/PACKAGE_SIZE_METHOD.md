@@ -178,3 +178,7 @@ One or two digits after a comma are decimals (`2,55 kg` means 2,550 g, `1,5 L` m
 ### 8.10 Display of the time-pattern limit (2026-12-12)
 
 The home-page rise card and method-page data limits show English and Vietnamese warnings for the two specifications whose LI intervals include zero under both seeds: removing the ten largest brand owners and equal owner weighting. Bounds and the excluded owner count come from validated robustness data, never numeric UI literals. Missing robustness produces no extra warning. This display does not imply a new precision measurement.
+
+### 8.11 Precision publication
+
+The frozen manifest and study provenance remain unchanged. The optional public precision artifact is prepared only after the owner scores the full private sheet. The publication command replays the score against the frozen manifest and exposes the aggregate estimates and intervals for both treatments of unsure, not private rows or notes. Missing or invalid precision data leaves the site unmeasured. The estimates address sampling uncertainty conditional on random sampling within strata, not grading validity. Follow the [human evidence runbook](HUMAN_EVIDENCE_RUNBOOK.md#1-original-60-event-usda-fdc-package-size-sheet).

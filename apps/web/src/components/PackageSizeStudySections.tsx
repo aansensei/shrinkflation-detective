@@ -5,6 +5,7 @@ import Link from "next/link";
 import { Icon } from "@/components/Icon";
 import { usePackageSizeStudy } from "@/hooks/usePackageSizeStudy";
 import { useScrollReveal } from "@/hooks/useScrollReveal";
+import { PrecisionNotice } from "@/components/PrecisionNotice";
 import { StudyTrendLimit } from "@/components/StudyTrendLimit";
 import { useI18n } from "@/i18n/context";
 import {
@@ -556,9 +557,7 @@ function StudyBody({ study }: { study: PackageSizeStudy }) {
             </p>
           )}
           <p className="text-[var(--muted)]">
-            {t("study.headline.precisionNotice", {
-              sampleSize: formatNumber(study.provenance.verification_sample_size),
-            })}
+            <PrecisionNotice study={study} />
           </p>
         </div>
 

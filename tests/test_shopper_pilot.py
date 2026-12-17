@@ -231,3 +231,39 @@ def test_init_pilot_csv_creates_unmeasured_rows_and_refuses_overwrite(
         write_pilot_session_sheet(template_csv, source_commit="dc25942")
     with pytest.raises(ValueError, match="tracked path"):
         write_pilot_session_sheet(Path("docs/private_pilot.csv"), source_commit="dc25942")
+
+
+def test_shopper_cli_fixture_init_and_summary(tmp_path: Path, monkeypatch, capsys) -> None:
+    import csv
+    import sys
+
+    sheet = tmp_path / "fixture-shopper-sessions.csv"
+    summary = tmp_path / "fixture-shopper-summary.json"
+    monkeypatch.setattr(sys, "argv", [
+        "shopper_pilot", "--init-csv", str(sheet), "--sessions", "fixture-01,fixture-02",
+        "--locale", "vi", "--viewport", "402x874", "--source-commit", "abcdef0",
+    ])
+    assert main() == 0
+    capsys.readouterr()
+    with sheet.open(newline="", encoding="utf-8") as handle:
+        rows = list(csv.DictReader(handle))
+    assert len(rows) == 6
+    assert all(row["completed"] == "" for row in rows)
+    for row in rows:
+        row.update(completed="false", answer_correct="false", help_required="false",
+                   notes="Fictional fixture only")
+    with sheet.open("w", newline="", encoding="utf-8") as handle:
+        writer = csv.DictWriter(handle, fieldnames=PILOT_CSV_COLUMNS)
+        writer.writeheader()
+        writer.writerows(rows)
+    monkeypatch.setattr(sys, "argv", [
+        "shopper_pilot", "--csv", str(sheet), "--output", str(summary),
+    ])
+    assert main() == 0
+    capsys.readouterr()
+    report = json.loads(summary.read_text("utf-8"))
+    assert report["distinct_sessions"] == 2
+    assert report["first_attempt_rows"] == 6
+    assert report["first_attempts"]["timing_denominator"] == 0
+    assert not report["is_generalizable_rate"]
+    assert "fixture-01" not in summary.read_text("utf-8")

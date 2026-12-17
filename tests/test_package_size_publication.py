@@ -256,3 +256,24 @@ def test_a_single_changed_published_number_is_detected(target):
         )
     with pytest.raises(AssertionError):
         validate_publication(payload, readme, findings)
+
+
+def test_precision_publication_status_consistent_with_readme():
+    from services.package_sizes.precision import DEFAULT_MANIFEST, manifest_sha256
+    from services.package_sizes.publish_precision import PUBLIC_PRECISION, render_readme
+
+    readme = (ROOT / "README.md").read_text("utf-8")
+    manifest = json.loads(DEFAULT_MANIFEST.read_text("utf-8"))
+    validator = (ROOT / "apps/web/src/lib/packageSizePrecision.ts").read_text("utf-8")
+    assert manifest_sha256(manifest) in validator
+    artifact = json.loads(PUBLIC_PRECISION.read_text("utf-8")) if PUBLIC_PRECISION.exists() else {}
+    if artifact.get("status") == "unmeasured" or not artifact:
+        assert "event precision has not been measured yet" in readme
+        assert "Event precision is not yet\nmeasured" in readme
+        assert "scenarios" not in artifact
+    else:
+        assert artifact["manifest_sha256"] == manifest_sha256(manifest)
+        assert artifact["sample_size"] == manifest["sample_size"]
+        assert artifact["population_size"] == manifest["population_size"]
+        assert artifact["zip_sha256"] == manifest["zip_sha256"]
+        assert render_readme(readme, artifact) == readme

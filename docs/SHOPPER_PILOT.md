@@ -5,6 +5,8 @@ five sessions to find concrete comprehension and interaction problems. That
 proposed count does not establish population performance or statistical power.
 Use the existing EN/VI shopping workspace on mobile and desktop.
 
+Use the [bilingual facilitator sheet](SHOPPER_FACILITATOR.md) for consent, exact prompts and recording.
+
 ## Fixed task inputs and answers
 
 All inputs below are **Sample data** invented for this pilot, not retailer prices.
@@ -53,7 +55,7 @@ After the first sessions, validate and summarize the private CSV offline without
 publishing participant files or notes:
 
 ```powershell
-python -m services.automation.shopper_pilot --csv <private-pilot.csv> --output <private-report.json>
+python -m services.automation.shopper_pilot --csv ..\private-evidence\shopper_pilot_sessions.csv --output ..\private-evidence\shopper_pilot_summary.json
 ```
 
 The CLI rejects duplicate `(session_id, task_id, attempt)` rows, invalid flags

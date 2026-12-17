@@ -2537,3 +2537,142 @@ def test_data_summary_reserves_no_blank_block(
             assert blank <= 48, f"{path}@{width}: {blank}px of empty space"
     finally:
         _close_context(context)
+
+@pytest.mark.parametrize("locale", ["en", "vi"])
+@pytest.mark.parametrize("width", [375, 1440])
+@pytest.mark.parametrize("mode", ["measured", "unmeasured", "missing", "invalid"])
+def test_precision_notice_fixture_states_and_layout(
+    browser: Browser, static_base_url: str, tmp_path: Path,
+    locale: str, width: int, mode: str,
+) -> None:
+    path = REPO_ROOT / "services/package_sizes/verification_manifest.json"
+    manifest = json.loads(path.read_text("utf-8"))
+    manifest_digest = hashlib.sha256(json.dumps(
+        manifest, ensure_ascii=False, sort_keys=True, separators=(",", ":"),
+    ).encode("utf-8")).hexdigest()
+    fixture = {
+        "schema_version": 1, "manifest_sha256": manifest_digest,
+        "zip_sha256": manifest["zip_sha256"], "sample_size": manifest["sample_size"],
+        "population_size": manifest["population_size"],
+        "scenarios": {
+            "unsure_wrong": {"precision_pct": 70, "ci_low": 50, "ci_high": 85},
+            "unsure_correct": {"precision_pct": 80, "ci_low": 60, "ci_high": 95},
+        },
+    }
+    if mode == "invalid":
+        fixture["sample_size"] = 59
+    elif mode == "unmeasured":
+        fixture = {"schema_version": 1, "status": "unmeasured"}
+    context = _new_isolated_context(browser, width=width, height=900, reduced_motion="reduce")
+    try:
+        page = context.new_page()
+        page.route("**/data/package-size-precision.json", lambda route: route.fulfill(
+            status=404 if mode == "missing" else 200, json=fixture,
+        ))
+        for route in ("findings", "method"):
+            prefix = "/vi" if locale == "vi" else ""
+            page.goto(f"{static_base_url}{prefix}/{route}/", wait_until="networkidle")
+            status = "measured" if mode == "measured" else "unmeasured"
+            notice = page.locator(f'[data-precision-status="{status}"]')
+            expect(notice).to_have_count(1)
+            expect(notice).to_be_visible()
+            if status == "measured":
+                for token in ("70%", "80%", "50%", "85%", "60%", "95%", "60"):
+                    expect(notice).to_contain_text(token)
+                expect(notice).to_contain_text("stratum" if locale == "en" else "từng tầng")
+                expect(page.locator('[data-precision-status="unmeasured"]')).to_have_count(0)
+            else:
+                text = "Precision unmeasured" if route == "findings" else "not measured yet"
+                if locale == "vi":
+                    text = "chưa đo" if route == "findings" else "chưa"
+                expect(notice).to_contain_text(text)
+            _assert_no_horizontal_overflow(page, f"{route}-{locale}-{width}-{mode}")
+            gap = notice.evaluate("""el => {
+                const paragraph = el.parentElement;
+                const panel = paragraph.parentElement;
+                return panel.getBoundingClientRect().bottom
+                    - paragraph.getBoundingClientRect().bottom;
+            }""")
+            assert 0 <= gap <= 32, f"{route} precision panel has {gap}px unused space"
+            if mode in {"measured", "unmeasured"}:
+                notice.locator("xpath=../..").screenshot(
+                    path=str(tmp_path / f"fixture-{route}-{locale}-{width}-{mode}.png")
+                )
+    finally:
+        _close_context(context)
+
+
+def test_synthetic_practice_pack_browser_cli_roundtrip(
+    browser: Browser, static_base_url: str, tmp_path: Path,
+) -> None:
+    import csv
+    import subprocess
+
+    backend_python = os.environ.get("SD_EVIDENCE_PYTHON", sys.executable)
+    build = subprocess.run(
+        [backend_python, "-m", "tests.human_evidence_fixture", str(tmp_path)],
+        cwd=REPO_ROOT, capture_output=True, text=True, check=False,
+    )
+    assert build.returncode == 0, build.stderr or build.stdout
+    pack_path = tmp_path / "fixture-study/blind_review_pack.json"
+    manifest_path = tmp_path / "fixture-study/evaluator_manifest.json"
+    pack = json.loads(pack_path.read_text("utf-8"))
+    count = len(pack["items"])
+    session_path = tmp_path / "fixture-operator.json"
+    context = _new_isolated_context(browser, reduced_motion="reduce")
+    try:
+        page = context.new_page()
+        page.goto(static_base_url + "/macro-health/", wait_until="networkidle")
+        _open_mobile_section(page, "blind-review-study")
+        study = page.locator("#blind-review-study")
+        study.locator("textarea").fill(pack_path.read_text("utf-8"))
+        study.locator('form button[type="submit"]').click()
+        expect(study.locator("fieldset")).to_be_visible()
+        for index in range(count):
+            study.locator('fieldset button:has-text("5.")').click()
+            study.locator('input[maxlength="1000"]').fill("Synthetic workflow fixture only.")
+            study.locator('form button[type="submit"]').click()
+            expect(study.locator('[role="progressbar"]')).to_have_attribute(
+                "aria-valuenow", str(index + 1),
+            )
+            if index + 1 < count:
+                study.get_by_role("button", name="Next item", exact=True).click()
+        with page.expect_download() as download:
+            study.get_by_role("button", name="Export completed session JSON", exact=True).click()
+        download.value.save_as(str(session_path))
+    finally:
+        _close_context(context)
+
+    def cli(*args: str) -> None:
+        result = subprocess.run(
+            [backend_python, "-m", "services.ml.matching.cli", *args],
+            cwd=REPO_ROOT, capture_output=True, text=True, check=False,
+        )
+        assert result.returncode == 0, result.stderr or result.stdout
+
+    sheet = tmp_path / "fixture-adjudication.csv"
+    bundle = tmp_path / "fixture-adjudication.json"
+    analysis = tmp_path / "fixture-analysis.json"
+    cli("export-adjudication-sheet", "--pack", str(pack_path), "--out", str(sheet))
+    with sheet.open(newline="", encoding="utf-8") as handle:
+        reader = csv.DictReader(handle)
+        rows, columns = list(reader), reader.fieldnames
+    assert columns is not None and len(rows) == count
+    for row in rows:
+        row.update(decision="unknown", rationale="Synthetic fixture only",
+                   adjudicator_id="fixture-adjudicator",
+                   recorded_at=datetime.now(BROWSER_UTC).isoformat())
+    with sheet.open("w", newline="", encoding="utf-8") as handle:
+        writer = csv.DictWriter(handle, fieldnames=columns)
+        writer.writeheader()
+        writer.writerows(rows)
+    cli("import-adjudication-sheet", "--pack", str(pack_path), "--sheet", str(sheet),
+        "--out", str(bundle))
+    cli("analyze-review-study", "--pack", str(pack_path),
+        "--manifest", str(manifest_path),
+        "--session", str(session_path), "--adjudication", str(bundle), "--out", str(analysis))
+    report = json.loads(analysis.read_text("utf-8"))
+    assert report["independent_adjudication_complete"]
+    assert report["study_mode"] == "practice"
+    assert not report["can_support_inference"]
+    assert report["promotion_gate_status"] == "shadow_only"

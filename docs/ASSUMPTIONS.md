@@ -678,3 +678,10 @@ The equal-owner joint bootstrap samples the full observed owner universe, retain
 * Floating contents controls appear after their listeners are installed. Desktop
   section rails retain their server-rendered layout. Tests await both required
   data panels and the control readiness attribute before keyboard interaction.
+
+## Human evidence publication and facilitation (2026-12-17)
+
+* Precision uses a separately published aggregate because rebuilding the USDA study requires the archive. A canonical manifest digest binds the score. Publishing replays the completed private sheet against the frozen manifest and checks the whole score, rather than accepting aggregate numbers on trust. A status-only unmeasured artifact prevents a normal missing-file request; physically missing and invalid artifacts also fall back to unmeasured. The original study provenance is unchanged. README markers allow repeatable replacement of only two precision claims.
+* The browser checks the frozen manifest digest, study release hash, population and sample counts, and scenario ordering. It displays both unsure treatments and the sampling assumption. Exact interval computation remains with the scorer. No private row, note or stratum verdict count is copied to the published aggregate.
+* Browser review exports remain operator-only. A second independent reviewer uses the blind adjudication CSV. Practice fixtures never authorize prospective inference. The latest successful collection artifact must be verified and hash-bound; the old local archive cannot answer the freshness question.
+* Five shopper sessions are the protocol target, not a validator minimum. The existing validator accepts zero rows and one session. Missing outcomes remain unmeasured, while missing required metadata or malformed columns fail. No readiness or promotion gate is changed.

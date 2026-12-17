@@ -216,6 +216,12 @@ def finite_population_interval(
     return lower, left
 
 
+def manifest_sha256(manifest: dict[str, Any]) -> str:
+    """Bind the score to canonical frozen manifest content, independent of line endings."""
+    canonical = json.dumps(manifest, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
+    return hashlib.sha256(canonical.encode("utf-8")).hexdigest()
+
+
 def score_precision(rows: list[dict[str, str]], manifest: dict[str, Any]) -> dict[str, Any]:
     """Require the complete frozen sample and report both treatments of unsure verdicts."""
     expected = {row["event_id"]: row for row in manifest["sample"]}
@@ -275,6 +281,7 @@ def score_precision(rows: list[dict[str, str]], manifest: dict[str, Any]) -> dic
             "strata": strata,
         }
     return {
+        "manifest_sha256": manifest_sha256(manifest),
         "population_size": total,
         "sample_size": len(rows),
         "verdict_counts": dict(Counter(row["owner_verdict"].strip() for row in rows)),

@@ -21,7 +21,7 @@ and states plainly what the evidence cannot yet support.
 | NO GO | Forecast audit: the longest unbroken daily price series is 5 days, short of the 45 required |
 
 The first two describe record revisions in one public dataset, not the whole
-market, and their event precision has not been measured yet.
+market. <!-- precision-summary -->Their event precision has not been measured yet.<!-- /precision-summary -->
 
 ![Findings page with reduction and enlargement counts](docs/images/findings.jpg)
 
@@ -50,8 +50,8 @@ percent in 2021 to 69.55 percent in 2022 to 2023. The other provider does not
 show the same pattern, so this is not a statement about the whole market. These
 are record changes rather than shelf observations. Post hoc checks retain the
 reduction majority, but the Label Insight increase has an interval containing zero
-when the ten largest owners are removed or owners receive equal weight. Event precision is not yet
-measured, and no price or inflation effect is computed.
+when the ten largest owners are removed or owners receive equal weight. <!-- precision-study -->Event precision is not yet
+measured.<!-- /precision-study --> No price or inflation effect is computed.
 
 Read the [findings](docs/PACKAGE_SIZE_FINDINGS.md) and the
 [method with its deviation log](docs/PACKAGE_SIZE_METHOD.md). To rebuild from
