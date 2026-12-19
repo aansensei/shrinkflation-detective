@@ -1,0 +1,102 @@
+{
+  "schema_version": 1,
+  "zip_sha256": "17f1e52ea91854d8c6c266487597bf1dd6ce63441bfe27c9e61f64e2768440c7",
+  "eligible_pairs": 7139,
+  "comparable_pairs": 7139,
+  "missing_ingredient_pairs": 0,
+  "near_min_jaccard": 0.9,
+  "baseline": {
+    "k": 7139,
+    "identical_pct": 0.69,
+    "near_pct": 2.34,
+    "owners": 543
+  },
+  "methods": {
+    "jaccard": [
+      {
+        "k": 50,
+        "identical_pct": 28.0,
+        "near_pct": 50.0,
+        "owners": 39
+      },
+      {
+        "k": 100,
+        "identical_pct": 23.0,
+        "near_pct": 47.0,
+        "owners": 66
+      },
+      {
+        "k": 200,
+        "identical_pct": 14.5,
+        "near_pct": 33.0,
+        "owners": 107
+      },
+      {
+        "k": 500,
+        "identical_pct": 6.8,
+        "near_pct": 19.0,
+        "owners": 176
+      }
+    ],
+    "tfidf_cosine": [
+      {
+        "k": 50,
+        "identical_pct": 30.0,
+        "near_pct": 54.0,
+        "owners": 33
+      },
+      {
+        "k": 100,
+        "identical_pct": 24.0,
+        "near_pct": 49.0,
+        "owners": 69
+      },
+      {
+        "k": 200,
+        "identical_pct": 16.5,
+        "near_pct": 35.0,
+        "owners": 120
+      },
+      {
+        "k": 500,
+        "identical_pct": 7.4,
+        "near_pct": 19.0,
+        "owners": 202
+      }
+    ],
+    "svd_cosine": [
+      {
+        "k": 50,
+        "identical_pct": 34.0,
+        "near_pct": 56.0,
+        "owners": 37
+      },
+      {
+        "k": 100,
+        "identical_pct": 19.0,
+        "near_pct": 48.0,
+        "owners": 66
+      },
+      {
+        "k": 200,
+        "identical_pct": 14.5,
+        "near_pct": 34.5,
+        "owners": 113
+      },
+      {
+        "k": 500,
+        "identical_pct": 7.0,
+        "near_pct": 18.4,
+        "owners": 197
+      }
+    ]
+  },
+  "top_per_method": 35,
+  "top_union": 47,
+  "implementation_check": {
+    "tfidf_max_abs_diff": 4.4e-16,
+    "svd_mean_abs_diff": 0.0104,
+    "svd_top100_shared": 100
+  },
+  "human_labelled_pairs": 0
+}

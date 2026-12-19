@@ -55,6 +55,14 @@ then use the bilingual shopping workspace to compare price per unit.
 
 <img src="docs/images/phone-tools.jpg" alt="Price book and basket tools on a phone" width="300">
 
+The Method page also carries an experiment on reductions hidden behind a new
+barcode. A size rule proposes candidate pairs, and shared words, TF-IDF and
+truncated SVD rank them. All three are checked against ingredient lists that the
+rankers never read. TF-IDF, truncated SVD and ridge logistic gradient descent
+are also implemented in NumPy and compared with scikit-learn
+([math and code](docs/MATRIX_METHODS.md)). No pair is labelled by a person yet,
+so no precision is claimed.
+
 ## How it is verified
 
 * A second implementation, aligned to the primary rules after reconciliation, matches the same event set. That checks consistency, not correctness. The original 60-event precision sample is graded by the project owner and scored against its immutable manifest.

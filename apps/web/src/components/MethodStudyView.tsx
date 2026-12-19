@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { Icon } from "@/components/Icon";
+import { BarcodePairCheckChart } from "@/components/BarcodePairCheckChart";
 import { SampleDesignChart } from "@/components/SampleDesignChart";
 import { PrecisionNotice } from "@/components/PrecisionNotice";
 import { StudyTrendLimit } from "@/components/StudyTrendLimit";
@@ -205,6 +206,8 @@ function MethodBody({ study }: { study: PackageSizeStudy }) {
         </div>
 
         <SampleDesignChart />
+
+        <BarcodePairCheckChart />
 
         <h3 className="pt-2 text-sm font-semibold text-[var(--ink)]">
           {t("methodStudy.providerTitle")}

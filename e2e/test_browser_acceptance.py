@@ -3114,3 +3114,43 @@ def test_change_distribution_chart_layout_and_data_table(
         expect(chart.locator("[data-chart-content]")).to_be_visible()
     finally:
         _close_context(context)
+
+
+@pytest.mark.parametrize("locale", ["en", "vi"])
+@pytest.mark.parametrize("width", [375, 1280])
+def test_barcode_pair_check_chart_layout_and_data_table(
+    browser: Browser, static_base_url: str, locale: str, width: int,
+) -> None:
+    check = json.loads(
+        (REPO_ROOT / "apps/web/public/data/barcode-pair-check.json").read_text("utf-8")
+    )
+    methods = check["methods"]
+    cutoffs = [row["k"] for row in methods["jaccard"]]
+    context = _new_isolated_context(
+        browser, width=width, height=900, reduced_motion="reduce", trace_snapshots=False
+    )
+    try:
+        page = context.new_page()
+        prefix = "/vi" if locale == "vi" else ""
+        page.goto(static_base_url + prefix + "/method/", wait_until="networkidle")
+        chart = page.locator('[data-statistical-chart="barcode-pair-check"]')
+        expect(chart).to_be_visible()
+        expect(chart.locator("[data-pair-bar]")).to_have_count(len(methods) * len(cutoffs) + 1)
+        for method, rows in methods.items():
+            for row in rows:
+                bar = chart.locator(f'[data-pair-bar="{method}-{row["k"]}"]')
+                for segment in ("identical", "near"):
+                    drawn = bar.locator(f'[data-segment="{segment}"]').get_attribute("width")
+                    assert float(drawn.rstrip("%")) == pytest.approx(row[f"{segment}_pct"])
+        overflow = chart.evaluate("e => e.scrollWidth - e.clientWidth")
+        assert overflow <= 1, overflow
+        _assert_no_horizontal_overflow(page, f"pair check {locale}@{width}")
+        ARTIFACT_DIR.mkdir(parents=True, exist_ok=True)
+        chart.screenshot(path=str(ARTIFACT_DIR / f"pair-check-{locale}-{width}.png"),
+            style=".site-head, .phone-navigation, .contents-pill, .back-to-top, "
+            ".skip-link { visibility: hidden !important; }")
+        chart.get_by_role("button").click()
+        expect(chart.locator("tbody tr")).to_have_count(len(methods) * len(cutoffs))
+        _assert_no_horizontal_overflow(page, f"pair check table {locale}@{width}")
+    finally:
+        _close_context(context)
