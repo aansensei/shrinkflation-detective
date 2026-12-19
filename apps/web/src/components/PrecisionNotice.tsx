@@ -23,7 +23,7 @@ export function PrecisionNotice({ study, method = false }: {
           setArtifact(payload);
         }
       })
-      .catch(() => { /* An optional artifact cannot change an unmeasured claim on failure. */ });
+      .catch(() => { /* Failed artifact validation leaves precision unavailable in this view. */ });
     return () => controller.abort();
   }, [zip, sample, total]);
 

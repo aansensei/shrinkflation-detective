@@ -318,3 +318,139 @@ verification limits are documented in [PHASE2_OPERATIONS.md](PHASE2_OPERATIONS.m
 The maintained [data contract](DATA_CONTRACT.md) and [assumptions](ASSUMPTIONS.md)
 describe replay, identity and cache semantics. ADR 006 contains unapplied dependency
 and workflow proposals requiring approval.
+
+
+## Python setup and checks
+
+Use Python 3.11 for the full local stack. From the repository root:
+
+```bash
+python -m venv .venv
+```
+
+Activate the environment with `.venv/Scripts/Activate.ps1` in PowerShell, or
+`source .venv/bin/activate` in Bash. Then install the unit-test dependencies:
+
+```bash
+python -m pip install -e ".[api,ingestion,dev]"
+python -m pip install -r services/streaming/requirements-test.txt
+python -m ruff check services tests scripts/generate_synthetic.py scripts/smoke_phase2.py
+python -m mypy services
+python -m pytest -q -rs --basetemp .pytest_cache/checks_tmp
+```
+
+Unit tests do not require Docker. Install requirements-test.txt to execute the
+real MinHash tests. The optional integration test runs only when DATABASE_URL is
+set and uses a rolled-back private schema. Python CLIs read environment variables;
+they do not automatically load a local .env file.
+
+
+## Synthetic data
+
+```bash
+python scripts/generate_synthetic.py --seed 42 --num-skus 100 --days 90
+python scripts/generate_synthetic.py --seed 42 --num-skus 100 --days 90 --plain-shrinks
+```
+
+Outputs are written under data/synthetic and ignored by Git. Each run writes
+observations, ground truth, source payloads and a manifest with the effective
+configuration and diagnostics. Brands, prices and retailer identifiers are
+fictional. Generated rows carry is_synthetic true and region synthetic.
+
+The 150-SKU plain-shrink acceptance simulation detected 150 of 150 injected
+shrinks. A separate promotion stress simulation detected 86 of 100; the 14 misses
+have effective price reductions outside the baseline's one-percent tolerance.
+These are simulation diagnostics, not real retailer or deployed-model metrics.
+Never mix synthetic rows into real SFI, leaderboards, forecasts or performance
+claims. The [synthetic data policy](OPERATIONS.md#synthetic-data-policy)
+defines the event rates, magnitude fields and output evidence.
+
+
+## Forecast readiness and synthetic evaluation
+
+```bash
+python -m services.ml.readiness
+python -m services.ml.forecast_feasibility
+python -m scripts.generate_synthetic --seed 240 --num-skus 30 --days 240
+```
+
+The first command (`scripts/assess_readiness.py`) runs a bounded read-only
+readiness audit against the local Open Prices SQLite state using base
+dependencies only, writes `readiness.json` and `readiness.md` under ignored
+`data/open_prices/silver/`, exits 0 for valid `NO GO` / `not_ready` outcomes,
+and exits 1 on missing or corrupt inputs without invoking training. See
+[forecast feasibility](FORECAST_FEASIBILITY.md). The
+[synthetic model evaluation commands](OPERATIONS.md#local-synthetic-model-evaluation)
+turn the fictional corpus into a training table and run the optional native path.
+No fixture result measures model accuracy or real retailer pricing.
+
+
+## Local streaming stack
+
+Use the existing docker-compose.yml together with
+[docker-compose.streaming.override.yml](../docker-compose.streaming.override.yml).
+The override provides local Kafka listeners and a streaming image with Python
+3.11, Spark 3.5.3 and its Scala 2.12 Kafka connector. The manual streaming
+validation workflow builds and runs it.
+
+The stack requires a separate local STREAM_DATABASE_URL, Postgres migrations
+001 through 003, Kafka topic initialization and Cassandra schema initialization.
+Synthetic ingestion is disabled unless explicitly enabled for a disposable stack.
+
+Follow the [ordered Phase 2 setup](PHASE2_OPERATIONS.md#ordered-machine-setup)
+for PowerShell and Bash commands, memory limits and smoke checks. The
+run_stream wrappers contain the spark-submit command. Use one streaming writer
+and retain its checkpoint when retrying a failed batch.
+
+Delivery is at least once. The observation ledger makes exact replays idempotent;
+downstream writes are retried after partial failures. Conflicting observations go
+to a dead-letter topic. Redis receives only known features. MinHash returns
+approximate candidates and does not automatically merge products.
+
+
+## Web development
+
+From the repository root, install the Python API dependencies shown above and
+the Node dependencies, then build and start both app processes:
+
+```bash
+npm ci
+npm --prefix apps/web ci
+npm run build
+npm start
+```
+
+The web app listens on http://127.0.0.1:3000 and FastAPI on port 8000.
+Override PORT and API_PORT when those ports are occupied. Use `npm run dev` for
+development. To start only the web app, use the scripts in apps/web as before.
+
+The `/history` page calls the server-side `/api/history/status` proxy, which
+reads `/api/v1/history/status` from FastAPI. It reports counts from existing
+public.products, public.snapshots and public.bronze_raw_payloads tables using
+read-only transactions. Missing tables are shown as uninitialized. Connection
+failures are shown explicitly, without substituting sample counts.
+
+The Python API uses the existing psycopg driver. Set DATABASE_URL, or retain the
+legacy NEON_DB_URL setting. Process variables take precedence over local files;
+the API also reads .env and .env.local in the project root. Keep credentials on
+the server. The existing sample pages retain their fictional data. The `/shop`
+workspace uses a separate, explicitly dated Open Prices snapshot.
+
+Neon configuration is in neon.ts. `npm run neon:login` stores CLI configuration
+under the ignored raw_data/neon-cli directory. `npm run neon:deploy` requires a
+successful login and a verified project/branch selection. An offline `neon init`
+does not prove a connection. Verify that the selected project is the existing
+database before pulling env vars. Do not apply the local streaming catalog
+migration over a legacy production products table.
+
+Verification on December 2, 2026: `npm run build` passed; Ruff and Mypy passed;
+103 Python tests passed and three were skipped. The default Windows temporary
+path exceeded the filename limit in an initial test attempt; rerunning with
+`--basetemp .pytest_cache/neon_checks_tmp` passed. The app processes started, but
+the HTTP probe timed out and direct Neon access failed in this execution session.
+CLI authentication has been verified. Deployment and live history counts remain
+unverified until database connectivity works.
+
+For the API's core Docker profile, configure POSTGRES_PASSWORD and the intended
+service URLs before running `docker compose --profile core up -d`. The local
+streaming setup has separate prerequisites described above.

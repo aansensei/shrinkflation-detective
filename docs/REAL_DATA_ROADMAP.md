@@ -288,7 +288,7 @@ infrastructure or remote release is completed by this document.
 ## Evidence gates and historical observations
 
 The factual shopping MVP and the same-barcode package-size study are published.
-The original 60-event manual sheet remains ungraded. Matching has an inspected
+The original 60-event manual sheet is graded and its aggregate precision intervals are published. The intervals remain wide. Matching has an inspected
 pilot and review tooling, but no completed prospective independent adjudication
 or measured human review-time advantage. It stays shadow_only. No production
 forecast, buy/wait recommendation or automatic successor approval is authorized
@@ -306,7 +306,7 @@ with fictional fixtures. It shows Kafka, Spark, PostgreSQL, Cassandra and Redis
 agreeing on 8 observations, not behavior under load. Do not replace missing human
 labels, time coverage or load measurements with synthetic metrics.
 
-Next human-dependent work: grade the package-size sample; run the blinded
+Next human-dependent work: grade the second precision wave ([plan](PRECISION_WAVE2_PLAN.md)); run the blinded
 matching review with independent adjudication and timing; conduct the shopper
 pilot. Continue collection while the required observed temporal coverage grows.
 The source-CI deployment gate and readiness loading fix exist.
@@ -367,3 +367,82 @@ verification; Docker remains unavailable in this local execution environment,
 and `publish_web.yml`, `browser_acceptance.yml`, `web_publication.py`, plus
 `workflow_gates.py` enforce passing CI and Browser Acceptance for the exact `main`
 source SHA across all 24 EN/VI routes.
+
+
+## The wider project
+
+A retail price integrity engine that compares package sizes and prices per unit.
+The project combines store-aware collection, traceable raw observations, package
+history and a local streaming stack. Forecasting has fixture tests and a native
+synthetic evaluation and remains undeployed. Product matching has a frozen real
+data pilot and a published review queue, with its promotion gate remaining
+`shadow_only` until independent prospective evaluation is complete.
+
+The [decision roadmap](REAL_DATA_ROADMAP.md) makes learned product-version
+matching the first real-data ML workstream: rank evidence candidates, review
+their identity and quantities, then explain constant-quantity basket costs.
+Forecasting, statistical investigation and streaming retain separate data,
+evaluation and operational gates. The pilot does not authorize automatic
+successor links or forecast-based purchase recommendations.
+
+The deployed source is named by the
+[release manifest](https://aansensei.dev/shrinkflation-detective/data/release-manifest.json),
+and current collection, test and publication results are on the
+[Actions tab](https://github.com/aansensei/shrinkflation-detective/actions).
+Fictional examples stay labeled under `/examples`.
+
+
+## Current status
+
+| Area | Implementation | Verification |
+| --- | --- | --- |
+| Phase 0: daily collection | Global Open Prices exports, analytical changes, retryable Neon bronze delivery, a daily Actions workflow, and bounded matching cohort capture (`captures.py`) | A daily Actions workflow collects and verifies the state artifact. See the Actions tab for current runs. |
+| Phase 1: synthetic data | Seeded fictional observations, event ground truth, source payloads and baseline diagnostics | Repeatability, event visibility and size parsing tests pass |
+| Phase 2: streaming | Kafka to Spark, locked Postgres SCD2, Cassandra observations, Redis features, Count-Min Sketch and MinHash/LSH candidates | The manual live stack run on December 15, 2026 passed all ten stages on fictional fixtures (8 observations). This checks correctness, not throughput. See [streaming validation](STREAMING_VALIDATION.md). |
+| Baseline and normalization | Package-size normalization, consecutive-snapshot shrink detection and monthly SFI logic | Covered by unit tests, including negative, zero, non-finite, and unrounded division guards |
+| Macro bridge | Point-in-time interfaces and existing adapters | Existing leakage checks are retained |
+| API and web | Typed forecast and model health endpoints with readiness reasons. The package size study (`/findings`), its method and limits (`/method`), two package comparison (`/shop`), further shopping tools (`/shop/tools`), public history (`/history`, legacy `/wall`), and an unlisted lab (`/lab`) have distinct roles; `/examples` and `/play` preserve labeled specimens. | Covered by the local verification below. |
+| Practical shopping workspace | EN/VI real-price search, two-package comparison, bounded Open Prices snapshot export, Personal Price Book (`sd-price-book-v1`), personal purchase history, Constant-Quantity Basket accounting with symmetric Shapley price/size decomposition (`sd-basket-config-v1`), and exact whole-package checkout planner (`checkoutOptimizer.ts`, `CheckoutPlanner.tsx`). | Covered by Node unit and exhaustive oracle tests (`web_basket`, `web_checkout_optimizer`), TypeScript check (`--incremental false`), `web_publication` verification, and Playwright browser checks on `/shop/` and `/vi/shop/`. |
+| Product matching pilot (M1/M2) | Read-only US beverages cohort (`captures.py`), 264 single-pass source-metadata labels, family-disjoint splits, rules baseline, offline HistGBDT challenger (`experiment.py`), pure-Python frozen logistic bundle (`model_bundle.py`, `frozen_scoring.py`, `pilot_logreg_bundle.v1.json`), bounded queue builder (`queue_builder.py`), append-only review workbench (`ReviewWorkbench.tsx`, `review_events.py`), blinded two-arm review study (`review_study.py`, `review_study_metrics.py`, `reviewStudy.ts`, `BlindReviewStudy.tsx`), and v2 prospective runner (`prospective_eval.py`). | Inspected pilot logistic AP `0.9587` vs baseline `0.8512` (offline HistGBDT challenger AP `0.9690`); sklearn parity verified within `2.220e-16`. Shadow only (`promotion_gate_status = shadow_only`); `prospective_eval.py` and `analyze_blind_review_study` remain blocked/non-inferential without executed blind review sessions and independent adjudications. Tracked `apps/web/public/matching-queue.json` stays `unavailable` while `publish_web.yml` stages and verifies a bounded 48-pair queue into `out/matching-queue.json`. No confirmed-successor promotion. |
+| Silver data and readiness | Read-only quality-flagged observations from the local Open Prices state, plus `python -m services.ml.readiness` (`scripts/assess_readiness.py`) | NO GO: 261,540 series, 331,935 eligible rows, 0 complete 45-day windows, 0 130-day runs (recomputed December 6, 2026 UTC) |
+| Forecasting core | Point-in-time features, expanding window validation, split conformal calibration, attribution grouping, price guidance, a hash chained ledger and Wilson monitoring | Fixture tests and native synthetic evaluation pass; no real-data model exists |
+| Native synthetic evaluation | LightGBM, Optuna, TreeSHAP, Evidently and local MLflow on fictional data | Measured coverage 79.37 percent on 252 rows; last-value baseline coverage 82.14 percent and lower pinball loss. See the model card. Historical artifacts are expired, not live forecasts. |
+
+See [next delivery steps](NEXT_STEPS.md) and
+[routine automation](AUTOMATION.md). The original package-size precision sample is graded and published. The second
+wave awaits human grading, and prospective matching still needs human reviews
+and independent adjudication.
+
+GitHub Actions uses Python 3.11 and performs a release build before deployment.
+The default CI job does not run Docker, Spark, Cassandra or Redis. The manual
+streaming validation workflow covers them on demand.
+
+
+## Documentation
+
+| Document | Scope |
+| --- | --- |
+| [Real-data roadmap](REAL_DATA_ROADMAP.md) | Primary real histories, remaining quantity evidence and ML gates |
+| [Open data collection](OPEN_DATA_COLLECTION.md) | Daily global ETL, database delivery and recovery |
+| [Price version history contract](PRICE_VERSION_HISTORY_CONTRACT.md) | Bitemporal price version storage, read-only as-of queries and retention bounds |
+| [Operations](OPERATIONS.md) | Collection, bronze replay and synthetic data policy |
+| [Phase 2 operations](PHASE2_OPERATIONS.md) | Local stack setup, failure semantics and verification limits |
+| [Architecture](ARCHITECTURE.md) | Repository and storage overview |
+| [Data contract](DATA_CONTRACT.md) | Shared event and storage schemas |
+| [Macro bridge](MACRO_BRIDGE.md) | Point-in-time macro interfaces |
+| [Quantity evidence contract](QUANTITY_EVIDENCE_CONTRACT.md) | Single canonical historical quantity-evidence schema, units, temporal precision and join gates |
+| [Matching labeling guide](MATCHING_LABELING_GUIDE.md) | Bounded M1/M2 annotation protocol for `US:en:beverages` product pairs |
+| [Matching review protocol](MATCHING_REVIEW_PROTOCOL.md) | Append-only review events, operator vs adjudication boundary, timing protocol, and prospective evaluation gates |
+| [Checkout optimizer contract](CHECKOUT_OPTIMIZER_CONTRACT.md) | Exact BigInt/rational whole-package solver contract, pruning safety, and baseline comparisons |
+| [Web contract](WEB_CONTRACT.md) | Forecast and model health responses and reason codes |
+| [Model card](MODEL_CARD.md) | What is implemented, measured and unverified |
+| [Forecast feasibility](FORECAST_FEASIBILITY.md) | What the real history can support |
+| [Economics research](ECONOMIC_RESEARCH.md) | Package succession evidence and proposed shopper evaluation |
+| [Routine automation](AUTOMATION.md) | Collection, readiness, isolated candidate training and live web checks |
+| [Assumptions](ASSUMPTIONS.md) | Existing project decisions |
+| [Phase 0 snippets](phase0_merge_snippets.md) | Collection assumptions and contract additions |
+| [Phase 1 snippets](phase1_merge_snippets.md) | Synthetic-generation assumptions |
+| [Phase 2 snippets](phase2_merge_snippets.md) | Dependency, contract and assumption merge instructions |
+| [Streaming ADR](decisions/ADR-004-streaming-driver-sinks.md) | Driver-side sinks and replay tradeoffs |
+| [Outbox retention ADR](decisions/ADR-005-outbox-retention.md) | Proposed state pruning and recovery, awaiting approval |
+| [Dependency and Actions ADR](decisions/ADR-006-dependency-and-action-review.md) | Proposed cleanup, awaiting approval |

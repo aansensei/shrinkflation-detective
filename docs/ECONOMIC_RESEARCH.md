@@ -33,9 +33,39 @@ The same-barcode FDC study also has a different observation unit from inferred
 cross-barcode store replacements. Neither dataset's reduction share is a
 benchmark the other must match.
 
-Next, finish the frozen manual grading and prospective matching evidence before
-changing thresholds. Keep the current shelf illustrations and interactions.
+The original precision sample is graded and published; complete the second wave
+and prospective matching evidence before changing thresholds. Keep the current shelf illustrations and interactions.
 Any later interface experiment needs its own protocol. No published elasticity,
 welfare estimate, validation rate or reduction share is imported into project
 findings. No training, scanner-data purchase or causal claim follows from this
 reference alone.
+
+
+## The observation
+
+A bowl of crispy stir-fried noodles in Ho Chi Minh City used to cost 55,000 VND
+and came loaded with shrimp and squid. Today, the same bowl costs 70,000 VND,
+and the seafood has noticeably thinned out. The nominal price increased
+27 percent, while the real price per unit increased even more because the
+portion shrank at the same time.
+
+That everyday observation inspired this project. A price tag tells only part of
+the story when the amount of food or the size of a package changes too. The
+question is how much more someone pays for the same quantity.
+
+
+## Research direction
+
+The home route is Overview in both languages. It opens with the owner's noodle
+story and includes the interactive sourced magnifying-glass shelf. Their
+illustrations and interactions are preserved. The package-size study has its
+own Findings route at `/findings/` and `/vi/findings/`, retaining its charts,
+source notes and robustness warnings. Legacy study fragments on the home route
+resolve to the corresponding Findings section.
+
+* H1: Test whether input-cost series such as PPIACO and WPSFD49207 lead observed
+  package reductions. The direction and lead length are hypotheses to evaluate.
+* H2: Test whether category-level price salience is associated with package
+  reduction frequency in collected observations.
+
+These are research questions, not established findings from the current dataset.

@@ -13,7 +13,7 @@ $python = (Resolve-Path .\.venv\Scripts\python.exe).Path
 
 ## 1. Original 60-Event USDA FDC Package-Size Sheet
 
-The frozen sample metadata lives in `services/package_sizes/verification_manifest.json` (60 stratified events across 719 population events). Never edit the manifest or overwrite any pre-existing private sheet.
+The frozen sample metadata lives in `services/package_sizes/verification_manifest.json` (60 stratified events across 719 population events). Never edit the manifest or overwrite any pre-existing private sheet. The original sample was graded by the owner and its aggregate precision is published. For additional grading, follow the [second wave plan](PRECISION_WAVE2_PLAN.md).
 
 ### Export a fresh ungraded CSV copy
 

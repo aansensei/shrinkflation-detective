@@ -3,7 +3,7 @@
 import hashlib
 import json
 import sys
-from datetime import timedelta
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
 import pytest
@@ -283,7 +283,8 @@ def test_release_verifies_matching_queue_ready_and_unavailable_states(publicatio
     )
     state_sha = "e" * 64
     preview["generated_at"] = NOW.isoformat()
-    preview["expires_at"] = (NOW + timedelta(days=14)).isoformat()
+    # The manifest verifier reads the wall clock, so the ready queue expires relative to it.
+    preview["expires_at"] = (datetime.now(UTC) + timedelta(days=14)).isoformat()
     preview["source_state_sha256"] = state_sha
     preview["capture_id"] = "cap-20261206T204514Z-test"
     preview["capture_sha256"] = "1" * 64

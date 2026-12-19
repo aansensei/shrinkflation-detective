@@ -191,3 +191,115 @@ in the observation browser and import it into a comparison slot. The downloadabl
 /data/open-prices.json must have is_sample false and the same observation count as
 the publication summary. These remain reported historical prices rather than
 live shelf prices. Existing editorial demonstrations retain their sample labels.
+
+
+## Enable daily collection on GitHub
+
+The workflow is [.github/workflows/daily_crawl.yml](../.github/workflows/daily_crawl.yml).
+It schedules a run every day at **12:23 UTC**, supports manual workflow_dispatch,
+serializes runs and has a 25-minute timeout. Scheduled runs require the workflow
+on the repository's default branch. GitHub can delay scheduled jobs.
+
+The ETL collects the publisher's complete Open Prices exports, projects
+analytical fields, tracks changed records and archives compressed batches in
+Neon. Records retain source, license, timestamps and content hashes. No data
+commits are needed. Collection and retry state survive failed database writes.
+
+Verified manual GitHub run on December 3, 2026 (UTC): all 516 batches containing
+513,899 analytical records were committed and matched by database read-back. No
+batch was missing, mismatched or pending. Scheduled collection was subsequently
+observed on main (`47567065332` on December 5, 2026 UTC, triggering Pages deploy
+`47567194942`).
+
+The manual recovery run on December 3 at 16:40 UTC also succeeded with zero
+changed records, zero queued or pending batches and 516 of 516 batches verified.
+See [the recovery run](https://github.com/aansensei/shrinkflation-detective/actions/runs/47153415385).
+This recovery run confirms manual collection only; the separate scheduled run is cited above.
+
+1. Configure DATABASE_URL in the existing local .env file. The legacy NEON_DB_URL
+   name is also accepted locally. Do not put credentials into Git.
+2. Send an existing local collection with `./scripts/deliver_open_prices.ps1`.
+   This prepares only the additive bronze tables and verifies archived batches.
+3. Publish the reviewed collector branch, then configure the repository secret
+   and dispatch a manual test:
+
+```powershell
+.venv/Scripts/python.exe scripts/configure_daily_collection.py --ref BRANCH_NAME --with-database
+```
+
+4. Review the manual run in [Actions](https://github.com/aansensei/shrinkflation-detective/actions).
+   Merge the reviewed workflow into the default branch to enable scheduled runs.
+   Publishing, merging and secret setup are separate from local collection.
+5. Inspect the report and latest database run:
+
+```sql
+SELECT started_at, finished_at, status, products_fetched,
+       batches_succeeded, batches_failed, payloads_inserted
+FROM bronze_crawl_runs
+ORDER BY started_at DESC
+LIMIT 10;
+```
+
+The daily job uses read-only repository permissions. A green run requires
+database delivery and read-back verification. Missing or unreachable Neon causes
+a failed run while retaining state for retries. State artifacts last seven days;
+analytical changes, CSV and reports have a 90-day retention setting. The separate
+weekly Kroger workflow remains gated by ENABLE_WEEKLY_CRAWL; keep it disabled.
+A local .env file does not configure GitHub secrets.
+
+See [open data collection](OPEN_DATA_COLLECTION.md) for source attribution,
+recovery and quantity-history limits. These raw analytical records are stored in
+bronze_raw_payloads. They do not populate the legacy product/snapshot tables or
+prove historical package shrinkage.
+
+Official GitHub references: [scheduled events](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule)
+and [Actions secrets](https://docs.github.com/en/actions/how-tos/write-workflows/choose-what-workflows-do/use-secrets).
+
+
+## Practical shopping workspace
+
+The EN/VI routes `/shop` and `/vi/shop` compare two package offers using prices,
+quantities, compatible units and multipack counts. They also search a bounded
+snapshot of genuine Open Prices observations by name, brand or barcode, with
+country, currency and observation-date filters. Saved observations retain their
+store, date and attribution. Empty and unavailable states never use fake prices.
+
+From the repository root, prepare the real snapshot before starting or building
+the web app:
+
+```powershell
+.venv/Scripts/python.exe -m services.ingestion.web_catalog
+npm --prefix apps/web run dev
+```
+
+The exporter opens the existing `data/open_prices/state.sqlite3` archive read-only
+and writes `apps/web/public/data/open-prices.json`. Its default caps are 200
+observations per country and 5000 overall, balanced across countries. Coverage
+counts describe the full eligible archive; search covers only the exported subset.
+The initial local export contains 5000 observations from 119 countries, including
+100 US observations, and occupies about 2.23 MB. All selected prices are per
+package. This is a dated, nonrepresentative subset, not a live store price feed.
+
+The snapshot is ignored by Git. The publication workflow restores the newest
+successful main collection artifact, exports real observations, builds both
+languages, checks the snapshot bytes, and writes a traceable release manifest
+before GitHub Pages deployment. It runs after successful daily collection,
+relevant source pushes and manual requests. GitHub Pages workflow deployment
+is active (`fc41e65` deployed via run `47567194942`).
+See [publication setup and verification](OPEN_DATA_COLLECTION.md#website-publication).
+The public snapshot credits Open Prices and Open Food Facts under ODbL-1.0 and
+can be downloaded from the workspace.
+
+Only explicit per-kilogram, per-liter or per-item observations can fill comparison
+quantities automatically. Package prices require user-entered quantity, never
+a quantity copied from current metadata into historical prices. Currency
+conversion, shrinkage claims and ML purchase recommendations are not applied.
+
+Focused checks:
+
+```powershell
+.venv/Scripts/python.exe -m pytest tests/test_web_catalog.py -q
+node --experimental-strip-types --test tests/web_shopping.test.mjs
+npm --prefix apps/web run typecheck
+node scripts/check_no_emoji.mjs
+```

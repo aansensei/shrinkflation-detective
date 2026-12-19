@@ -157,7 +157,7 @@ The reduction majority survives all these stress checks. The LI difference does 
 
 The original 60-event sample and the original top-five category tier are retained. A versioned manifest freezes all immutable sample columns, population size, archive hash, population fingerprint and each populated stratum size. No owner annotations enter this manifest. A completed downloaded sheet must match its full ID set and immutable values and contain only real, false or unsure verdicts. Both treatments of unsure are reported. The estimator is the sum of stratum population proportions times within-stratum sampled precision.
 
-For each scenario, exact hypergeometric population-success intervals use two-sided tail probability 0.05 divided by twice the number of populated strata. Their population-count bounds are summed and divided by total population. Bonferroni gives a conservative simultaneous 95% interval conditional on random sampling within each frozen stratum. Fully observed strata have exact bounds. The interval addresses sampling uncertainty, not grading validity. Test sheets are synthetic only, and event precision remains unmeasured.
+For each scenario, exact hypergeometric population-success intervals use two-sided tail probability 0.05 divided by twice the number of populated strata. Their population-count bounds are summed and divided by total population. Bonferroni gives a conservative simultaneous 95% interval conditional on random sampling within each frozen stratum. Fully observed strata have exact bounds. The interval addresses sampling uncertainty, not grading validity. Automated test sheets are synthetic only. On 2026-12-12, the original grading had not been completed.
 
 ### 8.8 Bootstrap Monte Carlo stability (2026-12-12)
 
@@ -182,3 +182,13 @@ The home-page rise card and method-page data limits show English and Vietnamese 
 ### 8.11 Precision publication
 
 The frozen manifest and study provenance remain unchanged. The optional public precision artifact is prepared only after the owner scores the full private sheet. The publication command replays the score against the frozen manifest and exposes the aggregate estimates and intervals for both treatments of unsure, not private rows or notes. Missing or invalid precision data leaves the site unmeasured. The estimates address sampling uncertainty conditional on random sampling within strata, not grading validity. Follow the [human evidence runbook](HUMAN_EVIDENCE_RUNBOOK.md#1-original-60-event-usda-fdc-package-size-sheet).
+
+### 8.12 Published precision and second wave design (2026-12-19)
+
+The owner graded the 60 frozen stratified events. Event precision is 75.50% (95% interval 22.39% to 96.52%) counting unsure as wrong, or 92.88% (95% interval 35.47% to 99.44%) counting unsure as correct, conditional on random sampling within strata. The interval addresses sampling uncertainty, not grading validity. The [second wave plan](PRECISION_WAVE2_PLAN.md) fixes its allocation and seed without using verdicts. No combined result is published.
+
+For a full reproducibility rebuild from the downloaded archive, use a separate blank verification CSV outside the repository. This rebuild regenerates study outputs and is not the second wave command.
+
+```powershell
+python -m services.package_sizes.study --zip <path to the FoodData Central zip> --verification-csv C:\private\sample_rebuild.csv
+```

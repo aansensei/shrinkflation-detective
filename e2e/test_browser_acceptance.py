@@ -2594,9 +2594,10 @@ def test_precision_notice_fixture_states_and_layout(
                 expect(notice).to_contain_text("stratum" if locale == "en" else "từng tầng")
                 expect(page.locator('[data-precision-status="unmeasured"]')).to_have_count(0)
             else:
-                text = "Precision unmeasured" if route == "findings" else "not measured yet"
-                if locale == "vi":
-                    text = "chưa đo" if route == "findings" else "chưa"
+                text = (
+                    "unavailable in this view" if locale == "en"
+                    else "Không có số liệu độ chính xác"
+                )
                 expect(notice).to_contain_text(text)
             chart = page.locator('[data-statistical-chart="precision-interval"]')
             if route != "findings" or mode != "measured":

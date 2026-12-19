@@ -114,6 +114,36 @@ def build_verification_sample(
     return selected
 
 
+def verification_row(stratum: str, ev: PackageSizeEvent) -> dict[str, str]:
+    """Expose the immutable CSV metadata and leave both annotation columns empty."""
+    return {
+        "stratum": stratum,
+        "event_id": ev.event_id,
+        "gtin_normalized": ev.gtin_normalized,
+        "brand_owner": ev.brand_owner,
+        "brand_name": ev.brand_name,
+        "description_before": ev.description_before,
+        "description_after": ev.description_after,
+        "category": ev.category,
+        "fdc_id_before": str(ev.fdc_id_before),
+        "fdc_url_before": FDC_NUTRIENT_URL_TEMPLATE.format(fdc_id=ev.fdc_id_before),
+        "fdc_id_after": str(ev.fdc_id_after),
+        "fdc_url_after": FDC_NUTRIENT_URL_TEMPLATE.format(fdc_id=ev.fdc_id_after),
+        "modified_date_before": ev.modified_date_before,
+        "modified_date_after": ev.modified_date_after,
+        "package_weight_before": ev.package_weight_before,
+        "package_weight_after": ev.package_weight_after,
+        "parsed_before": f"{ev.before_value:.4f}",
+        "parsed_after": f"{ev.after_value:.4f}",
+        "unit": ev.base_unit,
+        "change_pct": f"{ev.pct_change * 100.0:.2f}",
+        "direction": ev.direction,
+        "data_source": ev.data_source,
+        "owner_verdict": "",
+        "owner_notes": "",
+    }
+
+
 def write_verification_csv(
     events: list[PackageSizeEvent],
     output_path: Path,
@@ -140,32 +170,5 @@ def write_verification_csv(
         writer = csv.DictWriter(handle, fieldnames=list(VERIFICATION_COLUMNS))
         writer.writeheader()
         for stratum, ev in sampled:
-            writer.writerow(
-                {
-                    "stratum": stratum,
-                    "event_id": ev.event_id,
-                    "gtin_normalized": ev.gtin_normalized,
-                    "brand_owner": ev.brand_owner,
-                    "brand_name": ev.brand_name,
-                    "description_before": ev.description_before,
-                    "description_after": ev.description_after,
-                    "category": ev.category,
-                    "fdc_id_before": ev.fdc_id_before,
-                    "fdc_url_before": FDC_NUTRIENT_URL_TEMPLATE.format(fdc_id=ev.fdc_id_before),
-                    "fdc_id_after": ev.fdc_id_after,
-                    "fdc_url_after": FDC_NUTRIENT_URL_TEMPLATE.format(fdc_id=ev.fdc_id_after),
-                    "modified_date_before": ev.modified_date_before,
-                    "modified_date_after": ev.modified_date_after,
-                    "package_weight_before": ev.package_weight_before,
-                    "package_weight_after": ev.package_weight_after,
-                    "parsed_before": f"{ev.before_value:.4f}",
-                    "parsed_after": f"{ev.after_value:.4f}",
-                    "unit": ev.base_unit,
-                    "change_pct": f"{ev.pct_change * 100.0:.2f}",
-                    "direction": ev.direction,
-                    "data_source": ev.data_source,
-                    "owner_verdict": "",
-                    "owner_notes": "",
-                }
-            )
+            writer.writerow(verification_row(stratum, ev))
     return sampled

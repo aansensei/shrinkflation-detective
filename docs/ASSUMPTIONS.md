@@ -726,3 +726,9 @@ The equal-owner joint bootstrap samples the full observed owner universe, retain
 * The signed change histogram uses five percentage point bins from negative 25 to positive 25 over the entire frozen primary event population. Bins include their lower endpoint, and the final bin also includes its upper endpoint. Median markers use the stored direction medians with reductions signed negative. No browser cases are used for aggregation.
 
 * The precision interval chart uses the existing measured artifact validator and the number of strata from the committed aggregate sample design. No chart renders when verification is unmeasured, absent or invalid. The percent axis has endpoints at zero and 100 without implying a success threshold.
+
+## Second precision wave design (2026-12-19)
+
+* Use stored primary events rather than reextracting the archive. The first manifest must replay exactly against the retained population, and the local archive hash was independently checked against study provenance.
+* Choose the 180 total sample plan using hypothetical precision widths and additional grading workload, allocating solely by lowest sampled population fraction. The second wave uses a separate fixed seed selected from the protocol date.
+* The existing exact Bonferroni hypergeometric method remains the scoring method. A synthetic aggregate regression reproduces published rounded numbers without using any private sheet or asserting that the synthetic verdict assignments are the owner's judgments.

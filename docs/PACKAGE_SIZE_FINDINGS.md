@@ -11,7 +11,7 @@
 Collapsing flavor and variety rollouts to one decision per `(brand_owner, before_size, after_size, unit, direction)` leaves `332` reductions and `198` enlargements (`62.64%`, `[56.99, 68.29]`), so multi-flavor rollouts do not explain the majority.
 
 > [!WARNING]
-> **Event precision is unmeasured** until the repository owner records verdicts in `handoff/focus/owner_verification_60.csv`.
+> The owner graded the 60 frozen stratified events. Event precision is 75.50% (95% interval 22.39% to 96.52%) counting unsure as wrong, or 92.88% (95% interval 35.47% to 99.44%) counting unsure as correct, conditional on random sampling within strata.
 
 ## By Data Provider
 
@@ -93,13 +93,13 @@ The single-form relabel filter removes `6` events; excluding provider crossings 
 
 ## Scoring the Owner Review
 
-Event precision remains unmeasured. After all original `60` rows are graded `real`, `false` or `unsure`, run:
+The owner completed all 60 original rows. To reproduce the score from the private completed sheet, run:
 
 ```powershell
 python -m services.package_sizes.precision --sheet <downloaded-graded.csv>
 ```
 
-The frozen manifest contains the original sample metadata and the sizes of its `10` populated strata (`719` events). The scorer rejects missing, duplicate, foreign, altered or incompletely graded rows. It weights each stratum's sample precision by its population share, and reports unsure as both wrong and correct. Its conservative 95% interval combines simultaneous exact hypergeometric stratum limits with Bonferroni allocation. This accounts for sampling without replacement and avoids a zero-width all-success interval unless a stratum is fully enumerated. Coverage is conditional on random sampling within the original strata; it does not account for reviewer mistakes. Only synthetic verdicts have been used to test it. No precision estimate is published.
+The frozen manifest contains the original sample metadata and the sizes of its `10` populated strata (`719` events). The scorer rejects missing, duplicate, foreign, altered or incompletely graded rows. It weights each stratum's sample precision by its population share, and reports unsure as both wrong and correct. Its conservative 95% interval combines simultaneous exact hypergeometric stratum limits with Bonferroni allocation. This accounts for sampling without replacement and avoids a zero-width all-success interval unless a stratum is fully enumerated. Coverage is conditional on random sampling within the original strata; it does not account for reviewer mistakes. Automated tests use synthetic verdicts. The public aggregate is in `package-size-precision.json`; the second wave [plan](PRECISION_WAVE2_PLAN.md) seeks narrower intervals without changing the published method.
 
 ## Comparison With the Preliminary Check
 
@@ -112,7 +112,7 @@ A preliminary check reported `1.2`, `3.3` and `3.0` reductions per `1,000` for `
 - **Voluntary non-random sample.** FDC Branded Foods relies on voluntary manufacturer and GDSN submissions and does not represent a probability sample of US grocery sales.
 - **New-barcode replacements are invisible.** Holding `gtin_upc` constant cannot detect downsizing when a manufacturer retires an old barcode and issues a new one.
 - **No prices or inflation weights.** FDC contains no shelf prices and no consumer expenditure weights, so no inflation impact can be calculated from this dataset. In official US price measurement, the Bureau of Labor Statistics ([Measuring Shrinkflation and Its Impact on Inflation](https://www.bls.gov/opub/btn/volume-12/measuring-shrinkflation-and-its-impact-on-inflation.htm)) notes that the CPI already treats package size reductions as unit-price increases when pricing the same item, estimating an all-items CPI effect of roughly `0.01%` per year from `2015` to `2019` alongside larger effects in categories such as snacks.
-- **Pending manual audit.** Single-form imperial-to-metric re-labeling (such as `1.1 oz` to `32 g`, `+2.62%`) can clear the `2%` tolerance; verified precision awaits owner review of `handoff/focus/owner_verification_60.csv`.
+- **Residual measurement uncertainty.** Single-form imperial-to-metric re-labeling (such as `1.1 oz` to `32 g`, `+2.62%`) can clear the `2%` tolerance. The owner-graded sample bounds remain wide and do not establish that each retained change is genuine.
 
 ## Appendix: Bounded New-Barcode Candidate Scan (Unconfirmed)
 
