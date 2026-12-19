@@ -1,9 +1,9 @@
-# CS 532 matrix methods exercise
+# Matrix methods
 
-Implement the three functions in `services/package_sizes/matrix_methods.py`
-in order. The data pipeline uses library references and does not import these
-stubs. Each exercise test skips while its own function raises
-`NotImplementedError` and activates after implementation.
+`services/package_sizes/matrix_methods.py` implements TF-IDF, truncated SVD
+cosine and ridge logistic gradient descent directly in NumPy. The candidate
+pipeline ranks pairs with scikit-learn and does not import this module, so these
+functions serve as a readable second implementation checked against it.
 
 ## 1. TF-IDF
 
@@ -37,7 +37,8 @@ the stated objective and nonincrease at the supplied step within 1e-12.
 
 ## Run
 
-Use an environment with the existing matching-training and dev extras:
+The tests need NumPy and scikit-learn from the matching-training extra. They skip
+where the extra is not installed, including the default CI job.
 
 ```powershell
 python -m pip install -e ".[matching-training,dev]"

@@ -1,7 +1,8 @@
-"""Owner exercises for TF-IDF, truncated SVD and ridge logistic gradient descent."""
+"""TF-IDF, truncated SVD and ridge logistic gradient descent written directly in NumPy."""
 
 from __future__ import annotations
 
+import re
 from collections.abc import Sequence
 from typing import TYPE_CHECKING
 
@@ -20,7 +21,20 @@ def tfidf_matrix(documents: Sequence[str]) -> tuple[NDArray[np.float64], dict[st
     stays zero. Vocabulary indices follow lexicographic term order. The corpus
     must contain at least one valid token.
     """
-    raise NotImplementedError("owner exercise: TF-IDF matrix")
+    import numpy as np
+
+    token = re.compile(r"(?u)\b\w\w+\b")
+    tokens = [token.findall(document.lower()) for document in documents]
+    vocabulary = {term: i for i, term in enumerate(sorted({t for row in tokens for t in row}))}
+    if not vocabulary:
+        raise ValueError("The corpus has no valid token")
+    matrix = np.zeros((len(documents), len(vocabulary)))
+    for row, terms in enumerate(tokens):
+        for term in terms:
+            matrix[row, vocabulary[term]] += 1
+    matrix *= np.log((1 + len(documents)) / (1 + (matrix > 0).sum(axis=0))) + 1
+    norms = np.linalg.norm(matrix, axis=1, keepdims=True)
+    return np.divide(matrix, norms, out=np.zeros_like(matrix), where=norms > 0), vocabulary
 
 
 def truncated_svd_similarity(
@@ -34,7 +48,17 @@ def truncated_svd_similarity(
     product of their L2 norms. A zero vector gives cosine zero. The valid rank
     is positive and strictly smaller than both matrix dimensions.
     """
-    raise NotImplementedError("owner exercise: truncated SVD cosine")
+    import numpy as np
+
+    if not 0 < rank < min(matrix.shape):
+        raise ValueError("Rank must be positive and smaller than both matrix dimensions")
+    right_vectors = np.linalg.svd(matrix, full_matrices=False)[2]
+    projected = matrix @ right_vectors[:rank].T
+    norms = np.linalg.norm(projected, axis=1, keepdims=True)
+    # Rows outside the leading subspace project to rounding noise, which counts as zero.
+    unit = np.divide(projected, norms, out=np.zeros_like(projected), where=norms > 1e-12)
+    cosines = [unit[left] @ unit[right] for left, right in pairs]
+    return np.clip(np.asarray(cosines, dtype=np.float64), -1.0, 1.0)
 
 
 def ridge_logistic_gradient_descent(
@@ -55,4 +79,19 @@ def ridge_logistic_gradient_descent(
     for nonincreasing loss. All coefficients are penalized. Compare with
     sklearn LogisticRegression(fit_intercept=False, C=1/(n*strength)).
     """
-    raise NotImplementedError("owner exercise: ridge logistic gradient descent")
+    import numpy as np
+
+    def objective(weights: NDArray[np.float64]) -> float:
+        z = features @ weights
+        penalty = strength / 2 * (weights @ weights)
+        return float(np.mean(np.logaddexp(0, z) - labels * z) + penalty)
+
+    weights = np.zeros(features.shape[1])
+    history = [objective(weights)]
+    for _ in range(iterations):
+        # exp(-logaddexp(0, -z)) is the sigmoid without overflow for large negative z.
+        probability = np.exp(-np.logaddexp(0, -(features @ weights)))
+        gradient = features.T @ (probability - labels) / len(labels) + strength * weights
+        weights = weights - step * gradient
+        history.append(objective(weights))
+    return weights, history
