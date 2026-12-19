@@ -11,7 +11,7 @@ storage still use the repository's GitHub allowance.
 | Prospective matching preparation | Same collection assessment | Readiness report; separate blinded pack and evaluator artifact when the fixed budget passes |
 | Matching candidate training | Same assessment, only when reviewed label bytes differ from the frozen baseline | Isolated diagnostic model, metrics and input identity |
 | Web contracts, Python checks and static build | Existing CI on main pushes and PRs | CI results |
-| Full browser acceptance | Relevant main pushes, matching PRs and manual dispatch | Existing browser suite and failure artifacts |
+| Full browser acceptance | Relevant main pushes, matching PRs and manual dispatch | Existing browser suite split across four parallel jobs, all of which must pass, with failure artifacts per job |
 | Real website publication | Existing successful collection and relevant source pushes | Source-CI-gated Pages release |
 | Live website health | Successful publication, daily at 15:43 UTC and manual dispatch | Release validation, browser smoke results and screenshots |
 

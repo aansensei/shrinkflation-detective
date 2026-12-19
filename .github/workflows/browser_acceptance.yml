@@ -41,6 +41,10 @@ jobs:
     if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4]
     steps:
       - uses: actions/checkout@v4
         with:
@@ -110,12 +114,14 @@ jobs:
       - name: Stage validated matching queue into static export
         run: cp data/open_prices/matching/matching-queue.json apps/web/out/matching-queue.json
       - name: Run static-export browser acceptance suite
-        run: python -m pytest e2e/test_browser_acceptance.py -q
+        env:
+          SD_BROWSER_SHARD: ${{ matrix.shard }}/4
+        run: python -m pytest e2e/test_browser_acceptance.py -q --durations=5
       - name: Upload failure review artifacts
         if: failure()
         uses: actions/upload-artifact@v4
         with:
-          name: browser-acceptance-review-${{ github.run_id }}
+          name: browser-acceptance-review-${{ github.run_id }}-${{ matrix.shard }}
           retention-days: 7
           if-no-files-found: ignore
           path: e2e/artifacts/
