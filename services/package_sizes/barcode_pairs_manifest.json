@@ -1,0 +1,3820 @@
+{
+  "schema_version": 1,
+  "zip_sha256": "17f1e52ea91854d8c6c266487597bf1dd6ce63441bfe27c9e61f64e2768440c7",
+  "pair_table_sha256": "ece47f68ba84c11cd28738139c284ac22b5c621a95809d0f59e6c5e98563994d",
+  "score_table_sha256": "7a54e9486779049e952c97aeb013c05e59fadbd80783b0d759ccc421b2fcf6ed",
+  "seed": 20261219,
+  "top_per_method": 35,
+  "population_size": 7139,
+  "sample_size": 150,
+  "sample": [
+    {
+      "pair_id": "2d108a98221de5481ab5b8a3cfdb7f854a655e9bfda557efe3daed15174e3fd7",
+      "description_older": "ORIGINAL SALTED & ROASTED SUNFLOWER SEEDS, ORIGINAL SALTED & ROASTED",
+      "description_newer": "SALTED & ROASTED ORIGINAL SUNFLOWER SEEDS, SALTED & ROASTED ORIGINAL",
+      "raw_older": "6.0 oz/170 g",
+      "raw_newer": "5.35 oz/152 g",
+      "modified_date_older": "2020-08-25",
+      "modified_date_newer": "2021-05-22",
+      "fdc_url_older": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/2390770/nutrients",
+      "fdc_url_newer": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/2671126/nutrients",
+      "gtin_older": "816012012586",
+      "gtin_newer": "896887002196",
+      "owner_key": "THANASI FOODS, LLC",
+      "category": "Popcorn, Peanuts, Seeds & Related Snacks",
+      "change_pct": -10.588235294117647,
+      "unit": "g",
+      "scores": {
+        "jaccard": 0.5384615384615384,
+        "tfidf_cosine": 1.0,
+        "svd_cosine": 0.9999999999999998
+      },
+      "origin": [
+        "top_tfidf_cosine"
+      ]
+    },
+    {
+      "pair_id": "744c92a7822f0cb5aa348e64a6fc3b55b987b4bc23085dc01056f35a5a594120",
+      "description_older": "HONEY ROASTED PEANUTS, HONEY ROASTED",
+      "description_newer": "NATURAL OMEGA 3 MIX",
+      "raw_older": "22 oz/624 g",
+      "raw_newer": "18 oz",
+      "modified_date_older": "2022-03-14",
+      "modified_date_newer": "2023-05-23",
+      "fdc_url_older": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/2544723/nutrients",
+      "fdc_url_newer": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/2582153/nutrients",
+      "gtin_older": "810111011129",
+      "gtin_newer": "810111011068",
+      "owner_key": "AVA'S SNACKS, LLC",
+      "category": "Popcorn, Peanuts, Seeds & Related Snacks",
+      "change_pct": -18.222596153846155,
+      "unit": "g",
+      "scores": {
+        "jaccard": 0.0,
+        "tfidf_cosine": 0.0,
+        "svd_cosine": -0.004985376515948759
+      },
+      "origin": [
+        "random_rest"
+      ]
+    },
+    {
+      "pair_id": "45ca480c76deee6e4285830479a7901c02f799dc7af676f54cbc9660e03f8879",
+      "description_older": "APPLE BERRY PIE, APPLE BERRY",
+      "description_newer": "APPLE CRANBERRY PIE, APPLE CRANBERRY",
+      "raw_older": "35 oz",
+      "raw_newer": "31 oz",
+      "modified_date_older": "2022-11-07",
+      "modified_date_newer": "2023-04-19",
+      "fdc_url_older": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/2443378/nutrients",
+      "fdc_url_newer": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/2548670/nutrients",
+      "gtin_older": "41144779445",
+      "gtin_newer": "41144817796",
+      "owner_key": "WEST COAST GROCERY COMPANY",
+      "category": "Cakes, Cupcakes, Snack Cakes",
+      "change_pct": -11.42857142857142,
+      "unit": "g",
+      "scores": {
+        "jaccard": 0.3333333333333333,
+        "tfidf_cosine": 0.457638632411422,
+        "svd_cosine": 0.9882176758272099
+      },
+      "origin": [
+        "random_rest"
+      ]
+    },
+    {
+      "pair_id": "dd31bb02126c4cc06299c09d48fd59b4b65de9546332cef53b2e0dc934365c21",
+      "description_older": "ITALIAN SEASONED CROUTONS, ITALIAN SEASONED",
+      "description_newer": "CAESAR ORGANIC CROUTONS, CAESAR",
+      "raw_older": "3 oz/85 g",
+      "raw_newer": "2.82 oz/80 g",
+      "modified_date_older": "2022-02-18",
+      "modified_date_newer": "2022-03-04",
+      "fdc_url_older": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/2274538/nutrients",
+      "fdc_url_newer": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/2274096/nutrients",
+      "gtin_older": "787359103810",
+      "gtin_newer": "787359107290",
+      "owner_key": "FRESH GOURMET COMPANY",
+      "category": "Breads & Buns",
+      "change_pct": -5.88235294117647,
+      "unit": "g",
+      "scores": {
+        "jaccard": 0.09090909090909091,
+        "tfidf_cosine": 0.12660055963263628,
+        "svd_cosine": 0.6464933517597848
+      },
+      "origin": [
+        "random_rest"
+      ]
+    },
+    {
+      "pair_id": "3ad9c4f1906d8a96cb8913604c2245c45d8dd556ef7023c6a7432da7122baa7b",
+      "description_older": "APPLE PIE, APPLE",
+      "description_newer": "CARAMEL & FUDGE BROWNIE PLATTER, CARAMEL & FUDGE",
+      "raw_older": "12 oz",
+      "raw_newer": "10 oz",
+      "modified_date_older": "2023-04-14",
+      "modified_date_newer": "2023-04-18",
+      "fdc_url_older": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/2548678/nutrients",
+      "fdc_url_newer": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/2548671/nutrients",
+      "gtin_older": "41144997337",
+      "gtin_newer": "41144818878",
+      "owner_key": "WEST COAST GROCERY COMPANY",
+      "category": "Cakes, Cupcakes, Snack Cakes",
+      "change_pct": -16.666666666666668,
+      "unit": "g",
+      "scores": {
+        "jaccard": 0.0,
+        "tfidf_cosine": 0.0,
+        "svd_cosine": 0.024276645072244862
+      },
+      "origin": [
+        "random_rest"
+      ]
+    },
+    {
+      "pair_id": "c79ae2cfac2c910bc85aa50a1c4aed49183ed29a18a0a441a8595f65d48057d7",
+      "description_older": "GOURMET FRENCH FRIED ONION PIECES",
+      "description_newer": "MULTIGRAIN PITA CRACKERS, MULTIGRAIN",
+      "raw_older": "6 oz/170 g",
+      "raw_newer": "5 oz/142 g",
+      "modified_date_older": "2019-05-01",
+      "modified_date_newer": "2021-06-18",
+      "fdc_url_older": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/2109968/nutrients",
+      "fdc_url_newer": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/1997403/nutrients",
+      "gtin_older": "4656701887",
+      "gtin_newer": "46567041209",
+      "owner_key": "RALEY'S",
+      "category": "Other Snacks",
+      "change_pct": -16.470588235294116,
+      "unit": "g",
+      "scores": {
+        "jaccard": 0.0,
+        "tfidf_cosine": 0.0,
+        "svd_cosine": 0.6578250612296439
+      },
+      "origin": [
+        "random_rest"
+      ]
+    },
+    {
+      "pair_id": "3e521f6a535436f4c3f9a549611a172f3f11a3efa77fcad68dc65322bfc02899",
+      "description_older": "BRIOCHE HOAGIE BUNS, BRIOCHE",
+      "description_newer": "CRUSTY BAGUETTE",
+      "raw_older": "9.00 oz/0.5625 lb",
+      "raw_newer": "8.0 oz/0.5 lb",
+      "modified_date_older": "2022-09-07",
+      "modified_date_newer": "2022-11-22",
+      "fdc_url_older": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/2368816/nutrients",
+      "fdc_url_newer": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/2412139/nutrients",
+      "gtin_older": "29341012671",
+      "gtin_newer": "29341008469",
+      "owner_key": "JERRY'S ENTERPRISES INC.",
+      "category": "Breads & Buns",
+      "change_pct": -11.111111111111112,
+      "unit": "g",
+      "scores": {
+        "jaccard": 0.0,
+        "tfidf_cosine": 0.0,
+        "svd_cosine": 0.5978181252910842
+      },
+      "origin": [
+        "random_rest"
+      ]
+    },
+    {
+      "pair_id": "84dc492e415ef6bf56ffda246949a6be989f29d1cc3694f158e032ebd731233a",
+      "description_older": "CHOCOLATE HAZELNUT NUTS ABOUT ENERGY BALLS, CHOCOLATE HAZELNUT",
+      "description_newer": "SPIRULINA GINSENG VEGAN NUTS ENERGY BALLS, SPIRULINA GINSENG",
+      "raw_older": "1.5 oz/42 g",
+      "raw_newer": "1.4 oz/40 g",
+      "modified_date_older": "2019-03-23",
+      "modified_date_newer": "2020-04-21",
+      "fdc_url_older": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/1964237/nutrients",
+      "fdc_url_newer": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/2137539/nutrients",
+      "gtin_older": "16073521403",
+      "gtin_newer": "16073987971",
+      "owner_key": "BETTY LOU'S INC.",
+      "category": "Popcorn, Peanuts, Seeds & Related Snacks",
+      "change_pct": -4.761904761904762,
+      "unit": "g",
+      "scores": {
+        "jaccard": 0.2,
+        "tfidf_cosine": 0.1768069177641318,
+        "svd_cosine": 0.25552261977357327
+      },
+      "origin": [
+        "random_rest"
+      ]
+    },
+    {
+      "pair_id": "8db378b2659b7e240ba6a30bd9202838e676cc642bc8e11baf8a9c2441c07acc",
+      "description_older": "ROASTED & SALTED PUMPKIN SEEDS, ROASTED & SALTED",
+      "description_newer": "SALTED CARAMEL POPPED HEALTHY GRAINS SNACK BITES, SALTED CARAMEL",
+      "raw_older": "8.0 OZ/227 g",
+      "raw_newer": "6.5 oz/184 g",
+      "modified_date_older": "2021-10-11",
+      "modified_date_newer": "2023-04-25",
+      "fdc_url_older": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/2424168/nutrients",
+      "fdc_url_newer": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/2550666/nutrients",
+      "gtin_older": "602652417030",
+      "gtin_newer": "602652245015",
+      "owner_key": "KIND INC.",
+      "category": "Popcorn, Peanuts, Seeds & Related Snacks",
+      "change_pct": -18.94273127753304,
+      "unit": "g",
+      "scores": {
+        "jaccard": 0.047619047619047616,
+        "tfidf_cosine": 0.3093145169566871,
+        "svd_cosine": 0.47060772339704726
+      },
+      "origin": [
+        "random_rest"
+      ]
+    },
+    {
+      "pair_id": "029e9d415f722b7fa50233c6c89347699151393643a2eca9f5b24a653e77d1d3",
+      "description_older": "100% WHOLE WHEAT",
+      "description_newer": "MULTIGRAIN BREAD",
+      "raw_older": "680 g/24 oz",
+      "raw_newer": "22 oz",
+      "modified_date_older": "2020-04-26",
+      "modified_date_newer": "2023-06-23",
+      "fdc_url_older": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/2021285/nutrients",
+      "fdc_url_newer": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/2615068/nutrients",
+      "gtin_older": "31711000256",
+      "gtin_newer": "31711000454",
+      "owner_key": "HEIDELBERG BAKING CO.",
+      "category": "Breads & Buns",
+      "change_pct": -8.281029411764711,
+      "unit": "g",
+      "scores": {
+        "jaccard": 0.0,
+        "tfidf_cosine": 0.0,
+        "svd_cosine": 0.06888989380714776
+      },
+      "origin": [
+        "random_rest"
+      ]
+    },
+    {
+      "pair_id": "d2e03d37018f90080c86778f60394dbc54b4e57c18a09a6d9d55e36e01f38ade",
+      "description_older": "APPLE CRUMB CAKE, APPLE",
+      "description_newer": "BUTTER POUND CAKE, BUTTER",
+      "raw_older": "1 lb",
+      "raw_newer": "15 oz",
+      "modified_date_older": "2021-11-29",
+      "modified_date_newer": "2022-02-22",
+      "fdc_url_older": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/2219115/nutrients",
+      "fdc_url_newer": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/2273993/nutrients",
+      "gtin_older": "843439031319",
+      "gtin_newer": "843439031951",
+      "owner_key": "SAKER SHOPRITES, INC.",
+      "category": "Cakes, Cupcakes, Snack Cakes",
+      "change_pct": -6.249999999999996,
+      "unit": "g",
+      "scores": {
+        "jaccard": 0.09090909090909091,
+        "tfidf_cosine": 0.09419469857977192,
+        "svd_cosine": 0.1011909903898762
+      },
+      "origin": [
+        "random_rest"
+      ]
+    },
+    {
+      "pair_id": "20a550eaaec07a49127aafc9665c539c56dff81e80b69dbc3c61c07152300c2c",
+      "description_older": "BLUEBERRY LIGHT NONFAT YOGURT, BLUEBERRY",
+      "description_newer": "MIXED BERRY BLENDED GREEK LOWFAT YOGURT, MIXED BERRY",
+      "raw_older": "6 oz/170 g",
+      "raw_newer": "5.3 oz/150 g",
+      "modified_date_older": "2020-04-08",
+      "modified_date_newer": "2021-10-23",
+      "fdc_url_older": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/2153196/nutrients",
+      "fdc_url_newer": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/2329656/nutrients",
+      "gtin_older": "41318530070",
+      "gtin_newer": "41318530506",
+      "owner_key": "SCHNUCK MARKETS, INC.",
+      "category": "Yogurt",
+      "change_pct": -11.76470588235294,
+      "unit": "g",
+      "scores": {
+        "jaccard": 0.05263157894736842,
+        "tfidf_cosine": 0.05072206293658755,
+        "svd_cosine": 0.38079580522785217
+      },
+      "origin": [
+        "random_rest"
+      ]
+    },
+    {
+      "pair_id": "89220ce186e08add256bfc6d0df8f8507c767dd5810da8bbb965b337ed5cc64d",
+      "description_older": "CORNBREAD MINI LOAVES, CORNBREAD",
+      "description_newer": "MINI NAAN",
+      "raw_older": "24 oz/680 g",
+      "raw_newer": "19 oz/1.19 lbs/540 g",
+      "modified_date_older": "2023-06-19",
+      "modified_date_newer": "2023-06-23",
+      "fdc_url_older": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/2609493/nutrients",
+      "fdc_url_newer": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/2609571/nutrients",
+      "gtin_older": "888670026236",
+      "gtin_newer": "888670040072",
+      "owner_key": "BJ'S WHOLESALE CLUB / CORPORATE BRANDS",
+      "category": "Breads & Buns",
+      "change_pct": -20.588235294117645,
+      "unit": "g",
+      "scores": {
+        "jaccard": 0.125,
+        "tfidf_cosine": 0.14480124699776398,
+        "svd_cosine": 0.9644520192881862
+      },
+      "origin": [
+        "random_rest"
+      ]
+    },
+    {
+      "pair_id": "cba451e94b5ba5307cf5dd7e71c8678687b19307124361f85657c800687f1fae",
+      "description_older": "BLUEBERRY CREAM ON TOP WHOLE-MILK YOGURT, BLUEBERRY",
+      "description_newer": "SIERRA NEVADA CHEESE COMPANY, CAPRETTA, GREEK GOAT YOGURT",
+      "raw_older": "6 oz/170 g",
+      "raw_newer": "5 oz/142 g",
+      "modified_date_older": "2021-09-25",
+      "modified_date_newer": "2022-02-08",
+      "fdc_url_older": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/2507271/nutrients",
+      "fdc_url_newer": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/2290285/nutrients",
+      "gtin_older": "687652600620",
+      "gtin_newer": "687652200158",
+      "owner_key": "SIERRA NEVADA CHEESE CO.",
+      "category": "Yogurt",
+      "change_pct": -16.470588235294116,
+      "unit": "g",
+      "scores": {
+        "jaccard": 0.03571428571428571,
+        "tfidf_cosine": 0.04213020277300508,
+        "svd_cosine": 0.2748682450957525
+      },
+      "origin": [
+        "random_rest"
+      ]
+    },
+    {
+      "pair_id": "2173088ba57da691827ea75b00fc2f42b02167f5219c0425a6c22eb63662b8b2",
+      "description_older": "HONEY WHEAT BREAD, HONEY WHEAT",
+      "description_newer": "SESAME SEMOLINA ORGANIC TAKE & BAKE LOAF, SESAME SEMOLINA",
+      "raw_older": "2.5 lbs/1.13 kg/566 g",
+      "raw_newer": "16 oz/1 lbs/454 g",
+      "modified_date_older": "2021-01-02",
+      "modified_date_newer": "2023-06-16",
+      "fdc_url_older": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/2061777/nutrients",
+      "fdc_url_newer": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/2629139/nutrients",
+      "gtin_older": "888670001974",
+      "gtin_newer": "888670029572",
+      "owner_key": "BJ'S WHOLESALE CLUB / CORPORATE BRANDS",
+      "category": "Breads & Buns",
+      "change_pct": -19.78798586572438,
+      "unit": "g",
+      "scores": {
+        "jaccard": 0.0,
+        "tfidf_cosine": 0.0,
+        "svd_cosine": 0.01084336143870503
+      },
+      "origin": [
+        "random_rest"
+      ]
+    },
+    {
+      "pair_id": "5f74e17420646b918ecd108ddf3584187c764f20df0d4397f28bf937b46d0ab3",
+      "description_older": "CHEDDAR & BBQ BAKED SNACK ASSORTMENT, CHEDDAR & BBQ",
+      "description_newer": "WHITE CHEDDAR CHEESY BAKED SNACKS, WHITE CHEDDAR",
+      "raw_older": "10.5 oz/297 g",
+      "raw_newer": "9.6 oz",
+      "modified_date_older": "2020-12-01",
+      "modified_date_newer": "2023-06-24",
+      "fdc_url_older": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/2091681/nutrients",
+      "fdc_url_newer": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/2594994/nutrients",
+      "gtin_older": "24100104727",
+      "gtin_newer": "24100105243",
+      "owner_key": "SUNSHINE BISCUITS, INC.",
+      "category": "Other Snacks",
+      "change_pct": -8.365252525252533,
+      "unit": "g",
+      "scores": {
+        "jaccard": 0.1111111111111111,
+        "tfidf_cosine": 0.38785604868734813,
+        "svd_cosine": 0.7989922491694303
+      },
+      "origin": [
+        "random_rest"
+      ]
+    },
+    {
+      "pair_id": "1880e97cd76eb3e759138b65eafa55740438db082f71b6f8cc8412e91a5050cf",
+      "description_older": "SOURDOUGH BOULE ARTISAN BREAD, SOURDOUGH BOULE",
+      "description_newer": "WHITE ENRICHED THIN SLICED BREAD, WHITE",
+      "raw_older": "20 oz/567 g",
+      "raw_newer": "16 OZ/1 LB/454 g",
+      "modified_date_older": "2019-09-24",
+      "modified_date_newer": "2022-07-08",
+      "fdc_url_older": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/2403043/nutrients",
+      "fdc_url_newer": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/2481732/nutrients",
+      "gtin_older": "98487954251",
+      "gtin_newer": "98487960276",
+      "owner_key": "SAVE MART SUPERMARKETS INC.",
+      "category": "Breads & Buns",
+      "change_pct": -19.929453262786595,
+      "unit": "g",
+      "scores": {
+        "jaccard": 0.058823529411764705,
+        "tfidf_cosine": 0.04265960287183524,
+        "svd_cosine": 0.48596677215412815
+      },
+      "origin": [
+        "random_rest"
+      ]
+    },
+    {
+      "pair_id": "3fd416f937ffe44b902f63d5e8ab84429fce0756dfb54f03a499d760dbabd7bb",
+      "description_older": "100% WHOLE WHEAT SLICED BREAD, 100% WHOLE WHEAT",
+      "description_newer": "100% WHOLE WHEAT SLICED BREAD, 100% WHOLE WHEAT",
+      "raw_older": "20 oz/567 g",
+      "raw_newer": "16 oz/1 lbs/454 g",
+      "modified_date_older": "2023-02-27",
+      "modified_date_newer": "2023-03-11",
+      "fdc_url_older": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/2578964/nutrients",
+      "fdc_url_newer": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/2578924/nutrients",
+      "gtin_older": "70038395508",
+      "gtin_newer": "70038311508",
+      "owner_key": "ASSOCIATED WHOLESALE GROCERS, INC.",
+      "category": "Breads & Buns",
+      "change_pct": -19.929453262786595,
+      "unit": "g",
+      "scores": {
+        "jaccard": 1.0,
+        "tfidf_cosine": 1.0,
+        "svd_cosine": 0.9999999999999998
+      },
+      "origin": [
+        "top_jaccard",
+        "top_tfidf_cosine"
+      ]
+    },
+    {
+      "pair_id": "5912a01b6e41fc19c1d250aea989da5f9b83363f817876135e65d56df7fd2128",
+      "description_older": "HEAT FLAME SNACK MIX, HEAT FLAME",
+      "description_newer": "FIRE CRACKER SNACK MIX",
+      "raw_older": "13 OZ/368 g",
+      "raw_newer": "10.5 oz",
+      "modified_date_older": "2022-04-27",
+      "modified_date_newer": "2023-05-23",
+      "fdc_url_older": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/2309578/nutrients",
+      "fdc_url_newer": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/2581681/nutrients",
+      "gtin_older": "790429270183",
+      "gtin_newer": "790429271586",
+      "owner_key": "INTERNATIONAL FOODSOURCE",
+      "category": "Other Snacks",
+      "change_pct": -19.111494565217395,
+      "unit": "g",
+      "scores": {
+        "jaccard": 0.25,
+        "tfidf_cosine": 0.11969769529595851,
+        "svd_cosine": 0.9961971834220256
+      },
+      "origin": [
+        "random_rest"
+      ]
+    },
+    {
+      "pair_id": "9a2f53de3d2d9df3785f44f57f3cdd9fe50bc2918f4d160581023e6ef60dce4c",
+      "description_older": "GLAZED BLUEBERRY SEASONAL DONUT HOLES, GLAZED BLUEBERRY",
+      "description_newer": "PLAIN DONUT HOLES, PLAIN",
+      "raw_older": "12 oz/340 g",
+      "raw_newer": "11 OZ/312 g",
+      "modified_date_older": "2020-06-29",
+      "modified_date_newer": "2023-02-13",
+      "fdc_url_older": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/2255644/nutrients",
+      "fdc_url_newer": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/2502610/nutrients",
+      "gtin_older": "884853621236",
+      "gtin_newer": "70253007804",
+      "owner_key": "NASH FINCH COMPANY",
+      "category": "Cakes, Cupcakes, Snack Cakes",
+      "change_pct": -8.235294117647058,
+      "unit": "g",
+      "scores": {
+        "jaccard": 0.23076923076923078,
+        "tfidf_cosine": 0.2638763818426476,
+        "svd_cosine": 0.011342587630424068
+      },
+      "origin": [
+        "random_rest"
+      ]
+    },
+    {
+      "pair_id": "97958354669c0cc4a6aa73ef52da393f8fb1b8cb4be994ddf16b88d955b8861e",
+      "description_older": "BUTTER POUND CAKE, BUTTER",
+      "description_newer": "BUTTER POUND CAKE, BUTTER",
+      "raw_older": "16 oz/454 g",
+      "raw_newer": "14 oz/397 g",
+      "modified_date_older": "2021-03-11",
+      "modified_date_newer": "2023-07-17",
+      "fdc_url_older": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/1898669/nutrients",
+      "fdc_url_newer": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/2630976/nutrients",
+      "gtin_older": "793760118855",
+      "gtin_newer": "793760127154",
+      "owner_key": "BAKE-N-JOY FOODS, INC.",
+      "category": "Cakes, Cupcakes, Snack Cakes",
+      "change_pct": -12.555066079295155,
+      "unit": "g",
+      "scores": {
+        "jaccard": 1.0,
+        "tfidf_cosine": 1.0,
+        "svd_cosine": 1.0
+      },
+      "origin": [
+        "top_jaccard",
+        "top_tfidf_cosine",
+        "top_svd_cosine"
+      ]
+    },
+    {
+      "pair_id": "8d8ae6386b4c13b944212aa3ad6136ebf478956d9e36a498cc92e8d9493e3c41",
+      "description_older": "POTATO HAMBURGER ENRICHED BUNS, POTATO HAMBURGER",
+      "description_newer": "ENRICHED STEAK ROLLS",
+      "raw_older": "15 oz/425 g",
+      "raw_newer": "14 oz/396 g",
+      "modified_date_older": "2020-11-19",
+      "modified_date_newer": "2022-09-03",
+      "fdc_url_older": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/2326772/nutrients",
+      "fdc_url_newer": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/2368447/nutrients",
+      "gtin_older": "70821312330",
+      "gtin_newer": "70821460130",
+      "owner_key": "THE LONG COMPANY",
+      "category": "Breads & Buns",
+      "change_pct": -6.8235294117647065,
+      "unit": "g",
+      "scores": {
+        "jaccard": 0.08333333333333333,
+        "tfidf_cosine": 0.15623698045349801,
+        "svd_cosine": 0.5121065242182085
+      },
+      "origin": [
+        "random_rest"
+      ]
+    },
+    {
+      "pair_id": "5f9808e3b63066d76ed97e8d5866d3ea273a994af47b2baa8ef976bcfa338939",
+      "description_older": "SOUTHWEST STYLE SIZZLE MIX OF NUTS, SEEDS, CRACKERS, AND PRETZELS, SOUTHWEST STYLE SIZZLE",
+      "description_newer": "SOUTHWEST STYLE SIZZLE MIX OF NUTS, SEEDS, CRACKERS, AND PRETZELS, SOUTHWEST STYLE SIZZLE",
+      "raw_older": "8 oz/227 g",
+      "raw_newer": "7 oz/199 g",
+      "modified_date_older": "2022-10-28",
+      "modified_date_newer": "2023-01-07",
+      "fdc_url_older": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/2378182/nutrients",
+      "fdc_url_newer": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/2495568/nutrients",
+      "gtin_older": "19061090899",
+      "gtin_newer": "19061491085",
+      "owner_key": "MOUNTAIN MAN NUT & FRUIT CO.",
+      "category": "Other Snacks",
+      "change_pct": -12.334801762114537,
+      "unit": "g",
+      "scores": {
+        "jaccard": 1.0,
+        "tfidf_cosine": 1.0,
+        "svd_cosine": 1.0
+      },
+      "origin": [
+        "top_jaccard",
+        "top_tfidf_cosine",
+        "top_svd_cosine"
+      ]
+    },
+    {
+      "pair_id": "ae09dc4500114ead259c4bc31b0e72dc5eac8cff6cef146c94310c02f055b255",
+      "description_older": "PEACH PIE, PEACH",
+      "description_newer": "PEACH PIE, PEACH",
+      "raw_older": "26 OZ/737 G",
+      "raw_newer": "22 OZ/623 g",
+      "modified_date_older": "2022-03-24",
+      "modified_date_newer": "2022-03-31",
+      "fdc_url_older": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/2278257/nutrients",
+      "fdc_url_newer": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/2295005/nutrients",
+      "gtin_older": "47125200885",
+      "gtin_newer": "32100200745",
+      "owner_key": "KSLB HOLDINGS, LLC",
+      "category": "Cakes, Cupcakes, Snack Cakes",
+      "change_pct": -15.468113975576662,
+      "unit": "g",
+      "scores": {
+        "jaccard": 1.0,
+        "tfidf_cosine": 0.9999999999999999,
+        "svd_cosine": 1.0
+      },
+      "origin": [
+        "top_jaccard",
+        "top_tfidf_cosine",
+        "top_svd_cosine"
+      ]
+    },
+    {
+      "pair_id": "9730a2604403d09c30622b088c2449813c76a0d383b2ac94ed2a27169f9ad46a",
+      "description_older": "PUMPKIN SEEDS",
+      "description_newer": "PUMPKIN SEEDS",
+      "raw_older": "3.5 oz/99 g",
+      "raw_newer": "2.75 oz/78 g",
+      "modified_date_older": "2021-01-12",
+      "modified_date_newer": "2023-05-25",
+      "fdc_url_older": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/2387652/nutrients",
+      "fdc_url_newer": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/2608445/nutrients",
+      "gtin_older": "799137253716",
+      "gtin_newer": "799137203728",
+      "owner_key": "MAVE ENTERPRISES INC.",
+      "category": "Popcorn, Peanuts, Seeds & Related Snacks",
+      "change_pct": -21.21212121212121,
+      "unit": "g",
+      "scores": {
+        "jaccard": 1.0,
+        "tfidf_cosine": 1.0,
+        "svd_cosine": 1.0
+      },
+      "origin": [
+        "top_jaccard",
+        "top_tfidf_cosine",
+        "top_svd_cosine"
+      ]
+    },
+    {
+      "pair_id": "0748e2033e6fbb2712524ba56d5bd62a80482a1853ba6cac1e603a33def50e3b",
+      "description_older": "CHOPPED WALNUTS PIECES",
+      "description_newer": "DARK CHOCOLATE PRETZELS, DARK CHOCOLATE",
+      "raw_older": "8 oz/226 g",
+      "raw_newer": "7.65 oz./216 g",
+      "modified_date_older": "2020-11-24",
+      "modified_date_newer": "2022-07-16",
+      "fdc_url_older": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/2386424/nutrients",
+      "fdc_url_newer": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/2486205/nutrients",
+      "gtin_older": "618645453480",
+      "gtin_newer": "618645457792",
+      "owner_key": "NASSAU CANDY DISTRIBUTORS, INC.",
+      "category": "Popcorn, Peanuts, Seeds & Related Snacks",
+      "change_pct": -4.424778761061947,
+      "unit": "g",
+      "scores": {
+        "jaccard": 0.0,
+        "tfidf_cosine": 0.0,
+        "svd_cosine": -0.064857024713756
+      },
+      "origin": [
+        "random_rest"
+      ]
+    },
+    {
+      "pair_id": "c46d9fa7e4835e437492fa42a71a38ea62e5f31bd120cb279d5662db2b0ae884",
+      "description_older": "BLUEBERRY BAGELS, BLUEBERRY",
+      "description_newer": "BLUEBERRY BAGELS, BLUEBERRY",
+      "raw_older": "20 oz/567 g",
+      "raw_newer": "17.1 OZ/1.07 LB/485 g",
+      "modified_date_older": "2019-07-11",
+      "modified_date_newer": "2020-09-21",
+      "fdc_url_older": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/2141168/nutrients",
+      "fdc_url_newer": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/2123595/nutrients",
+      "gtin_older": "41318460179",
+      "gtin_newer": "41318570663",
+      "owner_key": "SCHNUCK MARKETS, INC.",
+      "category": "Breads & Buns",
+      "change_pct": -14.462081128747794,
+      "unit": "g",
+      "scores": {
+        "jaccard": 1.0,
+        "tfidf_cosine": 0.9999999999999999,
+        "svd_cosine": 0.9999999999999998
+      },
+      "origin": [
+        "top_jaccard",
+        "top_tfidf_cosine"
+      ]
+    },
+    {
+      "pair_id": "e9076e1897ac4ea21be194051abae7d2f04148db320e63479d79b4e7916a7613",
+      "description_older": "CHOCOLATE COVERED RAISINS, CHOCOLATE",
+      "description_newer": "CHOCOLATE COVERED RAISINS, CHOCOLATE",
+      "raw_older": "6 oz/170 g",
+      "raw_newer": "5.5 OZ/155 g",
+      "modified_date_older": "2020-04-08",
+      "modified_date_newer": "2022-12-31",
+      "fdc_url_older": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/2269224/nutrients",
+      "fdc_url_newer": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/2507403/nutrients",
+      "gtin_older": "708615701120",
+      "gtin_newer": "708615701526",
+      "owner_key": "KRAUSE GENTLE CORPORATION",
+      "category": "Popcorn, Peanuts, Seeds & Related Snacks",
+      "change_pct": -8.823529411764707,
+      "unit": "g",
+      "scores": {
+        "jaccard": 1.0,
+        "tfidf_cosine": 0.9999999999999998,
+        "svd_cosine": 1.0
+      },
+      "origin": [
+        "top_svd_cosine"
+      ]
+    },
+    {
+      "pair_id": "f237d311e4280d27a20847d721d69269904f9affb688ad9473ed0224e8d28e25",
+      "description_older": "PEPITAS ROASTED & SALTED, ROASTED & SALTED",
+      "description_newer": "PEPITAS ROASTED & SALTED, ROASTED & SALTED",
+      "raw_older": "10.5 oz",
+      "raw_newer": "8.5 OZ",
+      "modified_date_older": "2020-04-08",
+      "modified_date_newer": "2022-10-17",
+      "fdc_url_older": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/2150859/nutrients",
+      "fdc_url_newer": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/2375379/nutrients",
+      "gtin_older": "648570024387",
+      "gtin_newer": "648570029207",
+      "owner_key": "SAGSVEEN & SAGSVEEN FOOD BROKERS LTD.",
+      "category": "Popcorn, Peanuts, Seeds & Related Snacks",
+      "change_pct": -19.04762224707452,
+      "unit": "g",
+      "scores": {
+        "jaccard": 1.0,
+        "tfidf_cosine": 0.9999999999999999,
+        "svd_cosine": 1.0
+      },
+      "origin": [
+        "top_tfidf_cosine",
+        "top_svd_cosine"
+      ]
+    },
+    {
+      "pair_id": "104fc9f68bbf657a545fb02d32f97c606f4ff2459465db68441901ec3fe5c888",
+      "description_older": "DARK CHOCOLATE ALMONDS, DARK CHOCOLATE",
+      "description_newer": "FRENCH ROASTED PEANUTS, FRENCH ROASTED",
+      "raw_older": "11 OZ/312 g",
+      "raw_newer": "10 oz/283 g",
+      "modified_date_older": "2020-10-26",
+      "modified_date_newer": "2023-06-12",
+      "fdc_url_older": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/2388646/nutrients",
+      "fdc_url_newer": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/2612616/nutrients",
+      "gtin_older": "718531000962",
+      "gtin_newer": "718531000917",
+      "owner_key": "DUTCH VALLEY FOOD DISTRIBUTORS, INC.",
+      "category": "Popcorn, Peanuts, Seeds & Related Snacks",
+      "change_pct": -9.294871794871796,
+      "unit": "g",
+      "scores": {
+        "jaccard": 0.0,
+        "tfidf_cosine": 0.0,
+        "svd_cosine": 0.00919975521836952
+      },
+      "origin": [
+        "random_rest"
+      ]
+    },
+    {
+      "pair_id": "38bea3f2b05e2c219246d7b7d91c895afdc84a32a4075003b2f74ec4c30e2066",
+      "description_older": "1/4 SHEET DEC. WISH BIG/ PARTY CAKE",
+      "description_newer": "VANILLA AND CHOCOLATE FLAVORED BALLOONS MARBLE CAKE VANILLA BUTTERCREME, VANILLA AND CHOCOLATE",
+      "raw_older": "3.65 lb/1.66 kg",
+      "raw_newer": "3 LB/2 OZ/1.49 kg",
+      "modified_date_older": "2021-10-11",
+      "modified_date_newer": "2022-02-22",
+      "fdc_url_older": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/2275286/nutrients",
+      "fdc_url_newer": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/2485478/nutrients",
+      "gtin_older": "760366124016",
+      "gtin_newer": "760366193067",
+      "owner_key": "THE MUFFIN MAM INC.",
+      "category": "Cakes, Cupcakes, Snack Cakes",
+      "change_pct": -10.240963855421686,
+      "unit": "g",
+      "scores": {
+        "jaccard": 0.03225806451612903,
+        "tfidf_cosine": 0.03539944773870157,
+        "svd_cosine": 0.3271256170554736
+      },
+      "origin": [
+        "random_rest"
+      ]
+    },
+    {
+      "pair_id": "fe9c4e6019e25f28f3121d6e91f35cc38a19ab8aa95e8256923de1808b68736d",
+      "description_older": "SHELLED WALNUTS",
+      "description_newer": "SALT & LIME FLAVORED PEANUTS, SALT & LIME",
+      "raw_older": "4 OZ/113 g",
+      "raw_newer": "3.2 oz/90.8 g",
+      "modified_date_older": "2020-09-01",
+      "modified_date_newer": "2021-09-11",
+      "fdc_url_older": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/1962383/nutrients",
+      "fdc_url_newer": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/2192002/nutrients",
+      "gtin_older": "665601002213",
+      "gtin_newer": "757528042820",
+      "owner_key": "GS1 MEXICO",
+      "category": "Popcorn, Peanuts, Seeds & Related Snacks",
+      "change_pct": -19.64601769911505,
+      "unit": "g",
+      "scores": {
+        "jaccard": 0.0,
+        "tfidf_cosine": 0.0,
+        "svd_cosine": 0.014639351833402165
+      },
+      "origin": [
+        "random_rest"
+      ]
+    },
+    {
+      "pair_id": "f5b98f009a88a05c96ea06eecebba2388987054713c38148a25142bbe0f51bf2",
+      "description_older": "SEA SALT ROASTED SEAWEED SNACKS, SEA SALT ROASTED",
+      "description_newer": "SPICY FLAVOR TEMPURA SEAWEED SNACKS, SPICY",
+      "raw_older": "2 OZ/60 G",
+      "raw_newer": "1.6 oz/45.4 g",
+      "modified_date_older": "2020-10-22",
+      "modified_date_newer": "2022-04-09",
+      "fdc_url_older": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/2390673/nutrients",
+      "fdc_url_newer": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/2304958/nutrients",
+      "gtin_older": "855258006270",
+      "gtin_newer": "855258006249",
+      "owner_key": "TAOKAENOI USA, INC",
+      "category": "Other Snacks",
+      "change_pct": -24.333333333333336,
+      "unit": "g",
+      "scores": {
+        "jaccard": 0.17647058823529413,
+        "tfidf_cosine": 0.2417341329435641,
+        "svd_cosine": 0.04960924286667163
+      },
+      "origin": [
+        "random_rest"
+      ]
+    },
+    {
+      "pair_id": "f6796f32867859dc34b0471e14da635be135cc92d6b836a0af9260c2cdf0b63d",
+      "description_older": "CLASSIC WHITE ENRICHED BREAD, CLASSIC WHITE",
+      "description_newer": "CLASSIC WHITE ENRICHED BREAD, CLASSIC WHITE",
+      "raw_older": "20 oz/567 g",
+      "raw_newer": "16 oz/1 lbs/454 g",
+      "modified_date_older": "2023-02-27",
+      "modified_date_newer": "2023-03-11",
+      "fdc_url_older": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/2579026/nutrients",
+      "fdc_url_newer": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/2578925/nutrients",
+      "gtin_older": "70038666769",
+      "gtin_newer": "70038311522",
+      "owner_key": "ASSOCIATED WHOLESALE GROCERS, INC.",
+      "category": "Breads & Buns",
+      "change_pct": -19.929453262786595,
+      "unit": "g",
+      "scores": {
+        "jaccard": 1.0,
+        "tfidf_cosine": 0.9999999999999998,
+        "svd_cosine": 1.0
+      },
+      "origin": [
+        "top_svd_cosine"
+      ]
+    },
+    {
+      "pair_id": "89db87fc0ae32c7b7e7d52c9a7a0fd9b127023b66d11ea5a8cb75c604ae11459",
+      "description_older": "OMEGA-3 CRANBERRIES, WALNUTS, PECANS, ALMONDS, PUMPKIN SEEDS SNACK MIX, OMEGA-3",
+      "description_newer": "FIRE CRACKER SNACK IX",
+      "raw_older": "12 oz/340 g",
+      "raw_newer": "10.5 oz",
+      "modified_date_older": "2021-10-11",
+      "modified_date_newer": "2023-05-23",
+      "fdc_url_older": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/2651645/nutrients",
+      "fdc_url_newer": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/2581606/nutrients",
+      "gtin_older": "790429266339",
+      "gtin_newer": "790429213852",
+      "owner_key": "INTERNATIONAL FOODSOURCE",
+      "category": "Other Snacks",
+      "change_pct": -12.450088235294125,
+      "unit": "g",
+      "scores": {
+        "jaccard": 0.038461538461538464,
+        "tfidf_cosine": 0.064226166280205,
+        "svd_cosine": 0.5408381769347728
+      },
+      "origin": [
+        "random_rest"
+      ]
+    },
+    {
+      "pair_id": "16c6a00ffc4b04a82411802b52c490ce8af7c6280fa235a09b547df5f430ed45",
+      "description_older": "CARAMEL POPCORN, CARAMEL",
+      "description_newer": "CARAMEL POPCORN, CARAMEL",
+      "raw_older": "11.75 oz",
+      "raw_newer": "11.5 oz",
+      "modified_date_older": "2022-12-22",
+      "modified_date_newer": "2023-03-31",
+      "fdc_url_older": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/2450759/nutrients",
+      "fdc_url_newer": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/2538591/nutrients",
+      "gtin_older": "727908229073",
+      "gtin_newer": "727908229011",
+      "owner_key": "U.S. GOLD",
+      "category": "Popcorn, Peanuts, Seeds & Related Snacks",
+      "change_pct": -2.1276672392561427,
+      "unit": "g",
+      "scores": {
+        "jaccard": 1.0,
+        "tfidf_cosine": 0.9999999999999998,
+        "svd_cosine": 1.0
+      },
+      "origin": [
+        "top_jaccard",
+        "top_svd_cosine"
+      ]
+    },
+    {
+      "pair_id": "71bebf3276bb936ac7bf6ed3ee66cfb6e27baf35772aa7790963cff545f5edec",
+      "description_older": "ORIGINAL BEEF JERKY, ORIGINAL",
+      "description_newer": "ORIGINAL BEEF JERKY, ORIGINAL",
+      "raw_older": "3 oz/85 g",
+      "raw_newer": "24 OZ/68 g",
+      "modified_date_older": "2021-04-27",
+      "modified_date_newer": "2023-03-22",
+      "fdc_url_older": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/2295225/nutrients",
+      "fdc_url_newer": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/2538541/nutrients",
+      "gtin_older": "709972783064",
+      "gtin_newer": "709972752862",
+      "owner_key": "WERNER GOURMET MEAT SNACKS, INC.",
+      "category": "Other Snacks",
+      "change_pct": -20.0,
+      "unit": "g",
+      "scores": {
+        "jaccard": 1.0,
+        "tfidf_cosine": 1.0,
+        "svd_cosine": 1.0
+      },
+      "origin": [
+        "top_jaccard",
+        "top_tfidf_cosine",
+        "top_svd_cosine"
+      ]
+    },
+    {
+      "pair_id": "bbde384d822cea409593bf0cbb59677c28e3d9bb1313ef31eb0085f10c12de47",
+      "description_older": "EGG BAGEL, EGG",
+      "description_newer": "WHOLE GRAIN LA BREA SLICED LOAF, WHOLE GRAIN",
+      "raw_older": "19 oz",
+      "raw_newer": "16 oz",
+      "modified_date_older": "2022-11-08",
+      "modified_date_newer": "2023-04-18",
+      "fdc_url_older": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/2441650/nutrients",
+      "fdc_url_newer": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/2548667/nutrients",
+      "gtin_older": "41144798187",
+      "gtin_newer": "41144814993",
+      "owner_key": "WEST COAST GROCERY COMPANY",
+      "category": "Breads & Buns",
+      "change_pct": -15.789473684210526,
+      "unit": "g",
+      "scores": {
+        "jaccard": 0.0,
+        "tfidf_cosine": 0.0,
+        "svd_cosine": 0.012552185170420352
+      },
+      "origin": [
+        "random_rest"
+      ]
+    },
+    {
+      "pair_id": "d14550a45518e2f45891ecfe7d2a151d01f701c4a7826ffef2f5d61ca52a42f5",
+      "description_older": "HONEY ROASTED PEANUTS, HONEY ROASTED",
+      "description_newer": "SALTED  PISTACHIOS",
+      "raw_older": "2.5 OZ./71 g",
+      "raw_newer": "2 oz",
+      "modified_date_older": "2023-03-22",
+      "modified_date_newer": "2023-06-23",
+      "fdc_url_older": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/2533859/nutrients",
+      "fdc_url_newer": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/2615092/nutrients",
+      "gtin_older": "33314261331",
+      "gtin_newer": "33314101491",
+      "owner_key": "MARLOW CANDY & NUT COMPANY",
+      "category": "Popcorn, Peanuts, Seeds & Related Snacks",
+      "change_pct": -20.14225352112676,
+      "unit": "g",
+      "scores": {
+        "jaccard": 0.0,
+        "tfidf_cosine": 0.0,
+        "svd_cosine": 0.04921649109938106
+      },
+      "origin": [
+        "random_rest"
+      ]
+    },
+    {
+      "pair_id": "513880ff110f7bea686e00d4553764857d1d341a375473c455daeccb965ddcfa",
+      "description_older": "CHOCOLATE & VANILLA YOGURT COVERED RAISINS, CHOCOLATE & VANILLA",
+      "description_newer": "CHOCOLATE & VANILLA YOGURT COVERED RAISINS, CHOCOLATE & VANILLA",
+      "raw_older": "7.2 OZ./204 g",
+      "raw_newer": "6 oz/170 g",
+      "modified_date_older": "2020-09-21",
+      "modified_date_newer": "2023-02-14",
+      "fdc_url_older": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/1987237/nutrients",
+      "fdc_url_newer": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/2499440/nutrients",
+      "gtin_older": "41143090435",
+      "gtin_newer": "41143090527",
+      "owner_key": "SUN-MAID GROWERS OF CALIFORNIA",
+      "category": "Popcorn, Peanuts, Seeds & Related Snacks",
+      "change_pct": -16.666666666666664,
+      "unit": "g",
+      "scores": {
+        "jaccard": 1.0,
+        "tfidf_cosine": 1.0,
+        "svd_cosine": 0.9999999999999998
+      },
+      "origin": [
+        "top_jaccard",
+        "top_tfidf_cosine"
+      ]
+    },
+    {
+      "pair_id": "b33759ec6e2f82881ca53f70f1e484a86622ae4a25682c973d1157e3fdd6b6e7",
+      "description_older": "SESAME STIX",
+      "description_newer": "SESAME STIX",
+      "raw_older": "5 oz/142 g",
+      "raw_newer": "4.5 oz/128 g",
+      "modified_date_older": "2019-09-24",
+      "modified_date_newer": "2023-10-03",
+      "fdc_url_older": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/2298392/nutrients",
+      "fdc_url_newer": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/2667886/nutrients",
+      "gtin_older": "34952575583",
+      "gtin_newer": "34952150001",
+      "owner_key": "EILLIEN'S CANDIES INC.",
+      "category": "Other Snacks",
+      "change_pct": -9.859154929577464,
+      "unit": "g",
+      "scores": {
+        "jaccard": 1.0,
+        "tfidf_cosine": 0.9999999999999998,
+        "svd_cosine": 1.0
+      },
+      "origin": [
+        "top_jaccard",
+        "top_svd_cosine"
+      ]
+    },
+    {
+      "pair_id": "51d5494e22f0a52cbc28a7d6cb9ac3caa56fd2045722215058b7cb99486fb1b8",
+      "description_older": "BUFFALO WING FLAVOR SUNFLOWER SEEDS, BUFFALO WING",
+      "description_newer": "SIMPLY SALTED HOMESTYLE ROASTED PUMPKIN SEEDS, SIMPLY SALTED",
+      "raw_older": "5.35 oz/152 g",
+      "raw_newer": "5.0 oz/142 g",
+      "modified_date_older": "2022-03-01",
+      "modified_date_newer": "2022-11-02",
+      "fdc_url_older": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/2271198/nutrients",
+      "fdc_url_newer": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/2664135/nutrients",
+      "gtin_older": "896887002226",
+      "gtin_newer": "816012011121",
+      "owner_key": "THANASI FOODS, LLC",
+      "category": "Popcorn, Peanuts, Seeds & Related Snacks",
+      "change_pct": -6.578947368421052,
+      "unit": "g",
+      "scores": {
+        "jaccard": 0.047619047619047616,
+        "tfidf_cosine": 0.04323142004364826,
+        "svd_cosine": 0.4196925564888958
+      },
+      "origin": [
+        "random_rest"
+      ]
+    },
+    {
+      "pair_id": "98aac5603aebcd0b2ea45a9811f944ac6e2291ee45d000777ceb6bda7928ea37",
+      "description_older": "ANCIENT GRAIN LOAF, ANCIENT GRAIN",
+      "description_newer": "PRETZEL SLIDER ROLL",
+      "raw_older": "16.0 oz/1.0 lb",
+      "raw_newer": "14.0 oz/0.87 lb",
+      "modified_date_older": "2021-10-11",
+      "modified_date_newer": "2022-11-22",
+      "fdc_url_older": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/2193392/nutrients",
+      "fdc_url_newer": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/2452791/nutrients",
+      "gtin_older": "29341001187",
+      "gtin_newer": "29341008872",
+      "owner_key": "JERRY'S ENTERPRISES INC.",
+      "category": "Breads & Buns",
+      "change_pct": -12.500000000000004,
+      "unit": "g",
+      "scores": {
+        "jaccard": 0.0,
+        "tfidf_cosine": 0.0,
+        "svd_cosine": 0.036801868248379804
+      },
+      "origin": [
+        "random_rest"
+      ]
+    },
+    {
+      "pair_id": "2431634cf5c638d1734b548162e17fe1f4fd6c35834796aa8ad599d247586b68",
+      "description_older": "VANILLA MINI PANETTONE, VANILLA",
+      "description_newer": "VANILLA MINI PANETTONE, VANILLA",
+      "raw_older": "3.5 oz/100 g",
+      "raw_newer": "2.8 oz",
+      "modified_date_older": "2021-11-09",
+      "modified_date_newer": "2023-05-23",
+      "fdc_url_older": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/2218143/nutrients",
+      "fdc_url_newer": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/2592260/nutrients",
+      "gtin_older": "875754006994",
+      "gtin_newer": "875754009902",
+      "owner_key": "TRUSOUTH OIL LLC",
+      "category": "Cakes, Cupcakes, Snack Cakes",
+      "change_pct": -20.621399999999994,
+      "unit": "g",
+      "scores": {
+        "jaccard": 1.0,
+        "tfidf_cosine": 1.0,
+        "svd_cosine": 0.9999999999999998
+      },
+      "origin": [
+        "top_jaccard",
+        "top_tfidf_cosine"
+      ]
+    },
+    {
+      "pair_id": "ce71ed9d818d115ce078dc47aeb8d3599dbd8d655fe12d53255669c585af352a",
+      "description_older": "BLUEBERRY BAGELS, BLUEBERRY",
+      "description_newer": "EVERYTHING PRE-SLICED BAGELS",
+      "raw_older": "20 oz/567 g",
+      "raw_newer": "17.1 OZ/1.07 LB/485 g",
+      "modified_date_older": "2019-07-11",
+      "modified_date_newer": "2020-09-21",
+      "fdc_url_older": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/2141168/nutrients",
+      "fdc_url_newer": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/2123592/nutrients",
+      "gtin_older": "41318460179",
+      "gtin_newer": "41318570670",
+      "owner_key": "SCHNUCK MARKETS, INC.",
+      "category": "Breads & Buns",
+      "change_pct": -14.462081128747794,
+      "unit": "g",
+      "scores": {
+        "jaccard": 0.1,
+        "tfidf_cosine": 0.20540066142586424,
+        "svd_cosine": 0.3373200154185269
+      },
+      "origin": [
+        "random_rest"
+      ]
+    },
+    {
+      "pair_id": "e957059e50a116e7225da8b4f2eb579c6968f1647ad7d1aada39037bcc875b75",
+      "description_older": "INDIAN STYLE WHOLE MILK YOGURT, INDIAN STYLE",
+      "description_newer": "GREEK STYLE YOGURT, HONEY & COCONUT",
+      "raw_older": "2 lbs/906 g",
+      "raw_newer": "24 oz/680 g",
+      "modified_date_older": "2021-09-21",
+      "modified_date_newer": "2021-10-08",
+      "fdc_url_older": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/2189131/nutrients",
+      "fdc_url_newer": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/2187085/nutrients",
+      "gtin_older": "796252100215",
+      "gtin_newer": "796252121265",
+      "owner_key": "KAROUN DAIRIES INC.",
+      "category": "Yogurt",
+      "change_pct": -24.944812362030905,
+      "unit": "g",
+      "scores": {
+        "jaccard": 0.11764705882352941,
+        "tfidf_cosine": 0.28068402559796407,
+        "svd_cosine": 0.3501980856597334
+      },
+      "origin": [
+        "random_rest"
+      ]
+    },
+    {
+      "pair_id": "b2f63ae731ca5143dc8e68bbe621b7ce816a826e21c4efbb03ab99388b5db88e",
+      "description_older": "SEA SALT WRAPPED CASHEWS, SEA SALT",
+      "description_newer": "SEA SALT WRAPPED CASHEWS, SEA SALT",
+      "raw_older": "8 oz/226 g",
+      "raw_newer": "7 oz/198 g",
+      "modified_date_older": "2020-03-13",
+      "modified_date_newer": "2020-04-08",
+      "fdc_url_older": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/2469584/nutrients",
+      "fdc_url_newer": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/2396255/nutrients",
+      "gtin_older": "857916006011",
+      "gtin_newer": "857916006684",
+      "owner_key": "KARMA NUTS INC",
+      "category": "Popcorn, Peanuts, Seeds & Related Snacks",
+      "change_pct": -12.389380530973451,
+      "unit": "g",
+      "scores": {
+        "jaccard": 1.0,
+        "tfidf_cosine": 1.0,
+        "svd_cosine": 1.0
+      },
+      "origin": [
+        "top_jaccard",
+        "top_tfidf_cosine",
+        "top_svd_cosine"
+      ]
+    },
+    {
+      "pair_id": "3c1dc4da5bab0e124c7387ba9e071172aaf1e8a3e5241ddc7d9a87601f7e3d58",
+      "description_older": "SESAME STICKS",
+      "description_newer": "SESAME STICKS",
+      "raw_older": "9 oz/255 g",
+      "raw_newer": "7 OZ/198 g",
+      "modified_date_older": "2020-03-16",
+      "modified_date_newer": "2021-03-23",
+      "fdc_url_older": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/2050608/nutrients",
+      "fdc_url_newer": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/2392766/nutrients",
+      "gtin_older": "64777841822",
+      "gtin_newer": "64777848517",
+      "owner_key": "JO-LEE FOOD PRODUCTS, INC.",
+      "category": "Other Snacks",
+      "change_pct": -22.35294117647059,
+      "unit": "g",
+      "scores": {
+        "jaccard": 1.0,
+        "tfidf_cosine": 1.0,
+        "svd_cosine": 1.0
+      },
+      "origin": [
+        "top_jaccard",
+        "top_tfidf_cosine",
+        "top_svd_cosine"
+      ]
+    },
+    {
+      "pair_id": "6b85252440ca23256c16f48017a3c0e9a4e213726704d106bbc2cf74fa245eac",
+      "description_older": "NO CHEESE CRUNCHY CURLS, NO CHEESE",
+      "description_newer": "ONION CRUNCHY RINGS, ONION",
+      "raw_older": "4 OZ/113 g",
+      "raw_newer": "3 oz/85 g",
+      "modified_date_older": "2022-05-19",
+      "modified_date_newer": "2022-05-23",
+      "fdc_url_older": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/2664006/nutrients",
+      "fdc_url_newer": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/2664008/nutrients",
+      "gtin_older": "810002410215",
+      "gtin_newer": "810002410956",
+      "owner_key": "SNACK IT FORWARD LLC",
+      "category": "Other Snacks",
+      "change_pct": -24.778761061946902,
+      "unit": "g",
+      "scores": {
+        "jaccard": 0.07692307692307693,
+        "tfidf_cosine": 0.11001770397070654,
+        "svd_cosine": 0.3095048676082224
+      },
+      "origin": [
+        "random_rest"
+      ]
+    },
+    {
+      "pair_id": "9e60abe0607cf144e549e5182acb83e455ad16334777fb11e88ed36d4dbd81f0",
+      "description_older": "MOLLY'S BAKE HOUSE APPLE BABKA, 16 OZ",
+      "description_newer": "HOMESTYLE LINZER TARTS",
+      "raw_older": "16 oz",
+      "raw_newer": "12 oz",
+      "modified_date_older": "2023-05-23",
+      "modified_date_newer": "2023-07-10",
+      "fdc_url_older": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/2580502/nutrients",
+      "fdc_url_newer": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/2630382/nutrients",
+      "gtin_older": "736613740032",
+      "gtin_newer": "736613751007",
+      "owner_key": "S G F W BAKERS",
+      "category": "Cakes, Cupcakes, Snack Cakes",
+      "change_pct": -24.999999999999993,
+      "unit": "g",
+      "scores": {
+        "jaccard": 0.0,
+        "tfidf_cosine": 0.0,
+        "svd_cosine": 0.02435848998475293
+      },
+      "origin": [
+        "random_rest"
+      ]
+    },
+    {
+      "pair_id": "ed36f61ae301940c529005c8a3a8e82a448d066a642d00fc51a3365fb88f061c",
+      "description_older": "ROASTED & SALTED PUMPKIN SEEDS, ROASTED & SALTED",
+      "description_newer": "ROASTED & SALTED PUMPKIN SEEDS, ROASTED & SALTED",
+      "raw_older": "6 oz",
+      "raw_newer": "5 oz",
+      "modified_date_older": "2020-06-16",
+      "modified_date_newer": "2023-07-31",
+      "fdc_url_older": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/2160653/nutrients",
+      "fdc_url_newer": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/2626589/nutrients",
+      "gtin_older": "648570024394",
+      "gtin_newer": "648570032672",
+      "owner_key": "SAGSVEEN & SAGSVEEN FOOD BROKERS LTD.",
+      "category": "Popcorn, Peanuts, Seeds & Related Snacks",
+      "change_pct": -16.666666666666668,
+      "unit": "g",
+      "scores": {
+        "jaccard": 1.0,
+        "tfidf_cosine": 1.0,
+        "svd_cosine": 1.0
+      },
+      "origin": [
+        "top_tfidf_cosine",
+        "top_svd_cosine"
+      ]
+    },
+    {
+      "pair_id": "61875f796f15569a2b3cb42b9577fa722283c556a00bf49187488b5d1ef1c3d6",
+      "description_older": "STRAWBERRIES & CREAM PROBIOTIC FRUIT & YOGURT SMOOTHIE, STRAWBERRIES & CREAM",
+      "description_newer": "STRAWBERRY BANANA NONFAT YOGURT, STRAWBERRY BANANA",
+      "raw_older": "7 oz/207 mL",
+      "raw_newer": "6 oz/170 g",
+      "modified_date_older": "2021-08-31",
+      "modified_date_newer": "2023-10-16",
+      "fdc_url_older": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/2092061/nutrients",
+      "fdc_url_newer": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/2669265/nutrients",
+      "gtin_older": "72060006735",
+      "gtin_newer": "72060004953",
+      "owner_key": "HILAND DAIRY INC.",
+      "category": "Yogurt",
+      "change_pct": -14.33459395857321,
+      "unit": "g",
+      "scores": {
+        "jaccard": 0.05263157894736842,
+        "tfidf_cosine": 0.038699297898580315,
+        "svd_cosine": 0.48415871937586613
+      },
+      "origin": [
+        "random_rest"
+      ]
+    },
+    {
+      "pair_id": "adfe79b8cc13a43649916bbc7a97cddc767d61147c641b268bc6059497a2b9e7",
+      "description_older": "HOMESTYLE WHEAT BREAD, HOMESTYLE WHEAT",
+      "description_newer": "HOLSUM, WHITE ENRICHED SANDWICH BREAD",
+      "raw_older": "24 oz/680 g",
+      "raw_newer": "20 oz/567 g",
+      "modified_date_older": "2020-05-08",
+      "modified_date_newer": "2020-12-10",
+      "fdc_url_older": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/2471741/nutrients",
+      "fdc_url_newer": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/2077441/nutrients",
+      "gtin_older": "70821301105",
+      "gtin_newer": "70821203041",
+      "owner_key": "THE LONG COMPANY",
+      "category": "Breads & Buns",
+      "change_pct": -16.61764705882353,
+      "unit": "g",
+      "scores": {
+        "jaccard": 0.07142857142857142,
+        "tfidf_cosine": 0.057093955833668095,
+        "svd_cosine": 0.2531862228090836
+      },
+      "origin": [
+        "random_rest"
+      ]
+    },
+    {
+      "pair_id": "d57c9406c789a55ba54df4346f9b4ef75c9a0feecdd2ada43c43e052917669ac",
+      "description_older": "SESAME STIX",
+      "description_newer": "PEANUT BUTTER MIX, PEANUT BUTTER",
+      "raw_older": "7.5 oz/213 g",
+      "raw_newer": "6 oz/170 g",
+      "modified_date_older": "2021-06-18",
+      "modified_date_newer": "2023-08-30",
+      "fdc_url_older": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/2426193/nutrients",
+      "fdc_url_newer": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/2641959/nutrients",
+      "gtin_older": "34952592290",
+      "gtin_newer": "34952149999",
+      "owner_key": "EILLIEN'S CANDIES INC.",
+      "category": "Other Snacks",
+      "change_pct": -20.187793427230048,
+      "unit": "g",
+      "scores": {
+        "jaccard": 0.0,
+        "tfidf_cosine": 0.0,
+        "svd_cosine": -0.017386427671559804
+      },
+      "origin": [
+        "random_rest"
+      ]
+    },
+    {
+      "pair_id": "45a64a7339cfc9b7d2589a0cd80683406627a158400ae94d685ff3ffa1890703",
+      "description_older": "AUTHENTIC BRAIDED BRIOCHE",
+      "description_newer": "PASTRY CREAM BRIOCHE RING, PASTRY CREAM",
+      "raw_older": "14 oz/396 g",
+      "raw_newer": "13 oz/369 g",
+      "modified_date_older": "2019-07-11",
+      "modified_date_newer": "2020-04-08",
+      "fdc_url_older": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/1969147/nutrients",
+      "fdc_url_newer": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/2150307/nutrients",
+      "gtin_older": "850885008086",
+      "gtin_newer": "850885008062",
+      "owner_key": "ECI STORAGE AND LOGISTICS, INC.",
+      "category": "Breads & Buns",
+      "change_pct": -6.8181818181818175,
+      "unit": "g",
+      "scores": {
+        "jaccard": 0.08333333333333333,
+        "tfidf_cosine": 0.12052378210952065,
+        "svd_cosine": 0.788153077250733
+      },
+      "origin": [
+        "random_rest"
+      ]
+    },
+    {
+      "pair_id": "18bcb08f0b1efc2ee21183c860c7904f0d7ccf9af6095cd8f9f7b27bb1f89e62",
+      "description_older": "BBQ SEASONED CHICHARRONES FRIED PORK RINDS, BBQ SEASONED",
+      "description_newer": "ORIGINAL MEATY SAUSAGE LINK, ORIGINAL",
+      "raw_older": "2.5 oz/70 g",
+      "raw_newer": "2 OZ/56 G",
+      "modified_date_older": "2022-03-18",
+      "modified_date_newer": "2023-09-14",
+      "fdc_url_older": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/2414762/nutrients",
+      "fdc_url_newer": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/2652690/nutrients",
+      "gtin_older": "863006000050",
+      "gtin_newer": "850023861054",
+      "owner_key": "4505 MEATS",
+      "category": "Other Snacks",
+      "change_pct": -20.0,
+      "unit": "g",
+      "scores": {
+        "jaccard": 0.0,
+        "tfidf_cosine": 0.0,
+        "svd_cosine": 0.13902446534064528
+      },
+      "origin": [
+        "random_rest"
+      ]
+    },
+    {
+      "pair_id": "01a5e930f79b37f547892238ec862659594d0596591e639a09194ef7b78c090e",
+      "description_older": "CHOCOLATE CANDY BUTTINS",
+      "description_newer": "FRUITY RINGLETS MARSHMALLOWS RICE TREATS CRISPYCAKES, FRUITY RIGLETS",
+      "raw_older": "6 oz/170 g",
+      "raw_newer": "5 oz/141 g",
+      "modified_date_older": "2020-09-05",
+      "modified_date_newer": "2022-10-31",
+      "fdc_url_older": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/2090764/nutrients",
+      "fdc_url_newer": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/2468773/nutrients",
+      "gtin_older": "863227000105",
+      "gtin_newer": "860252002333",
+      "owner_key": "THE CRISPERY OF VIRGINIA LLC",
+      "category": "Cakes, Cupcakes, Snack Cakes",
+      "change_pct": -17.058823529411764,
+      "unit": "g",
+      "scores": {
+        "jaccard": 0.0,
+        "tfidf_cosine": 0.0,
+        "svd_cosine": 0.18434040064059615
+      },
+      "origin": [
+        "random_rest"
+      ]
+    },
+    {
+      "pair_id": "0a89f08fd37b41adee6254e9578c9c86b4dd33d8d0adf1662b959daa565a3ca9",
+      "description_older": "BERRY BOMB, BERRY",
+      "description_newer": "APRICOT PIE, APRICOT",
+      "raw_older": "18 oz/510 g",
+      "raw_newer": "17 oz/482 g",
+      "modified_date_older": "2022-04-19",
+      "modified_date_newer": "2022-12-15",
+      "fdc_url_older": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/2482881/nutrients",
+      "fdc_url_newer": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/2450587/nutrients",
+      "gtin_older": "737349005013",
+      "gtin_newer": "737349008755",
+      "owner_key": "BECKMANN'S OLD WORLD BAKERY",
+      "category": "Cakes, Cupcakes, Snack Cakes",
+      "change_pct": -5.490196078431373,
+      "unit": "g",
+      "scores": {
+        "jaccard": 0.0,
+        "tfidf_cosine": 0.0,
+        "svd_cosine": 0.3510258344228998
+      },
+      "origin": [
+        "random_rest"
+      ]
+    },
+    {
+      "pair_id": "f7b5d949714ffe58d19ada6fc706889fd1fbf9ab24f383d1aa550c928fbd10be",
+      "description_older": "ORIGINAL GOURMET SNACK STICKS, ORIGINAL",
+      "description_newer": "HOT AND SPICY PORK CRACKLINS, HOT AND SPICY",
+      "raw_older": "4 OZ/113 g",
+      "raw_newer": "3 oz/85 g",
+      "modified_date_older": "2022-04-12",
+      "modified_date_newer": "2023-01-31",
+      "fdc_url_older": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/2294807/nutrients",
+      "fdc_url_newer": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/2495366/nutrients",
+      "gtin_older": "15418013306",
+      "gtin_newer": "15418015652",
+      "owner_key": "ROUSE'S ENTERPRISES, INC.",
+      "category": "Other Snacks",
+      "change_pct": -24.778761061946902,
+      "unit": "g",
+      "scores": {
+        "jaccard": 0.0,
+        "tfidf_cosine": 0.0,
+        "svd_cosine": 0.036399307683282964
+      },
+      "origin": [
+        "random_rest"
+      ]
+    },
+    {
+      "pair_id": "4dbd343237807219687edb5484255971550ed059f30ffebbc325dfbbb219156f",
+      "description_older": "FUEGO HOT CHILI PEPPER & LIME FLAVORED MEAT STICKS, FUEGO",
+      "description_newer": "FUEGO HOT CHILI PEPPER & LIME FLAVORED MEAT STICKS, FUEGO",
+      "raw_older": "20 OZ/1.25 LB/567 g",
+      "raw_newer": "16 OZ/1 LB/454 g",
+      "modified_date_older": "2021-10-11",
+      "modified_date_newer": "2021-10-13",
+      "fdc_url_older": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/2192408/nutrients",
+      "fdc_url_newer": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/2195742/nutrients",
+      "gtin_older": "810056353513",
+      "gtin_newer": "810056354763",
+      "owner_key": "GWEN STUDIOS",
+      "category": "Other Snacks",
+      "change_pct": -19.929453262786595,
+      "unit": "g",
+      "scores": {
+        "jaccard": 1.0,
+        "tfidf_cosine": 1.0,
+        "svd_cosine": 1.0
+      },
+      "origin": [
+        "top_jaccard",
+        "top_tfidf_cosine",
+        "top_svd_cosine"
+      ]
+    },
+    {
+      "pair_id": "5138f116cb3b3f9472e820416ac09960b3f3c64711dd7994f85642828e062de1",
+      "description_older": "COCONUT CREAM PIE, COCONUT CREAM",
+      "description_newer": "BLUEBERRY PIE, BLUEBERRY",
+      "raw_older": "29 oz/822 g",
+      "raw_newer": "22 OZ/623 g",
+      "modified_date_older": "2022-01-28",
+      "modified_date_newer": "2022-12-19",
+      "fdc_url_older": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/2484994/nutrients",
+      "fdc_url_newer": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/2497301/nutrients",
+      "gtin_older": "47125200922",
+      "gtin_newer": "32100200738",
+      "owner_key": "KSLB HOLDINGS, LLC",
+      "category": "Cakes, Cupcakes, Snack Cakes",
+      "change_pct": -24.20924574209246,
+      "unit": "g",
+      "scores": {
+        "jaccard": 0.1111111111111111,
+        "tfidf_cosine": 0.13445200539918925,
+        "svd_cosine": 0.06026051111553081
+      },
+      "origin": [
+        "random_rest"
+      ]
+    },
+    {
+      "pair_id": "5f2f91068b496d1c864604466243d0009d60d7fcbc94f69d68c4cba384a96bee",
+      "description_older": "GOURMET RICE SNACKS, SWEET CHILI",
+      "description_newer": "CHEESE FLAVORED BAKED CHEESE SNACKS PUFFS, CHEESE",
+      "raw_older": "5.5 oz/155 g",
+      "raw_newer": "5 oz/141 g",
+      "modified_date_older": "2020-04-26",
+      "modified_date_newer": "2021-06-18",
+      "fdc_url_older": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/2127556/nutrients",
+      "fdc_url_newer": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/1997169/nutrients",
+      "gtin_older": "616676092289",
+      "gtin_newer": "37578620095",
+      "owner_key": "SHEARER'S FOODS LLC",
+      "category": "Other Snacks",
+      "change_pct": -9.032258064516128,
+      "unit": "g",
+      "scores": {
+        "jaccard": 0.05263157894736842,
+        "tfidf_cosine": 0.12983061244748775,
+        "svd_cosine": 0.07847819210147437
+      },
+      "origin": [
+        "random_rest"
+      ]
+    },
+    {
+      "pair_id": "a55d8cc1da3aabe6e5a6e6636b35c0163e40c483ac5dddd6e5c529b9557db5eb",
+      "description_older": "MINT CHOCOLATE CREAMY GERMAN STYLE QUARK, MINT CHOCOLATE",
+      "description_newer": "MIXED BERRY CREAMY GERMAN STYLE WHOLE MILK QUARK, MIXED BERRY",
+      "raw_older": "6 oz/170 g",
+      "raw_newer": "5.3 oz/150 g",
+      "modified_date_older": "2021-09-18",
+      "modified_date_newer": "2022-02-23",
+      "fdc_url_older": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/2187537/nutrients",
+      "fdc_url_newer": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/2286576/nutrients",
+      "gtin_older": "854263004110",
+      "gtin_newer": "854263004189",
+      "owner_key": "PS LETS EAT",
+      "category": "Yogurt",
+      "change_pct": -11.76470588235294,
+      "unit": "g",
+      "scores": {
+        "jaccard": 0.2727272727272727,
+        "tfidf_cosine": 0.352960279453652,
+        "svd_cosine": 0.29306050863788946
+      },
+      "origin": [
+        "random_rest"
+      ]
+    },
+    {
+      "pair_id": "b216c4db3b244daf06b3069541e615107ee55ca1a0e9ffc16fea3b69b0112629",
+      "description_older": "CACAO, COFFEE & PUMPKIN SEEDS NUTS ENERGY BALLS, CACAO, COFFEE & PUMPKIN SEEDS",
+      "description_newer": "PUMPKIN SPICE WITH PROTEIN, PUMPKIN, CASHEWS & DATES NUTS ENERGY BALLS, PUMPKIN SPICE WITH PROTEIN, PUMPKIN, CASHEWS & DATES",
+      "raw_older": "1.5 oz/42 g",
+      "raw_newer": "1.4 oz/40 g",
+      "modified_date_older": "2019-03-23",
+      "modified_date_newer": "2021-04-27",
+      "fdc_url_older": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/1892343/nutrients",
+      "fdc_url_newer": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/2174560/nutrients",
+      "gtin_older": "16073521465",
+      "gtin_newer": "16073521410",
+      "owner_key": "BETTY LOU'S INC.",
+      "category": "Popcorn, Peanuts, Seeds & Related Snacks",
+      "change_pct": -4.761904761904762,
+      "unit": "g",
+      "scores": {
+        "jaccard": 0.2222222222222222,
+        "tfidf_cosine": 0.33320765131531316,
+        "svd_cosine": 0.982028978480721
+      },
+      "origin": [
+        "random_rest"
+      ]
+    },
+    {
+      "pair_id": "4a76132611e3362b4678514f484c308985a933409ad47f6fbc46327970d9c901",
+      "description_older": "CINNAMON RAISIN BAGELS, CINNAMON RAISIN",
+      "description_newer": "CINNAMON RAISIN BAGELS, CINNAMON RAISIN",
+      "raw_older": "20 oz/567 g",
+      "raw_newer": "17.1 OZ/1.07 LB/485 g",
+      "modified_date_older": "2019-07-11",
+      "modified_date_newer": "2020-09-21",
+      "fdc_url_older": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/2141169/nutrients",
+      "fdc_url_newer": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/2123596/nutrients",
+      "gtin_older": "41318460155",
+      "gtin_newer": "41318570649",
+      "owner_key": "SCHNUCK MARKETS, INC.",
+      "category": "Breads & Buns",
+      "change_pct": -14.462081128747794,
+      "unit": "g",
+      "scores": {
+        "jaccard": 1.0,
+        "tfidf_cosine": 1.0,
+        "svd_cosine": 0.9999999999999999
+      },
+      "origin": [
+        "top_jaccard",
+        "top_tfidf_cosine"
+      ]
+    },
+    {
+      "pair_id": "3a719db2e1c5233ec321439d01ca23cfceecbb88128de9ef710dfcd73d8c4195",
+      "description_older": "CALIFORNIA RAISINS COVERED IN MILK CHOCOLATE, MILK CHOCOLATE",
+      "description_newer": "CALIFORNIA RAISINS COVERED IN MILK CHOCOLATE, MILK CHOCOLATE",
+      "raw_older": "3.5 oz/99.2 g",
+      "raw_newer": "3.1 OZ/87.8 g",
+      "modified_date_older": "2020-12-14",
+      "modified_date_newer": "2021-10-19",
+      "fdc_url_older": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/2168605/nutrients",
+      "fdc_url_newer": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/2195834/nutrients",
+      "gtin_older": "99900722457",
+      "gtin_newer": "99900722952",
+      "owner_key": "FERRERO U.S.A., INCORPORATED",
+      "category": "Popcorn, Peanuts, Seeds & Related Snacks",
+      "change_pct": -11.491935483870973,
+      "unit": "g",
+      "scores": {
+        "jaccard": 1.0,
+        "tfidf_cosine": 0.9999999999999999,
+        "svd_cosine": 1.0
+      },
+      "origin": [
+        "top_jaccard",
+        "top_tfidf_cosine",
+        "top_svd_cosine"
+      ]
+    },
+    {
+      "pair_id": "31188630c10e24a5a9f456fae61a0b63b9cdb37e889fbe2209a290d6636beffc",
+      "description_older": "MARBLE CAKE",
+      "description_newer": "MARBLE CAKE",
+      "raw_older": "16 oz/454 g",
+      "raw_newer": "15 oz",
+      "modified_date_older": "2021-10-13",
+      "modified_date_newer": "2023-05-23",
+      "fdc_url_older": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/2195427/nutrients",
+      "fdc_url_newer": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/2580504/nutrients",
+      "gtin_older": "736613740889",
+      "gtin_newer": "736613740070",
+      "owner_key": "S G F W BAKERS",
+      "category": "Cakes, Cupcakes, Snack Cakes",
+      "change_pct": -6.334251101321585,
+      "unit": "g",
+      "scores": {
+        "jaccard": 1.0,
+        "tfidf_cosine": 1.0,
+        "svd_cosine": 1.0
+      },
+      "origin": [
+        "top_jaccard",
+        "top_tfidf_cosine",
+        "top_svd_cosine"
+      ]
+    },
+    {
+      "pair_id": "af94313e8972ccf5dc747ad88a5c7232598ecd8f401a2c0a7ec5f0db839e363c",
+      "description_older": "ORIGINAL HAWAIIAN SWEET ENGLISH MUFFINS, ORIGINAL HAWAIIAN SWEET",
+      "description_newer": "HONEY WHEAT ROLLS, HONEY WHEAT",
+      "raw_older": "13.5 OZ/384 g",
+      "raw_newer": "12 oz/340 g",
+      "modified_date_older": "2021-06-18",
+      "modified_date_newer": "2023-06-13",
+      "fdc_url_older": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/2461209/nutrients",
+      "fdc_url_newer": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/2580435/nutrients",
+      "gtin_older": "73435069904",
+      "gtin_newer": "73435000051",
+      "owner_key": "KING'S HAWAIIAN BAKERY WEST",
+      "category": "Breads & Buns",
+      "change_pct": -11.458333333333332,
+      "unit": "g",
+      "scores": {
+        "jaccard": 0.0,
+        "tfidf_cosine": 0.0,
+        "svd_cosine": 0.07359425019755232
+      },
+      "origin": [
+        "random_rest"
+      ]
+    },
+    {
+      "pair_id": "7f805e0dfe68c0656caca567f4bfe91ed9101976e835fce9e855483cb02cde13",
+      "description_older": "WHOLESOME ROASTED ALMONDS, DARK CHOCOLATE CHUNKS, ROASTED PEANUTS, DRIED CRANBERRIES, ROASTED CASHEWS, DRIED CHERRIES MEDLEY, WHOLESOME",
+      "description_newer": "WHOLESOME ROASTED ALMONDS, DARK CHOCOLATE CHUNKS, ROASTED PEANUTS, DRIED CRANBERRIES, ROASTED CASHEWS, DRIED CHERRIES MEDLEY, WHOLESOME",
+      "raw_older": "15 oz/425 g",
+      "raw_newer": "14 oz/396 g",
+      "modified_date_older": "2021-10-11",
+      "modified_date_newer": "2023-09-22",
+      "fdc_url_older": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/2545839/nutrients",
+      "fdc_url_newer": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/2656795/nutrients",
+      "gtin_older": "77034011661",
+      "gtin_newer": "77034011302",
+      "owner_key": "KAR NUT PRODUCTS COMPANY",
+      "category": "Other Snacks",
+      "change_pct": -6.8235294117647065,
+      "unit": "g",
+      "scores": {
+        "jaccard": 1.0,
+        "tfidf_cosine": 0.9999999999999999,
+        "svd_cosine": 1.0
+      },
+      "origin": [
+        "top_jaccard",
+        "top_tfidf_cosine",
+        "top_svd_cosine"
+      ]
+    },
+    {
+      "pair_id": "c82f750989b6ec55b439aa3550c474b23d68e9350a804384f36b8c32e4e8206f",
+      "description_older": "POUND CAKE",
+      "description_newer": "POUND CAKE",
+      "raw_older": "16 oz/454 g",
+      "raw_newer": "14 oz/397 g",
+      "modified_date_older": "2023-04-04",
+      "modified_date_newer": "2023-08-22",
+      "fdc_url_older": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/2539245/nutrients",
+      "fdc_url_newer": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/2643190/nutrients",
+      "gtin_older": "850858007412",
+      "gtin_newer": "850858007573",
+      "owner_key": "BAKEHOUSE BREAD COMPANY",
+      "category": "Cakes, Cupcakes, Snack Cakes",
+      "change_pct": -12.555066079295155,
+      "unit": "g",
+      "scores": {
+        "jaccard": 1.0,
+        "tfidf_cosine": 1.0,
+        "svd_cosine": 1.0
+      },
+      "origin": [
+        "top_jaccard",
+        "top_tfidf_cosine",
+        "top_svd_cosine"
+      ]
+    },
+    {
+      "pair_id": "8b63ec2383b8f01ac2843a9323be4e2c59b19e966493ee2610b181550fad69fe",
+      "description_older": "SNACK MIX",
+      "description_newer": "SESAME STICKS",
+      "raw_older": "8 oz/227 g",
+      "raw_newer": "7 OZ/198 g",
+      "modified_date_older": "2020-04-26",
+      "modified_date_newer": "2021-03-23",
+      "fdc_url_older": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/2093985/nutrients",
+      "fdc_url_newer": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/2392766/nutrients",
+      "gtin_older": "64777842249",
+      "gtin_newer": "64777848517",
+      "owner_key": "JO-LEE FOOD PRODUCTS, INC.",
+      "category": "Other Snacks",
+      "change_pct": -12.77533039647577,
+      "unit": "g",
+      "scores": {
+        "jaccard": 0.0,
+        "tfidf_cosine": 0.0,
+        "svd_cosine": 0.06075117626369156
+      },
+      "origin": [
+        "random_rest"
+      ]
+    },
+    {
+      "pair_id": "1d224005e52649b721908c3fcaf0c58f7b4a7fad87cb3e06de748ec19063ddb6",
+      "description_older": "MULTIGRAIN BAGELS",
+      "description_newer": "CINNAMON RAISIN SLICED ENGLISH MUFFINS, CINNAMON RAISIN",
+      "raw_older": "14.25 oz/404 g",
+      "raw_newer": "12 oz/340 g",
+      "modified_date_older": "2019-05-15",
+      "modified_date_newer": "2023-10-16",
+      "fdc_url_older": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/2091480/nutrients",
+      "fdc_url_newer": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/2668954/nutrients",
+      "gtin_older": "75925401362",
+      "gtin_newer": "75925303796",
+      "owner_key": "MILTON G. WALDBAUM COMPANY",
+      "category": "Breads & Buns",
+      "change_pct": -15.841584158415841,
+      "unit": "g",
+      "scores": {
+        "jaccard": 0.0,
+        "tfidf_cosine": 0.0,
+        "svd_cosine": 0.19808379258148098
+      },
+      "origin": [
+        "random_rest"
+      ]
+    },
+    {
+      "pair_id": "fc5dcd983fa9603a53ed308e0433a34a2e715e8dca1e6256815d176cf36eba95",
+      "description_older": "NUT FUSION SUPERSNACKS, MAPLE BALSAMIC, MAPLE BALSAMIC",
+      "description_newer": "SOUR CREAM' & ONION ORGANIC DRIED VEGETABLE SUPERSNACKS, SOUR CREAM' & ONION",
+      "raw_older": "4 oz/113 g",
+      "raw_newer": "3 oz/85 g",
+      "modified_date_older": "2020-06-08",
+      "modified_date_newer": "2021-07-23",
+      "fdc_url_older": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/2051292/nutrients",
+      "fdc_url_newer": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/2405436/nutrients",
+      "gtin_older": "720379531201",
+      "gtin_newer": "720379585303",
+      "owner_key": "MADE IN NATURE, INC.",
+      "category": "Popcorn, Peanuts, Seeds & Related Snacks",
+      "change_pct": -24.778761061946902,
+      "unit": "g",
+      "scores": {
+        "jaccard": 0.043478260869565216,
+        "tfidf_cosine": 0.09078346336276324,
+        "svd_cosine": 0.2555301221241486
+      },
+      "origin": [
+        "random_rest"
+      ]
+    },
+    {
+      "pair_id": "7dc5a02c7341e883edb53446aaa3a0117b35641bde773ae15225daba13b042fd",
+      "description_older": "COCONUT ORGANIC ICELANDIC YOGURT, COCONUT",
+      "description_newer": "COCONUT ORGANIC ICELANDIC YOGURT, COCONUT",
+      "raw_older": "6 oz/170 g",
+      "raw_newer": "5 oz/142 g",
+      "modified_date_older": "2021-10-29",
+      "modified_date_newer": "2023-05-16",
+      "fdc_url_older": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/2442178/nutrients",
+      "fdc_url_newer": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/2628824/nutrients",
+      "gtin_older": "859776003063",
+      "gtin_newer": "859776003186",
+      "owner_key": "SMARI ORGANICS",
+      "category": "Yogurt",
+      "change_pct": -16.470588235294116,
+      "unit": "g",
+      "scores": {
+        "jaccard": 1.0,
+        "tfidf_cosine": 1.0,
+        "svd_cosine": 1.0
+      },
+      "origin": [
+        "top_jaccard",
+        "top_tfidf_cosine",
+        "top_svd_cosine"
+      ]
+    },
+    {
+      "pair_id": "9fc23e0120f14275c0daa3d274cca1fcc40b759188c43ce89ad391b70029ea92",
+      "description_older": "GIANT WHITE ENRICHED BREAD, WHITE",
+      "description_newer": "ITALIAN BREAD, ITALIAN",
+      "raw_older": "22 oz/624 g",
+      "raw_newer": "20 OZ/567 g",
+      "modified_date_older": "2023-02-06",
+      "modified_date_newer": "2023-02-21",
+      "fdc_url_older": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/2501804/nutrients",
+      "fdc_url_newer": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/2501806/nutrients",
+      "gtin_older": "49705544464",
+      "gtin_newer": "49705544594",
+      "owner_key": "MARKET BASKET INC.",
+      "category": "Breads & Buns",
+      "change_pct": -9.134615384615383,
+      "unit": "g",
+      "scores": {
+        "jaccard": 0.09090909090909091,
+        "tfidf_cosine": 0.08158003136902504,
+        "svd_cosine": 0.32214822953885364
+      },
+      "origin": [
+        "random_rest"
+      ]
+    },
+    {
+      "pair_id": "cf33b7e54a51abdbcbc4b2a6a83ff4f3ffd76808cc5a2bd22ddcfba08813059e",
+      "description_older": "TRIPLE CHOCOLATE MOUSSE CAKE",
+      "description_newer": "MARBLE POUND CAKE, MARBLE",
+      "raw_older": "20.6 oz/586 g",
+      "raw_newer": "18 oz/1.125 lbs/510 g",
+      "modified_date_older": "2020-09-05",
+      "modified_date_newer": "2021-02-23",
+      "fdc_url_older": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/2089261/nutrients",
+      "fdc_url_newer": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/2103275/nutrients",
+      "gtin_older": "715432003023",
+      "gtin_newer": "35074009000",
+      "owner_key": "CSM BAKERY PRODUCTS NA, INC.",
+      "category": "Cakes, Cupcakes, Snack Cakes",
+      "change_pct": -12.969283276450511,
+      "unit": "g",
+      "scores": {
+        "jaccard": 0.08333333333333333,
+        "tfidf_cosine": 0.07988406128656843,
+        "svd_cosine": 0.6952665498816403
+      },
+      "origin": [
+        "random_rest"
+      ]
+    },
+    {
+      "pair_id": "192da5215cf7ca10eafee3d8d99ac5c9a1d02700492271ad9585d1dcce1acf16",
+      "description_older": "SEEDED WHEAT BREAD, SEEDED WHEAT",
+      "description_newer": "ORGANIC, SOURDOUGH BREAD, SOURDOUGH",
+      "raw_older": "18 OZ/510 g",
+      "raw_newer": "14 OZ/397 g",
+      "modified_date_older": "2020-12-01",
+      "modified_date_newer": "2022-09-28",
+      "fdc_url_older": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/2388055/nutrients",
+      "fdc_url_newer": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/2369068/nutrients",
+      "gtin_older": "41415381919",
+      "gtin_newer": "41415437913",
+      "owner_key": "PUBLIX SUPER MARKETS, INC.",
+      "category": "Breads & Buns",
+      "change_pct": -22.15686274509804,
+      "unit": "g",
+      "scores": {
+        "jaccard": 0.09090909090909091,
+        "tfidf_cosine": 0.05448212551089183,
+        "svd_cosine": 0.3315044778025855
+      },
+      "origin": [
+        "random_rest"
+      ]
+    },
+    {
+      "pair_id": "2fe77dcf002f5553d71895993c023a881c6a0907af9d42b1b690d6b6759c886c",
+      "description_older": "GLUTEN FREE LEMON HEAVENLY CREME FILLED CUPCAKES, LEMON",
+      "description_newer": "APPLE CINNAMON GLUTEN-FREE MINI DONUTS, APPLE CINNAMON",
+      "raw_older": "7 oz/198 g",
+      "raw_newer": "6.0 OZ/170 g",
+      "modified_date_older": "2019-08-22",
+      "modified_date_newer": "2021-08-25",
+      "fdc_url_older": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/2472723/nutrients",
+      "fdc_url_newer": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/2460347/nutrients",
+      "gtin_older": "859594006390",
+      "gtin_newer": "850021905057",
+      "owner_key": "GLUTEN FREE BAKE SHOP INC",
+      "category": "Cakes, Cupcakes, Snack Cakes",
+      "change_pct": -14.14141414141414,
+      "unit": "g",
+      "scores": {
+        "jaccard": 0.13043478260869565,
+        "tfidf_cosine": 0.19762108598720898,
+        "svd_cosine": 0.05905948234835923
+      },
+      "origin": [
+        "random_rest"
+      ]
+    },
+    {
+      "pair_id": "2a877a0eae1d08b3f67ded0cb7e92f128d27e7ada71d20957acfff8f605fcb16",
+      "description_older": "HAMBURGER BUNS",
+      "description_newer": "SANDWICH WHITE ENRICHED BREAD, SANDWICH WHITE",
+      "raw_older": "24 oz/680 g",
+      "raw_newer": "20 oz/567 g",
+      "modified_date_older": "2020-04-08",
+      "modified_date_newer": "2023-03-11",
+      "fdc_url_older": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/2155826/nutrients",
+      "fdc_url_newer": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/2578987/nutrients",
+      "gtin_older": "70038656180",
+      "gtin_newer": "70038621959",
+      "owner_key": "ASSOCIATED WHOLESALE GROCERS, INC.",
+      "category": "Breads & Buns",
+      "change_pct": -16.61764705882353,
+      "unit": "g",
+      "scores": {
+        "jaccard": 0.0,
+        "tfidf_cosine": 0.0,
+        "svd_cosine": 0.09888643252159679
+      },
+      "origin": [
+        "random_rest"
+      ]
+    },
+    {
+      "pair_id": "778254970c7844c3ec22118e168eebfd22342ba2f8bc1fed18bbf84b38c684a6",
+      "description_older": "BRIOCHE HAMBURGER BUNS, BRIOCHE",
+      "description_newer": "MULTI-GRAIN ENGLISH MUFFINS, MULTI-GRAIN",
+      "raw_older": "17.5 oz/496 g",
+      "raw_newer": "13.2 oz/374 g",
+      "modified_date_older": "2021-01-02",
+      "modified_date_newer": "2021-04-23",
+      "fdc_url_older": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/2266451/nutrients",
+      "fdc_url_newer": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/2464200/nutrients",
+      "gtin_older": "20601407565",
+      "gtin_newer": "20601410077",
+      "owner_key": "RAFAEL PADILLA & CIA S. EN C.",
+      "category": "Breads & Buns",
+      "change_pct": -24.596774193548388,
+      "unit": "g",
+      "scores": {
+        "jaccard": 0.0,
+        "tfidf_cosine": 0.0,
+        "svd_cosine": 0.07794493154562997
+      },
+      "origin": [
+        "random_rest"
+      ]
+    },
+    {
+      "pair_id": "5ee6d4c4066c9a307bd064bc3ec69bf1a57cc1f5a79e8810240f17fd89a9cae2",
+      "description_older": "CHERRY DELITE SNACK MIX, CHERRY DELITE",
+      "description_newer": "DRIED MANGO SLICES",
+      "raw_older": "8 OZ/226 g",
+      "raw_newer": "7 oz",
+      "modified_date_older": "2022-01-28",
+      "modified_date_newer": "2023-05-23",
+      "fdc_url_older": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/2420581/nutrients",
+      "fdc_url_newer": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/2581698/nutrients",
+      "gtin_older": "790429267169",
+      "gtin_newer": "790429272002",
+      "owner_key": "INTERNATIONAL FOODSOURCE",
+      "category": "Other Snacks",
+      "change_pct": -12.191814159292042,
+      "unit": "g",
+      "scores": {
+        "jaccard": 0.0,
+        "tfidf_cosine": 0.0,
+        "svd_cosine": 0.727981482150196
+      },
+      "origin": [
+        "random_rest"
+      ]
+    },
+    {
+      "pair_id": "d5f35281b209182e70ce83023620643964aeee5f7b01dd76a97b5b614f7cfd0f",
+      "description_older": "HAMBURGER ROLLS",
+      "description_newer": "HAMBURGER ROLLS",
+      "raw_older": "12 oz/340 g",
+      "raw_newer": "11 oz/312 g",
+      "modified_date_older": "2020-12-10",
+      "modified_date_newer": "2021-08-31",
+      "fdc_url_older": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/2078616/nutrients",
+      "fdc_url_newer": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/2477513/nutrients",
+      "gtin_older": "70821303376",
+      "gtin_newer": "70821300832",
+      "owner_key": "THE LONG COMPANY",
+      "category": "Breads & Buns",
+      "change_pct": -8.235294117647058,
+      "unit": "g",
+      "scores": {
+        "jaccard": 1.0,
+        "tfidf_cosine": 1.0,
+        "svd_cosine": 1.0
+      },
+      "origin": [
+        "top_tfidf_cosine",
+        "top_svd_cosine"
+      ]
+    },
+    {
+      "pair_id": "b398a504e51bf97440280fdfe9dc76cea792cfcb7afdb68edd73f9e4bdbf019f",
+      "description_older": "UNSALTED FANCY CASHEWS, UNSALTED",
+      "description_newer": "LIGHTLY SALTED CASHEW HALVES & PIECES, LIGHTLY SALTED",
+      "raw_older": "12.5 oz/354 g",
+      "raw_newer": "12 oz/340 g",
+      "modified_date_older": "2022-04-12",
+      "modified_date_newer": "2023-03-15",
+      "fdc_url_older": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/2298338/nutrients",
+      "fdc_url_newer": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/2552794/nutrients",
+      "gtin_older": "71018109894",
+      "gtin_newer": "71018101263",
+      "owner_key": "THE LEAVITT CORPORATION",
+      "category": "Popcorn, Peanuts, Seeds & Related Snacks",
+      "change_pct": -3.954802259887006,
+      "unit": "g",
+      "scores": {
+        "jaccard": 0.0,
+        "tfidf_cosine": 0.0,
+        "svd_cosine": -0.30222170202737414
+      },
+      "origin": [
+        "random_rest"
+      ]
+    },
+    {
+      "pair_id": "7f1563dfebe24ef65fa2252b016f16ed371a93df1e7d09f866e126cd0eea578b",
+      "description_older": "NO SUGAR ADDED CRUMBLE PIE, PEACH, BLUEBERRY",
+      "description_newer": "YELLOW CAKE",
+      "raw_older": "25 oz/709 g",
+      "raw_newer": "19 oz/538 g",
+      "modified_date_older": "2020-04-15",
+      "modified_date_newer": "2020-09-30",
+      "fdc_url_older": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/2290479/nutrients",
+      "fdc_url_newer": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/2021579/nutrients",
+      "gtin_older": "14821830289",
+      "gtin_newer": "14821136107",
+      "owner_key": "J&J SNACK FOODS CORP",
+      "category": "Cakes, Cupcakes, Snack Cakes",
+      "change_pct": -24.118476727785616,
+      "unit": "g",
+      "scores": {
+        "jaccard": 0.0,
+        "tfidf_cosine": 0.0,
+        "svd_cosine": 0.00870845918620905
+      },
+      "origin": [
+        "random_rest"
+      ]
+    },
+    {
+      "pair_id": "0038cf869f6d4ca67810210ba50b83deaac659f787d2fc4092844615f884e33a",
+      "description_older": "VANILLA YOGURT COVERED RAISINS, VANILLA",
+      "description_newer": "VANILLA YOGURT COVERED RAISINS, VANILLA",
+      "raw_older": "8 oz/227 g",
+      "raw_newer": "200 g",
+      "modified_date_older": "2023-02-09",
+      "modified_date_newer": "2023-02-15",
+      "fdc_url_older": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/2499445/nutrients",
+      "fdc_url_newer": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/2499446/nutrients",
+      "gtin_older": "41143092705",
+      "gtin_newer": "41143092736",
+      "owner_key": "SUN-MAID GROWERS OF CALIFORNIA",
+      "category": "Popcorn, Peanuts, Seeds & Related Snacks",
+      "change_pct": -11.894273127753303,
+      "unit": "g",
+      "scores": {
+        "jaccard": 1.0,
+        "tfidf_cosine": 1.0,
+        "svd_cosine": 1.0
+      },
+      "origin": [
+        "top_jaccard",
+        "top_tfidf_cosine",
+        "top_svd_cosine"
+      ]
+    },
+    {
+      "pair_id": "6f728168cde50ac1664a46312a2f699ffba7cea31e049fcb110117ba38521e14",
+      "description_older": "MIXED BERRY FIT 'N FREE LIGHT BLENDED FAT FREE YOGURT, MIXED BERRY",
+      "description_newer": "KRISPY! VANILLA LOWFAT YOGURT PLUS COOKIE CRUMBLE, KRISPY! VANILLA",
+      "raw_older": "6 OZ/170 g",
+      "raw_newer": "5.3 0Z/150 g",
+      "modified_date_older": "2023-03-09",
+      "modified_date_newer": "2023-07-31",
+      "fdc_url_older": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/2551823/nutrients",
+      "fdc_url_newer": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/2617339/nutrients",
+      "gtin_older": "14353102311",
+      "gtin_newer": "14353103646",
+      "owner_key": "MEHADRIN DAIRY CORPORATION",
+      "category": "Yogurt",
+      "change_pct": -11.76470588235294,
+      "unit": "g",
+      "scores": {
+        "jaccard": 0.03125,
+        "tfidf_cosine": 0.02106749923113055,
+        "svd_cosine": 0.3671293391328534
+      },
+      "origin": [
+        "random_rest"
+      ]
+    },
+    {
+      "pair_id": "a685334c926cf3bc22ca5c9c2280584cd339d1eae1dc4cbaf0b6814ee28fd120",
+      "description_older": "BEEF JERKY",
+      "description_newer": "BACON JERKY, MAPLE FLAVORED",
+      "raw_older": "85 g/3 oz",
+      "raw_newer": "71 g/2.5 oz",
+      "modified_date_older": "2021-08-10",
+      "modified_date_newer": "2023-07-11",
+      "fdc_url_older": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/2027646/nutrients",
+      "fdc_url_newer": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/2617539/nutrients",
+      "gtin_older": "20501147080",
+      "gtin_newer": "20501130457",
+      "owner_key": "MONOGRAM MEAT SNACKS, LLC",
+      "category": "Other Snacks",
+      "change_pct": -16.470588235294116,
+      "unit": "g",
+      "scores": {
+        "jaccard": 0.1111111111111111,
+        "tfidf_cosine": 0.29238177043028146,
+        "svd_cosine": 0.9121743407084517
+      },
+      "origin": [
+        "random_rest"
+      ]
+    },
+    {
+      "pair_id": "89347016fd0d64b9e1d9a94cde75502cadcad40b17efca19519b7d943c5abce6",
+      "description_older": "MOUNTAIN MIX OF OIL ROASTED PEANUTS, ALMONDS AND SUNFLOWER KERNELS WITH RAISINS, COCOA GEMS & HONEY ROASTED PEANUTS TRAIL MIX, MOUNTAIN",
+      "description_newer": "SMOKED ALMONDS, SMOKED",
+      "raw_older": "9 OZ/255 g",
+      "raw_newer": "8 oz/227 g",
+      "modified_date_older": "2022-01-28",
+      "modified_date_newer": "2023-02-02",
+      "fdc_url_older": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/2418836/nutrients",
+      "fdc_url_newer": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/2495266/nutrients",
+      "gtin_older": "15418011036",
+      "gtin_newer": "15418014013",
+      "owner_key": "ROUSE'S ENTERPRISES, INC.",
+      "category": "Popcorn, Peanuts, Seeds & Related Snacks",
+      "change_pct": -10.980392156862745,
+      "unit": "g",
+      "scores": {
+        "jaccard": 0.02702702702702703,
+        "tfidf_cosine": 0.0491146787972291,
+        "svd_cosine": 0.2689735221248369
+      },
+      "origin": [
+        "random_rest"
+      ]
+    },
+    {
+      "pair_id": "b71128bbd26c86d9c0ffa0fbd5183e3abbb14d1b9fccf3b71676cbd1f25e5638",
+      "description_older": "GEORGE J. HOWE COMPANY, FANCY MIXED NUTS",
+      "description_newer": "GEORGE J. HOWE COMPANY CAJUN MIX, 9 OZ",
+      "raw_older": "9.5 oz/269 g",
+      "raw_newer": "9 oz",
+      "modified_date_older": "2020-04-15",
+      "modified_date_newer": "2023-06-23",
+      "fdc_url_older": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/2042028/nutrients",
+      "fdc_url_newer": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/2616595/nutrients",
+      "gtin_older": "73171027176",
+      "gtin_newer": "73171043756",
+      "owner_key": "GEORGE J. HOWE COMPANY",
+      "category": "Popcorn, Peanuts, Seeds & Related Snacks",
+      "change_pct": -5.150371747211897,
+      "unit": "g",
+      "scores": {
+        "jaccard": 0.4117647058823529,
+        "tfidf_cosine": 0.5642305059758436,
+        "svd_cosine": 0.5060173866415193
+      },
+      "origin": [
+        "random_rest"
+      ]
+    },
+    {
+      "pair_id": "adef5878e7394305f9494ce4be16b4c206b3adc5780716ce08797370a991c797",
+      "description_older": "CHEDDAR CHEESE STRAWS, CHEDDAR",
+      "description_newer": "CRUNCHY CHEESE STICKS, CRUNCHY CHEESE",
+      "raw_older": "10 oz/283 g",
+      "raw_newer": "8 oz/226.8 g",
+      "modified_date_older": "2021-04-09",
+      "modified_date_newer": "2021-06-03",
+      "fdc_url_older": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/2008531/nutrients",
+      "fdc_url_newer": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/2404656/nutrients",
+      "gtin_older": "72036760777",
+      "gtin_newer": "7203671479",
+      "owner_key": "HARRIS-TEETER INC.",
+      "category": "Other Snacks",
+      "change_pct": -19.85865724381625,
+      "unit": "g",
+      "scores": {
+        "jaccard": 0.09090909090909091,
+        "tfidf_cosine": 0.18927244108519126,
+        "svd_cosine": 0.44837668678040665
+      },
+      "origin": [
+        "random_rest"
+      ]
+    },
+    {
+      "pair_id": "43b3488de267648e15b0850de81471d4bb25a500c654a6024dd50ca1dd39d98a",
+      "description_older": "HAMBURGER JUMBO BUNS, HAMBURGER",
+      "description_newer": "100% WHOLE WHEAT SLICED BREAD, 100% WHOLE WHEAT",
+      "raw_older": "20 oz/568 g",
+      "raw_newer": "16 oz/1 lbs/454 g",
+      "modified_date_older": "2020-04-08",
+      "modified_date_newer": "2023-03-11",
+      "fdc_url_older": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/2155825/nutrients",
+      "fdc_url_newer": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/2578924/nutrients",
+      "gtin_older": "70038656197",
+      "gtin_newer": "70038311508",
+      "owner_key": "ASSOCIATED WHOLESALE GROCERS, INC.",
+      "category": "Breads & Buns",
+      "change_pct": -20.070422535211268,
+      "unit": "g",
+      "scores": {
+        "jaccard": 0.0,
+        "tfidf_cosine": 0.0,
+        "svd_cosine": 0.02536967828460538
+      },
+      "origin": [
+        "random_rest"
+      ]
+    },
+    {
+      "pair_id": "9ee1948b20ffaab51612e63167dd4c834dfac266e66920595e557651b25d7dff",
+      "description_older": "COCONUT NEST COVERED IN MILK CHOCOLATE, COCONUT NEST",
+      "description_newer": "COCONUT WREATH COVERED IN MILK CHOCOLATE, COCONUT WREATH",
+      "raw_older": "1 oz/28 g",
+      "raw_newer": "7/8 oz/25 g",
+      "modified_date_older": "2019-07-12",
+      "modified_date_newer": "2019-08-01",
+      "fdc_url_older": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/2134954/nutrients",
+      "fdc_url_newer": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/1968134/nutrients",
+      "gtin_older": "77260067562",
+      "gtin_newer": "77260061102",
+      "owner_key": "RUSSELL STOVER CANDIES INC.",
+      "category": "Popcorn, Peanuts, Seeds & Related Snacks",
+      "change_pct": -10.714285714285714,
+      "unit": "g",
+      "scores": {
+        "jaccard": 0.6,
+        "tfidf_cosine": 0.3794559215560615,
+        "svd_cosine": 1.0
+      },
+      "origin": [
+        "top_svd_cosine"
+      ]
+    },
+    {
+      "pair_id": "0845cd5350f66b67dd6406b7a00af68784a3f6df3e9321dc80b9941d28b7c94c",
+      "description_older": "FRUIT AND NUT CAKE SLICES SNACK PACK",
+      "description_newer": "TURTLE NUT CAKE, TURTLE",
+      "raw_older": "567 g",
+      "raw_newer": "1 lbs/454 g",
+      "modified_date_older": "2019-01-18",
+      "modified_date_newer": "2022-01-28",
+      "fdc_url_older": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/2453534/nutrients",
+      "fdc_url_newer": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/2484688/nutrients",
+      "gtin_older": "824153026164",
+      "gtin_newer": "824153028335",
+      "owner_key": "BEATRICE BAKERY COMPANY",
+      "category": "Cakes, Cupcakes, Snack Cakes",
+      "change_pct": -19.929453262786595,
+      "unit": "g",
+      "scores": {
+        "jaccard": 0.1875,
+        "tfidf_cosine": 0.1755531491024709,
+        "svd_cosine": 0.8691663337649063
+      },
+      "origin": [
+        "random_rest"
+      ]
+    },
+    {
+      "pair_id": "a4464948907b9e42e1f630643f2bd83e44108100f1c45db8ce1673c3997998af",
+      "description_older": "NACHO CHEESE POPCORN, NACHO CHEESE",
+      "description_newer": "ORANGE & VANILLA CREAM POP FLAVORED GOURMET POPCORN MIX, ORANGE & VANILLA CREAM POP",
+      "raw_older": "6 oz/170 g",
+      "raw_newer": "5 OZ/142 g",
+      "modified_date_older": "2021-08-31",
+      "modified_date_newer": "2021-10-11",
+      "fdc_url_older": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/2182547/nutrients",
+      "fdc_url_newer": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/2192316/nutrients",
+      "gtin_older": "850010422190",
+      "gtin_newer": "850010422176",
+      "owner_key": "POPTIME LLC",
+      "category": "Popcorn, Peanuts, Seeds & Related Snacks",
+      "change_pct": -16.470588235294116,
+      "unit": "g",
+      "scores": {
+        "jaccard": 0.047619047619047616,
+        "tfidf_cosine": 0.039274280251607195,
+        "svd_cosine": 0.20438039545539588
+      },
+      "origin": [
+        "random_rest"
+      ]
+    },
+    {
+      "pair_id": "2ebb39e34828e4bcfce24abb5ddf8b4bd821fe005a2e1969e70de6b5dd1c0900",
+      "description_older": "ALMOND PECAN CRUNCH LIGHTLY SWEETENED NUT CLUSTERS WITH ALMONDS, PECANS & CASHEWS, ALMOND PECAN CRUNCH",
+      "description_newer": "ALMOND PECAN CRUNCH LIGHTLY SWEETENED NUT CLUSTERS WITH ALMONDS, PECANS & CASHEWS, ALMOND PECAN CRUNCH",
+      "raw_older": "24 oz/680 g",
+      "raw_newer": "20 OZ/566 g",
+      "modified_date_older": "2020-07-23",
+      "modified_date_newer": "2022-04-29",
+      "fdc_url_older": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/2296230/nutrients",
+      "fdc_url_newer": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/2309351/nutrients",
+      "gtin_older": "81363004317",
+      "gtin_newer": "81363528554",
+      "owner_key": "B&G FOODS NORTH AMERICA, INC.",
+      "category": "Popcorn, Peanuts, Seeds & Related Snacks",
+      "change_pct": -16.76470588235294,
+      "unit": "g",
+      "scores": {
+        "jaccard": 1.0,
+        "tfidf_cosine": 1.0,
+        "svd_cosine": 1.0
+      },
+      "origin": [
+        "top_jaccard",
+        "top_tfidf_cosine",
+        "top_svd_cosine"
+      ]
+    },
+    {
+      "pair_id": "ac5cc8e262c19c2f89ab2a02533c5fc9e15119e256e1de551e7e36bc5d8454f2",
+      "description_older": "SESAME OAT BRAN STICKS, SESAME OAT BRAN",
+      "description_newer": "SESAME OAT BRAN STICKS, SESAME",
+      "raw_older": "4.5 oz/128 g",
+      "raw_newer": "4 oz/113 g",
+      "modified_date_older": "2021-10-11",
+      "modified_date_newer": "2023-07-25",
+      "fdc_url_older": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/2425846/nutrients",
+      "fdc_url_newer": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/2654121/nutrients",
+      "gtin_older": "30243743716",
+      "gtin_newer": "30243789417",
+      "owner_key": "WAYMOUTH FARMS, INC.",
+      "category": "Other Snacks",
+      "change_pct": -11.71875,
+      "unit": "g",
+      "scores": {
+        "jaccard": 1.0,
+        "tfidf_cosine": 0.9444718538997245,
+        "svd_cosine": 0.9998801706377956
+      },
+      "origin": [
+        "top_jaccard"
+      ]
+    },
+    {
+      "pair_id": "c6112917e00796a0dd1adb7dd42bf5c2e3b7afce23fccf5313330356f6dcacd5",
+      "description_older": "CARAMEL POPCORN, CARAMEL",
+      "description_newer": "CARAMEL POPCORN, CARAMEL",
+      "raw_older": "12.75 oz",
+      "raw_newer": "11.5 oz",
+      "modified_date_older": "2022-12-22",
+      "modified_date_newer": "2023-03-31",
+      "fdc_url_older": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/2450740/nutrients",
+      "fdc_url_newer": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/2538591/nutrients",
+      "gtin_older": "727908229080",
+      "gtin_newer": "727908229011",
+      "owner_key": "U.S. GOLD",
+      "category": "Popcorn, Peanuts, Seeds & Related Snacks",
+      "change_pct": -9.803929163181914,
+      "unit": "g",
+      "scores": {
+        "jaccard": 1.0,
+        "tfidf_cosine": 0.9999999999999998,
+        "svd_cosine": 1.0
+      },
+      "origin": [
+        "top_jaccard",
+        "top_svd_cosine"
+      ]
+    },
+    {
+      "pair_id": "3bc9c1b5ae589a0ee33d2876d46e4dd3b61e6aa6248c54113f1a8888fe7f1fbb",
+      "description_older": "NONFAT GREEK YOGURT, BLUEBERRY",
+      "description_newer": "STRAWBERRY STRAINED & BLENDED NONFAT GREEK YOGURT, STRAWBERRY",
+      "raw_older": "6 oz/170 g",
+      "raw_newer": "5.3 oz/150 g",
+      "modified_date_older": "2021-05-19",
+      "modified_date_newer": "2023-10-23",
+      "fdc_url_older": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/1902129/nutrients",
+      "fdc_url_newer": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/2667452/nutrients",
+      "gtin_older": "21130076529",
+      "gtin_newer": "21130332113",
+      "owner_key": "SAFEWAY, INC.",
+      "category": "Yogurt",
+      "change_pct": -11.76470588235294,
+      "unit": "g",
+      "scores": {
+        "jaccard": 0.35714285714285715,
+        "tfidf_cosine": 0.4274506754792775,
+        "svd_cosine": 0.4555547516706085
+      },
+      "origin": [
+        "random_rest"
+      ]
+    },
+    {
+      "pair_id": "f4b6b95021ba23387d74be159e994f6a8d89dde921257a89a91a2ae04891e0e6",
+      "description_older": "MILK CHOCOLATE COVERED JUBES, MILK CHOCOLATE",
+      "description_newer": "DARK CHOCLATE COVERED WALNUTS, DARK CHOCLATE",
+      "raw_older": "7.94 oz/225 g",
+      "raw_newer": "7.05 oz/200 g",
+      "modified_date_older": "2022-10-25",
+      "modified_date_newer": "2023-02-27",
+      "fdc_url_older": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/2374201/nutrients",
+      "fdc_url_newer": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/2502299/nutrients",
+      "gtin_older": "64777121382",
+      "gtin_newer": "64777122495",
+      "owner_key": "SHIMA FOODS CONSOLIDATED, INC.",
+      "category": "Popcorn, Peanuts, Seeds & Related Snacks",
+      "change_pct": -11.11111111111111,
+      "unit": "g",
+      "scores": {
+        "jaccard": 0.06666666666666667,
+        "tfidf_cosine": 0.07257408877688594,
+        "svd_cosine": -0.03902546879943383
+      },
+      "origin": [
+        "random_rest"
+      ]
+    },
+    {
+      "pair_id": "301b93412f1cea93b45e2bc66dc9281a0dd3a5c952030c3992ab3abd410a7e5a",
+      "description_older": "100% WHOLE WHEAT WHOLE GRAIN BREAD, 100% WHOLE WHEAT",
+      "description_newer": "CINNAMON SWIRL WITH BURST OF CINNAMON CHIPS BAGELS BREAD, CINNAMON SWIRL",
+      "raw_older": "20 oz/567 g",
+      "raw_newer": "18 OZ/510 g",
+      "modified_date_older": "2020-07-28",
+      "modified_date_newer": "2021-10-25",
+      "fdc_url_older": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/2162333/nutrients",
+      "fdc_url_newer": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/2194659/nutrients",
+      "gtin_older": "835841006818",
+      "gtin_newer": "835841006856",
+      "owner_key": "GOLD MEDAL BAKERY INC.",
+      "category": "Breads & Buns",
+      "change_pct": -10.052910052910052,
+      "unit": "g",
+      "scores": {
+        "jaccard": 0.037037037037037035,
+        "tfidf_cosine": 0.025223086325186477,
+        "svd_cosine": 0.0485439830463456
+      },
+      "origin": [
+        "random_rest"
+      ]
+    },
+    {
+      "pair_id": "9fef97f941f57bb9d0496ad5bd2eb14976459160f324975dba25177dbe60ca7b",
+      "description_older": "DELUXE MIXED NUTS ALMONDS, CASHEWS, HAZELNUTS PECANS AND PISTACHIOS WITH SEA SALT, SEA SALT",
+      "description_newer": "MOVIE THEATER BUTTER POPCORN, MOVIE THEATER BUTTER",
+      "raw_older": "8.75 OZ/248 g",
+      "raw_newer": "7 oz/198 g",
+      "modified_date_older": "2022-01-28",
+      "modified_date_newer": "2023-02-01",
+      "fdc_url_older": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/2421745/nutrients",
+      "fdc_url_newer": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/2502019/nutrients",
+      "gtin_older": "51933374478",
+      "gtin_newer": "51933399334",
+      "owner_key": "THE MORAN GROUP INCORPORATED",
+      "category": "Popcorn, Peanuts, Seeds & Related Snacks",
+      "change_pct": -20.161290322580644,
+      "unit": "g",
+      "scores": {
+        "jaccard": 0.0,
+        "tfidf_cosine": 0.0,
+        "svd_cosine": -0.002941029606354551
+      },
+      "origin": [
+        "random_rest"
+      ]
+    },
+    {
+      "pair_id": "9b8c1b5526fab390bf8f8dc5f0a14329a7e360f240b604cfae4b90f4ae71a92b",
+      "description_older": "NEW YORK STYLE CHEESECAKE, NEW YORK STYLE",
+      "description_newer": "NEW YORK STYLE CHEESECAKE, NEW YORK STYLE",
+      "raw_older": "510 g",
+      "raw_newer": "16 oz/1 lbs/454 g",
+      "modified_date_older": "2023-07-07",
+      "modified_date_newer": "2023-07-18",
+      "fdc_url_older": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/2620718/nutrients",
+      "fdc_url_newer": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/2621015/nutrients",
+      "gtin_older": "41190466948",
+      "gtin_newer": "41190473038",
+      "owner_key": "WAKEFERN FOOD CORPORATION",
+      "category": "Cakes, Cupcakes, Snack Cakes",
+      "change_pct": -10.980392156862745,
+      "unit": "g",
+      "scores": {
+        "jaccard": 1.0,
+        "tfidf_cosine": 0.9999999999999998,
+        "svd_cosine": 1.0
+      },
+      "origin": [
+        "top_jaccard",
+        "top_svd_cosine"
+      ]
+    },
+    {
+      "pair_id": "a387c3ca71ede3c2fff375f55ef0d15a840b510ba112425651c83bc4e84aa927",
+      "description_older": "ORIGINAL HICKORY SMOKED BEEF JERKY, ORIGINAL HICKORY SMOKED BEEF",
+      "description_newer": "ORIGINAL HICKORY SMOKED BEEF JERKY, ORIGINAL HICKORY SMOKED",
+      "raw_older": "5 oz",
+      "raw_newer": "4 oz",
+      "modified_date_older": "2021-03-23",
+      "modified_date_newer": "2022-10-28",
+      "fdc_url_older": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/2440620/nutrients",
+      "fdc_url_newer": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/2378613/nutrients",
+      "gtin_older": "727436105016",
+      "gtin_newer": "727436101902",
+      "owner_key": "T&L DISTRIBUTING CO. INC.",
+      "category": "Other Snacks",
+      "change_pct": -20.000000000000004,
+      "unit": "g",
+      "scores": {
+        "jaccard": 1.0,
+        "tfidf_cosine": 0.9815906449390313,
+        "svd_cosine": 0.9892196265557319
+      },
+      "origin": [
+        "top_jaccard"
+      ]
+    },
+    {
+      "pair_id": "c7e151ddc67c7f4a8c651f5ae4afb5c363858f01f63db7a86fb3e4868de09769",
+      "description_older": "CLASSIC WHEAT BREAD, CLASSIC WHEAT",
+      "description_newer": "CLASSIC WHEAT BREAD, CLASSIC WHEAT",
+      "raw_older": "20 oz/567 g",
+      "raw_newer": "18 oz/510 g",
+      "modified_date_older": "2022-01-28",
+      "modified_date_newer": "2022-09-27",
+      "fdc_url_older": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/2452827/nutrients",
+      "fdc_url_newer": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/2450093/nutrients",
+      "gtin_older": "888109110963",
+      "gtin_newer": "888109253646",
+      "owner_key": "HOSTESS BRANDS, LLC",
+      "category": "Breads & Buns",
+      "change_pct": -10.052910052910052,
+      "unit": "g",
+      "scores": {
+        "jaccard": 1.0,
+        "tfidf_cosine": 0.9999999999999998,
+        "svd_cosine": 1.0
+      },
+      "origin": [
+        "top_jaccard",
+        "top_svd_cosine"
+      ]
+    },
+    {
+      "pair_id": "888cfcc8d1d573427798b1e1c956c09810a49fc6574a908c9ab5e9f491b5def7",
+      "description_older": "BRIOCHE STYLE HAMBURGER ROLLS, BRIOCHE STYLE",
+      "description_newer": "BRIOCHE STYLE HAMBURGER ROLLS, BRIOCHE STYLE",
+      "raw_older": "1 LB/50 OZ/595 g",
+      "raw_newer": "482 g",
+      "modified_date_older": "2021-07-13",
+      "modified_date_newer": "2023-02-14",
+      "fdc_url_older": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/2461025/nutrients",
+      "fdc_url_newer": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/2504021/nutrients",
+      "gtin_older": "75199017276",
+      "gtin_newer": "75199017252",
+      "owner_key": "CALISE & SONS BAKERY INC.",
+      "category": "Breads & Buns",
+      "change_pct": -18.991596638655462,
+      "unit": "g",
+      "scores": {
+        "jaccard": 1.0,
+        "tfidf_cosine": 1.0,
+        "svd_cosine": 1.0
+      },
+      "origin": [
+        "top_jaccard",
+        "top_tfidf_cosine",
+        "top_svd_cosine"
+      ]
+    },
+    {
+      "pair_id": "78ed961f79258cc3a12c1280be9372b9a8fd0c3d3c8f02ad2916fa83432ec158",
+      "description_older": "HAWAIIAN SWEET JALAPENO ROLLS",
+      "description_newer": "ORIGINAL HAWAIIAN SWEET PRETZEL HAMBURGER BUNS, ORIGINAL HAWAIIAN SWEET PRETZEL",
+      "raw_older": "12 oz/340 g",
+      "raw_newer": "10.5 OZ/298 g",
+      "modified_date_older": "2019-03-30",
+      "modified_date_newer": "2021-11-17",
+      "fdc_url_older": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/2090264/nutrients",
+      "fdc_url_newer": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/2216550/nutrients",
+      "gtin_older": "73435081005",
+      "gtin_newer": "73435000365",
+      "owner_key": "KING'S HAWAIIAN BAKERY WEST",
+      "category": "Breads & Buns",
+      "change_pct": -12.352941176470589,
+      "unit": "g",
+      "scores": {
+        "jaccard": 0.1875,
+        "tfidf_cosine": 0.5067359486766129,
+        "svd_cosine": 0.6923944413328229
+      },
+      "origin": [
+        "random_rest"
+      ]
+    },
+    {
+      "pair_id": "b04f697349be590e4eaf1f4044c8ed4ab151aafd320a98c8bf1dd05c906c0529",
+      "description_older": "ENERGY MIX",
+      "description_newer": "CASHEWS HALVES & PIECES",
+      "raw_older": "9.25 oz/262 g",
+      "raw_newer": "9 oz/255 g",
+      "modified_date_older": "2019-03-12",
+      "modified_date_newer": "2020-11-19",
+      "fdc_url_older": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/2009418/nutrients",
+      "fdc_url_newer": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/2073156/nutrients",
+      "gtin_older": "21140019493",
+      "gtin_newer": "21140022561",
+      "owner_key": "WINN-DIXIE STORES, INC.",
+      "category": "Popcorn, Peanuts, Seeds & Related Snacks",
+      "change_pct": -2.6717557251908395,
+      "unit": "g",
+      "scores": {
+        "jaccard": 0.0,
+        "tfidf_cosine": 0.0,
+        "svd_cosine": 0.05451181311948558
+      },
+      "origin": [
+        "random_rest"
+      ]
+    },
+    {
+      "pair_id": "71082cb1392e28acb1921418677bccd6cbff53180fdd74d6cdd76b6d686492a5",
+      "description_older": "HOMESTYLE LIGHT SALT PREMIUM VIRGINIA PEANUTS, HOMESTYLE LIGHT SALT",
+      "description_newer": "SALTED JUMBO CASHEWS, SALTED",
+      "raw_older": "10.5 oz/298 g",
+      "raw_newer": "10 oz/283 g",
+      "modified_date_older": "2023-01-31",
+      "modified_date_newer": "2023-02-07",
+      "fdc_url_older": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/2494917/nutrients",
+      "fdc_url_newer": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/2495189/nutrients",
+      "gtin_older": "15418004939",
+      "gtin_newer": "15418012781",
+      "owner_key": "ROUSE'S ENTERPRISES, INC.",
+      "category": "Popcorn, Peanuts, Seeds & Related Snacks",
+      "change_pct": -5.033557046979865,
+      "unit": "g",
+      "scores": {
+        "jaccard": 0.0,
+        "tfidf_cosine": 0.0,
+        "svd_cosine": 0.039024732456095945
+      },
+      "origin": [
+        "random_rest"
+      ]
+    },
+    {
+      "pair_id": "1506673e034afee5fbc53bb8c4815abd7153be4e3ad0a43d2b724b9cb3d3c993",
+      "description_older": "PEACH CREAM TOP ORGANIC YOGURT, PEACH",
+      "description_newer": "POMEGRANATE & ORANGE ORGANIC GREEK WHOLE MILK YOGURT, POMEGRANATE & ORANGE",
+      "raw_older": "6 oz/170 g",
+      "raw_newer": "5 oz/142 g",
+      "modified_date_older": "2021-05-20",
+      "modified_date_newer": "2021-11-16",
+      "fdc_url_older": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/1852475/nutrients",
+      "fdc_url_newer": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/2209512/nutrients",
+      "gtin_older": "750088701404",
+      "gtin_newer": "750088780034",
+      "owner_key": "M.E.A. CO. INC.",
+      "category": "Yogurt",
+      "change_pct": -16.470588235294116,
+      "unit": "g",
+      "scores": {
+        "jaccard": 0.09090909090909091,
+        "tfidf_cosine": 0.08926112435100245,
+        "svd_cosine": 0.6829356128509143
+      },
+      "origin": [
+        "random_rest"
+      ]
+    },
+    {
+      "pair_id": "6b9cee3403649ebd13ecb4a7d14f80c1844e600212c7b1be5e005225b21a8c92",
+      "description_older": "ORGANIC WHOLE GRAINS SPROUTED CHIA & FLAX BREAD, CHIA & FLAX",
+      "description_newer": "WHOLE GRAINS THIN SLICED GREAT SEEDS BREAD, WHOLE GRAINS",
+      "raw_older": "24 oz/680 g",
+      "raw_newer": "20 OZ/567 g",
+      "modified_date_older": "2020-04-08",
+      "modified_date_newer": "2020-11-19",
+      "fdc_url_older": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/2295338/nutrients",
+      "fdc_url_newer": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/2167129/nutrients",
+      "gtin_older": "98487952530",
+      "gtin_newer": "98487954275",
+      "owner_key": "SAVE MART SUPERMARKETS INC.",
+      "category": "Breads & Buns",
+      "change_pct": -16.61764705882353,
+      "unit": "g",
+      "scores": {
+        "jaccard": 0.16666666666666666,
+        "tfidf_cosine": 0.301432118941359,
+        "svd_cosine": 0.8838766852475063
+      },
+      "origin": [
+        "random_rest"
+      ]
+    },
+    {
+      "pair_id": "f8835dc92de488c5dd81dadeb6089ee6042eafaea439d81c722e3e1263693e4b",
+      "description_older": "HONEY GLAZED CASHEWS, HONEY",
+      "description_newer": "KUBAKIM",
+      "raw_older": "8 oz",
+      "raw_newer": "7 oz/198 g",
+      "modified_date_older": "2023-05-23",
+      "modified_date_newer": "2023-06-05",
+      "fdc_url_older": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/2580541/nutrients",
+      "fdc_url_newer": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/2592901/nutrients",
+      "gtin_older": "740312103036",
+      "gtin_newer": "740312104095",
+      "owner_key": "KLEIN'S NATURALS",
+      "category": "Popcorn, Peanuts, Seeds & Related Snacks",
+      "change_pct": -12.696872960722407,
+      "unit": "g",
+      "scores": {
+        "jaccard": 0.0,
+        "tfidf_cosine": 0.0,
+        "svd_cosine": -0.05883230902404504
+      },
+      "origin": [
+        "random_rest"
+      ]
+    },
+    {
+      "pair_id": "cca33c951c0d8c58aefecbe2e1d93fcfcf4cf59aa5c939c6192d9e43887bedb6",
+      "description_older": "DARK CHOCOLATE CORDIAL CHERRIES, DARK CHOCOLATE",
+      "description_newer": "DARK CHOCOLATE CORDIAL CHERRIES, DARK CHOCOLATE",
+      "raw_older": "26.4 oz/748 g",
+      "raw_newer": "19.8 oz/561 g",
+      "modified_date_older": "2022-10-25",
+      "modified_date_newer": "2023-05-30",
+      "fdc_url_older": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/2373655/nutrients",
+      "fdc_url_newer": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/2577119/nutrients",
+      "gtin_older": "43268801484",
+      "gtin_newer": "43268801682",
+      "owner_key": "WORLD'S FINEST CHOCOLATE, INC.",
+      "category": "Popcorn, Peanuts, Seeds & Related Snacks",
+      "change_pct": -25.0,
+      "unit": "g",
+      "scores": {
+        "jaccard": 1.0,
+        "tfidf_cosine": 1.0,
+        "svd_cosine": 1.0
+      },
+      "origin": [
+        "top_jaccard",
+        "top_tfidf_cosine",
+        "top_svd_cosine"
+      ]
+    },
+    {
+      "pair_id": "8e7d0af1e1a5c31f7a9343f7b0bc9d4796a7f017d62cfca42617c2a2e636a5fe",
+      "description_older": "CHOCOLATE HAZELNUT NUTS ABOUT ENERGY BALLS, CHOCOLATE HAZELNUT",
+      "description_newer": "PUMPKIN SPICE WITH PROTEIN, PUMPKIN, CASHEWS & DATES NUTS ENERGY BALLS, PUMPKIN SPICE WITH PROTEIN, PUMPKIN, CASHEWS & DATES",
+      "raw_older": "1.5 oz/42 g",
+      "raw_newer": "1.4 oz/40 g",
+      "modified_date_older": "2019-03-23",
+      "modified_date_newer": "2021-04-27",
+      "fdc_url_older": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/1964237/nutrients",
+      "fdc_url_newer": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/2174560/nutrients",
+      "gtin_older": "16073521403",
+      "gtin_newer": "16073521410",
+      "owner_key": "BETTY LOU'S INC.",
+      "category": "Popcorn, Peanuts, Seeds & Related Snacks",
+      "change_pct": -4.761904761904762,
+      "unit": "g",
+      "scores": {
+        "jaccard": 0.14814814814814814,
+        "tfidf_cosine": 0.14573699705749465,
+        "svd_cosine": 0.053921620487828
+      },
+      "origin": [
+        "random_rest"
+      ]
+    },
+    {
+      "pair_id": "7ace1212bef660d12208af01a3c8d9852bbc4af0e7d9fdd703a7cf6356c65d1a",
+      "description_older": "MILK CHOCOLATE CALIFORNIA RAISINS COVERED IN CHOCOLATE, MILK CHOCOLATE",
+      "description_newer": "MILK CHOCOLATE CALIFORNIA RAISINS COVERED IN CHOCOLATE, MILK CHOCOLATE",
+      "raw_older": "3.5 oz/99.2 g",
+      "raw_newer": "3.1 oz/87.8 g",
+      "modified_date_older": "2020-06-30",
+      "modified_date_newer": "2022-01-28",
+      "fdc_url_older": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/2327494/nutrients",
+      "fdc_url_newer": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/2677680/nutrients",
+      "gtin_older": "99900294459",
+      "gtin_newer": "99900722730",
+      "owner_key": "FERRERO U.S.A., INCORPORATED",
+      "category": "Popcorn, Peanuts, Seeds & Related Snacks",
+      "change_pct": -11.491935483870973,
+      "unit": "g",
+      "scores": {
+        "jaccard": 1.0,
+        "tfidf_cosine": 0.9999999999999999,
+        "svd_cosine": 1.0
+      },
+      "origin": [
+        "top_jaccard",
+        "top_tfidf_cosine",
+        "top_svd_cosine"
+      ]
+    },
+    {
+      "pair_id": "124b6757071dfc225cccfa67066088571976b86c5575d62b024e2417a4b94030",
+      "description_older": "ROASTED UNSALTED CASHEWS, ROASTED UNSALTED",
+      "description_newer": "MILK CHOCOLATE COVERED PRETZELS, MILK CHOCOLATE",
+      "raw_older": "7.05 oz/200 g",
+      "raw_newer": "5.29 oz/150 g",
+      "modified_date_older": "2022-12-05",
+      "modified_date_newer": "2022-12-31",
+      "fdc_url_older": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/2450682/nutrients",
+      "fdc_url_newer": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/2502277/nutrients",
+      "gtin_older": "64777121481",
+      "gtin_newer": "64777121245",
+      "owner_key": "SHIMA FOODS CONSOLIDATED, INC.",
+      "category": "Popcorn, Peanuts, Seeds & Related Snacks",
+      "change_pct": -25.0,
+      "unit": "g",
+      "scores": {
+        "jaccard": 0.0,
+        "tfidf_cosine": 0.0,
+        "svd_cosine": -0.009957194653659227
+      },
+      "origin": [
+        "random_rest"
+      ]
+    },
+    {
+      "pair_id": "c0f88f5ee24075f53e6cebae092511aa18eb0df3a4b8bef0e7bc2d42adfaa3b3",
+      "description_older": "RASPBERRY ROSE SLICE CAKE, RASPBERRY ROSE",
+      "description_newer": "4\" LEMON BLUEBERRY CHEESECAKE, LEMON BLUEBERRY",
+      "raw_older": "6 oz",
+      "raw_newer": "5 oz",
+      "modified_date_older": "2022-11-02",
+      "modified_date_newer": "2022-12-02",
+      "fdc_url_older": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/2415147/nutrients",
+      "fdc_url_newer": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/2416211/nutrients",
+      "gtin_older": "46567625737",
+      "gtin_newer": "46567623344",
+      "owner_key": "RALEY'S",
+      "category": "Cakes, Cupcakes, Snack Cakes",
+      "change_pct": -16.666666666666668,
+      "unit": "g",
+      "scores": {
+        "jaccard": 0.0,
+        "tfidf_cosine": 0.0,
+        "svd_cosine": 0.3391809223194784
+      },
+      "origin": [
+        "random_rest"
+      ]
+    },
+    {
+      "pair_id": "91c3c3bdfb73f57b318b0c6b98179e3264d9d5435b12084ad1d376cb265a9b31",
+      "description_older": "ENRICHED WHITE GIANT BREAD",
+      "description_newer": "MULTIGRAIN 35 LIGHT BREAD, MULTIGRAIN",
+      "raw_older": "40 OZ/2.5 LBS",
+      "raw_newer": "32 oz/2.0 lbs",
+      "modified_date_older": "2021-07-15",
+      "modified_date_newer": "2021-10-11",
+      "fdc_url_older": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/2179194/nutrients",
+      "fdc_url_newer": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/2487608/nutrients",
+      "gtin_older": "78821100094",
+      "gtin_newer": "78821100353",
+      "owner_key": "ALFRED NICKLES BAKERY INC.",
+      "category": "Breads & Buns",
+      "change_pct": -20.000000000000004,
+      "unit": "g",
+      "scores": {
+        "jaccard": 0.07142857142857142,
+        "tfidf_cosine": 0.06951384053969221,
+        "svd_cosine": 0.48709460443593444
+      },
+      "origin": [
+        "random_rest"
+      ]
+    },
+    {
+      "pair_id": "5cb74ab70ea7061cabf7fdb4cb33248ac4a4d1473006f2bfe53389807bbd1bb7",
+      "description_older": "SPROUTED NAKED OATS BREAD",
+      "description_newer": "SPROUTED SESAME SEED BAGELS",
+      "raw_older": "24 oz/1.5 lbs/681 g",
+      "raw_newer": "20 oz/567 g",
+      "modified_date_older": "2019-06-02",
+      "modified_date_newer": "2023-08-01",
+      "fdc_url_older": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/1925590/nutrients",
+      "fdc_url_newer": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/2632284/nutrients",
+      "gtin_older": "28833170608",
+      "gtin_newer": "28833041205",
+      "owner_key": "ALVARADO STREET BAKERY",
+      "category": "Breads & Buns",
+      "change_pct": -16.740088105726873,
+      "unit": "g",
+      "scores": {
+        "jaccard": 0.07692307692307693,
+        "tfidf_cosine": 0.25679423511629523,
+        "svd_cosine": 0.16011750971172112
+      },
+      "origin": [
+        "random_rest"
+      ]
+    },
+    {
+      "pair_id": "d9aed7ff3cf366ff8f58fa5b676836bcff5b37a5660d3bc74b5a8c3bda2b5852",
+      "description_older": "MILK CHOCOLATE CALIFORNIA RAISINS COVERED IN CHOCOLATE, MILK CHOCOLATE",
+      "description_newer": "MILK CHOCOLATE CALIFORNIA RAISINS COVERED IN CHOCOLATE, MILK CHOCOLATE",
+      "raw_older": "3.5 OZ/99.2 g",
+      "raw_newer": "2.8 oz/79.3 g",
+      "modified_date_older": "2020-05-19",
+      "modified_date_newer": "2020-12-11",
+      "fdc_url_older": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/2086920/nutrients",
+      "fdc_url_newer": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/2086826/nutrients",
+      "gtin_older": "28000114633",
+      "gtin_newer": "28000079307",
+      "owner_key": "NESTLE USA INC.",
+      "category": "Popcorn, Peanuts, Seeds & Related Snacks",
+      "change_pct": -20.060483870967747,
+      "unit": "g",
+      "scores": {
+        "jaccard": 1.0,
+        "tfidf_cosine": 0.9999999999999999,
+        "svd_cosine": 1.0
+      },
+      "origin": [
+        "top_tfidf_cosine",
+        "top_svd_cosine"
+      ]
+    },
+    {
+      "pair_id": "eb63aec43d73b2e500f5e9a1306056a871d4274860c9b815d89d6921cff11942",
+      "description_older": "BURNT PEANUTS, BURNT",
+      "description_newer": "COCONUT KETTLE GLAZED CASHEWS, COCONUT",
+      "raw_older": "8 oz/226 g",
+      "raw_newer": "7 oz/198 g",
+      "modified_date_older": "2023-01-28",
+      "modified_date_newer": "2023-01-30",
+      "fdc_url_older": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/2495358/nutrients",
+      "fdc_url_newer": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/2495072/nutrients",
+      "gtin_older": "15418015515",
+      "gtin_newer": "15418010978",
+      "owner_key": "ROUSE'S ENTERPRISES, INC.",
+      "category": "Popcorn, Peanuts, Seeds & Related Snacks",
+      "change_pct": -12.389380530973451,
+      "unit": "g",
+      "scores": {
+        "jaccard": 0.0,
+        "tfidf_cosine": 0.0,
+        "svd_cosine": 0.0918496317331308
+      },
+      "origin": [
+        "random_rest"
+      ]
+    },
+    {
+      "pair_id": "cf8b650c337c58add05373941bffe1c2412521f6b07aacc78f329b9c9c4a99f0",
+      "description_older": "STRAWBERRY BANANA LIGHT NONFAT YOGURT, STRAWBERRY BANANA",
+      "description_newer": "TOASTED COCONUT VANILLA BLENDED GREEK WHOLE MILK YOGURT, TOASTED COCONUT VANILLA",
+      "raw_older": "6 oz",
+      "raw_newer": "5.3 oz",
+      "modified_date_older": "2020-01-09",
+      "modified_date_newer": "2020-11-19",
+      "fdc_url_older": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/2122372/nutrients",
+      "fdc_url_newer": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/2133588/nutrients",
+      "gtin_older": "36800144415",
+      "gtin_newer": "36800454989",
+      "owner_key": "TOPCO ASSOCIATES, INC.",
+      "category": "Yogurt",
+      "change_pct": -11.666696061658946,
+      "unit": "g",
+      "scores": {
+        "jaccard": 0.04,
+        "tfidf_cosine": 0.03329412721766033,
+        "svd_cosine": 0.13762186692624903
+      },
+      "origin": [
+        "random_rest"
+      ]
+    },
+    {
+      "pair_id": "ab4a6aaa63dff974957e92b8832a273d68f1fd09456e4358f86801859848be61",
+      "description_older": "CARAMEL, WHITE CHEDDAR, BUTTER FLAVORED POPCORN, CARAMEL, WHITE CHEDDAR, BUTTER",
+      "description_newer": "BUTTER WHITE CHEDDAR CARAMEL FLAVORED POPCORN, BUTTER WHITE CHEDDAR CARAMEL",
+      "raw_older": "21 oz/595 g",
+      "raw_newer": "18.5 oz/524 g",
+      "modified_date_older": "2022-01-28",
+      "modified_date_newer": "2022-10-20",
+      "fdc_url_older": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/2542702/nutrients",
+      "fdc_url_newer": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/2375291/nutrients",
+      "gtin_older": "71169329738",
+      "gtin_newer": "71169350596",
+      "owner_key": "SIGNATURE BRANDS LLC",
+      "category": "Popcorn, Peanuts, Seeds & Related Snacks",
+      "change_pct": -11.932773109243698,
+      "unit": "g",
+      "scores": {
+        "jaccard": 0.5,
+        "tfidf_cosine": 1.0,
+        "svd_cosine": 1.0
+      },
+      "origin": [
+        "top_tfidf_cosine",
+        "top_svd_cosine"
+      ]
+    },
+    {
+      "pair_id": "98edec9a838c7cd6242beac0176585be20614b328a318601970bf322c64be269",
+      "description_older": "ORIGINAL BEEF JERKY, ORIGINAL",
+      "description_newer": "ORIGINAL BEEF JERKY, ORIGINAL BEEF",
+      "raw_older": "3.25 oz/92 g",
+      "raw_newer": "3 OZ/85 g",
+      "modified_date_older": "2019-01-18",
+      "modified_date_newer": "2022-10-27",
+      "fdc_url_older": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/2124679/nutrients",
+      "fdc_url_newer": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/2378680/nutrients",
+      "gtin_older": "46567022154",
+      "gtin_newer": "46567044590",
+      "owner_key": "RALEY'S",
+      "category": "Other Snacks",
+      "change_pct": -7.608695652173914,
+      "unit": "g",
+      "scores": {
+        "jaccard": 1.0,
+        "tfidf_cosine": 0.9543767891306918,
+        "svd_cosine": 0.9838928051957718
+      },
+      "origin": [
+        "top_jaccard"
+      ]
+    },
+    {
+      "pair_id": "98a44d8e13b6391c5e4a1cccee7df6d0a33b0acba111ad8b35b27199a836f54e",
+      "description_older": "SIZZLIN' SRIRACHA PLANT-BASED SNACK, SIZZLIN' SRIRACHA",
+      "description_newer": "CINNAMON APPLE PIE SUGAR AND SPICES AND CRISP APPLE NICENESS IN A WHOLESOME, PLANT-BASED SNACK, CINNAMON APPLE PIE",
+      "raw_older": "6 oz/170 g",
+      "raw_newer": "5 oz/142 g",
+      "modified_date_older": "2019-08-01",
+      "modified_date_newer": "2021-04-27",
+      "fdc_url_older": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/1960470/nutrients",
+      "fdc_url_newer": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/2174261/nutrients",
+      "gtin_older": "70061161934",
+      "gtin_newer": "70061161965",
+      "owner_key": "WYANDOT, INC.",
+      "category": "Other Snacks",
+      "change_pct": -16.470588235294116,
+      "unit": "g",
+      "scores": {
+        "jaccard": 0.14285714285714285,
+        "tfidf_cosine": 0.14357066185812192,
+        "svd_cosine": 0.1736730708253454
+      },
+      "origin": [
+        "random_rest"
+      ]
+    },
+    {
+      "pair_id": "23f2cbb2e842705488d24b0cecec55e8550ee38761c95ee0325eeff8ddfa4642",
+      "description_older": "SESAME SANDWICH BUN 8 CT, SESAME",
+      "description_newer": "BLUEBERRY MINI BAGEL, BLUEBERRY",
+      "raw_older": "18 oz",
+      "raw_newer": "15 oz",
+      "modified_date_older": "2020-12-17",
+      "modified_date_newer": "2021-04-17",
+      "fdc_url_older": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/2168102/nutrients",
+      "fdc_url_newer": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/2176125/nutrients",
+      "gtin_older": "23933653624",
+      "gtin_newer": "23933653891",
+      "owner_key": "DIERBERG'S MARKETS, INC.",
+      "category": "Breads & Buns",
+      "change_pct": -16.666666666666664,
+      "unit": "g",
+      "scores": {
+        "jaccard": 0.0,
+        "tfidf_cosine": 0.0,
+        "svd_cosine": 0.02637138918952966
+      },
+      "origin": [
+        "random_rest"
+      ]
+    },
+    {
+      "pair_id": "f0a9abe9e3df8e977f822c8a4aa07c23cc61603088cf36465a80f942f7585d75",
+      "description_older": "SEA SALT CRACKED PEPPER BEEF JERKY, SEA SALT CRACKED PEPPER",
+      "description_newer": "SEA SALT CRACKED PEPPER BEEF JERKY, SEA SALT CRACKED PEPPER",
+      "raw_older": "3 oz/85 g",
+      "raw_newer": "2.4 OZ./68 g",
+      "modified_date_older": "2021-04-27",
+      "modified_date_newer": "2023-03-23",
+      "fdc_url_older": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/2177579/nutrients",
+      "fdc_url_newer": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/2538540/nutrients",
+      "gtin_older": "709972783033",
+      "gtin_newer": "709972752831",
+      "owner_key": "WERNER GOURMET MEAT SNACKS, INC.",
+      "category": "Other Snacks",
+      "change_pct": -20.0,
+      "unit": "g",
+      "scores": {
+        "jaccard": 1.0,
+        "tfidf_cosine": 1.0,
+        "svd_cosine": 0.9999999999999998
+      },
+      "origin": [
+        "top_tfidf_cosine"
+      ]
+    },
+    {
+      "pair_id": "ff147028031bcacfc23df1268aba08dc09579b89f6c504d770aa0d22b6697787",
+      "description_older": "PEACH LIGHT NONFAT YOGURT, PEACH",
+      "description_newer": "TOASTED COCONUT VANILLA BLENDED GREEK WHOLE MILK YOGURT, TOASTED COCONUT VANILLA",
+      "raw_older": "6 oz",
+      "raw_newer": "5.3 oz",
+      "modified_date_older": "2020-01-09",
+      "modified_date_newer": "2020-11-19",
+      "fdc_url_older": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/2127375/nutrients",
+      "fdc_url_newer": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/2133588/nutrients",
+      "gtin_older": "36800144378",
+      "gtin_newer": "36800454989",
+      "owner_key": "TOPCO ASSOCIATES, INC.",
+      "category": "Yogurt",
+      "change_pct": -11.666696061658946,
+      "unit": "g",
+      "scores": {
+        "jaccard": 0.043478260869565216,
+        "tfidf_cosine": 0.03869951696949655,
+        "svd_cosine": 0.3339101021737232
+      },
+      "origin": [
+        "random_rest"
+      ]
+    },
+    {
+      "pair_id": "b6e71d788839eee5dc4751b14ab4ca086112139fc7f7fa21a58533e284ddd6c5",
+      "description_older": "CHICKEN POT PIE, CHICKEN",
+      "description_newer": "CHOCOLATE BROWNIES FLAVORED TWO-BITES, CHOCOLATE BROWNIES",
+      "raw_older": "13.5 oz/383 g",
+      "raw_newer": "11.3 oz/320 g",
+      "modified_date_older": "2021-05-22",
+      "modified_date_newer": "2021-07-13",
+      "fdc_url_older": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/1997192/nutrients",
+      "fdc_url_newer": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/2119997/nutrients",
+      "gtin_older": "99482492120",
+      "gtin_newer": "99482466190",
+      "owner_key": "WHOLE FOODS MARKET, INC.",
+      "category": "Cakes, Cupcakes, Snack Cakes",
+      "change_pct": -16.449086161879894,
+      "unit": "g",
+      "scores": {
+        "jaccard": 0.0,
+        "tfidf_cosine": 0.0,
+        "svd_cosine": 0.026210524962848893
+      },
+      "origin": [
+        "random_rest"
+      ]
+    },
+    {
+      "pair_id": "3f80afac8745e4491bf5fe756f91273e8be7cc9353c94806ce7cab98319d85c5",
+      "description_older": "RAW WALNUTS",
+      "description_newer": "RAW WALNUTS",
+      "raw_older": "16 OZ",
+      "raw_newer": "14 oz",
+      "modified_date_older": "2021-10-11",
+      "modified_date_newer": "2022-10-31",
+      "fdc_url_older": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/2422509/nutrients",
+      "fdc_url_newer": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/2377169/nutrients",
+      "gtin_older": "648570028705",
+      "gtin_newer": "648570032689",
+      "owner_key": "SAGSVEEN & SAGSVEEN FOOD BROKERS LTD.",
+      "category": "Popcorn, Peanuts, Seeds & Related Snacks",
+      "change_pct": -12.500000000000004,
+      "unit": "g",
+      "scores": {
+        "jaccard": 1.0,
+        "tfidf_cosine": 1.0,
+        "svd_cosine": 0.9999999999999998
+      },
+      "origin": [
+        "top_jaccard",
+        "top_tfidf_cosine"
+      ]
+    },
+    {
+      "pair_id": "952213f0f0792b96435a45890086cb740f98e4967f518d1ed361a0c33cb1512c",
+      "description_older": "SOFT BREADSTICKS",
+      "description_newer": "PUMPERNICKEL ROLLS 12 CT, PUMPERNICKEL",
+      "raw_older": "14.11 oz/400 g",
+      "raw_newer": "12 oz/0.75 lb",
+      "modified_date_older": "2021-03-23",
+      "modified_date_newer": "2021-11-01",
+      "fdc_url_older": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/2296588/nutrients",
+      "fdc_url_newer": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/2196382/nutrients",
+      "gtin_older": "78296582975",
+      "gtin_newer": "78296112707",
+      "owner_key": "GONNELLA BAKING COMPANY",
+      "category": "Breads & Buns",
+      "change_pct": -14.951499999999996,
+      "unit": "g",
+      "scores": {
+        "jaccard": 0.0,
+        "tfidf_cosine": 0.0,
+        "svd_cosine": 0.4730044372973934
+      },
+      "origin": [
+        "random_rest"
+      ]
+    },
+    {
+      "pair_id": "9cbe4d14c0c3caaebb77fd1328f77118b66ae8baaa5d67dd5363095dbf0ac49f",
+      "description_older": "CHEESE BALLS BAKED CHEESE SNACK, CHEESE",
+      "description_newer": "BEEF JERKY, SMOKE FLAVOR",
+      "raw_older": "8.25 oz/234 g",
+      "raw_newer": "8 oz/227 g",
+      "modified_date_older": "2020-09-29",
+      "modified_date_newer": "2021-01-21",
+      "fdc_url_older": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/2242745/nutrients",
+      "fdc_url_newer": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/2020299/nutrients",
+      "gtin_older": "41497004614",
+      "gtin_newer": "41497549269",
+      "owner_key": "WEIS MARKETS, INC.",
+      "category": "Other Snacks",
+      "change_pct": -2.9914529914529915,
+      "unit": "g",
+      "scores": {
+        "jaccard": 0.0,
+        "tfidf_cosine": 0.0,
+        "svd_cosine": -0.00821903230705857
+      },
+      "origin": [
+        "random_rest"
+      ]
+    },
+    {
+      "pair_id": "c1e9d41b5212b39801710d7b414039ed4a347a568eb28bdecb7b45dcf5f62023",
+      "description_older": "CARAMEL CRISPY SQUARES BARS, CARAMEL CRISPY",
+      "description_newer": "COOKIES & CREME GRANOLA MINIS, COOKIES & CREME",
+      "raw_older": "4.66 oz/132 g",
+      "raw_newer": "3.5 OZ/100 g",
+      "modified_date_older": "2019-09-28",
+      "modified_date_newer": "2021-06-18",
+      "fdc_url_older": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/1955763/nutrients",
+      "fdc_url_newer": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/2461692/nutrients",
+      "gtin_older": "687456283135",
+      "gtin_newer": "687456224381",
+      "owner_key": "INVENTIVE PRODUCTS LABORATORIES, INC.",
+      "category": "Other Snacks",
+      "change_pct": -24.242424242424242,
+      "unit": "g",
+      "scores": {
+        "jaccard": 0.0,
+        "tfidf_cosine": 0.0,
+        "svd_cosine": 0.09661011712942585
+      },
+      "origin": [
+        "random_rest"
+      ]
+    },
+    {
+      "pair_id": "fbe6e01729bb9a1a5ca85298b6e8bc09c5aac86d8a865bc17417b483a4e99368",
+      "description_older": "ORIGINAL BEEF JERKY, ORIGINAL BEEF",
+      "description_newer": "SPICY CAJUN MIX, SESAME & HONEY FLAVORED SWEET AND SPICY MIX, SPICY CAJUN MIX, SESAME & HONEY",
+      "raw_older": "8 OZ/226 g",
+      "raw_newer": "7 oz/198 g",
+      "modified_date_older": "2021-07-16",
+      "modified_date_newer": "2021-08-25",
+      "fdc_url_older": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/2277643/nutrients",
+      "fdc_url_newer": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/2179426/nutrients",
+      "gtin_older": "194283101766",
+      "gtin_newer": "194283103036",
+      "owner_key": "CIRCLE K STORES INC. DIVISION OF ALIMENTATION COUCHE-TARD",
+      "category": "Other Snacks",
+      "change_pct": -12.389380530973451,
+      "unit": "g",
+      "scores": {
+        "jaccard": 0.0,
+        "tfidf_cosine": 0.0,
+        "svd_cosine": 0.005204002183637986
+      },
+      "origin": [
+        "random_rest"
+      ]
+    },
+    {
+      "pair_id": "523558ff30996a5e41de3cb34351466b56eac181ce725fb4ea3f3fbe386f9bdd",
+      "description_older": "SIMPLY COCOA POPCORN, SIMPLY COCOA",
+      "description_newer": "CHEESE CORN POPCORN, CHEESE CORN",
+      "raw_older": "5.5 oz/156 g",
+      "raw_newer": "5 oz/142 g",
+      "modified_date_older": "2021-02-24",
+      "modified_date_newer": "2022-07-21",
+      "fdc_url_older": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/2171438/nutrients",
+      "fdc_url_newer": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/2663837/nutrients",
+      "gtin_older": "850000664210",
+      "gtin_newer": "850000664302",
+      "owner_key": "MADPOP SNACKATIERS LLC",
+      "category": "Popcorn, Peanuts, Seeds & Related Snacks",
+      "change_pct": -8.974358974358974,
+      "unit": "g",
+      "scores": {
+        "jaccard": 0.09090909090909091,
+        "tfidf_cosine": 0.06248637386057404,
+        "svd_cosine": 0.36774996908607904
+      },
+      "origin": [
+        "random_rest"
+      ]
+    },
+    {
+      "pair_id": "da621e3b44cf9c34ae342b113fc5b64fc90e60882e2a97583dc072ae047ea8ff",
+      "description_older": "DRY ROASTED SUNFLOWER KERNELS, DRY ROASTED",
+      "description_newer": "PEANUT BRITTLE CRUNCH, PEANUT",
+      "raw_older": "7.25 oz/206 g",
+      "raw_newer": "6 oz/170 g",
+      "modified_date_older": "2023-01-31",
+      "modified_date_newer": "2023-02-06",
+      "fdc_url_older": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/2495215/nutrients",
+      "fdc_url_newer": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/2494956/nutrients",
+      "gtin_older": "15418013184",
+      "gtin_newer": "15418007725",
+      "owner_key": "ROUSE'S ENTERPRISES, INC.",
+      "category": "Popcorn, Peanuts, Seeds & Related Snacks",
+      "change_pct": -17.475728155339805,
+      "unit": "g",
+      "scores": {
+        "jaccard": 0.0,
+        "tfidf_cosine": 0.0,
+        "svd_cosine": 0.05593554333092953
+      },
+      "origin": [
+        "random_rest"
+      ]
+    },
+    {
+      "pair_id": "f3f65de2e269f0fdf9d5a3336982344da4d8f1361cb02d0f6cd5f03a31a989ea",
+      "description_older": "DARK CHOCOLATE CORDIAL CHERRIES, DARK CHOCOLATE",
+      "description_newer": "DARK CHOCOLATE CORDIAL CHERRIES, DARK CHOCOLATE",
+      "raw_older": "26.4 oz/748 g",
+      "raw_newer": "19.8 oz/561 g",
+      "modified_date_older": "2022-10-25",
+      "modified_date_newer": "2022-10-28",
+      "fdc_url_older": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/2373655/nutrients",
+      "fdc_url_newer": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/2378841/nutrients",
+      "gtin_older": "43268801484",
+      "gtin_newer": "43268801385",
+      "owner_key": "WORLD'S FINEST CHOCOLATE, INC.",
+      "category": "Popcorn, Peanuts, Seeds & Related Snacks",
+      "change_pct": -25.0,
+      "unit": "g",
+      "scores": {
+        "jaccard": 1.0,
+        "tfidf_cosine": 1.0,
+        "svd_cosine": 1.0
+      },
+      "origin": [
+        "top_tfidf_cosine",
+        "top_svd_cosine"
+      ]
+    },
+    {
+      "pair_id": "66e4217719b315634fb66b19da71ff5950918365ed8353ac754b1a895861ba22",
+      "description_older": "BLUEBERRY GREEK NONFAT YOGURT, BLUEBERRY",
+      "description_newer": "BLUEBERRY GREEK LIGHT NONFAT YOGURT, BLUEBERRY",
+      "raw_older": "6 OZ/170 g",
+      "raw_newer": "5.3 oz/150 g",
+      "modified_date_older": "2023-03-13",
+      "modified_date_newer": "2023-08-22",
+      "fdc_url_older": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/2539494/nutrients",
+      "fdc_url_newer": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/2643328/nutrients",
+      "gtin_older": "890360000310",
+      "gtin_newer": "890360003663",
+      "owner_key": "NORMAN'S DAIRY CORP.",
+      "category": "Yogurt",
+      "change_pct": -11.76470588235294,
+      "unit": "g",
+      "scores": {
+        "jaccard": 0.6363636363636364,
+        "tfidf_cosine": 0.8974010297877792,
+        "svd_cosine": 0.9994262368788576
+      },
+      "origin": [
+        "random_rest"
+      ]
+    },
+    {
+      "pair_id": "aba5c06d8ad7c3529d83500f5147020b2a513ce12e5b16d17b8b94b91dd952c6",
+      "description_older": "DARK CHOCOLATE PRETZELS, DARK CHOCOLATE",
+      "description_newer": "DARK CHOCOLATE PRETZELS, DARK CHOCOLATE",
+      "raw_older": "7.65 oz./216 g",
+      "raw_newer": "6.9 oz/195 g",
+      "modified_date_older": "2022-07-16",
+      "modified_date_newer": "2023-06-21",
+      "fdc_url_older": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/2486205/nutrients",
+      "fdc_url_newer": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/2612533/nutrients",
+      "gtin_older": "618645457792",
+      "gtin_newer": "618645315276",
+      "owner_key": "NASSAU CANDY DISTRIBUTORS, INC.",
+      "category": "Popcorn, Peanuts, Seeds & Related Snacks",
+      "change_pct": -9.722222222222223,
+      "unit": "g",
+      "scores": {
+        "jaccard": 1.0,
+        "tfidf_cosine": 1.0,
+        "svd_cosine": 0.9999999999999997
+      },
+      "origin": [
+        "top_jaccard",
+        "top_tfidf_cosine"
+      ]
+    },
+    {
+      "pair_id": "e66b1b73b9bfcdb0a1d2902b127c29b2d35f137ddb99d32bcd90b5ddf7a8b78a",
+      "description_older": "SOCRISP PITA CHIPS",
+      "description_newer": "SEA SALT BAKED PITA CHIPS, SEA SALT",
+      "raw_older": "18 oz/510 g",
+      "raw_newer": "16 oz/1 lbs/453 g",
+      "modified_date_older": "2021-04-12",
+      "modified_date_newer": "2021-06-05",
+      "fdc_url_older": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/2405505/nutrients",
+      "fdc_url_newer": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/1972452/nutrients",
+      "gtin_older": "7203602601",
+      "gtin_newer": "7203698679",
+      "owner_key": "HARRIS-TEETER INC.",
+      "category": "Other Snacks",
+      "change_pct": -11.176470588235295,
+      "unit": "g",
+      "scores": {
+        "jaccard": 0.25,
+        "tfidf_cosine": 0.32255619038600336,
+        "svd_cosine": 0.7787410864202606
+      },
+      "origin": [
+        "random_rest"
+      ]
+    },
+    {
+      "pair_id": "908f411ade4b772b360a6259ce6e41cd8049f4f5ea7baca5d88c5ab1f101d4b0",
+      "description_older": "CLASSIC WHITE ENRICHED BREAD, CLASSIC WHITE",
+      "description_newer": "CLASSIC WHITE ENRICHED BREAD, CLASSIC WHITE",
+      "raw_older": "20 oz/567 g",
+      "raw_newer": "18 oz/510 g",
+      "modified_date_older": "2022-02-22",
+      "modified_date_newer": "2022-09-27",
+      "fdc_url_older": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/2274564/nutrients",
+      "fdc_url_newer": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/2450095/nutrients",
+      "gtin_older": "888109110956",
+      "gtin_newer": "888109253608",
+      "owner_key": "HOSTESS BRANDS, LLC",
+      "category": "Breads & Buns",
+      "change_pct": -10.052910052910052,
+      "unit": "g",
+      "scores": {
+        "jaccard": 1.0,
+        "tfidf_cosine": 0.9999999999999998,
+        "svd_cosine": 1.0
+      },
+      "origin": [
+        "top_jaccard",
+        "top_svd_cosine"
+      ]
+    },
+    {
+      "pair_id": "a619cfe6952acb47d232002a26e1aa877ef045a6df49c41b3712ee26b1acdd91",
+      "description_older": "MILK CHOCOLATE COVERED JUBES, MILK CHOCOLATE",
+      "description_newer": "COCONUT CASHEWS, COCONUT",
+      "raw_older": "7.94 oz/225 g",
+      "raw_newer": "7.05 oz/200 g",
+      "modified_date_older": "2022-10-25",
+      "modified_date_newer": "2023-01-11",
+      "fdc_url_older": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/2374201/nutrients",
+      "fdc_url_newer": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/2502293/nutrients",
+      "gtin_older": "64777121382",
+      "gtin_newer": "64777121771",
+      "owner_key": "SHIMA FOODS CONSOLIDATED, INC.",
+      "category": "Popcorn, Peanuts, Seeds & Related Snacks",
+      "change_pct": -11.11111111111111,
+      "unit": "g",
+      "scores": {
+        "jaccard": 0.0,
+        "tfidf_cosine": 0.0,
+        "svd_cosine": -0.03447147868655839
+      },
+      "origin": [
+        "random_rest"
+      ]
+    },
+    {
+      "pair_id": "516b3097361859825f25e20f09d22f3be05ea7d952ce3b8ff775805842b6597c",
+      "description_older": "SESAME STIX, SESAME",
+      "description_newer": "TRADITIONALLY CRAFTED CHEDDAR STICKS, CHEDDAR",
+      "raw_older": "10 OZ/284 g",
+      "raw_newer": "8 oz/227 g",
+      "modified_date_older": "2022-05-02",
+      "modified_date_newer": "2022-11-15",
+      "fdc_url_older": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/2544401/nutrients",
+      "fdc_url_newer": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/2542931/nutrients",
+      "gtin_older": "72431043604",
+      "gtin_newer": "72431050695",
+      "owner_key": "LUNDS INC",
+      "category": "Other Snacks",
+      "change_pct": -20.070422535211268,
+      "unit": "g",
+      "scores": {
+        "jaccard": 0.0,
+        "tfidf_cosine": 0.0,
+        "svd_cosine": 0.27236776411325914
+      },
+      "origin": [
+        "random_rest"
+      ]
+    },
+    {
+      "pair_id": "16e47b72c2cf51ea22bbc0e30464c7c732fc56300c20668981bce6afbd770057",
+      "description_older": "7-GRAIN GLUTEN FREE BREAD, 7-GRAIN",
+      "description_newer": "HONEY OAT 100% WHOLE GRAIN BREAD, HONEY OAT",
+      "raw_older": "18 oz/510 g",
+      "raw_newer": "15 oz/425 g",
+      "modified_date_older": "2020-11-20",
+      "modified_date_newer": "2020-12-05",
+      "fdc_url_older": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/2664491/nutrients",
+      "fdc_url_newer": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/2123776/nutrients",
+      "gtin_older": "853584002010",
+      "gtin_newer": "853584002317",
+      "owner_key": "CANYON BAKEHOUSE LLC",
+      "category": "Breads & Buns",
+      "change_pct": -16.666666666666664,
+      "unit": "g",
+      "scores": {
+        "jaccard": 0.1,
+        "tfidf_cosine": 0.2615741699454869,
+        "svd_cosine": 0.645876815037314
+      },
+      "origin": [
+        "random_rest"
+      ]
+    },
+    {
+      "pair_id": "2fbaef1d08bc24374f57e42a93a5d0e8ed771e2804561da52238afd6faa02960",
+      "description_older": "MILK CHOCOLATE CALIFORNIA RAISINS COVERED IN CHOCOLATE, MILK CHOCOLATE",
+      "description_newer": "MILK CHOCOLATE CALIFORNIA RAISINS COVERED IN CHOCOLATE, MILK CHOCOLATE",
+      "raw_older": "3.5 oz/99.2 g",
+      "raw_newer": "2.8 oz/79.3 g",
+      "modified_date_older": "2020-07-28",
+      "modified_date_newer": "2020-12-11",
+      "fdc_url_older": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/2087317/nutrients",
+      "fdc_url_newer": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/2086826/nutrients",
+      "gtin_older": "28000080402",
+      "gtin_newer": "28000079307",
+      "owner_key": "NESTLE USA INC.",
+      "category": "Popcorn, Peanuts, Seeds & Related Snacks",
+      "change_pct": -20.060483870967747,
+      "unit": "g",
+      "scores": {
+        "jaccard": 1.0,
+        "tfidf_cosine": 0.9999999999999999,
+        "svd_cosine": 1.0
+      },
+      "origin": [
+        "top_jaccard",
+        "top_tfidf_cosine",
+        "top_svd_cosine"
+      ]
+    },
+    {
+      "pair_id": "364491cb6d5d933697314d0f4fc9fe290468522f810515bcabad0f3d626d5794",
+      "description_older": "PLAIN AUTHENTIC BAKED BAGEL CHIPS CRISPS, PLAIN",
+      "description_newer": "SEA SALT + BLACK PEPPER BAGEL CRISPS, SEA SALT + BLACK PEPPER",
+      "raw_older": "7.2 oz/204 g",
+      "raw_newer": "6 oz/170 g",
+      "modified_date_older": "2020-04-08",
+      "modified_date_newer": "2022-07-25",
+      "fdc_url_older": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/2268543/nutrients",
+      "fdc_url_newer": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/2678075/nutrients",
+      "gtin_older": "81363003006",
+      "gtin_newer": "81363528073",
+      "owner_key": "B&G FOODS NORTH AMERICA, INC.",
+      "category": "Other Snacks",
+      "change_pct": -16.666666666666664,
+      "unit": "g",
+      "scores": {
+        "jaccard": 0.09090909090909091,
+        "tfidf_cosine": 0.19683716974596616,
+        "svd_cosine": 0.0735861932805356
+      },
+      "origin": [
+        "random_rest"
+      ]
+    },
+    {
+      "pair_id": "b1ae214ef54bff2b31d8de1d8efd828f8dc8efe531f067d03162e8c69f1c8de3",
+      "description_older": "ROASTED & SALTED MIXED NUTS, ROASTED & SALTED",
+      "description_newer": "CHOCOLATE YOGURT COVERED RAISINS MINI SNACKS, CHOCOLATE",
+      "raw_older": "5.3 oz/150 g",
+      "raw_newer": "5 oz/142 g",
+      "modified_date_older": "2020-11-23",
+      "modified_date_newer": "2023-02-08",
+      "fdc_url_older": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/2445419/nutrients",
+      "fdc_url_newer": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/2499443/nutrients",
+      "gtin_older": "41143554005",
+      "gtin_newer": "41143090831",
+      "owner_key": "SUN-MAID GROWERS OF CALIFORNIA",
+      "category": "Popcorn, Peanuts, Seeds & Related Snacks",
+      "change_pct": -5.333333333333334,
+      "unit": "g",
+      "scores": {
+        "jaccard": 0.0,
+        "tfidf_cosine": 0.0,
+        "svd_cosine": 0.0063993136077447055
+      },
+      "origin": [
+        "random_rest"
+      ]
+    },
+    {
+      "pair_id": "7bcad51fcefeedc8f99b023c8b68cb17dc719d5734e46666074f27f653bb7a63",
+      "description_older": "DOUBLE PECAN DELIGHT PECANS & CARAMEL COVERED IN MILK CHOCOLATE, DOUBLE PECAN DELIGHT",
+      "description_newer": "CARAMEL &PECANS COVERED IN MILK CHOCOLATE DELIGHTS, PECAN DELIGHTS",
+      "raw_older": "9 oz/255 g",
+      "raw_newer": "8.1 oz/230 g",
+      "modified_date_older": "2019-05-28",
+      "modified_date_newer": "2019-07-11",
+      "fdc_url_older": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/2136671/nutrients",
+      "fdc_url_newer": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/2676249/nutrients",
+      "gtin_older": "77260099709",
+      "gtin_newer": "77260066879",
+      "owner_key": "RUSSELL STOVER CANDIES INC.",
+      "category": "Popcorn, Peanuts, Seeds & Related Snacks",
+      "change_pct": -9.803921568627452,
+      "unit": "g",
+      "scores": {
+        "jaccard": 0.4166666666666667,
+        "tfidf_cosine": 0.3933461212945049,
+        "svd_cosine": 0.9898051504038194
+      },
+      "origin": [
+        "random_rest"
+      ]
+    },
+    {
+      "pair_id": "f1f311ab0cee870eda8e48c5a6ca6f8e60eaee735d85d3a0e284135a2e7026b1",
+      "description_older": "CHOCOLATE PEANUTS, CHOCOLATE",
+      "description_newer": "DARK CHOCOLATE ALMONDS, DARK CHOCOLATE",
+      "raw_older": "9 oz/255 g",
+      "raw_newer": "8 oz/226 g",
+      "modified_date_older": "2021-08-25",
+      "modified_date_newer": "2023-09-30",
+      "fdc_url_older": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/2460232/nutrients",
+      "fdc_url_newer": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/2660244/nutrients",
+      "gtin_older": "194283551646",
+      "gtin_newer": "194283552131",
+      "owner_key": "CIRCLE K STORES INC. DIVISION OF ALIMENTATION COUCHE-TARD",
+      "category": "Popcorn, Peanuts, Seeds & Related Snacks",
+      "change_pct": -11.372549019607844,
+      "unit": "g",
+      "scores": {
+        "jaccard": 0.1111111111111111,
+        "tfidf_cosine": 0.4642319593212486,
+        "svd_cosine": 0.6570696525233848
+      },
+      "origin": [
+        "random_rest"
+      ]
+    },
+    {
+      "pair_id": "cff2118f9d3f8c44ffc86691f9b657e4055ebe3b514b222f599f7d55d1c486b6",
+      "description_older": "CINNAMON ROLLS, CINNAMON",
+      "description_newer": "CINNAMON ROLLS, CINNAMON",
+      "raw_older": "13 OZ/369 g",
+      "raw_newer": "12.4 OZ/351 g",
+      "modified_date_older": "2021-08-25",
+      "modified_date_newer": "2022-03-10",
+      "fdc_url_older": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/2277468/nutrients",
+      "fdc_url_newer": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/2267079/nutrients",
+      "gtin_older": "99482466206",
+      "gtin_newer": "99482469290",
+      "owner_key": "WHOLE FOODS MARKET, INC.",
+      "category": "Cakes, Cupcakes, Snack Cakes",
+      "change_pct": -4.878048780487805,
+      "unit": "g",
+      "scores": {
+        "jaccard": 1.0,
+        "tfidf_cosine": 1.0,
+        "svd_cosine": 1.0
+      },
+      "origin": [
+        "top_tfidf_cosine",
+        "top_svd_cosine"
+      ]
+    },
+    {
+      "pair_id": "0657587092ef174ae12e9679fc329315fa5f47df0746de2c3529670ec98faf2b",
+      "description_older": "TEXAS TOAST CROUTONS",
+      "description_newer": "SEASONED CROUTONS, SEASONED",
+      "raw_older": "5 oz/141 g",
+      "raw_newer": "4.5 oz/127 g",
+      "modified_date_older": "2019-01-06",
+      "modified_date_newer": "2020-04-08",
+      "fdc_url_older": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/2026383/nutrients",
+      "fdc_url_newer": "https://fdc.nal.usda.gov/fdc-app.html#/food-details/2401650/nutrients",
+      "gtin_older": "787359100093",
+      "gtin_newer": "787359101410",
+      "owner_key": "FRESH GOURMET COMPANY",
+      "category": "Breads & Buns",
+      "change_pct": -9.929078014184398,
+      "unit": "g",
+      "scores": {
+        "jaccard": 0.125,
+        "tfidf_cosine": 0.2375976966171907,
+        "svd_cosine": 0.7065635691251888
+      },
+      "origin": [
+        "random_rest"
+      ]
+    }
+  ]
+}

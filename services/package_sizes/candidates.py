@@ -19,25 +19,19 @@ from services.package_sizes.events import (
     extract_iso_year,
     normalize_gtin,
 )
-from services.package_sizes.parser import compare_package_sizes, parse_size_candidates
+from services.package_sizes.parser import (
+    SizeComparison,
+    compare_package_sizes,
+    parse_size_candidates,
+)
 from services.package_sizes.study import format_parsed_size
 from services.package_sizes.verification import FDC_NUTRIENT_URL_TEMPLATE
 
 
-def scan_new_barcode_candidates(
-    records: list[FdcRecord],
-    *,
-    zip_sha256: str,
-    target_categories: set[str] | None = None,
-    min_jaccard: float = 0.75,
-    max_per_block: int = 40,
-    max_candidates: int = 30,
-) -> dict[str, Any]:
-    """Scan a bounded set of brand-category blocks for possible replaced-barcode shrinks.
-
-    All returned pairs remain strictly unconfirmed candidates because distinct
-    barcodes can represent coexisting package sizes rather than replacements.
-    """
+def candidate_blocks(
+    records: list[FdcRecord], target_categories: set[str] | None
+) -> dict[tuple[str, str], list[FdcRecord]]:
+    """Select the latest readable record per barcode and group by owner and category."""
     latest_by_gtin: dict[str, FdcRecord] = {}
     for rec in records:
         if not rec.gtin_normalized or not rec.brand_owner or not rec.description:
@@ -62,6 +56,55 @@ def scan_new_barcode_candidates(
         if not norm_brand:
             continue
         blocks[(norm_brand, rec.branded_food_category)].append(rec)
+
+    return dict(blocks)
+
+
+def ordered_reduction_pair(
+    left: FdcRecord, right: FdcRecord
+) -> tuple[FdcRecord, FdcRecord, SizeComparison] | None:
+    """Apply the appendix chronology and size rule without filtering title similarity."""
+    if left.gtin_normalized == right.gtin_normalized:
+        return None
+    if (
+        not left.modified_date
+        or not right.modified_date
+        or left.modified_date == right.modified_date
+    ):
+        return None
+    older, newer = (left, right) if left.modified_date < right.modified_date else (right, left)
+    if (extract_iso_year(older.modified_date) or 0) < 2019:
+        return None
+    comp = compare_package_sizes(
+        older.package_weight,
+        newer.package_weight,
+        min_change_pct=0.02,
+        max_change_pct=0.25,
+    )
+    if not comp.changed or comp.direction != "reduction":
+        return None
+    if comp.before_value is None or comp.after_value is None or comp.base_unit is None:
+        return None
+    if comp.pct_change is None:
+        return None
+    return older, newer, comp
+
+
+def scan_new_barcode_candidates(
+    records: list[FdcRecord],
+    *,
+    zip_sha256: str,
+    target_categories: set[str] | None = None,
+    min_jaccard: float = 0.75,
+    max_per_block: int = 40,
+    max_candidates: int = 30,
+) -> dict[str, Any]:
+    """Scan a bounded set of brand-category blocks for possible replaced-barcode shrinks.
+
+    All returned pairs remain strictly unconfirmed candidates because distinct
+    barcodes can represent coexisting package sizes rather than replacements.
+    """
+    blocks = candidate_blocks(records, target_categories)
 
     cohort_products: list[CohortProduct] = []
     rec_by_fdc_id: dict[int, FdcRecord] = {}
@@ -105,29 +148,12 @@ def scan_new_barcode_candidates(
     for pair in baseline_pairs:
         left = rec_by_fdc_id[pair.left_product_id]
         right = rec_by_fdc_id[pair.right_product_id]
-        if left.gtin_normalized == right.gtin_normalized:
+        ordered = ordered_reduction_pair(left, right)
+        if ordered is None:
             continue
-        if (
-            not left.modified_date
-            or not right.modified_date
-            or left.modified_date == right.modified_date
-        ):
-            continue
-        older, newer = (left, right) if left.modified_date < right.modified_date else (right, left)
-        if (extract_iso_year(older.modified_date) or 0) < 2019:
-            continue
-        comp = compare_package_sizes(
-            older.package_weight,
-            newer.package_weight,
-            min_change_pct=0.02,
-            max_change_pct=0.25,
-        )
-        if not comp.changed or comp.direction != "reduction":
-            continue
-        if comp.before_value is None or comp.after_value is None or comp.base_unit is None:
-            continue
-        if comp.pct_change is None:
-            continue
+        older, newer, comp = ordered
+        assert comp.before_value is not None and comp.after_value is not None
+        assert comp.base_unit is not None and comp.pct_change is not None
         score, shared = token_jaccard(older.description, newer.description)
         if score < min_jaccard:
             continue
@@ -171,14 +197,8 @@ def scan_new_barcode_candidates(
     }
 
 
-def scan_new_barcode_candidates_from_zip(
-    zip_path: Path,
-    *,
-    target_categories: set[str],
-    max_candidates: int = 30,
-) -> dict[str, Any]:
-    """Stream top-category US records from the FDC zip for bounded candidate scanning."""
-    zip_sha256 = compute_file_sha256(zip_path)
+def load_candidate_records(zip_path: Path, target_categories: set[str]) -> list[FdcRecord]:
+    """Load the US records and description metadata for the specified categories."""
     raw_records: list[FdcRecord] = []
     needed_fdc_ids: set[int] = set()
 
@@ -245,6 +265,19 @@ def scan_new_barcode_candidates_from_zip(
         )
         for r in raw_records
     ]
+
+    return enriched
+
+
+def scan_new_barcode_candidates_from_zip(
+    zip_path: Path,
+    *,
+    target_categories: set[str],
+    max_candidates: int = 30,
+) -> dict[str, Any]:
+    """Stream top-category US records from the FDC zip for bounded candidate scanning."""
+    zip_sha256 = compute_file_sha256(zip_path)
+    enriched = load_candidate_records(zip_path, target_categories)
 
     return scan_new_barcode_candidates(
         enriched,
