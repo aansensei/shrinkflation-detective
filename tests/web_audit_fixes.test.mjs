@@ -161,4 +161,19 @@ test("sample banner stays off findings/real pages and ML claims stay bounded in 
   }
   assert.doesNotMatch(en["glossary.CQR"], /guarantee finite sample coverage/i);
   assert.doesNotMatch(en["glossary.P90"], /Price Integrity Anomaly/i);
+  assert.doesNotMatch(enAbout, /the package size actually sold on each date/i);
+  assert.doesNotMatch(en["about.method.scd2.body"], /the package size actually sold on each date/i);
+  for (const key of [
+    "about.method.status.builtNotRun",
+    "about.method.status.noGo",
+    "about.method.scd2.body",
+    "about.method.cqr.body",
+    "about.method.treeshap.body",
+    "about.method.sfi.body",
+  ]) {
+    assert.equal(typeof en[key], "string");
+    assert.equal(typeof vi[key], "string");
+    assert.ok(!/[\u2013\u2014]|\s-\s/.test(en[key]), `EN dash rule: ${key}`);
+    assert.ok(!/[\u2013\u2014]|\s-\s/.test(vi[key]), `VI dash rule: ${key}`);
+  }
 });

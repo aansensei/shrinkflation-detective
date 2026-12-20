@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { Icon } from "@/components/Icon";
+import { MobileDisclosure } from "@/components/MobileDisclosure";
 import { usePackageSizeStudy } from "@/hooks/usePackageSizeStudy";
 import { useScrollReveal } from "@/hooks/useScrollReveal";
 import { ChangeDistributionChart } from "@/components/ChangeDistributionChart";
@@ -566,6 +567,15 @@ function StudyBody({ study }: { study: PackageSizeStudy }) {
           </p>
         </div>
 
+        <p className="text-xs leading-5 text-[var(--muted)]">
+          <Link
+            href={href("/method#barcode-experiment")}
+            className="font-semibold text-[var(--aqua-deep)] underline underline-offset-4"
+          >
+            {t("study.headline.barcodeExperimentLink")}
+          </Link>
+        </p>
+
         <PrecisionIntervalChart study={study} />
         <YearlyTrendChart
           yearly={study.yearly}
@@ -573,11 +583,17 @@ function StudyBody({ study }: { study: PackageSizeStudy }) {
           onSelectYear={setSelectedYear}
         />
         <RobustnessForestChart study={study} />
-        <CoverageFunnelChart study={study} />
-        <ProviderShareChart study={study} />
+        <MobileDisclosure label={t("study.disclosure.coverageAndProvider")}>
+          <div className="space-y-4">
+            <CoverageFunnelChart study={study} />
+            <ProviderShareChart study={study} />
+          </div>
+        </MobileDisclosure>
       </section>
 
-      <ChangeDistributionChart study={study} />
+      <MobileDisclosure label={t("study.disclosure.changeDistribution")}>
+        <ChangeDistributionChart study={study} />
+      </MobileDisclosure>
 
       <section
         id="size-categories"
@@ -686,6 +702,8 @@ function StudyBody({ study }: { study: PackageSizeStudy }) {
           </p>
         </div>
 
+        <MobileDisclosure label={t("study.disclosure.caseBrowser")} anchorIds={["case-browser"]}>
+          <div className="space-y-3">
         <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 sm:gap-3">
           <label className="col-span-2 text-xs font-medium text-[var(--muted)] sm:col-span-1">
             {t("study.cases.searchLabel")}
@@ -828,6 +846,8 @@ function StudyBody({ study }: { study: PackageSizeStudy }) {
             })}
           </button>
         )}
+          </div>
+        </MobileDisclosure>
       </section>
 
       <section

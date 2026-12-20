@@ -61,8 +61,10 @@ def test_home_overview_preserves_story_interactive_loupe_and_separate_findings(
         slider.dispatch_event("input")
         assert "bowl=100" in page.url
         expect(page.locator("#project-overview")).to_contain_text(translations["overview.status"])
-        order = page.evaluate("""() => ['story','project-overview','shelf','overview-explore'].map(
-            id => document.getElementById(id)?.getBoundingClientRect().top ?? -1)""")
+        order = page.evaluate("""() => ['story','project-overview','shelf','overview-explore'].map(id => {
+            const el = document.getElementById(id);
+            return el ? el.getBoundingClientRect().top + window.scrollY : -1;
+        })""")
         assert all(top >= 0 for top in order) and order == sorted(order)
         assert page.locator("#headline-sizes").count() == 0
         story.locator('a[href="#shelf"]').click()
@@ -1596,6 +1598,9 @@ def test_us_package_size_findings_method_and_compare(
         assert study_data["categories"][0]["category"] in cat_text
 
         browser_sec = page.locator("#case-browser")
+        case_disclosure = browser_sec.locator("details.mobile-disclosure")
+        if case_disclosure.count() and case_disclosure.first.get_attribute("open") is None:
+            case_disclosure.first.locator(":scope > summary").click()
         assert browser_sec.locator("article").count() == 6
         assert browser_sec.locator('a[href^="https://fdc.nal.usda.gov/"]').count() == 6
         browser_text = browser_sec.inner_text()
@@ -1730,6 +1735,9 @@ def test_yearly_chart_text_readability_categories_and_method_tables(
             cat_text = page.locator("#size-categories").inner_text()
             assert "Đồ ăn vặt khác" in cat_text
             assert "lần giảm / 1.000" in cat_text
+            case_disclosure = page.locator("#case-browser details.mobile-disclosure")
+            if case_disclosure.count() and case_disclosure.first.get_attribute("open") is None:
+                case_disclosure.first.locator(":scope > summary").click()
             options = page.locator("#case-browser select").nth(1).evaluate(
                 "sel => Array.from(sel.options).map(o => ({ value: o.value, label: o.text }))"
             )
@@ -2843,6 +2851,7 @@ def test_coverage_funnel_chart_layout_and_data_table(
         page = context.new_page()
         prefix = "/vi" if locale == "vi" else ""
         page.goto(static_base_url + prefix + "/findings/", wait_until="networkidle")
+        _open_mobile_section(page, "coverage-heading")
         chart = page.locator('[data-statistical-chart="coverage"]')
         expect(chart).to_be_visible()
         expect(chart.locator("[data-coverage-group]")).to_have_count(3)
@@ -2885,6 +2894,7 @@ def test_provider_share_chart_layout_and_data_table(
         page = context.new_page()
         prefix = "/vi" if locale == "vi" else ""
         page.goto(static_base_url + prefix + "/findings/", wait_until="networkidle")
+        _open_mobile_section(page, "provider-heading")
         chart = page.locator('[data-statistical-chart="provider"]')
         expect(chart).to_be_visible()
         expect(chart.locator("[data-provider-panel]")).to_have_count(2)
@@ -3032,6 +3042,7 @@ def test_sample_design_chart_layout_and_data_table(
         page = context.new_page()
         prefix = "/vi" if locale == "vi" else ""
         page.goto(static_base_url + prefix + "/method/", wait_until="networkidle")
+        _open_mobile_section(page, "sample-design-heading")
         chart = page.locator('[data-statistical-chart="sample-design"]')
         expect(chart).to_be_visible()
         expect(chart.locator("[data-sample-stratum]")).to_have_count(len(rows))
@@ -3082,6 +3093,7 @@ def test_change_distribution_chart_layout_and_data_table(
         page = context.new_page()
         prefix = "/vi" if locale == "vi" else ""
         page.goto(static_base_url + prefix + "/findings/", wait_until="networkidle")
+        _open_mobile_section(page, "change-distribution-heading")
         chart = page.locator('[data-statistical-chart="change-distribution"]')
         expect(chart).to_be_visible()
         expect(chart.locator("[data-change-bin]")).to_have_count(len(data["counts"]))
@@ -3152,5 +3164,157 @@ def test_barcode_pair_check_chart_layout_and_data_table(
         chart.get_by_role("button").click()
         expect(chart.locator("tbody tr")).to_have_count(len(methods) * len(cutoffs))
         _assert_no_horizontal_overflow(page, f"pair check table {locale}@{width}")
+    finally:
+        _close_context(context)
+
+
+@pytest.mark.parametrize("locale", ["en", "vi"])
+@pytest.mark.parametrize(("width", "height"), [(375, 812), (1280, 800)])
+def test_home_first_screen_shows_study_result_and_findings_link_above_fold(
+    browser: Browser, static_base_url: str, locale: str, width: int, height: int,
+) -> None:
+    study = json.loads(PUBLIC_SNAPSHOT.read_text("utf-8"))
+    context = _new_isolated_context(
+        browser, width=width, height=height, has_touch=(width <= 430), reduced_motion="reduce"
+    )
+    try:
+        page = context.new_page()
+        prefix = "/vi" if locale == "vi" else ""
+        page.goto(f"{static_base_url}{prefix}/", wait_until="networkidle")
+        headline_sec = page.locator("#study-headline")
+        expect(headline_sec).to_be_visible()
+        cta = headline_sec.locator('a[href$="/findings/"], a[href$="/findings"]')
+        expect(cta).to_be_visible()
+        total = study["headline"]["total_reductions"] + study["headline"]["total_enlargements"]
+        us_rows_fmt = "1,986,471" if locale == "en" else "1.986.471"
+        expect(headline_sec).to_contain_text(str(total))
+        expect(headline_sec).to_contain_text(us_rows_fmt)
+        geometry = page.evaluate("""() => {
+            const sec = document.getElementById('study-headline');
+            const cta = sec.querySelector('a[href$="/findings/"], a[href$="/findings"]');
+            const nav = document.querySelector('.phone-navigation');
+            const navVisible = nav && getComputedStyle(nav).display !== 'none';
+            const foldBottom = navVisible ? nav.getBoundingClientRect().top : window.innerHeight;
+            const story = document.getElementById('story');
+            return {
+                scrollY: window.scrollY,
+                ctaBottom: cta.getBoundingClientRect().bottom,
+                foldBottom,
+                secTop: sec.getBoundingClientRect().top,
+                storyTop: story.getBoundingClientRect().top,
+            };
+        }""")
+        assert geometry["scrollY"] == 0
+        assert geometry["ctaBottom"] <= geometry["foldBottom"], geometry
+        assert geometry["secTop"] < geometry["storyTop"], geometry
+        expect(page.locator("#story")).to_contain_text(
+            "illustrated" if locale == "en" else "minh họa"
+        )
+    finally:
+        _close_context(context)
+
+
+@pytest.mark.parametrize("locale", ["en", "vi"])
+def test_barcode_experiment_anchor_rail_order_and_links(
+    browser: Browser, static_base_url: str, locale: str,
+) -> None:
+    context = _new_isolated_context(browser, width=1280, height=800, reduced_motion="reduce")
+    try:
+        page = context.new_page()
+        prefix = "/vi" if locale == "vi" else ""
+        page.goto(f"{static_base_url}{prefix}/", wait_until="networkidle")
+        home_link = page.locator('#overview-explore a[href*="#barcode-experiment"]')
+        expect(home_link).to_be_visible()
+        home_link.click()
+        page.wait_for_url("**/method/**#barcode-experiment")
+        section = page.locator("#barcode-experiment")
+        expect(section).to_be_visible()
+        expect(page.locator('.section-rail a[href="#barcode-experiment"]')).to_have_count(1)
+        order = section.evaluate("""el => {
+            const chart = el.querySelector('[data-statistical-chart="barcode-pair-check"]');
+            const scan = el.querySelector('h3');
+            return chart && scan ? {
+                chartTop: chart.getBoundingClientRect().top,
+                scanTop: scan.getBoundingClientRect().top,
+            } : null;
+        }""")
+        assert order is not None and order["chartTop"] < order["scanTop"], order
+        text = section.inner_text().casefold()
+        assert "not a precision estimate" in text or "không phải ước lượng độ chính xác" in text
+        assert "detected reduction" not in text
+
+        page.goto(f"{static_base_url}{prefix}/findings/", wait_until="networkidle")
+        findings_link = page.locator('#headline-sizes a[href*="#barcode-experiment"]')
+        expect(findings_link).to_be_visible()
+        findings_link.click()
+        page.wait_for_url("**/method/**#barcode-experiment")
+        expect(page.locator("#barcode-experiment")).to_be_visible()
+    finally:
+        _close_context(context)
+
+
+@pytest.mark.parametrize("locale", ["en", "vi"])
+def test_about_method_cards_show_status_and_no_unrun_claims(
+    browser: Browser, static_base_url: str, locale: str,
+) -> None:
+    context = _new_isolated_context(browser, width=1280, height=800, reduced_motion="reduce")
+    try:
+        page = context.new_page()
+        prefix = "/vi" if locale == "vi" else ""
+        page.goto(f"{static_base_url}{prefix}/about/", wait_until="networkidle")
+        cards = page.locator('section[aria-labelledby="method"] .panel')
+        expect(cards).to_have_count(4)
+        status_phrase = "Built, not run on real data" if locale == "en" else "Đã xây, chưa chạy trên dữ liệu thật"
+        for idx in range(4):
+            expect(cards.nth(idx)).to_contain_text(status_phrase)
+        method_text = page.locator('section[aria-labelledby="method"]').inner_text()
+        assert "the package size actually sold on each date" not in method_text
+        assert "NO GO" in method_text
+    finally:
+        _close_context(context)
+
+
+@pytest.mark.parametrize("locale", ["en", "vi"])
+def test_phone_report_page_screen_budgets_and_disclosure_anchor_behavior(
+    browser: Browser, static_base_url: str, locale: str,
+) -> None:
+    context = _new_isolated_context(
+        browser, width=375, height=812, has_touch=True, reduced_motion="reduce"
+    )
+    try:
+        page = context.new_page()
+        prefix = "/vi" if locale == "vi" else ""
+        budgets = [("/findings/", 9.0), ("/method/", 8.0), ("/about/", 7.0)]
+        for route, max_screens in budgets:
+            page.goto(f"{static_base_url}{prefix}{route}", wait_until="networkidle")
+            screens = page.evaluate("document.documentElement.scrollHeight / 812")
+            assert screens <= max_screens, f"{prefix}{route} is {screens:.2f} screens > {max_screens}"
+            expect(page.locator(".contents-pill")).to_be_visible()
+
+        # Navigating to an anchor inside a closed phone disclosure opens it automatically.
+        for route, anchor in (
+            ("/findings/", "#provider-heading"),
+            ("/findings/", "#case-browser"),
+            ("/method/", "#method-sensitivities"),
+            ("/about/", "#sources"),
+            ("/about/", "#built-with"),
+        ):
+            page.goto(f"{static_base_url}{prefix}{route}{anchor}", wait_until="networkidle")
+            expect(page.locator(anchor)).to_be_visible()
+
+        # Contents sheet lists sections and opens disclosures on jump.
+        page.goto(f"{static_base_url}{prefix}/about/", wait_until="networkidle")
+        page.locator(".contents-pill").click()
+        page.locator('.bottom-sheet a[href="#sources"]').click()
+        expect(page.locator("#sources")).to_be_visible()
+
+        # Desktop keeps all disclosures open.
+        page.set_viewport_size({"width": 1440, "height": 900})
+        for route in ("/findings/", "/method/", "/about/"):
+            page.goto(f"{static_base_url}{prefix}{route}", wait_until="networkidle")
+            closed = page.evaluate(
+                "() => [...document.querySelectorAll('details.mobile-disclosure')].filter(d => !d.open).length"
+            )
+            assert closed == 0, f"{prefix}{route} had {closed} closed disclosures on desktop"
     finally:
         _close_context(context)

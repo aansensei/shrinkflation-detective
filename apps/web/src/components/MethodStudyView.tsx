@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { Icon } from "@/components/Icon";
+import { MobileDisclosure } from "@/components/MobileDisclosure";
 import { BarcodePairCheckChart } from "@/components/BarcodePairCheckChart";
 import { SampleDesignChart } from "@/components/SampleDesignChart";
 import { PrecisionNotice } from "@/components/PrecisionNotice";
@@ -61,6 +62,7 @@ function MethodBody({ study }: { study: PackageSizeStudy }) {
           </p>
         </div>
 
+        <MobileDisclosure label={t("methodStudy.parserTitle")}>
         <div className="panel space-y-3 p-5">
           <h2 className="font-serif text-xl font-semibold text-[var(--ink)]">
             {t("methodStudy.parserTitle")}
@@ -77,6 +79,7 @@ function MethodBody({ study }: { study: PackageSizeStudy }) {
             })}
           </p>
         </div>
+        </MobileDisclosure>
       </section>
 
       <section id="method-sensitivities" aria-labelledby="method-sensitivities-heading" className="scroll-mt-20 space-y-3">
@@ -86,6 +89,7 @@ function MethodBody({ study }: { study: PackageSizeStudy }) {
         <p className="text-sm leading-6 text-[var(--muted)]">
           {t("methodStudy.sensitivitiesLead")}
         </p>
+        <MobileDisclosure label={t("methodStudy.disclosure.sensitivitiesTable")}>
         <div className="panel p-4">
           <table className="block w-full text-left text-xs sm:table sm:text-sm">
             <thead className="sr-only sm:table-header-group">
@@ -163,6 +167,7 @@ function MethodBody({ study }: { study: PackageSizeStudy }) {
             </tbody>
           </table>
         </div>
+        </MobileDisclosure>
       </section>
 
       <section id="method-limits" aria-labelledby="method-limits-heading" className="scroll-mt-20 space-y-4">
@@ -205,10 +210,12 @@ function MethodBody({ study }: { study: PackageSizeStudy }) {
           </div>
         </div>
 
-        <SampleDesignChart />
+        <MobileDisclosure label={t("methodStudy.sample.title")}>
+          <SampleDesignChart />
+        </MobileDisclosure>
 
-        <BarcodePairCheckChart />
-
+        <MobileDisclosure label={t("methodStudy.providerTitle")}>
+        <div className="space-y-3">
         <h3 className="pt-2 text-sm font-semibold text-[var(--ink)]">
           {t("methodStudy.providerTitle")}
         </h3>
@@ -292,6 +299,8 @@ function MethodBody({ study }: { study: PackageSizeStudy }) {
             </tbody>
           </table>
         </div>
+        </div>
+        </MobileDisclosure>
 
         <div className="panel-tint space-y-2 p-4">
           <h3 className="text-sm font-semibold text-[var(--ink)]">
@@ -308,7 +317,16 @@ function MethodBody({ study }: { study: PackageSizeStudy }) {
             <Icon name="externalLink" size={14} />
           </a>
         </div>
+      </section>
 
+      <section id="barcode-experiment" aria-labelledby="barcode-experiment-heading" className="scroll-mt-20 space-y-4">
+        <h2 id="barcode-experiment-heading" className="font-serif text-2xl font-semibold text-[var(--ink)]">
+          {t("methodStudy.barcodeExperimentTitle")}
+        </h2>
+        <p className="text-sm leading-6 text-[var(--muted)]">
+          {t("methodStudy.barcodeExperimentDiff")}
+        </p>
+        <BarcodePairCheckChart />
         {candidates && (
           <div className="panel space-y-3 p-4">
             <h3 className="text-sm font-semibold text-[var(--ink)]">

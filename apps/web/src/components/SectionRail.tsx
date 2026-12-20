@@ -22,6 +22,7 @@ const sectionsByPage: Record<string, Section[]> = {
     { id: "shop-source", label: "Data source" },
   ],
   "/": [
+    { id: "study-headline", label: "Main finding" },
     { id: "story", label: "Story" },
     { id: "project-overview", label: "The project" },
     { id: "shelf", label: "Lens shelf" },
@@ -37,6 +38,7 @@ const sectionsByPage: Record<string, Section[]> = {
     { id: "method-overview", label: "Sample and parser" },
     { id: "method-sensitivities", label: "Sensitivities" },
     { id: "method-limits", label: "Limits and BLS" },
+    { id: "barcode-experiment", label: "Cross-barcode experiment" },
     { id: "method-built-not-run", label: "Built, not run" },
   ],
   "/wall": [
@@ -111,7 +113,11 @@ export function SectionRail() {
       frame = 0;
       const root = document.scrollingElement;
       const bottom = root ? root.scrollHeight - window.scrollY - window.innerHeight <= 3 : false;
-      const positions = roots.map(({ target }) => target.getBoundingClientRect().top);
+      const positions = roots.map(({ target }) => {
+        const details = target.closest("details.mobile-disclosure") as HTMLDetailsElement | null;
+        if (details && !details.open) return details.getBoundingClientRect().top;
+        return target.getBoundingClientRect().top;
+      });
       setActive(activeSection(positions, window.innerHeight, bottom));
       if (window.innerWidth >= 1180) setOpen(false);
     }
@@ -172,6 +178,7 @@ export function SectionRail() {
     "checkout-planner": t("checkout.title"),
     "real-prices": t("shop.catalogTitle"),
     "shop-source": t("shop.sourceTitle"),
+    "study-headline": t("overview.study.eyebrow"),
     "headline-sizes": t("study.headline.title"),
     "project-overview": t("overview.sectionProject"),
     "overview-explore": t("overview.explore.title"),
@@ -181,6 +188,7 @@ export function SectionRail() {
     "method-overview": t("methodStudy.railOverview"),
     "method-sensitivities": t("methodStudy.railSensitivities"),
     "method-limits": t("methodStudy.railLimits"),
+    "barcode-experiment": t("methodStudy.railBarcodeExperiment"),
     "method-built-not-run": t("methodStudy.railBuiltNotRun"),
     story: t("contents.home.story"), shelf: t("contents.home.shelf"),
     wall: t("contents.wall.filters"), "top-case": t("contents.wall.next"),

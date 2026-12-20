@@ -182,7 +182,11 @@ export function BowlStory({ variant = "home" }: { variant?: "home" | "examples" 
         : t("bowl.seafood.middle");
 
   return (
-    <section id="story" aria-labelledby="bowl-story-heading" className="pb-3 sm:pb-10">
+    <section
+      id="story"
+      aria-labelledby="bowl-story-heading"
+      className={variant === "examples" ? "border-t border-[var(--hairline)] pt-7 pb-3 sm:pt-9 sm:pb-10" : "pb-3 sm:pb-10"}
+    >
       <div className="grid grid-cols-1 items-start gap-3 lg:grid-cols-[minmax(0,1.02fr)_minmax(0,0.98fr)] lg:items-center lg:gap-x-12 lg:gap-y-6">
         <div className="min-w-0 lg:col-start-1 lg:row-start-1 lg:self-end">
           <div className="inline-flex items-center gap-2 rounded-full border border-[var(--hairline-strong)] bg-[var(--surface-2)] px-3 py-1 text-xs font-medium text-[var(--aqua-deep)]">

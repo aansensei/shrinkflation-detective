@@ -25,9 +25,9 @@ export function OverviewPage() {
   }, [href, router]);
 
   return <div className="space-y-8 sm:space-y-12">
-    <BowlStory variant="examples" />
-
     <StudyHomeSummary />
+
+    <BowlStory variant="examples" />
 
     <section id="project-overview" aria-labelledby="project-overview-heading"
       className="grid gap-7 border-t border-[var(--hairline)] pt-7 sm:pt-9 lg:grid-cols-[1.1fr_1fr] lg:gap-12">
@@ -56,7 +56,7 @@ export function OverviewPage() {
       <div><h2 id="overview-explore-heading" className="font-serif text-2xl font-semibold">{t("overview.explore.title")}</h2>
         <p className="mt-3 max-w-[38ch] text-sm leading-6 text-[var(--muted)]">{t("overview.explore.body")}</p></div>
       <div className="divide-y divide-[var(--hairline)] border-y border-[var(--hairline)]">
-        {([ ["findings", "/findings"], ["history", "/history"], ["tools", "/shop/tools"] ] as const).map(([key, path]) =>
+        {([ ["findings", "/findings"], ["barcodeExperiment", "/method#barcode-experiment"], ["history", "/history"], ["tools", "/shop/tools"] ] as const).map(([key, path]) =>
           <Link key={key} href={href(path)} className="group flex min-h-[80px] items-center justify-between gap-5 py-4">
             <div><h3 className="text-sm font-semibold group-hover:text-[var(--aqua-deep)]">{t(`overview.explore.${key}.title`)}</h3>
               <p className="mt-1 text-sm leading-6 text-[var(--muted)]">{t(`overview.explore.${key}.body`)}</p></div>

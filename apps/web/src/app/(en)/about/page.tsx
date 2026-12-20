@@ -5,6 +5,7 @@ import { AuthorDossier } from "@/components/AuthorDossier";
 import { BuiltWith } from "@/components/BuiltWith";
 import { GlossaryTerm } from "@/components/GlossaryTerm";
 import { Icon } from "@/components/Icon";
+import { MobileDisclosure } from "@/components/MobileDisclosure";
 
 export const metadata: Metadata = {
   alternates: buildLocaleAlternates("/about", "en"),
@@ -62,48 +63,71 @@ export default function AboutPage() {
         </h2>
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <div className="panel p-5">
-            <h3 className="text-base font-medium text-[var(--ink)]">
-              Versioned package sizes (<GlossaryTerm term="SCD2" />)
-            </h3>
+            <div className="flex flex-wrap items-start justify-between gap-2">
+              <h3 className="text-base font-medium text-[var(--ink)]">
+                Versioned package sizes (<GlossaryTerm term="SCD2" />)
+              </h3>
+              <span className="num rounded-[2px] border border-[var(--hairline)] bg-[var(--surface-2)] px-2 py-0.5 text-xs text-[var(--muted)]">
+                Built, not run on real data
+              </span>
+            </div>
             <p className="mt-2 text-sm leading-6 text-[var(--muted)]">
-              Net weight and sheet count snapshots are stored with{" "}
+              Schema and writer contracts store net weight and sheet count snapshots with{" "}
               <code className="num text-xs text-[var(--ink)]">valid_from</code> and{" "}
-              <code className="num text-xs text-[var(--ink)]">valid_to</code> windows so price
-              observations divide cleanly by the package size actually sold on each date.
+              <code className="num text-xs text-[var(--ink)]">valid_to</code> windows when dated
+              package records exist. Real Open Prices series lack dated quantity evidence, so
+              published real-price series do not divide historical prices by SCD2 package sizes.
             </p>
           </div>
           <div className="panel p-5">
-            <h3 className="text-base font-medium text-[var(--ink)]">
-              Conformal quantile bounds (<GlossaryTerm term="CQR" />)
-            </h3>
+            <div className="flex flex-wrap items-start justify-between gap-2">
+              <h3 className="text-base font-medium text-[var(--ink)]">
+                Conformal quantile bounds (<GlossaryTerm term="CQR" />)
+              </h3>
+              <span className="num rounded-[2px] border border-[var(--hairline)] bg-[var(--surface-2)] px-2 py-0.5 text-xs text-[var(--alert)]">
+                Built, not run on real data (NO GO)
+              </span>
+            </div>
             <p className="mt-2 text-sm leading-6 text-[var(--muted)]">
-              Split conformal adjustment adjusts raw LightGBM quantile forecasts (
+              Split conformal calibration is implemented to adjust LightGBM quantile forecasts (
               <GlossaryTerm term="P10" />, <GlossaryTerm term="P50" />,{" "}
-              <GlossaryTerm term="P90" />) using a calibration set. Finite-sample marginal coverage
+              <GlossaryTerm term="P90" />) on a calibration set. Finite-sample marginal coverage
               depends on exchangeability and does not automatically apply to changing time series.
-              Observed unit prices above <GlossaryTerm term="P90" /> can be flagged for review.
-              Real-data forecasting remains gated (NO GO).
+              Observed unit prices above <GlossaryTerm term="P90" /> could be flagged once a
+              real-data model passes gates, but real-data forecasting is NO GO and no real-data
+              model is fitted.
             </p>
           </div>
           <div className="panel p-5">
-            <h3 className="text-base font-medium text-[var(--ink)]">
-              Additive feature attribution (<GlossaryTerm term="TreeSHAP" />)
-            </h3>
+            <div className="flex flex-wrap items-start justify-between gap-2">
+              <h3 className="text-base font-medium text-[var(--ink)]">
+                Additive feature attribution (<GlossaryTerm term="TreeSHAP" />)
+              </h3>
+              <span className="num rounded-[2px] border border-[var(--hairline)] bg-[var(--surface-2)] px-2 py-0.5 text-xs text-[var(--alert)]">
+                Built, not run on real data (NO GO)
+              </span>
+            </div>
             <p className="mt-2 text-sm leading-6 text-[var(--muted)]">
-              TreeSHAP attributes a tree model&apos;s predicted unit price relative to its baseline
-              across feature groups so their contributions sum to the prediction gap. Feature
-              attribution describes model predictions only; it does not establish causal effects or
-              prove what caused an observed price change.
+              TreeSHAP is implemented to attribute a fitted tree model&apos;s predicted unit price
+              relative to its baseline across feature groups so contributions sum to the prediction
+              gap. Feature attribution describes model predictions only; it does not establish causal effects
+              or prove what caused an observed price change. Because real-data forecasting is NO GO, no
+              real-data attribution result exists.
             </p>
           </div>
           <div className="panel p-5">
-            <h3 className="text-base font-medium text-[var(--ink)]">
-              Category index (<GlossaryTerm term="SFI" />)
-            </h3>
+            <div className="flex flex-wrap items-start justify-between gap-2">
+              <h3 className="text-base font-medium text-[var(--ink)]">
+                Category index (<GlossaryTerm term="SFI" />)
+              </h3>
+              <span className="num rounded-[2px] border border-[var(--hairline)] bg-[var(--surface-2)] px-2 py-0.5 text-xs text-[var(--muted)]">
+                Built, not run on real data
+              </span>
+            </div>
             <p className="mt-2 text-sm leading-6 text-[var(--muted)]">
-              The Shrinkflation Index tracks the share of evaluated product pairs with a weight drop
-              above 1 percent alongside a non falling shelf sticker, compared with macro food
-              benchmarks.
+              The baseline Shrinkflation Index defines the share of paired price-and-weight
+              snapshots showing a weight drop above 1 percent alongside a non-falling shelf price.
+              It has been tested on offline fixtures only and has not been run on real retail data.
             </p>
           </div>
         </div>
@@ -113,6 +137,7 @@ export default function AboutPage() {
         <h2 id="sources" className="font-serif text-2xl font-medium text-[var(--ink)]">
           Data sources and ODbL licensing notes
         </h2>
+        <MobileDisclosure label="Open Prices, Open Food Facts, and FRED source notes" anchorIds={["sources"]}>
         <div className="panel divide-y divide-[var(--hairline)]">
           <div className="p-5">
             <div className="flex flex-wrap items-center justify-between gap-2">
@@ -156,12 +181,14 @@ export default function AboutPage() {
             </p>
           </div>
         </div>
+        </MobileDisclosure>
       </section>
 
       <section id="roadmap" aria-labelledby="roadmap-heading" className="space-y-3 scroll-mt-24">
         <h2 id="roadmap-heading" className="font-serif text-2xl font-medium text-[var(--ink)]">
           What is not built yet
         </h2>
+        <MobileDisclosure label="What is not built yet" anchorIds={["roadmap"]}>
         <ul className="panel list-disc space-y-2 p-5 pl-9 text-sm leading-6 text-[var(--muted)]">
           <li>
             Live retail database connection on{" "}
@@ -179,9 +206,12 @@ export default function AboutPage() {
             unready until data readiness and baseline evaluation gates pass.
           </li>
         </ul>
+        </MobileDisclosure>
       </section>
 
-      <BuiltWith locale="en" />
+      <MobileDisclosure label="Built with" anchorIds={["built-with", "built-with-heading"]}>
+        <BuiltWith locale="en" />
+      </MobileDisclosure>
       <AuthorDossier />
 
       <section id="disclaimer" aria-labelledby="disclaimer-heading" className="space-y-3 scroll-mt-24">

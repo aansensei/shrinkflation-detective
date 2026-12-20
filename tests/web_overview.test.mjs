@@ -14,8 +14,10 @@ test("only published study anchors move from Overview to Findings", () => {
 
 test("both home routes retain the same story and loupe composition", () => {
   const overview = readFileSync("apps/web/src/components/OverviewPage.tsx", "utf8");
+  assert.ok(overview.indexOf("<StudyHomeSummary") < overview.indexOf("<BowlStory"));
   assert.ok(overview.indexOf("<BowlStory") < overview.indexOf("<RealDetectiveShelf"));
   assert.ok(overview.includes('<BowlStory variant="examples" />'));
+  assert.ok(overview.includes('"/method#barcode-experiment"'));
   assert.ok(!overview.includes("PackageSizeStudySections"));
   for (const locale of ["(en)", "vi"]) {
     const page = readFileSync(`apps/web/src/app/${locale}/page.tsx`, "utf8");
