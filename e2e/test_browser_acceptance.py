@@ -61,10 +61,13 @@ def test_home_overview_preserves_story_interactive_loupe_and_separate_findings(
         slider.dispatch_event("input")
         assert "bowl=100" in page.url
         expect(page.locator("#project-overview")).to_contain_text(translations["overview.status"])
-        order = page.evaluate("""() => ['story','project-overview','shelf','overview-explore'].map(id => {
-            const el = document.getElementById(id);
-            return el ? el.getBoundingClientRect().top + window.scrollY : -1;
-        })""")
+        order = page.evaluate("""() => {
+            const ids = ['story', 'project-overview', 'shelf', 'overview-explore'];
+            return ids.map(id => {
+                const el = document.getElementById(id);
+                return el ? el.getBoundingClientRect().top + window.scrollY : -1;
+            });
+        }""")
         assert all(top >= 0 for top in order) and order == sorted(order)
         assert page.locator("#headline-sizes").count() == 0
         story.locator('a[href="#shelf"]').click()
@@ -3264,7 +3267,11 @@ def test_about_method_cards_show_status_and_no_unrun_claims(
         page.goto(f"{static_base_url}{prefix}/about/", wait_until="networkidle")
         cards = page.locator('section[aria-labelledby="method"] .panel')
         expect(cards).to_have_count(4)
-        status_phrase = "Built, not run on real data" if locale == "en" else "Đã xây, chưa chạy trên dữ liệu thật"
+        status_phrase = (
+            "Built, not run on real data"
+            if locale == "en"
+            else "Đã xây, chưa chạy trên dữ liệu thật"
+        )
         for idx in range(4):
             expect(cards.nth(idx)).to_contain_text(status_phrase)
         method_text = page.locator('section[aria-labelledby="method"]').inner_text()
@@ -3288,7 +3295,9 @@ def test_phone_report_page_screen_budgets_and_disclosure_anchor_behavior(
         for route, max_screens in budgets:
             page.goto(f"{static_base_url}{prefix}{route}", wait_until="networkidle")
             screens = page.evaluate("document.documentElement.scrollHeight / 812")
-            assert screens <= max_screens, f"{prefix}{route} is {screens:.2f} screens > {max_screens}"
+            assert screens <= max_screens, (
+                f"{prefix}{route} is {screens:.2f} screens > {max_screens}"
+            )
             expect(page.locator(".contents-pill")).to_be_visible()
 
         # Navigating to an anchor inside a closed phone disclosure opens it automatically.
@@ -3313,7 +3322,8 @@ def test_phone_report_page_screen_budgets_and_disclosure_anchor_behavior(
         for route in ("/findings/", "/method/", "/about/"):
             page.goto(f"{static_base_url}{prefix}{route}", wait_until="networkidle")
             closed = page.evaluate(
-                "() => [...document.querySelectorAll('details.mobile-disclosure')].filter(d => !d.open).length"
+                "() => [...document.querySelectorAll('details.mobile-disclosure')]"
+                ".filter(d => !d.open).length"
             )
             assert closed == 0, f"{prefix}{route} had {closed} closed disclosures on desktop"
     finally:
