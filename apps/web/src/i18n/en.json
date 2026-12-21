@@ -1555,7 +1555,7 @@
   "methodStudy.pairCheck.near": "90% or more",
   "methodStudy.pairCheck.owners": "Brand owners",
   "methodStudy.pairCheck.implementation": "TF-IDF written directly in NumPy matches scikit-learn to within {diff}. Exact SVD and the randomized library SVD share {shared} of their top 100 pairs.",
-  "methodStudy.pairCheck.labelled": "The project owner reviewed {total} pairs on a sheet without scores or method names. Pairs judged the same product in a new size, within each top {k}: shared words {jaccard}, TF-IDF {tfidf}, truncated SVD {svd}. Among {random} pairs drawn at random from the rest, {randomSame} were judged the same and {randomUnsure} unsure. The review and the rankings read the same descriptions, so some agreement is expected, and this does not show how many such pairs the rankings miss.",
+  "methodStudy.pairCheck.labelled": "Owner review of {total} pairs. Same product in a new size within each top {k}: shared words {jaccard}, TF-IDF {tfidf}, SVD {svd}. Random pairs from the rest: {randomSame} of {random} same, {randomUnsure} unsure. The review read the same descriptions as the rankings, and misses are not measured.",
   "methodStudy.pairCheck.note": "The ingredient comparison is a consistency check, not a precision estimate. Matching ingredients can cover different variants, and no pair shows that one product replaced another.",
   "methodStudy.pairCheck.code": "Read the math and the code",
   "study.histogram.title": "Distribution of package size changes",

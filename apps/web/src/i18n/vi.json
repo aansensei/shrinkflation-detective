@@ -1555,7 +1555,7 @@
   "methodStudy.pairCheck.near": "Từ 90% trở lên",
   "methodStudy.pairCheck.owners": "Số chủ thương hiệu",
   "methodStudy.pairCheck.implementation": "TF-IDF viết trực tiếp bằng NumPy khớp scikit-learn với sai số không quá {diff}. SVD chính xác và SVD ngẫu nhiên của thư viện có chung {shared} trong 100 cặp đầu.",
-  "methodStudy.pairCheck.labelled": "Chủ dự án đã duyệt {total} cặp trên bảng không hiển thị điểm số và tên cách xếp hạng. Số cặp được đánh giá là cùng một sản phẩm đổi kích cỡ trong {k} cặp đầu của mỗi cách: trùng từ {jaccard}, TF-IDF {tfidf}, SVD rút gọn {svd}. Trong {random} cặp lấy ngẫu nhiên từ phần còn lại, {randomSame} cặp được đánh giá là cùng sản phẩm và {randomUnsure} cặp chưa chắc. Việc duyệt và việc xếp hạng đọc cùng một mô tả, nên một phần sự trùng khớp là điều dễ đoán, và con số này không cho biết các cách xếp hạng bỏ sót bao nhiêu cặp như vậy.",
+  "methodStudy.pairCheck.labelled": "Chủ dự án duyệt {total} cặp. Cùng sản phẩm đổi cỡ trong top {k}: trùng từ {jaccard}, TF-IDF {tfidf}, SVD {svd}. Cặp ngẫu nhiên còn lại: {randomSame}/{random} cùng sản phẩm, {randomUnsure} chưa chắc. Người duyệt đọc cùng mô tả với cách xếp hạng; chưa đo số cặp bị bỏ sót.",
   "methodStudy.pairCheck.note": "Phần so thành phần là kiểm tra tính nhất quán, không phải ước lượng độ chính xác. Thành phần giống nhau vẫn có thể là biến thể khác nhau, và không cặp nào chứng minh sản phẩm này đã thay sản phẩm kia.",
   "methodStudy.pairCheck.code": "Xem phần toán và mã nguồn",
   "study.histogram.title": "Phân phối mức thay đổi kích thước gói",
