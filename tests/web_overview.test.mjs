@@ -14,8 +14,12 @@ test("only published study anchors move from Overview to Findings", () => {
 
 test("both home routes retain the same story and loupe composition", () => {
   const overview = readFileSync("apps/web/src/components/OverviewPage.tsx", "utf8");
-  assert.ok(overview.indexOf("<StudyHomeSummary") < overview.indexOf("<BowlStory"));
+  assert.ok(overview.indexOf("<BowlStory") < overview.indexOf("<StudyHomeSummary"));
+  assert.ok(overview.indexOf("<StudyHomeSummary") < overview.indexOf("<RealDetectiveShelf"));
   assert.ok(overview.indexOf("<BowlStory") < overview.indexOf("<RealDetectiveShelf"));
+  const rail = readFileSync("apps/web/src/components/SectionRail.tsx", "utf8");
+  // The rail highlights by position, so its order follows the page.
+  assert.ok(rail.indexOf('{ id: "story"') < rail.indexOf('{ id: "study-headline"'));
   assert.ok(overview.includes('<BowlStory variant="examples" />'));
   assert.ok(overview.includes('"/method#barcode-experiment"'));
   assert.ok(!overview.includes("PackageSizeStudySections"));

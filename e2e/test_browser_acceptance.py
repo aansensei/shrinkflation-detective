@@ -3173,7 +3173,7 @@ def test_barcode_pair_check_chart_layout_and_data_table(
 
 @pytest.mark.parametrize("locale", ["en", "vi"])
 @pytest.mark.parametrize(("width", "height"), [(375, 812), (1280, 800)])
-def test_home_first_screen_shows_study_result_and_findings_link_above_fold(
+def test_home_opens_on_noodle_story_then_study_result_with_findings_link(
     browser: Browser, static_base_url: str, locale: str, width: int, height: int,
 ) -> None:
     study = json.loads(PUBLIC_SNAPSHOT.read_text("utf-8"))
@@ -3194,22 +3194,17 @@ def test_home_first_screen_shows_study_result_and_findings_link_above_fold(
         expect(headline_sec).to_contain_text(us_rows_fmt)
         geometry = page.evaluate("""() => {
             const sec = document.getElementById('study-headline');
-            const cta = sec.querySelector('a[href$="/findings/"], a[href$="/findings"]');
-            const nav = document.querySelector('.phone-navigation');
-            const navVisible = nav && getComputedStyle(nav).display !== 'none';
-            const foldBottom = navVisible ? nav.getBoundingClientRect().top : window.innerHeight;
             const story = document.getElementById('story');
             return {
                 scrollY: window.scrollY,
-                ctaBottom: cta.getBoundingClientRect().bottom,
-                foldBottom,
                 secTop: sec.getBoundingClientRect().top,
                 storyTop: story.getBoundingClientRect().top,
+                innerHeight: window.innerHeight,
             };
         }""")
         assert geometry["scrollY"] == 0
-        assert geometry["ctaBottom"] <= geometry["foldBottom"], geometry
-        assert geometry["secTop"] < geometry["storyTop"], geometry
+        assert 0 <= geometry["storyTop"] < geometry["innerHeight"], geometry
+        assert geometry["storyTop"] < geometry["secTop"], geometry
         expect(page.locator("#story")).to_contain_text(
             "illustrated" if locale == "en" else "minh họa"
         )

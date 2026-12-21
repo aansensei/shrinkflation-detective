@@ -25,9 +25,9 @@ export function OverviewPage() {
   }, [href, router]);
 
   return <div className="space-y-8 sm:space-y-12">
-    <StudyHomeSummary />
-
     <BowlStory variant="examples" />
+
+    <StudyHomeSummary />
 
     <section id="project-overview" aria-labelledby="project-overview-heading"
       className="grid gap-7 border-t border-[var(--hairline)] pt-7 sm:pt-9 lg:grid-cols-[1.1fr_1fr] lg:gap-12">

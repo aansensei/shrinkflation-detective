@@ -22,8 +22,8 @@ const sectionsByPage: Record<string, Section[]> = {
     { id: "shop-source", label: "Data source" },
   ],
   "/": [
-    { id: "study-headline", label: "Main finding" },
     { id: "story", label: "Story" },
+    { id: "study-headline", label: "Main finding" },
     { id: "project-overview", label: "The project" },
     { id: "shelf", label: "Lens shelf" },
     { id: "overview-explore", label: "Explore" },
