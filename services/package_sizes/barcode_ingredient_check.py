@@ -162,6 +162,11 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--output", type=Path, default=OUTPUT)
     args = parser.parse_args(argv)
     result = build_check(args.archive)
+    if args.output.exists():
+        previous = json.loads(args.output.read_text("utf-8"))
+        if previous.get("zip_sha256") == result["zip_sha256"] and "labelled" in previous:
+            result["labelled"] = previous["labelled"]
+            result["human_labelled_pairs"] = previous["human_labelled_pairs"]
     args.output.write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8", newline="\n")
     print(json.dumps(result, indent=2))
     return 0

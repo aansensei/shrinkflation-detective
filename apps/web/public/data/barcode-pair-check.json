@@ -98,5 +98,25 @@
     "svd_mean_abs_diff": 0.0104,
     "svd_top100_shared": 100
   },
-  "human_labelled_pairs": 0
+  "human_labelled_pairs": 150,
+  "labelled": {
+    "top_k": 35,
+    "methods": {
+      "jaccard": {
+        "same": 35,
+        "unsure": 0
+      },
+      "tfidf_cosine": {
+        "same": 35,
+        "unsure": 0
+      },
+      "svd_cosine": {
+        "same": 34,
+        "unsure": 0
+      }
+    },
+    "random_pairs": 103,
+    "random_same": 0,
+    "random_unsure": 4
+  }
 }

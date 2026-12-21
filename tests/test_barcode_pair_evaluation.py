@@ -13,9 +13,11 @@ from services.package_sizes.barcode_pair_evaluation import (
     evaluate,
     grouped_folds,
     grouped_logistic_scores,
+    label_summary,
     main,
     pair_features,
     precision_at_k,
+    publish_labels,
     read_label_sheet,
     validated_labels,
 )
@@ -155,3 +157,30 @@ def test_single_class_fold_refuses_fit():
     report = evaluate(rows, manifest)
     assert report["scenarios"]["unsure_wrong"]["ridge_logistic_oof"]["status"] == "blocked"
     assert report["scenarios"]["unsure_wrong"]["reference_methods"]["jaccard"][0]["precision"] == 1
+
+
+def test_published_labels_are_aggregate_counts_only(tmp_path):
+    manifest, rows = fixture()
+    summary = label_summary(rows, manifest)
+    label_of = {row["pair_id"]: row["owner_label"] for row in rows}
+    top = sorted(manifest["sample"], key=lambda r: (-r["scores"]["jaccard"], r["pair_id"]))[:35]
+    assert summary["top_k"] == 35
+    assert summary["methods"]["jaccard"] == {
+        "same": sum(label_of[r["pair_id"]] == "same_product" for r in top),
+        "unsure": sum(label_of[r["pair_id"]] == "unsure" for r in top),
+    }
+    assert summary["random_pairs"] == sum(
+        r["origin"] == ["random_rest"] for r in manifest["sample"]
+    )
+
+    check = tmp_path / "check.json"
+    check.write_text(json.dumps({"zip_sha256": "a" * 64, "human_labelled_pairs": 0}), "utf-8")
+    publish_labels(rows, manifest, check)
+    published = json.loads(check.read_text("utf-8"))
+    assert published["human_labelled_pairs"] == 150
+    assert published["labelled"] == summary
+    assert not any(row["pair_id"] in check.read_text("utf-8") for row in rows)
+
+    check.write_text(json.dumps({"zip_sha256": "b" * 64}), "utf-8")
+    with pytest.raises(ValueError, match="archive"):
+        publish_labels(rows, manifest, check)

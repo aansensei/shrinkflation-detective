@@ -60,8 +60,11 @@ barcode. A size rule proposes candidate pairs, and shared words, TF-IDF and
 truncated SVD rank them. All three are checked against ingredient lists that the
 rankers never read. TF-IDF, truncated SVD and ridge logistic gradient descent
 are also implemented in NumPy and compared with scikit-learn
-([math and code](docs/MATRIX_METHODS.md)). No pair is labelled by a person yet,
-so no precision is claimed.
+([math and code](docs/MATRIX_METHODS.md)). The project owner reviewed 150 frozen
+pairs. In the top 35 of each ranking, 35 (shared words), 35 (TF-IDF) and 34
+(truncated SVD) were judged the same product in a new size, against 0 of 103 pairs
+drawn at random from the rest (4 unsure). The review and the rankings read the
+same descriptions, and these counts are neither a market rate nor a recall estimate.
 
 ## How it is verified
 

@@ -62,6 +62,9 @@ def test_published_check_matches_the_frozen_pair_manifest() -> None:
     assert check["zip_sha256"] == manifest["zip_sha256"]
     assert check["eligible_pairs"] == manifest["population_size"]
     assert check["comparable_pairs"] + check["missing_ingredient_pairs"] == check["eligible_pairs"]
-    assert check["human_labelled_pairs"] == 0
+    assert check["human_labelled_pairs"] == manifest["sample_size"]
+    union = sum(row["origin"] != ["random_rest"] for row in manifest["sample"])
+    assert check["labelled"]["random_pairs"] == manifest["sample_size"] - union
+    assert check["labelled"]["top_k"] == manifest["top_per_method"]
     for rows in check["methods"].values():
         assert all(row["identical_pct"] > check["baseline"]["identical_pct"] for row in rows)

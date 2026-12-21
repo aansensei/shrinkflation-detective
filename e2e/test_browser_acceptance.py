@@ -3150,6 +3150,7 @@ def test_barcode_pair_check_chart_layout_and_data_table(
         page.goto(static_base_url + prefix + "/method/", wait_until="networkidle")
         chart = page.locator('[data-statistical-chart="barcode-pair-check"]')
         expect(chart).to_be_visible()
+        expect(chart.locator("[data-pair-review]")).to_be_visible()
         expect(chart.locator("[data-pair-bar]")).to_have_count(len(methods) * len(cutoffs) + 1)
         for method, rows in methods.items():
             for row in rows:

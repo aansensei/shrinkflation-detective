@@ -11,6 +11,7 @@ from typing import Any
 
 from services.package_sizes.barcode_pair_sampling import IMMUTABLE_COLUMNS, MANIFEST, SHEET_COLUMNS
 from services.package_sizes.barcode_reference import SCORE_FIELDS
+from services.package_sizes.precision import _write_text_atomic
 
 LABELS = {"same_product", "different_product", "unsure"}
 KS = (10, 20, 35)
@@ -183,14 +184,49 @@ def evaluate(
     }
 
 
+def label_summary(rows: list[dict[str, str]], manifest: dict[str, Any]) -> dict[str, Any]:
+    """Count labels per ranking top list and in the random draw, without row identities."""
+    sample, labels = validated_labels(rows, manifest)
+    label_of = {row["pair_id"]: label for row, label in zip(sample, labels, strict=True)}
+    # The sample holds each method's whole top list, so these are top k of the full pair table.
+    k = manifest["top_per_method"]
+    methods = {}
+    for key in SCORE_FIELDS:
+        top = sorted(sample, key=lambda row: (-row["scores"][key], row["pair_id"]))[:k]
+        counts = Counter(label_of[row["pair_id"]] for row in top)
+        methods[key] = {"same": counts["same_product"], "unsure": counts["unsure"]}
+    drawn = [label_of[row["pair_id"]] for row in sample if row["origin"] == ["random_rest"]]
+    return {
+        "top_k": k, "methods": methods, "random_pairs": len(drawn),
+        "random_same": drawn.count("same_product"), "random_unsure": drawn.count("unsure"),
+    }
+
+
+def publish_labels(
+    rows: list[dict[str, str]], manifest: dict[str, Any], check_path: Path
+) -> dict[str, Any]:
+    """Add the aggregate review counts to the public pair check of the same archive."""
+    check = json.loads(check_path.read_text("utf-8"))
+    if check.get("zip_sha256") != manifest["zip_sha256"]:
+        raise ValueError("Public check and manifest come from a different archive")
+    check["labelled"] = label_summary(rows, manifest)
+    check["human_labelled_pairs"] = manifest["sample_size"]
+    _write_text_atomic(check_path, json.dumps(check, indent=2) + "\n")
+    return check
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--manifest", type=Path, default=MANIFEST)
     parser.add_argument("--sheet", type=Path, required=True)
+    parser.add_argument("--publish", type=Path, help="public pair check to add review counts to")
     args = parser.parse_args(argv)
     try:
         manifest = json.loads(args.manifest.read_text("utf-8"))
-        result = evaluate(read_label_sheet(args.sheet), manifest)
+        rows = read_label_sheet(args.sheet)
+        result = evaluate(rows, manifest)
+        if args.publish:
+            publish_labels(rows, manifest, args.publish)
     except (OSError, ValueError, KeyError) as error:
         parser.error(str(error))
     print(json.dumps(result, indent=2))

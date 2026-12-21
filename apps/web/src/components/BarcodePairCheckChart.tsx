@@ -46,6 +46,15 @@ export function BarcodePairCheckChart() {
       low: pct(Math.min(...headline)), high: pct(Math.max(...headline)),
       k: formatNumber(cutoffs[0]), base: pct(check.baseline.identical_pct),
     })}</p>
+    {check.labelled && <p className="text-sm leading-6" data-pair-review="true">{t("methodStudy.pairCheck.labelled", {
+      total: formatNumber(check.human_labelled_pairs), k: formatNumber(check.labelled.top_k),
+      jaccard: formatNumber(check.labelled.methods.jaccard.same),
+      tfidf: formatNumber(check.labelled.methods.tfidf_cosine.same),
+      svd: formatNumber(check.labelled.methods.svd_cosine.same),
+      random: formatNumber(check.labelled.random_pairs),
+      randomSame: formatNumber(check.labelled.random_same),
+      randomUnsure: formatNumber(check.labelled.random_unsure),
+    })}</p>}
     {showTable ? <table className="w-full table-fixed text-left text-xs" data-chart-table="true">
       <caption className="sr-only">{t("methodStudy.pairCheck.title")}</caption>
       <thead><tr className="border-b border-[var(--hairline-strong)]">

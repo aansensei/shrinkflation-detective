@@ -57,6 +57,9 @@ For the blind pool, run the evaluator only when all human labels exist:
 python -m services.package_sizes.barcode_pair_evaluation --sheet C:\private\completed_barcode_pairs.csv
 ```
 
+Adding `--publish apps/web/public/data/barcode-pair-check.json` writes aggregate
+review counts (each ranking's top list and the random draw) to the public check.
+
 Precision at k reports the number of labelled pairs and both interpretations
 of unsure. Recall is relative to the labelled pool only. The grouped classifier
 fits a standard scaler and L2 logistic regression within each training fold.
