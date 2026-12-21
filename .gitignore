@@ -58,3 +58,4 @@ apps/web/public/data/quantity-evidence.json
 
 # Browser verification artifacts
 e2e/artifacts/
+*.tsbuildinfo

@@ -1,6 +1,9 @@
 # ADR 006: Dependency consolidation and action runtime proposal
 
-Status: Proposed. No dependency or workflow change applied.
+Status: Partly applied on December 21, 2026. The SOCKS extra, the three phase snippet
+files and the tracked TypeScript cache are removed. The psycopg declaration stays under
+api, because a second copy under ingestion adds nothing while collection installs both.
+The action substitutions are not applied and need their own approval.
 
 ## Dependency review
 
@@ -46,12 +49,8 @@ smoke run requires separate authorization and a write budget. Retain restored st
 an unchanged catalog should queue zero payloads; missing state can queue the measured
 516-batch baseline. Never trigger a full rebuild just to test the runtime warning.
 
-## Documentation and removal request
+## Documentation and removal
 
 Collection, simulation and streaming contracts are maintained in ASSUMPTIONS.md,
-DATA_CONTRACT.md, OPERATIONS.md and PHASE2_OPERATIONS.md. The three phase merge
-snippet files remain present pending permission to remove them. Dependency and
-workflow snippets are proposals, not executed instructions or current configuration.
-
-The tracked apps/web/tsconfig.tsbuildinfo is a generated build cache. Consider removing
-it in an approved hygiene change. It is not part of the proposed source increment.
+DATA_CONTRACT.md, OPERATIONS.md and PHASE2_OPERATIONS.md. The TypeScript build cache
+is ignored by git.

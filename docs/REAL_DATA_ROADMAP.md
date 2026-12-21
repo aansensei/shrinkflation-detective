@@ -440,9 +440,6 @@ streaming validation workflow covers them on demand.
 | [Economics research](ECONOMIC_RESEARCH.md) | Package succession evidence and proposed shopper evaluation |
 | [Routine automation](AUTOMATION.md) | Collection, readiness, isolated candidate training and live web checks |
 | [Assumptions](ASSUMPTIONS.md) | Existing project decisions |
-| [Phase 0 snippets](phase0_merge_snippets.md) | Collection assumptions and contract additions |
-| [Phase 1 snippets](phase1_merge_snippets.md) | Synthetic-generation assumptions |
-| [Phase 2 snippets](phase2_merge_snippets.md) | Dependency, contract and assumption merge instructions |
 | [Streaming ADR](decisions/ADR-004-streaming-driver-sinks.md) | Driver-side sinks and replay tradeoffs |
 | [Outbox retention ADR](decisions/ADR-005-outbox-retention.md) | Proposed state pruning and recovery, awaiting approval |
 | [Dependency and Actions ADR](decisions/ADR-006-dependency-and-action-review.md) | Proposed cleanup, awaiting approval |
