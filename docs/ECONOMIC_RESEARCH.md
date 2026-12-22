@@ -33,8 +33,8 @@ The same-barcode FDC study also has a different observation unit from inferred
 cross-barcode store replacements. Neither dataset's reduction share is a
 benchmark the other must match.
 
-The original precision sample is graded and published; complete the second wave
-and prospective matching evidence before changing thresholds. Keep the current shelf illustrations and interactions.
+Both precision waves are graded and published; complete
+prospective matching evidence before changing thresholds. Keep the current shelf illustrations and interactions.
 Any later interface experiment needs its own protocol. No published elasticity,
 welfare estimate, validation rate or reduction share is imported into project
 findings. No training, scanner-data purchase or causal claim follows from this

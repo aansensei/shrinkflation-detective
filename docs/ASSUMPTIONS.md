@@ -745,3 +745,11 @@ The equal-owner joint bootstrap samples the full observed owner universe, retain
 * The rankers read only product descriptions. Ingredient lists from the same archive are a second signal they never see. The rules were fixed before any agreement value was computed: a pair agrees strictly when the two lists are identical after lowercasing, removing the field name and keeping word tokens in order, and loosely when the token sets have Jaccard of at least 0.9. Pairs missing either list are left out and counted.
 * Rankings run over every eligible pair with cutoffs 50, 100, 200 and 500, ties broken by pair ID. The comparison line is the share across all comparable pairs. The number of distinct brand owners in each top list is reported because one owner can fill a list with near duplicates.
 * Agreement is a consistency check, not precision. Descriptions and ingredients are related by nature, the same recipe can cover different variants, and recipes can change between records. Only human labels can measure how often a candidate is the same product.
+
+## Combined precision publication (2026-12-22)
+
+* The owner graded the 120 second wave events. The grading file came in a different column layout from the offline page export, so verdicts and reasons were mapped by event ID onto the frozen blank sheet columns before scoring. Immutable columns come from the frozen sheet.
+* The second wave was judged mostly from recorded names and weights. The owner's file marks the USDA record page as opened for 13 of 120 events, unlike the first wave where every row was checked against the source.
+* Unsure verdicts differ sharply between waves (20 of 60 against 2 of 120). No adjustment is made, and both counts are published beside the combined figures.
+* The combined figures go in their own file. The first wave file stays as published, and the web shows the combined file only when it validates, falling back to the first wave.
+

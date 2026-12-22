@@ -1,30 +1,16 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
+import { usePublishedPrecision } from "@/components/usePublishedPrecision";
 import { useI18n } from "@/i18n/context";
-import { withBasePath } from "@/lib/basePath";
-import { fetchText } from "@/lib/fetchText";
-import { isPublicPrecision, type PublicPrecision } from "@/lib/packageSizePrecision";
 import type { PackageSizeStudy } from "@/lib/packageSizeStudy";
 import sampleDesign from "../../public/data/package-size-sample-design.json";
 
 export function PrecisionIntervalChart({ study }: { study: PackageSizeStudy }) {
   const { t, formatNumber } = useI18n();
-  const [artifact, setArtifact] = useState<PublicPrecision | null>(null);
+  const artifact = usePublishedPrecision(study);
   const [showTable, setShowTable] = useState(false);
-  const { zip_sha256: zip, verification_sample_size: sample } = study.provenance;
-  const total = study.headline.total_reductions + study.headline.total_enlargements;
-  useEffect(() => {
-    const controller = new AbortController();
-    fetchText(withBasePath("/data/package-size-precision.json"), { signal: controller.signal })
-      .then(raw => JSON.parse(raw) as unknown)
-      .then(payload => {
-        if (!controller.signal.aborted && isPublicPrecision(payload, zip, sample, total)) setArtifact(payload);
-      })
-      .catch(() => { /* Missing or invalid measurement never draws a chart. */ });
-    return () => controller.abort();
-  }, [zip, sample, total]);
-  if (!artifact || !isPublicPrecision(artifact, zip, sample, total)) return null;
+  if (!artifact) return null;
   const scenarios = ["unsure_wrong", "unsure_correct"] as const;
   const pct = (value: number) => formatNumber(value, { maximumFractionDigits: 2 });
   const estimate = (key: typeof scenarios[number]) => {

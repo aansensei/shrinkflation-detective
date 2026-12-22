@@ -57,7 +57,11 @@ def precision_sentence(artifact: dict[str, Any]) -> str:
 
 def render_readme(readme: str, artifact: dict[str, Any]) -> str:
     """Update the two bounded precision claims without touching unrelated README prose."""
-    sentence = precision_sentence(artifact)
+    return replace_claims(readme, precision_sentence(artifact))
+
+
+def replace_claims(readme: str, sentence: str) -> str:
+    """Put one sentence inside each of the two README precision markers."""
 
     def replace_claim(match: re.Match[str]) -> str:
         return match.group(1) + sentence + match.group(2)

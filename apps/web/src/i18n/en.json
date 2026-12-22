@@ -1565,6 +1565,7 @@
   "study.histogram.median": "median {value}",
   "study.histogram.range": "{low} to {high}",
   "study.histogram.note": "The vertical solid line marks no change; dashed lines mark the median for each direction. Bins include the lower bound, and the final bin also includes the upper bound.",
+  "study.precision.waves": "Unsure: {firstUnsure}/{firstSize} in wave 1, {secondUnsure}/{secondSize} in wave 2 (USDA opened for {opened}).",
   "study.precisionChart.title": "Event precision intervals",
   "study.precisionChart.scope": "Estimated precision (%) of retained US FoodData Central events from {sample} sampled events, not a market rate.",
   "study.precisionChart.scenario": "Scenario",

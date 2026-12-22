@@ -11,7 +11,7 @@
 Collapsing flavor and variety rollouts to one decision per `(brand_owner, before_size, after_size, unit, direction)` leaves `332` reductions and `198` enlargements (`62.64%`, `[56.99, 68.29]`), so multi-flavor rollouts do not explain the majority.
 
 > [!WARNING]
-> The owner graded the 60 frozen stratified events. Event precision is 75.50% (95% interval 22.39% to 96.52%) counting unsure as wrong, or 92.88% (95% interval 35.47% to 99.44%) counting unsure as correct, conditional on random sampling within strata.
+> The owner graded 180 frozen stratified events in two waves. Event precision is 84.02% (95% interval 64.95% to 94.44%) counting unsure as wrong, or 93.30% (95% interval 73.16% to 98.33%) counting unsure as correct, conditional on random sampling within strata. Unsure verdicts were 20 of 60 in the first wave and 2 of 120 in the second, where the USDA record was opened for 13 events. The first wave alone gives 75.50% (22.39% to 96.52%) or 92.88% (35.47% to 99.44%).
 
 ## By Data Provider
 

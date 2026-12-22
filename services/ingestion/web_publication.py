@@ -124,6 +124,7 @@ class ResearchProvenance(BaseModel):
     package_size_study: DeployedArtifactProvenance
     package_size_precision: DeployedArtifactProvenance
     package_size_sample_design: DeployedArtifactProvenance | None = None
+    package_size_precision_combined: DeployedArtifactProvenance | None = None
 
 
 RESEARCH_ARTIFACT_PATHS = {
@@ -134,6 +135,7 @@ RESEARCH_ARTIFACT_PATHS = {
 
 FORECAST_DISTRIBUTION_PATH = "data/forecast-feasibility-distribution.json"
 SAMPLE_DESIGN_PATH = "data/package-size-sample-design.json"
+COMBINED_PRECISION_PATH = "data/package-size-precision-combined.json"
 
 
 def _check_sample_design(data: bytes, study: bytes) -> None:
@@ -220,6 +222,16 @@ def _research_provenance(site: Path) -> ResearchProvenance | None:
             sha256=hashlib.sha256(design_bytes).hexdigest(),
             bytes=len(design_bytes),
         )
+    combined_path = site / COMBINED_PRECISION_PATH
+    if combined_path.is_file():
+        combined_bytes = combined_path.read_bytes()
+        if not isinstance(json.loads(combined_bytes), dict):
+            raise ValueError(f"Deployed {COMBINED_PRECISION_PATH} must be a JSON object")
+        entries["package_size_precision_combined"] = DeployedArtifactProvenance(
+            path=COMBINED_PRECISION_PATH,
+            sha256=hashlib.sha256(combined_bytes).hexdigest(),
+            bytes=len(combined_bytes),
+        )
     return ResearchProvenance(**entries)
 
 
@@ -264,6 +276,24 @@ def _verify_research_provenance(manifest: ReleaseManifest, site: Path) -> None:
                 "Release manifest package_size_sample_design does not match deployed bytes"
             )
         _check_sample_design(design_bytes, study_file.read_bytes())
+    recorded_combined = manifest.research.package_size_precision_combined
+    if recorded_combined is not None:
+        if recorded_combined.path != COMBINED_PRECISION_PATH:
+            raise ValueError(
+                "Release manifest package_size_precision_combined path must be "
+                f"{COMBINED_PRECISION_PATH}"
+            )
+        deployed_combined = site / recorded_combined.path
+        if not deployed_combined.is_file():
+            raise ValueError(f"Deployed {recorded_combined.path} missing for release manifest")
+        combined_bytes = deployed_combined.read_bytes()
+        if (
+            hashlib.sha256(combined_bytes).hexdigest() != recorded_combined.sha256
+            or len(combined_bytes) != recorded_combined.bytes
+        ):
+            raise ValueError(
+                "Release manifest package_size_precision_combined does not match deployed bytes"
+            )
     for name, expected_path in RESEARCH_ARTIFACT_PATHS.items():
         recorded = getattr(manifest.research, name)
         if recorded.path != expected_path:

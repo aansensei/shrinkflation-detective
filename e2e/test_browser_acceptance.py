@@ -2592,6 +2592,8 @@ def test_precision_notice_fixture_states_and_layout(
             status=404 if mode == "missing" else 200,
             path=str(fixture_path), content_type="application/json",
         ))
+        page.route("**/data/package-size-precision-combined.json",
+                   lambda route: route.fulfill(status=404, body=""))
         for route in ("findings", "method"):
             prefix = "/vi" if locale == "vi" else ""
             page.goto(f"{static_base_url}{prefix}/{route}/", wait_until="networkidle")

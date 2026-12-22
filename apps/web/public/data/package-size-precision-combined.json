@@ -1,0 +1,32 @@
+{
+  "schema_version": 1,
+  "wave1_manifest_sha256": "f7905fbd51f4ec8471c428799e7c1b48d1942ac493ec0d433a422865259012dd",
+  "wave2_manifest_sha256": "c0a7ae6d35d5c328c6bc8a8075e13d92f192aa5ffd5967678d868d69c1af9309",
+  "manifest_sha256": "f5a4345b20e673ac7aa79ec4dfc39734b4d5fed6418f3b4aefe0d3813d80660f",
+  "zip_sha256": "17f1e52ea91854d8c6c266487597bf1dd6ce63441bfe27c9e61f64e2768440c7",
+  "population_size": 719,
+  "sample_size": 180,
+  "waves": {
+    "first": {
+      "sample_size": 60,
+      "unsure": 20
+    },
+    "second": {
+      "sample_size": 120,
+      "unsure": 2,
+      "records_opened": 13
+    }
+  },
+  "scenarios": {
+    "unsure_wrong": {
+      "precision_pct": 84.0185,
+      "ci_low": 64.9513,
+      "ci_high": 94.4367
+    },
+    "unsure_correct": {
+      "precision_pct": 93.2957,
+      "ci_low": 73.1572,
+      "ci_high": 98.331
+    }
+  }
+}

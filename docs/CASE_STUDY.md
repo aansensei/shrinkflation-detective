@@ -67,10 +67,11 @@ the unit of analysis consequential. The exact interval construction and
 sensitivities must be read with the method, rather than treating the interval as
 a cure for selection bias.
 
-Event precision is published in `package-size-precision.json` from the 60-event
-verification sample, graded by the project owner and replayed against the frozen
-sample manifest. Because only 60 events are spread over 10 strata, the intervals
-are wide and unsure is reported both ways. No shopper sessions, reviewer timings
+Event precision is published in `package-size-precision-combined.json` from 180
+events graded by the project owner in two waves and replayed against both frozen
+sample manifests. Unsure is reported both ways. The waves differ in grading
+practice (20 of 60 unsure against 2 of 120, and the USDA record opened for only
+13 second wave events), so read the narrower intervals with that limit. No shopper sessions, reviewer timings
 or verified matching-performance estimate were created for this case study.
 
 ## What failed or returned NO GO

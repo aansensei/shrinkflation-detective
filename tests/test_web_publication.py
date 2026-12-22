@@ -555,3 +555,22 @@ def test_release_rejects_a_sample_design_that_disagrees_with_the_study(publicati
     _study_and_design(site, **changes)
     with pytest.raises(ValueError, match="sample design does not match the study"):
         _release(snapshot, site)
+
+
+def test_release_binds_the_combined_precision_file_when_present(publication):
+    snapshot, site, _ = publication
+    _study_and_design(site)
+    assert _release(snapshot, site).research.package_size_precision_combined is None
+    combined = site / "data/package-size-precision-combined.json"
+    combined.write_text('{"schema_version": 1}', encoding="utf-8")
+    manifest = _release(snapshot, site)
+    assert manifest.research.package_size_precision_combined.sha256 == hashlib.sha256(
+        combined.read_bytes()
+    ).hexdigest()
+    manifest_path = site / "data/release-manifest.json"
+    write_release_manifest(manifest_path, manifest, site)
+    verify_release_manifest_file(manifest_path, site, require_traceability=False)
+
+    combined.write_text('{"schema_version": 2}', encoding="utf-8")
+    with pytest.raises(ValueError, match="package_size_precision_combined does not match"):
+        verify_release_manifest_file(manifest_path, site, require_traceability=False)

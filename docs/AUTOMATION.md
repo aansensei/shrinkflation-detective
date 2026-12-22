@@ -67,8 +67,8 @@ are retained for 14 days. There are three bounded attempts for transient failure
 
 ## Human evidence and activation
 
-The original 60-event precision sheet is graded and its aggregate is published.
-Second wave precision grading, independent matching adjudication and shopper
+Both waves of the precision sheet are graded and the aggregate is published.
+Independent matching adjudication and shopper
 sessions require people. Automation cannot manufacture those results.
 Operational errors fail Actions; insufficient data remains an explicit blocked
 result. Reports appear in Actions summaries and artifacts, with no custom messages

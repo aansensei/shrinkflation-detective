@@ -1565,6 +1565,7 @@
   "study.histogram.median": "trung vị {value}",
   "study.histogram.range": "{low} đến {high}",
   "study.histogram.note": "Đường đứng liền biểu thị không thay đổi; đường đứt biểu thị trung vị cho từng hướng. Mỗi khoảng chứa cận dưới, khoảng cuối cùng chứa cả cận trên.",
+  "study.precision.waves": "Chưa chắc: đợt 1 {firstUnsure}/{firstSize}, đợt 2 {secondUnsure}/{secondSize} (mở USDA {opened} ca).",
   "study.precisionChart.title": "Khoảng ước lượng độ chính xác sự kiện",
   "study.precisionChart.scope": "Ước lượng độ chính xác (%) của các sự kiện USDA FoodData Central tại Mỹ từ {sample} sự kiện lấy mẫu, không phải tỷ lệ thị trường.",
   "study.precisionChart.scenario": "Kịch bản",

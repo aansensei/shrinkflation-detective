@@ -46,7 +46,7 @@ product case prices or package sizes.
 | Browser and release integrity | EN/VI, native touch and geometry checks, byte verification, source/evidence manifests, same-source CI deploy gate, readiness loading fix, post-deploy live health checks, Linux candidate training checks and automatic readiness monitoring | Inspect current Actions results for the `43 15 * * *` UTC scheduled health check and verify deployed source identity through the live manifest |
 | Forecasting research | Quantile LightGBM, CQR, TreeSHAP and synthetic evaluation | Real forecasting remains gated. The local audit has 0 complete normalized 45-day windows and 0 130-day runs, on a snapshot with prices only through December 2. These are not claimed as latest production counts |
 | Streaming and API modules | Kafka/Spark/SCD2/Cassandra/Redis/API implementations and contracts | Run the manual isolated streaming workflow and inspect its measured replay, late-event, query-latency and resource artifact |
-| US package-size study | 719 primary changes, reconciled parser rules, post hoc robustness checks and a stratum-weighted precision scorer | Original 60-event sheet graded by the owner and published as aggregate bounds (`precision_status: owner_graded_sample`). Do not infer event precision from parser agreement |
+| US package-size study | 719 primary changes, reconciled parser rules, post hoc robustness checks and a stratum-weighted precision scorer | 180 events graded by the owner in two waves and published as aggregate bounds (`precision_status: owner_graded_sample`). Do not infer event precision from parser agreement |
 
 ## Workstreams and acceptance
 
@@ -306,7 +306,7 @@ with fictional fixtures. It shows Kafka, Spark, PostgreSQL, Cassandra and Redis
 agreeing on 8 observations, not behavior under load. Do not replace missing human
 labels, time coverage or load measurements with synthetic metrics.
 
-Next human-dependent work: grade the second precision wave ([plan](PRECISION_WAVE2_PLAN.md)); run the blinded
+Next human-dependent work: run the blinded
 matching review with independent adjudication and timing; conduct the shopper
 pilot. Continue collection while the required observed temporal coverage grows.
 The source-CI deployment gate and readiness loading fix exist.
@@ -409,8 +409,8 @@ Fictional examples stay labeled under `/examples`.
 | Native synthetic evaluation | LightGBM, Optuna, TreeSHAP, Evidently and local MLflow on fictional data | Measured coverage 79.37 percent on 252 rows; last-value baseline coverage 82.14 percent and lower pinball loss. See the model card. Historical artifacts are expired, not live forecasts. |
 
 See [next delivery steps](NEXT_STEPS.md) and
-[routine automation](AUTOMATION.md). The original package-size precision sample is graded and published. The second
-wave awaits human grading, and prospective matching still needs human reviews
+[routine automation](AUTOMATION.md). Both waves of the package-size precision sample are graded and published
+([plan](PRECISION_WAVE2_PLAN.md)). Prospective matching still needs human reviews
 and independent adjudication.
 
 GitHub Actions uses Python 3.11 and performs a release build before deployment.

@@ -260,7 +260,15 @@ def test_a_single_changed_published_number_is_detected(target):
 
 def test_precision_publication_status_consistent_with_readme():
     from services.package_sizes.precision import DEFAULT_MANIFEST, manifest_sha256
-    from services.package_sizes.publish_precision import PUBLIC_PRECISION, render_readme
+    from services.package_sizes.publish_precision import (
+        PUBLIC_PRECISION,
+        render_readme,
+        replace_claims,
+    )
+    from services.package_sizes.publish_precision_combined import (
+        PUBLIC_COMBINED,
+        combined_sentence,
+    )
 
     readme = (ROOT / "README.md").read_text("utf-8")
     manifest = json.loads(DEFAULT_MANIFEST.read_text("utf-8"))
@@ -276,4 +284,8 @@ def test_precision_publication_status_consistent_with_readme():
         assert artifact["sample_size"] == manifest["sample_size"]
         assert artifact["population_size"] == manifest["population_size"]
         assert artifact["zip_sha256"] == manifest["zip_sha256"]
-        assert render_readme(readme, artifact) == readme
+        if PUBLIC_COMBINED.exists():
+            combined = json.loads(PUBLIC_COMBINED.read_text("utf-8"))
+            assert replace_claims(readme, combined_sentence(combined)) == readme
+        else:
+            assert render_readme(readme, artifact) == readme

@@ -50,4 +50,8 @@ After the owner grades the additional rows, score the two complete sheets agains
 python -m services.package_sizes.precision_wave2 score --wave1-sheet C:\private\wave1.csv --wave2-sheet C:\private\wave2.csv
 ```
 
-The combined score is private and is not a publication command. The first wave artifact remains unchanged. No second wave result is available until human grading is complete. Future publication requires a separate release gate binding both manifest hashes, the combined score and any published aggregate.
+The combined score is private and is not a publication command. The first wave artifact remains unchanged. Publication goes through a separate release gate that replays the score from both sheets, binds both manifest hashes and writes only aggregates to `apps/web/public/data/package-size-precision-combined.json` and the README precision sentences.
+
+```powershell
+python -m services.package_sizes.publish_precision_combined --wave1-sheet C:\private\wave1.csv --wave2-sheet C:\private\wave2.csv --score C:\private\combined_score.json --records-opened 13
+```
