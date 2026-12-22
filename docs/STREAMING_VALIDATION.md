@@ -79,10 +79,11 @@ gh workflow run streaming_validation.yml --repo aansensei/shrinkflation-detectiv
 
 For each step `load.json` records the committed rate, latency percentiles from
 send to Spark checkpoint commit, peak backlog, drain time and the observations
-already stored. A step that does not persist every event ends the run. Intake is
-capped at 500 events per 5 second trigger, and the features refresh reads the
-stored window on every batch, so later steps also carry a larger table. The
-results describe one disposable runner and are not a capacity claim.
+already stored. A step that does not persist every event ends the run. The report
+files are rewritten after each step. Intake is capped at 500 events per 5 second
+trigger, and the features refresh reads the stored window on every batch, so later
+steps also carry a larger table. The results describe one disposable runner and
+are not a capacity claim.
 
 ## 1. Deterministic offline contract validation (no Docker required)
 

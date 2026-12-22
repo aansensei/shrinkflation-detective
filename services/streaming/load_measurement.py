@@ -160,7 +160,7 @@ def send_step(
     return [(future.get(timeout=30).offset, sent_at) for future, sent_at in pending]
 
 
-def measure_load() -> dict[str, Any]:
+def measure_load(output_dir: Path | None = None) -> dict[str, Any]:
     """Run each rate step in turn on the live stack; stop at the first step that fails."""
     report: dict[str, Any] = {
         "schema_version": 1,
@@ -222,16 +222,21 @@ def measure_load() -> dict[str, Any]:
                 step["observations_added"] = stored() - before
                 step["sampling_failures"] = sampler.failures
                 report["steps"].append(step)
+                # A cancelled job still uploads the steps that finished.
+                if output_dir is not None:
+                    write_report(report, output_dir)
                 if not step["drained"] or step["observations_added"] != len(events):
                     raise AssertionError("A rate step did not persist every event")
             report["completed"] = True
     except Exception as exc:
         # Driver messages can contain connection strings, so only the class is kept.
         report["error_type"] = type(exc).__name__
-        try:
-            report["spark_process"] = spark_process_state()
-        except Exception:
-            report["spark_process"] = None
+        # A refused run has started nothing, so it does not query Docker.
+        if resources.thread.ident is not None:
+            try:
+                report["spark_process"] = spark_process_state()
+            except Exception:
+                report["spark_process"] = None
     finally:
         if resources.thread.ident is not None:
             report["resources"] = resources.finish()
@@ -258,19 +263,27 @@ def render_markdown(report: dict[str, Any]) -> str:
         "",
         "Fictional events on one disposable GitHub runner, one Kafka partition, Spark local[2].",
         "Intake is capped at 500 events per 5 second trigger. Latency includes the trigger wait.",
+        "The cap equals 100 events per second, so that step cannot show spare capacity.",
+        "Committed/s cannot exceed the send rate and includes the wait for the last commit.",
+        "Stored observations grow from step to step and each batch reads them again.",
+        "Resource peaks in load.json cover all steps together.",
         "These figures are not a capacity, cost or service level claim.",
     ])
     return "\n".join(lines) + "\n"
+
+
+def write_report(report: dict[str, Any], output_dir: Path) -> None:
+    output_dir.mkdir(parents=True, exist_ok=True)
+    (output_dir / "load.json").write_text(json.dumps(report, indent=2) + "\n", "utf-8")
+    (output_dir / "load.md").write_text(render_markdown(report), "utf-8")
 
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output-dir", type=Path, required=True)
     args = parser.parse_args(argv)
-    report = measure_load()
-    args.output_dir.mkdir(parents=True, exist_ok=True)
-    (args.output_dir / "load.json").write_text(json.dumps(report, indent=2) + "\n", "utf-8")
-    (args.output_dir / "load.md").write_text(render_markdown(report), "utf-8")
+    report = measure_load(args.output_dir)
+    write_report(report, args.output_dir)
     return 0 if report["completed"] else 1
 
 
