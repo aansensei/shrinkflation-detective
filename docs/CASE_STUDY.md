@@ -96,7 +96,8 @@ labels. Fixture construction now honors the existing provenance contract.
 Docker-free regression tests verify persistence through the shared raw-record
 boundary. A second live run then passed all ten stages, with 8 of 8 expected
 observations in PostgreSQL and Cassandra and no dead letters. The fixtures are
-small and fictional, so this shows correctness rather than throughput.
+small and fictional, so this shows correctness rather than throughput. A separate
+[load run](STREAMING_VALIDATION.md#december-22-2026-load-run) covers 5 to 100 events per second.
 
 The second public quantity-evidence screening admitted no cases. Candidate
 archives that could not be opened and reports without two independently dated

@@ -1,0 +1,121 @@
+{
+  "schema_version": 1,
+  "fixture_kind": "fictional events, not public price evidence",
+  "products": 200,
+  "step_seconds": 60,
+  "sample_pause_seconds": 0.5,
+  "max_offsets_per_trigger": 500,
+  "trigger_seconds": 5,
+  "steps": [
+    {
+      "target_events_per_second": 5,
+      "events_sent": 300,
+      "events_committed": 300,
+      "drained": true,
+      "send_seconds": 59.8,
+      "peak_backlog_events": 29,
+      "median_sample_interval_seconds": 0.595,
+      "latency_seconds": {
+        "samples": 300,
+        "p50": 3.422,
+        "p95": 5.661,
+        "p99": 5.984
+      },
+      "committed_events_per_second": 4.9,
+      "drain_seconds_after_last_send": 1.9,
+      "observations_stored_before": 0,
+      "observations_added": 300,
+      "sampling_failures": 0
+    },
+    {
+      "target_events_per_second": 20,
+      "events_sent": 1200,
+      "events_committed": 1200,
+      "drained": true,
+      "send_seconds": 60.0,
+      "peak_backlog_events": 114,
+      "median_sample_interval_seconds": 0.596,
+      "latency_seconds": {
+        "samples": 1200,
+        "p50": 3.494,
+        "p95": 5.761,
+        "p99": 6.042
+      },
+      "committed_events_per_second": 18.6,
+      "drain_seconds_after_last_send": 4.6,
+      "observations_stored_before": 300,
+      "observations_added": 1200,
+      "sampling_failures": 0
+    },
+    {
+      "target_events_per_second": 50,
+      "events_sent": 3000,
+      "events_committed": 3000,
+      "drained": true,
+      "send_seconds": 60.0,
+      "peak_backlog_events": 303,
+      "median_sample_interval_seconds": 0.598,
+      "latency_seconds": {
+        "samples": 3000,
+        "p50": 3.881,
+        "p95": 6.126,
+        "p99": 6.421
+      },
+      "committed_events_per_second": 46.3,
+      "drain_seconds_after_last_send": 4.9,
+      "observations_stored_before": 1500,
+      "observations_added": 3000,
+      "sampling_failures": 0
+    },
+    {
+      "target_events_per_second": 100,
+      "events_sent": 6000,
+      "events_committed": 6000,
+      "drained": true,
+      "send_seconds": 60.0,
+      "peak_backlog_events": 656,
+      "median_sample_interval_seconds": 0.598,
+      "latency_seconds": {
+        "samples": 6000,
+        "p50": 4.324,
+        "p95": 6.59,
+        "p99": 6.893
+      },
+      "committed_events_per_second": 92.2,
+      "drain_seconds_after_last_send": 5.1,
+      "observations_stored_before": 4500,
+      "observations_added": 6000,
+      "sampling_failures": 0
+    }
+  ],
+  "completed": true,
+  "resources": {
+    "samples": 84,
+    "sampling_failed": false,
+    "sampled_container_peaks": {
+      "streaming-validation-51101057658-cassandra-1": {
+        "cpu_percent": 80.88,
+        "memory_bytes": 857735168.0
+      },
+      "streaming-validation-51101057658-kafka-1": {
+        "cpu_percent": 172.94,
+        "memory_bytes": 450153676.8
+      },
+      "streaming-validation-51101057658-postgres-1": {
+        "cpu_percent": 31.9,
+        "memory_bytes": 37622906.88
+      },
+      "streaming-validation-51101057658-redis-1": {
+        "cpu_percent": 2.88,
+        "memory_bytes": 4959764.48
+      },
+      "streaming-validation-51101057658-spark-1": {
+        "cpu_percent": 96.21,
+        "memory_bytes": 1055916032.0
+      }
+    },
+    "sampled_aggregate_peak_cpu_percent": 256.78999999999996,
+    "sampled_aggregate_peak_memory_bytes": 2350692433.92,
+    "scope": "validation phases only; startup excluded; sampled peaks are lower bounds"
+  }
+}

@@ -184,3 +184,26 @@ on source `f895d47` records all ten stages passed and no untested services.
 The events are fictional and few. These numbers confirm that the path works and
 do not describe performance, cost or behavior under load.
 
+## December 22, 2026 load run
+
+[Run 51101057658](https://github.com/aansensei/shrinkflation-detective/actions/runs/51101057658)
+on source `31e7100` passed the ten correctness stages and then completed all four
+rate steps. The load report is kept in
+[`evidence/streaming_load_51101057658.json`](evidence/streaming_load_51101057658.json).
+
+| Target events/s | Events | Committed events/s | p50 s | p95 s | Peak backlog | Drain after last send s |
+| --- | --- | --- | --- | --- | --- | --- |
+| 5 | 300 | 4.9 | 3.4 | 5.7 | 29 | 1.9 |
+| 20 | 1,200 | 18.6 | 3.5 | 5.8 | 114 | 4.6 |
+| 50 | 3,000 | 46.3 | 3.9 | 6.1 | 303 | 4.9 |
+| 100 | 6,000 | 92.2 | 4.3 | 6.6 | 656 | 5.1 |
+
+All 10,500 events were stored. Sampled peaks over all containers were about
+2.35 GB of memory and 257 percent CPU, a lower bound. Checkpoint reads arrived
+about every 0.6 s, which limits the resolution of the latency figures.
+
+Read these with their limits. This is one run on one disposable runner, with one
+Kafka partition, 200 fictional products and 60 seconds per step. Every step
+drained within about one trigger interval, so the breaking point was not reached.
+The 100 per second step equals the intake cap and cannot show spare capacity.
+Sampling itself runs on the same runner and its effect was not measured.

@@ -71,7 +71,7 @@ same descriptions, and these counts are neither a market rate nor a recall estim
 
 * A second implementation, aligned to the primary rules after reconciliation, matches the same event set. That checks consistency, not correctness. The 180 event precision sample (60 in the first wave, 120 in the second) is graded by the project owner and scored against both immutable manifests.
 * Python and web tests cover event parsing, interval scoring, shopping arithmetic, and the static publication contract. Browser acceptance exercises English and Vietnamese routes.
-* Matching remains `shadow_only` pending independent prospective review. Forecasting remains NO GO. The manual streaming workflow passed ten stages on eight fictional observations on December 15, 2026, checking correctness rather than throughput.
+* Matching remains `shadow_only` pending independent prospective review. Forecasting remains NO GO. The manual streaming workflow passed ten stages on eight fictional observations on December 15, 2026, checking correctness. One [load run](docs/STREAMING_VALIDATION.md#december-22-2026-load-run) on December 22, 2026 stored 10,500 fictional events at 5 to 100 per second without reaching a breaking point.
 
 Check the deployed code SHA in the
 [release manifest](https://aansensei.dev/shrinkflation-detective/data/release-manifest.json)

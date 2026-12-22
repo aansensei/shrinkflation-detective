@@ -44,8 +44,11 @@ owner. Both intervals cover sampling error only.
 * Separately, a scheduled collector keeps a public shelf price history, and the
   site deploys only after tests and browser checks pass on the same commit.
 * A Kafka, Spark, PostgreSQL, Cassandra and Redis path passed replay, late event
-  and batch equivalence checks in one manual run on a disposable stack with a
-  few fictional events. Nothing published uses it, and it is not load tested.
+  and batch equivalence checks on a disposable stack with a few fictional
+  events. Nothing published uses it.
+* One load run sent 10,500 fictional events at 5 to 100 per second. All were
+  stored, 95% within 6.6 seconds under a 5 second trigger. The breaking point
+  was not reached.
 * A feasibility audit ruled out price forecasting: no price series had a
   complete 45 day window, and the longest daily run was five days.
 

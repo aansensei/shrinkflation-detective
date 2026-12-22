@@ -303,8 +303,10 @@ readiness artifact for its input coverage.
 
 Live streaming integration passed in the manual CI workflow on December 15, 2026
 with fictional fixtures. It shows Kafka, Spark, PostgreSQL, Cassandra and Redis
-agreeing on 8 observations, not behavior under load. Do not replace missing human
-labels, time coverage or load measurements with synthetic metrics.
+agreeing on 8 observations. A December 22, 2026 [load run](STREAMING_VALIDATION.md#december-22-2026-load-run)
+stored 10,500 fictional events at 5 to 100 per second and did not reach a breaking
+point. It is not a capacity claim. Do not replace missing human labels or time
+coverage with synthetic metrics.
 
 Current work is the one-person scope in [next delivery steps](NEXT_STEPS.md):
 precision error analysis, streaming load measurement and a one-page case study.

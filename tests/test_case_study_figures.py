@@ -31,4 +31,15 @@ def test_one_page_figures_match_the_artifacts():
             f"{scenario['precision_pct']:.2f}% (95% interval "
             f"{scenario['ci_low']:.2f} to {scenario['ci_high']:.2f})"
         )
+    load = json.loads(
+        (ROOT / "docs/evidence/streaming_load_51101057658.json").read_text("utf-8")
+    )
+    assert load["completed"]
+    steps = load["steps"]
+    assert all(step["observations_added"] == step["events_sent"] for step in steps)
+    expected += [
+        f"{sum(step['events_sent'] for step in steps):,} fictional events at "
+        f"{steps[0]['target_events_per_second']} to {steps[-1]['target_events_per_second']}",
+        f"95% within {max(s['latency_seconds']['p95'] for s in steps):.1f} seconds",
+    ]
     assert [text for text in expected if text not in page] == []
