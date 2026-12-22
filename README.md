@@ -6,6 +6,7 @@ and states plainly what the evidence cannot yet support.
 
 [Live site](https://aansensei.dev/shrinkflation-detective/) |
 [Tiếng Việt](https://aansensei.dev/shrinkflation-detective/vi/) |
+[One page summary](docs/CASE_STUDY_ONE_PAGE.md) |
 [Case study](docs/CASE_STUDY.md) |
 [Findings](docs/PACKAGE_SIZE_FINDINGS.md) |
 [Method](docs/PACKAGE_SIZE_METHOD.md)

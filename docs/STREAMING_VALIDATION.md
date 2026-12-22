@@ -67,6 +67,23 @@ Docker-free report and measurement tests:
 python -m pytest tests/test_streaming_live_validation.py tests/test_streaming_stack_validation.py -q
 ```
 
+## Load measurement
+
+The same workflow measures load when dispatched with `measure_load`. After the
+correctness stages it sends fictional events for 60 seconds each at 5, 20, 50 and
+100 events per second to one topic partition, over 200 fictional products.
+
+```powershell
+gh workflow run streaming_validation.yml --repo aansensei/shrinkflation-detective --ref main -f measure_load=true
+```
+
+For each step `load.json` records the committed rate, latency percentiles from
+send to Spark checkpoint commit, peak backlog, drain time and the observations
+already stored. A step that does not persist every event ends the run. Intake is
+capped at 500 events per 5 second trigger, and the features refresh reads the
+stored window on every batch, so later steps also carry a larger table. The
+results describe one disposable runner and are not a capacity claim.
+
 ## 1. Deterministic offline contract validation (no Docker required)
 
 Verifies batch-vs-incremental equivalence, replay idempotency, late-event preservation, identity-conflict DLQ routing, and simulated Cassandra sink repair across all fixtures in `tests/fixtures/stream_replay/` using in-memory fakes:

@@ -2,6 +2,11 @@ name: Isolated Streaming Validation
 
 on:
   workflow_dispatch:
+    inputs:
+      measure_load:
+        description: Also measure the stack at stated event rates with fictional events
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -92,6 +97,16 @@ jobs:
           source .env
           set +a
           python -m services.streaming.validate_stack --mode live --output-dir data/streaming-validation
+      - name: Measure load at stated rates
+        if: inputs.measure_load
+        shell: bash
+        env:
+          STREAM_VALIDATION_ISOLATED: "true"
+        run: |
+          set -a
+          source .env
+          set +a
+          python -m services.streaming.load_measurement --output-dir data/streaming-validation
       - name: Upload measured result and summary
         if: always()
         uses: actions/upload-artifact@v4
@@ -100,6 +115,8 @@ jobs:
           path: |
             data/streaming-validation/result.json
             data/streaming-validation/summary.md
+            data/streaming-validation/load.json
+            data/streaming-validation/load.md
           if-no-files-found: error
           retention-days: 30
       - name: Remove isolated stack and volumes
