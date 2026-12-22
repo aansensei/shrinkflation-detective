@@ -36,7 +36,10 @@ export interface CombinedPrecision {
   zip_sha256: string;
   sample_size: number;
   population_size: number;
-  waves: { first: PrecisionWave; second: PrecisionWave & { records_opened: number } };
+  waves: {
+    first: PrecisionWave;
+    second: PrecisionWave & { records_opened: number; regraded: number; regrade_changed: number };
+  };
   scenarios: Scenarios;
 }
 
@@ -88,5 +91,6 @@ export function isCombinedPrecision(
   return object(first) && object(second) &&
     first.sample_size === firstWaveSize && second.sample_size === WAVE2_SAMPLE_SIZE &&
     count(first.unsure, firstWaveSize) && count(second.unsure, WAVE2_SAMPLE_SIZE) &&
-    count(second.records_opened, WAVE2_SAMPLE_SIZE) && scenarios(value.scenarios);
+    count(second.records_opened, WAVE2_SAMPLE_SIZE) && count(second.regraded, WAVE2_SAMPLE_SIZE) &&
+    count(second.regrade_changed, second.regraded) && scenarios(value.scenarios);
 }

@@ -33,7 +33,10 @@ def test_combined_artifact_holds_aggregates_only(tmp_path):
     assert artifact["sample_size"] == 12
     assert artifact["waves"] == {
         "first": {"sample_size": 4, "unsure": 0},
-        "second": {"sample_size": 8, "unsure": 8, "records_opened": 3},
+        "second": {
+            "sample_size": 8, "unsure": 8, "records_opened": 3,
+            "regraded": 0, "regrade_changed": 0,
+        },
     }
     assert artifact["wave1_manifest_sha256"] == manifest_sha256(first)
     assert artifact["wave2_manifest_sha256"] == manifest_sha256(second)
@@ -56,6 +59,25 @@ def test_combined_gate_rejects_inputs_that_do_not_replay(tmp_path, damage):
         opened = 9
     with pytest.raises(ValueError):
         public_combined(score, a, b, first, second, records_opened=opened)
+
+
+def test_regrade_replaces_verdicts_and_is_disclosed(tmp_path):
+    first, second, a, b = waves(tmp_path)
+    later = [{**b[0], "owner_verdict": "real"}, dict(b[1])]
+    merged = [later[0], *b[1:]]
+    score = wave2.score_combined(a, merged, first, second)
+    artifact = public_combined(
+        score, a, b, first, second, records_opened=3, regrade_rows=later
+    )
+    assert artifact["waves"]["second"]["unsure"] == 7
+    assert artifact["waves"]["second"]["regraded"] == 2
+    assert artifact["waves"]["second"]["regrade_changed"] == 1
+    assert "2 second wave events were graded again after the results were seen, changing 1." in (
+        combined_sentence(artifact)
+    )
+    for bad in ([later[0], later[0]], [a[0]], [{**b[0], "description_before": "Edited"}]):
+        with pytest.raises(ValueError):
+            public_combined(score, a, b, first, second, records_opened=3, regrade_rows=bad)
 
 
 def test_failed_gate_writes_nothing(tmp_path):

@@ -13,15 +13,17 @@
     },
     "second": {
       "sample_size": 120,
-      "unsure": 2,
-      "records_opened": 13
+      "unsure": 3,
+      "records_opened": 13,
+      "regraded": 8,
+      "regrade_changed": 1
     }
   },
   "scenarios": {
     "unsure_wrong": {
-      "precision_pct": 84.0185,
-      "ci_low": 64.9513,
-      "ci_high": 94.4367
+      "precision_pct": 83.4231,
+      "ci_low": 64.1168,
+      "ci_high": 94.2976
     },
     "unsure_correct": {
       "precision_pct": 93.2957,

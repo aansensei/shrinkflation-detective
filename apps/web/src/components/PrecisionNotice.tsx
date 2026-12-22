@@ -31,5 +31,6 @@ export function PrecisionNotice({ study, method = false }: {
     secondUnsure: formatNumber(artifact.waves.second.unsure),
     secondSize: formatNumber(artifact.waves.second.sample_size),
     opened: formatNumber(artifact.waves.second.records_opened),
+    regraded: formatNumber(artifact.waves.second.regraded),
   }) : null}</span>;
 }

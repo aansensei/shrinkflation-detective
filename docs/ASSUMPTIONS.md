@@ -750,6 +750,13 @@ The equal-owner joint bootstrap samples the full observed owner universe, retain
 
 * The owner graded the 120 second wave events. The grading file came in a different column layout from the offline page export, so verdicts and reasons were mapped by event ID onto the frozen blank sheet columns before scoring. Immutable columns come from the frozen sheet.
 * The second wave was judged mostly from recorded names and weights. The owner's file marks the USDA record page as opened for 13 of 120 events, unlike the first wave where every row was checked against the source.
-* Unsure verdicts differ sharply between waves (20 of 60 against 2 of 120). No adjustment is made, and both counts are published beside the combined figures.
+* Unsure verdicts differ sharply between waves (20 of 60 against 3 of 120). No adjustment is made, and both counts are published beside the combined figures.
+* The grading sheet carried only the newer record's brand. Eight second wave events whose brand owner or name differs were graded again after the results were seen, on a page showing both brands. The original sheet is kept, the later verdicts are applied by the release gate, and the published file states how many were regraded and how many changed.
 * The combined figures go in their own file. The first wave file stays as published, and the web shows the combined file only when it validates, falling back to the first wave.
+
+## One-person project scope (2026-12-22)
+
+* The owner cannot recruit other participants, so completion is measured over work one person can carry out and verify.
+* Prospective matching evaluation, the shopper pilot and real forecasting move to future research. Their tools, gates and NO GO or shadow_only states are unchanged, and no result is claimed for them.
+* Precision error analysis, streaming load measurement and a one-page case study join the current scope. A higher completion figure under this scope partly reflects a smaller denominator.
 

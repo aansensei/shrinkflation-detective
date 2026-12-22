@@ -306,16 +306,17 @@ with fictional fixtures. It shows Kafka, Spark, PostgreSQL, Cassandra and Redis
 agreeing on 8 observations, not behavior under load. Do not replace missing human
 labels, time coverage or load measurements with synthetic metrics.
 
-Next human-dependent work: run the blinded
-matching review with independent adjudication and timing; conduct the shopper
-pilot. Continue collection while the required observed temporal coverage grows.
+Current work is the one-person scope in [next delivery steps](NEXT_STEPS.md):
+precision error analysis, streaming load measurement and a one-page case study.
+The blinded matching review, the shopper pilot and real forecasting are future
+research. Collection continues while observed temporal coverage grows.
 The source-CI deployment gate and readiness loading fix exist.
 
 ## Delivery evidence and remaining work
 
-The [next delivery steps](NEXT_STEPS.md) specify acceptance for human grading,
-prospective matching, the [shopper pilot](SHOPPER_PILOT.md), forecasting and
-live streaming. A historical readiness run reported NO GO with 359,172 input
+The [next delivery steps](NEXT_STEPS.md) specify acceptance for the current
+scope and list prospective matching, the [shopper pilot](SHOPPER_PILOT.md) and
+forecasting as future research. A historical readiness run reported NO GO with 359,172 input
 rows, 337,530 eligible barcode rows, 266,443 series, zero complete 45-day windows,
 zero 130-day runs and 9 retained snapshot dates. Its prospective matching pack
 was prepared with 63 eligible components and 12 pairs per arm. Its candidate
@@ -410,8 +411,8 @@ Fictional examples stay labeled under `/examples`.
 
 See [next delivery steps](NEXT_STEPS.md) and
 [routine automation](AUTOMATION.md). Both waves of the package-size precision sample are graded and published
-([plan](PRECISION_WAVE2_PLAN.md)). Prospective matching still needs human reviews
-and independent adjudication.
+([plan](PRECISION_WAVE2_PLAN.md)). Prospective matching is future research that
+needs human reviews and independent adjudication.
 
 GitHub Actions uses Python 3.11 and performs a release build before deployment.
 The default CI job does not run Docker, Spark, Cassandra or Redis. The manual

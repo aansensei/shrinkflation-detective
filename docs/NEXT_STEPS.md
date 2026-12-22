@@ -8,8 +8,12 @@ for current collection, readiness, CI, Browser Acceptance, publication and live
 health results. A passing source commit does not establish a live deployment.
 The manifest identifies the deployed source and publication run.
 
+The project is scoped to work that one person can carry out and verify: a
+measurement study of declared package sizes and the data pipeline behind it.
+Milestones that need other participants, or observations that do not exist yet,
+are listed as future research and are not counted toward completion.
+
 The measurements below are historical audit observations, not live counters.
-Remaining milestones require human evidence and measured integration runs.
 
 An earlier December 12 live EN/VI readiness inspection recorded
 358,012 source price records, 32,319 eligible named
@@ -17,14 +21,26 @@ histories, 200 published histories, zero complete normalized 45-day windows,
 zero 130-day series and one availability day. This is an observation of the
 published report, not a fresh local recomputation on the production SQLite file.
 
+## Current scope
+
 | Order | Deliverable | Acceptance | Current work |
 | --- | --- | --- | --- |
-| 1 | Automatic readiness monitoring | Every trusted successful main collection gets an assessment of its exact state, with run, artifact, database digest and analysis-source provenance | Implemented: exact triggering-run binding, collection-source.json, analysis-source-sha.txt and readiness.json digest checks. Consult Actions artifacts for current results |
-| 2 | Package-event precision | Complete the original 60-event sheet, verify its immutable sample, then report stratum-weighted bounds with unsure counted both ways | Done: the owner graded the 60 events and the aggregate is published in `package-size-precision.json` (`precision_status: owner_graded_sample`). The intervals are wide because 60 events cover 10 strata. The second wave of 120 is graded too, and the combined aggregate for 180 events is published in `package-size-precision-combined.json` |
-| 3 | Prospective matching evaluation | Freeze study scope before outcomes, exclude inspected products and families, obtain independent adjudications and execute the blinded timed comparison | Frozen-manifest time gates, per-row availability clocks and blinded adjudication intake exist. A historical production capture prepared 24 pairs across 63 eligible components; the older local December 7 archive had zero post-cutoff products. Human sessions and independent adjudications remain missing |
-| 4 | Shopping usability pilot | Execute three predefined tasks and record correctness, help required, active time and understanding of coverage limits | [Pilot protocol](SHOPPER_PILOT.md), `--init-csv` sheet generator, and offline validator exist. No sessions have been run |
-| 5 | Real forecasting | Required historical quantities, availability clocks, complete normalized windows and independent temporal evaluation all pass | The historical audit returned NO GO: no_complete_normalized_45_day_window, no_130_day_screening_streak and historical_revision_availability_unverified. Readiness supports --previous-report comparison; check the current artifact before making a new claim |
-| 6 | Live streaming validation | Isolated service stack proves replay, deduplication, late-event behavior, backlog, query latency and sampled resource use against batch | Passed on December 15, 2026 with fictional fixtures (run 49725945541, source f895d47). Load and throughput behavior are not measured; local Docker validation remains unavailable |
+| 1 | Automatic readiness monitoring | Every trusted successful main collection gets an assessment of its exact state, with run, artifact, database digest and analysis-source provenance | Done: exact triggering-run binding, collection-source.json, analysis-source-sha.txt and readiness.json digest checks. Consult Actions artifacts for current results |
+| 2 | Package-event precision | Grade a frozen stratified sample, verify it against its manifests, then report stratum-weighted bounds with unsure counted both ways | Done: the owner graded 180 events in two waves and the aggregate is published in `package-size-precision-combined.json` |
+| 3 | Live streaming correctness | An isolated service stack proves replay, deduplication and late-event behavior on fictional fixtures | Done: passed on December 15, 2026 (run 49725945541, source f895d47) |
+| 4 | Precision error analysis | Group the false and unsure verdicts by cause (source record, unit reading, product pairing, variant difference), publish counts only, and leave the frozen study and its rules unchanged | Drafted in [error analysis](PRECISION_ERROR_ANALYSIS.md). The cause assignment awaits owner review, and one unsure row has no recorded reason |
+| 5 | Streaming load measurement | At stated event rates on fictional data, record throughput, end-to-end latency, backlog and sampled resource use, and publish them with the fixture and runner limits | Not started. Local Docker is unavailable, so the manual workflow is the execution path |
+| 6 | One-page case study | A reader outside the project can see the question, method, result and limits on one page, with every figure traceable to a committed artifact | Not started. [The long case study](CASE_STUDY.md) exists |
+
+## Future research
+
+These stay open. Their tools remain in the repository and no result is claimed.
+
+| Deliverable | What it needs | Current state |
+| --- | --- | --- |
+| Prospective matching evaluation | A second person for independent adjudication and timed blinded sessions | Frozen-manifest time gates, per-row availability clocks and blinded adjudication intake exist. Matching stays `shadow_only`. The single-reviewer barcode pair check does not replace independent adjudication |
+| Shopping usability pilot | Participants for the three predefined tasks | [Pilot protocol](SHOPPER_PILOT.md), `--init-csv` sheet generator and offline validator exist. No sessions have been run |
+| Real forecasting | Required historical quantities, availability clocks, complete normalized windows and independent temporal evaluation | NO GO: no_complete_normalized_45_day_window, no_130_day_screening_streak and historical_revision_availability_unverified |
 
 [Routine automation](AUTOMATION.md) covers relevant main-push browser acceptance,
 post-publication web checks, daily live web checks (`43 15 * * *` UTC), prospective
@@ -82,17 +98,12 @@ analysis SHA, and verify the database SHA-256 in readiness.json. An explicit
 manual request can assess a chosen archive. Local checks cannot establish remote
 execution; inspect the current workflow result and downloaded artifact.
 
-## Human-dependent execution
+## Future research execution
 
-Keep the original grading sheet and its HTML form private and unchanged by code.
-After the owner finishes a downloaded CSV, use the existing scorer:
-
-```powershell
-python -m services.package_sizes.precision --sheet <completed-sheet.csv>
-```
-
-The scorer rejects incomplete sheets or sample mismatches. Do not turn parser
-agreement, machine text flags or generated labels into a precision measurement.
+The precision grading is complete; its commands are in the
+[human evidence runbook](HUMAN_EVIDENCE_RUNBOOK.md). Keep the grading sheets
+private and unchanged by code. Do not turn parser agreement, machine text flags
+or generated labels into a precision measurement.
 
 For matching, retain the frozen bundle and prospective cutoff. Do not move the
 cutoff after seeing outcomes or reshuffle inspected pilot labels into a holdout.

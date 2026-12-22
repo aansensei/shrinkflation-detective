@@ -21,7 +21,7 @@ and states plainly what the evidence cannot yet support.
 | NO GO | Forecast audit: the longest unbroken daily price series is 5 days, short of the 45 required |
 
 The first two describe record revisions in one public dataset, not the whole
-market. <!-- precision-summary -->Event precision from 180 frozen stratified events graded by the project owner in two waves is 84.02% (95% interval 64.95% to 94.44%) counting unsure as wrong, or 93.30% (95% interval 73.16% to 98.33%) counting unsure as correct, conditional on random sampling within strata. Unsure verdicts were 20 of 60 in the first wave and 2 of 120 in the second, where the grader opened the USDA record for 13 events.<!-- /precision-summary -->
+market. <!-- precision-summary -->Event precision from 180 frozen stratified events graded by the project owner in two waves is 83.42% (95% interval 64.12% to 94.30%) counting unsure as wrong, or 93.30% (95% interval 73.16% to 98.33%) counting unsure as correct, conditional on random sampling within strata. Unsure verdicts were 20 of 60 in the first wave and 3 of 120 in the second, where the grader opened the USDA record for 13 events. 8 second wave events were graded again after the results were seen, changing 1.<!-- /precision-summary -->
 
 ![Findings page with reduction and enlargement counts](docs/images/findings.jpg)
 
@@ -36,7 +36,7 @@ percent in 2021 to 69.55 percent in 2022 to 2023. The other provider does not
 show the same pattern, so this is not a statement about the whole market. These
 are record changes rather than shelf observations. Post hoc checks retain the
 reduction majority, but the Label Insight increase has an interval containing zero
-when the ten largest owners are removed or owners receive equal weight. <!-- precision-study -->Event precision from 180 frozen stratified events graded by the project owner in two waves is 84.02% (95% interval 64.95% to 94.44%) counting unsure as wrong, or 93.30% (95% interval 73.16% to 98.33%) counting unsure as correct, conditional on random sampling within strata. Unsure verdicts were 20 of 60 in the first wave and 2 of 120 in the second, where the grader opened the USDA record for 13 events.<!-- /precision-study --> No price or inflation effect is computed.
+when the ten largest owners are removed or owners receive equal weight. <!-- precision-study -->Event precision from 180 frozen stratified events graded by the project owner in two waves is 83.42% (95% interval 64.12% to 94.30%) counting unsure as wrong, or 93.30% (95% interval 73.16% to 98.33%) counting unsure as correct, conditional on random sampling within strata. Unsure verdicts were 20 of 60 in the first wave and 3 of 120 in the second, where the grader opened the USDA record for 13 events. 8 second wave events were graded again after the results were seen, changing 1.<!-- /precision-study --> No price or inflation effect is computed.
 
 The [method](docs/PACKAGE_SIZE_METHOD.md) explains the rules, source coverage,
 suppression and robustness checks. The [second precision wave plan](docs/PRECISION_WAVE2_PLAN.md)

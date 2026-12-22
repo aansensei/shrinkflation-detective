@@ -70,7 +70,7 @@ a cure for selection bias.
 Event precision is published in `package-size-precision-combined.json` from 180
 events graded by the project owner in two waves and replayed against both frozen
 sample manifests. Unsure is reported both ways. The waves differ in grading
-practice (20 of 60 unsure against 2 of 120, and the USDA record opened for only
+practice (20 of 60 unsure against 3 of 120, and the USDA record opened for only
 13 second wave events), so read the narrower intervals with that limit. No shopper sessions, reviewer timings
 or verified matching-performance estimate were created for this case study.
 
