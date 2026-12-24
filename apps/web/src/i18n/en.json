@@ -619,6 +619,8 @@
   "about.author.linkGithub": "GitHub",
   "about.author.linkEmail": "Email",
   "about.author.linkSource": "Source code",
+  "about.author.siblingText": "Rent is another cost that hides. My sister project, Shadow Rent Index, compares asking rents with official CPI rent. The two projects share no data or numbers.",
+  "about.author.linkSibling": "Visit Shadow Rent Index",
   "about.disclaimer.heading": "Disclaimer",
   "about.ctaStory": "Return to Story",
   "about.ctaWall": "Open recorded price changes",

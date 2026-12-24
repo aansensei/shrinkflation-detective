@@ -39,6 +39,12 @@ export function AuthorDossier() {
           {t("about.ctaStory")}
         </Link>
       </div>
+      <p className="text-sm leading-6 text-[var(--muted)]">
+        {t("about.author.siblingText")}{" "}
+        <a className="underline underline-offset-4" href="https://aansensei.dev/projects/shadow-rent/">
+          {t("about.author.linkSibling")}
+        </a>
+      </p>
       <ul className="author-links">
         {profiles.map(({ label, href: url }) => (
           <li key={url} className="min-w-0"><a className="btn-flat" href={url}>

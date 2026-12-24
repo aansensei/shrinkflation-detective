@@ -619,6 +619,8 @@
   "about.author.linkGithub": "GitHub",
   "about.author.linkEmail": "Email",
   "about.author.linkSource": "Mã nguồn",
+  "about.author.siblingText": "Tiền thuê nhà cũng là một loại chi phí ẩn. Dự án chị em Shadow Rent Index so giá thuê đang chào với chỉ số tiền thuê chính thức trong CPI. Hai dự án không dùng chung dữ liệu hay con số.",
+  "about.author.linkSibling": "Xem Shadow Rent Index",
   "about.disclaimer.heading": "Lưu ý",
   "about.ctaStory": "Về câu chuyện",
   "about.ctaWall": "Mở biến động giá đã ghi nhận",
