@@ -1,0 +1,90 @@
+{
+  "zip_sha256": "17f1e52ea91854d8c6c266487597bf1dd6ce63441bfe27c9e61f64e2768440c7",
+  "one_row_per_revision": {
+    "pairs_total": 189576,
+    "reductions": 468,
+    "enlargements": 251,
+    "share_pct": 65.09,
+    "share_ci": [
+      58.91,
+      71.48
+    ],
+    "reversions_removed": 610,
+    "rows_collapsed": 270273,
+    "years": {
+      "2021": {
+        "pairs": 22898,
+        "reductions": 28,
+        "enlargements": 26,
+        "per_1000": 1.22
+      },
+      "2022": {
+        "pairs": 42295,
+        "reductions": 135,
+        "enlargements": 65,
+        "per_1000": 3.19
+      },
+      "2023": {
+        "pairs": 97905,
+        "reductions": 289,
+        "enlargements": 131,
+        "per_1000": 2.95
+      }
+    }
+  },
+  "every_row": {
+    "pairs_total": 459540,
+    "reductions": 484,
+    "enlargements": 269,
+    "share_pct": 64.28,
+    "share_ci": [
+      58.18,
+      70.27
+    ],
+    "reversions_removed": 794,
+    "rows_collapsed": 0,
+    "years": {
+      "2021": {
+        "pairs": 96765,
+        "reductions": 30,
+        "enlargements": 28,
+        "per_1000": 0.31
+      },
+      "2022": {
+        "pairs": 67385,
+        "reductions": 135,
+        "enlargements": 65,
+        "per_1000": 2.0
+      },
+      "2023": {
+        "pairs": 116388,
+        "reductions": 289,
+        "enlargements": 132,
+        "per_1000": 2.48
+      }
+    }
+  },
+  "copies": {
+    "groups": 185154,
+    "extra_rows": 270273,
+    "groups_same_weight": 114194,
+    "groups_same_listed_fields": 110201
+  },
+  "dropped_rows": {
+    "same_text": 186643,
+    "same_size_other_text": 82809,
+    "different_size": 154,
+    "not_comparable": 667
+  },
+  "derived": {
+    "rise_2021_to_2023_every_row": 8.0,
+    "rise_2021_to_2023_one_row": 2.42,
+    "pairs_inflation": {
+      "2021": 4.23,
+      "2022": 1.59,
+      "2023": 1.19
+    },
+    "share_of_2021_pairs_removed": 0.763
+  },
+  "matches_published": true
+}

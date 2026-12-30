@@ -760,3 +760,8 @@ The equal-owner joint bootstrap samples the full observed owner universe, retain
 * Prospective matching evaluation, the shopper pilot and real forecasting move to future research. Their tools, gates and NO GO or shadow_only states are unchanged, and no result is claimed for them.
 * Precision error analysis, streaming load measurement and a one-page case study join the current scope. A higher completion figure under this scope partly reflects a smaller denominator.
 
+
+## Republished row recount (2026-12-30)
+
+* Retain the existing study parser and dated revision rule. For the post hoc all row comparison, use the historical ordering by modified date, available date, publication date and record ID. The scoped comparison does not alter the published extraction.
+* Classify collapsed readable records relative to the retained row, using the same two percent tolerance and no upper change ceiling. The artifact contains aggregates only and checks the published one revision totals before writing.

@@ -105,6 +105,16 @@ The frozen manifest contains the original sample metadata and the sizes of its `
 
 A preliminary check reported `1.2`, `3.3` and `3.0` reductions per `1,000` for `2021` to `2023`. The pipeline gives `1.22`, `3.19` and `2.95` once republished copies are collapsed (deviation 8.1). The preliminary check did not split by data provider, so it did not show that the pattern depends on one provider.
 
+## Reproducing the Republished Row Comparison
+
+The comparison in the [letter about republished copies](https://aansensei.dev/blog/shrinkflation-copies/) is post hoc. The script retains the published parser and event filters and contrasts one row per modified date with every readable row. Run from the repository root with the original USDA archive:
+
+```powershell
+python scripts/recount_republished_rows.py data/fdc/FoodData_Central_branded_food_csv_2026-10-29.zip
+```
+
+The [aggregate evidence](evidence/republished_rows_2026-10-29.json) includes the archive hash, comparable pair counts, reductions, enlargements, intervals and collapsed row classifications. It contains no individual records.
+
 ## What the Data Cannot Say
 
 - **Submission timing is not shelf timing.** `modified_date` records when the USDA FDC entry was updated, not when a reformatted package reached store shelves.
