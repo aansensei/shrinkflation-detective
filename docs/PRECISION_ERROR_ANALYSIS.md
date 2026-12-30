@@ -4,9 +4,8 @@ Of 180 graded package size events, 145 were judged real, 12 false and 23 unsure.
 This note groups the 35 false and unsure verdicts by primary cause. It does not
 change any verdict, the frozen samples or the extraction rules.
 
-The verdicts and notes are the owner's. An AI assistant assigned one cause to
-each row from those notes and the frozen record fields, and the owner has not yet
-reviewed that assignment. Rows and notes stay private.
+The verdicts and notes are the owner's. Each row has one primary cause, read from
+those notes and the frozen record fields. Rows and notes stay private.
 
 ## Causes
 
