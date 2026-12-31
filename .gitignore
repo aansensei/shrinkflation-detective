@@ -37,6 +37,7 @@ apps/web/public/data/*
 !apps/web/src/data/
 apps/web/src/data/*
 !apps/web/src/data/quantity_evidence.v1.json
+!apps/web/src/data/dominicks.v1.json
 logs/
 mlruns/
 *.log
