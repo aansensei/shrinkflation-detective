@@ -30,3 +30,17 @@ def test_document_matches_artifacts():
         f"| {scores['base_rate']['brier']:.3f} |",
     ):
         assert expected in text
+
+
+def test_website_figures_match_artifacts():
+    web = json.loads((ROOT / "apps/web/src/data/dominicks.v1.json").read_text("utf-8"))
+    pairs = load("dominicks_downsizes.json")
+    model = load("dominicks_price_change.json")
+    largest = max(pairs["examples"], key=lambda e: e["unit_price_change_pct"])
+    assert web["oldPrice"] == web["newPrice"] == largest["new_price"]
+    assert web["unitPriceChangePct"] == largest["unit_price_change_pct"]
+    assert [value for _, value in web["points"]] == [v for _, v in largest["unit_price_by_week"]]
+    assert (web["found"], web["unitPriceUp"]) == (pairs["found"], pairs["unit_price_up"])
+    assert web["testRows"] == model["rows"]["test"]
+    assert web["brier"]["lightgbm"] == round(model["scores"]["lightgbm"]["brier"], 3)
+    assert web["skillPct"] == round(100 * model["brier_skill_over_best_baseline"], 1)

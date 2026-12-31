@@ -86,7 +86,7 @@ def test_home_overview_preserves_story_interactive_loupe_and_separate_findings(
         page.keyboard.press("1")
         expect(jumps.first).to_have_attribute("aria-pressed", "true")
         _assert_no_horizontal_overflow(page, f"overview-{locale}-{width}-{theme}")
-        page.locator('#overview-explore a[href*="/findings"]').click()
+        page.locator('#overview-explore a[href$="/findings/"]').click()
         expect(page.locator("#headline-sizes")).to_be_visible()
         expect(page.locator('[data-study-trend-limit="true"]')).to_have_count(1)
         assert page.locator(".sample-badge").count() == 0

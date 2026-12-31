@@ -33,6 +33,7 @@ const sectionsByPage: Record<string, Section[]> = {
     { id: "size-categories", label: "Categories" },
     { id: "case-browser", label: "Case browser" },
     { id: "shop-cta", label: "Compare packages" },
+    { id: "price-history", label: "Price history" },
   ],
   "/method": [
     { id: "method-overview", label: "Sample and parser" },
@@ -185,6 +186,7 @@ export function SectionRail() {
     "size-categories": t("study.categories.title"),
     "case-browser": t("study.cases.title"),
     "shop-cta": t("study.shopCta.button"),
+    "price-history": t("priceStudy.eyebrow"),
     "method-overview": t("methodStudy.railOverview"),
     "method-sensitivities": t("methodStudy.railSensitivities"),
     "method-limits": t("methodStudy.railLimits"),

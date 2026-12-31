@@ -2,6 +2,7 @@
 
 import { useI18n } from "@/i18n/context";
 import { PackageSizeStudySections } from "@/components/PackageSizeStudySections";
+import { PriceHistoryStudy } from "@/components/PriceHistoryStudy";
 
 export function StudyFindingsPage() {
   const { t } = useI18n();
@@ -12,5 +13,6 @@ export function StudyFindingsPage() {
       <p className="max-w-[70ch] text-sm leading-6 text-[var(--muted)]">{t("study.meta.homeDescription")}</p>
     </header>
     <PackageSizeStudySections />
+    <PriceHistoryStudy />
   </div>;
 }

@@ -12,6 +12,7 @@ import json
 import sys
 from datetime import date, timedelta
 from pathlib import Path
+from string import capwords
 from xml.sax.saxutils import escape
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -102,6 +103,37 @@ def chart_svg(found: dict) -> str:
     return "\n".join([*parts, "</svg>", ""])
 
 
+def web_summary(downsizes: dict, model: dict, largest: dict) -> dict:
+    """The figures the website shows, with chart weeks turned into dates."""
+    scores = model["scores"]
+    low, high = model["brier_skill_interval"]
+    first, last = (week_start(week) for week in model["weeks"]["test"])
+    return {
+        "name": capwords(largest["description"]),
+        "oldOunces": largest["old_ounces"],
+        "newOunces": largest["new_ounces"],
+        "oldPrice": largest["old_price"],
+        "newPrice": largest["new_price"],
+        "unitPriceChangePct": largest["unit_price_change_pct"],
+        "switchDate": week_start(largest["switch_week"]).isoformat(),
+        "points": [[week_start(w).isoformat(), v] for w, v in largest["unit_price_by_week"]],
+        "found": downsizes["found"],
+        "unitPriceUp": downsizes["unit_price_up"],
+        "testRows": model["rows"]["test"],
+        "testChangePct": round(100 * model["test_change_rate"], 1),
+        "testFrom": first.year,
+        "testTo": last.year,
+        "brier": {
+            key: round(scores[name]["brier"], 3)
+            for key, name in (("lightgbm", "lightgbm"), ("discountRule", "discount_rule"),
+                              ("ownHistory", "own_history"), ("sameRate", "base_rate"))
+        },
+        "skillPct": round(100 * model["brier_skill_over_best_baseline"], 1),
+        "skillLowPct": round(100 * low, 1),
+        "skillHighPct": round(100 * high, 1),
+    }
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--data", type=Path, default=ROOT / "data/dominicks")
@@ -130,6 +162,8 @@ def main() -> None:
         )
     largest = max(examples, key=lambda e: e["unit_price_change_pct"])
     (args.out / "dominicks_downsize_example.svg").write_text(chart_svg(largest), encoding="utf-8")
+    web = json.dumps(web_summary(downsizes, model, largest), separators=(",", ":"))
+    (ROOT / "apps/web/src/data/dominicks.v1.json").write_text(web + "\n", encoding="utf-8")
     print(json.dumps(model, indent=2))
     print("test weeks", week_start(TEST_START), week_start(rows and max(r.week for r in rows)))
     for e in examples:
