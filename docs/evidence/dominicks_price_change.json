@@ -1,0 +1,73 @@
+{
+ "source": "Dominick's data, James M. Kilts Center, University of Chicago Booth School of Business. Academic research only.",
+ "categories": [
+  "cereals",
+  "cookies",
+  "frozen entrees"
+ ],
+ "rows": {
+  "train": 197667,
+  "validation": 34663,
+  "test": 42145
+ },
+ "weeks": {
+  "train": [
+   14,
+   286
+  ],
+  "validation": [
+   289,
+   338
+  ],
+  "test": [
+   341,
+   397
+  ]
+ },
+ "test_change_rate": 0.2942935104994661,
+ "rounds": 89,
+ "scores": {
+  "lightgbm": {
+   "brier": 0.1432088867979067,
+   "log_loss": 0.4529942582149684,
+   "average_precision": 0.7046382851865689
+  },
+  "base_rate": {
+   "brier": 0.209204612090488,
+   "log_loss": 0.6098255287684697,
+   "average_precision": 0.2942935104994661
+  },
+  "discount_rule": {
+   "brier": 0.16663674333876582,
+   "log_loss": 0.5145495308458694,
+   "average_precision": 0.4884441027798373
+  },
+  "own_history": {
+   "brier": 0.20173329828008651,
+   "log_loss": 0.6501953678378353,
+   "average_precision": 0.3874108953952999
+  }
+ },
+ "best_baseline": "discount_rule",
+ "brier_skill_over_best_baseline": 0.14059238119669226,
+ "brier_skill_interval": [
+  0.10789084128559001,
+  0.17385337480715357
+ ],
+ "useful_threshold": 0.05,
+ "useful": true,
+ "feature_gain_share": {
+  "to_max": 0.474,
+  "sale_share": 0.117,
+  "to_median": 0.08,
+  "long_change_rate": 0.071,
+  "category_change_share": 0.057,
+  "week_of_year": 0.056,
+  "weeks_since_change": 0.049,
+  "price": 0.033,
+  "stores": 0.029,
+  "category": 0.014,
+  "ounces": 0.011,
+  "recent_changes": 0.008
+ }
+}

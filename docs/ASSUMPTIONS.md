@@ -765,3 +765,9 @@ The equal-owner joint bootstrap samples the full observed owner universe, retain
 
 * Retain the existing study parser and dated revision rule. For the post hoc all row comparison, use the historical ordering by modified date, available date, publication date and record ID. The scoped comparison does not alter the published extraction.
 * Classify collapsed readable records relative to the retained row, using the same two percent tolerance and no upper change ceiling. The artifact contains aggregates only and checks the published one revision totals before writing.
+## Dominick's study (2026-12-30)
+
+* A downsize pair needs the same maker digits, the same first 14 letters of the description, a later start and end, and a 2 to 25 percent lighter package. The data set's item code is not used, because it links some unrelated products.
+* The price for downsizes is the median regular price. The price for forecasting is the median price including sales, since a sale ending is a price change a shopper sees.
+* A change is a difference above 1 percent over two weeks. Useful means a Brier skill of at least 5 percent over the best simple rule on the test weeks.
+* The repository holds aggregates and a few weekly price series with acknowledgement. The terms allow academic research and say nothing about redistribution.

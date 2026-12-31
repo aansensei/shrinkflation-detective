@@ -79,6 +79,10 @@ and current workflow results on the [Actions tab](https://github.com/aansensei/s
 See the [case study](docs/CASE_STUDY.md), [real-data roadmap](docs/REAL_DATA_ROADMAP.md)
 and [next steps](docs/NEXT_STEPS.md) for detailed evidence and remaining work.
 
+## Price history study
+
+[Dominick's scanner data study](docs/DOMINICKS.md): lighter packages in cereals, cookies and frozen entrees from 1989 to 1997, and a two week price change model scored on weeks it never saw. Academic research data from the Kilts Center, not current prices.
+
 ## Run locally
 
 Use Python 3.11 and Node from the repository root. Create and activate a virtual
