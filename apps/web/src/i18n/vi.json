@@ -1602,5 +1602,6 @@
   "priceStudy.loupeHint": "Kéo kính lúp qua gói bánh để xem cái gì đã đổi.",
   "priceStudy.showNew": "Xem hết gói mới",
   "priceStudy.useLoupe": "Dùng kính lúp",
-  "priceStudy.loupeAria": "Kính lúp trên gói {name}. Dùng phím mũi tên để di chuyển."
+  "priceStudy.loupeAria": "Kính lúp trên gói {name}. Dùng phím mũi tên để di chuyển.",
+  "priceStudy.disclosure": "Xem ví dụ và phần đoán giá"
 }

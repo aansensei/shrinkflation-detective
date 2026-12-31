@@ -1602,5 +1602,6 @@
   "priceStudy.loupeHint": "Drag the loupe over the pack to see what changed.",
   "priceStudy.showNew": "Show the new pack",
   "priceStudy.useLoupe": "Use the loupe",
-  "priceStudy.loupeAria": "Jeweller's loupe over the {name} pack. Use arrow keys to move it."
+  "priceStudy.loupeAria": "Jeweller's loupe over the {name} pack. Use arrow keys to move it.",
+  "priceStudy.disclosure": "See the example and the forecast"
 }

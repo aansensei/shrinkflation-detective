@@ -1,6 +1,7 @@
 "use client";
 
 import { BrowniePackLoupe } from "@/components/lens/BrowniePackLoupe";
+import { MobileDisclosure } from "@/components/MobileDisclosure";
 import data from "@/data/dominicks.v1.json";
 import { useI18n } from "@/i18n/context";
 import { formatUsd } from "@/i18n/format";
@@ -31,13 +32,15 @@ export function PriceHistoryStudy() {
   ] as const;
   const worst = Math.max(...scores.map(([, value]) => value));
   const switchAt = ((Date.parse(data.switchDate) - first) / (last - first)) * 100;
-  return <section id="price-history" className="space-y-8 border-t border-[var(--hairline)] pt-8">
+  return <section id="price-history" className="space-y-3 border-t border-[var(--hairline)] pt-6 lg:space-y-6 lg:pt-8">
     <header className="space-y-3">
       <p className="text-xs font-semibold uppercase tracking-widest text-[var(--aqua-deep)]">{t("priceStudy.eyebrow")}</p>
       <h2 className="text-balance font-serif text-2xl font-semibold leading-tight sm:text-4xl">{t("priceStudy.title")}</h2>
-      <p className="max-w-[68ch] text-sm leading-6">{t("priceStudy.intro")}</p>
     </header>
 
+    <MobileDisclosure label={t("priceStudy.disclosure")} anchorIds={["price-history"]}>
+    <div className="space-y-8">
+    <p className="max-w-[68ch] text-sm leading-6">{t("priceStudy.intro")}</p>
     <figure className="space-y-4">
       <figcaption className="max-w-[68ch] text-pretty font-serif text-xl leading-snug">{t("priceStudy.example", {
         name: data.name, oldOz: formatNumber(data.oldOunces), newOz: formatNumber(data.newOunces),
@@ -128,5 +131,7 @@ export function PriceHistoryStudy() {
         <a className="underline hover:text-[var(--aqua-deep)]" href={METHOD_URL} target="_blank" rel="noreferrer">{t("priceStudy.methodLink")}</a>
       </p>
     </footer>
+    </div>
+    </MobileDisclosure>
   </section>;
 }
