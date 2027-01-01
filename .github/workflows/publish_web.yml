@@ -215,6 +215,9 @@ jobs:
       - name: Stage validated matching queue into static export
         if: steps.recovery_gate.outputs.should_publish == 'true'
         run: cp data/open_prices/matching/matching-queue.json apps/web/out/matching-queue.json
+      - name: Stage the shared not found page
+        if: steps.recovery_gate.outputs.should_publish == 'true'
+        run: cp apps/web/not-found.static.html apps/web/out/404.html
       - name: Verify release snapshot bytes, routes, basePath and manifest
         if: steps.recovery_gate.outputs.should_publish == 'true'
         run: |
